@@ -26,7 +26,16 @@ for a in "$@"; do
 done
 command -v plymouth-set-default-theme >/dev/null 2>&1 || exit 0
 
-scheme="$(sed -n 's/^scheme=//p' "${SDDM_CONF}" 2>/dev/null | head -n 1)"
+# Light or dark of the user that the login screen shows first: the last user who logged in (as SDDM
+# remembers), otherwise the default of the login screen (the first user of the computer). With only
+# the first user, a computer whose own account is not the first one kept the boot screen of an
+# account that is not used.
+last="$(sed -n '/^\[Last\]/,/^\[/ s/^User=//p' /var/lib/sddm/state.conf 2>/dev/null | head -n 1)"
+scheme=""
+if [[ "${last}" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+  scheme="$(sed -n "s/^scheme_${last}=//p" "${SDDM_CONF}" 2>/dev/null | head -n 1)"
+fi
+[[ -n "${scheme}" ]] || scheme="$(sed -n 's/^scheme=//p' "${SDDM_CONF}" 2>/dev/null | head -n 1)"
 src=choutes-project
 [[ "${scheme}" == light ]] && src=choutes-project-light
 [[ -f "${THEMES}/${src}/${src}.script" ]] || { echo "boot-splash: ${src} is missing"; exit 0; }

@@ -16,6 +16,12 @@ GPU=/etc/mkinitcpio.conf.d/choutes-gpu.conf
 force=0; [[ "${1:-}" == --force ]] && force=1
 changed=0
 
+# One run at a time: the update hook and choutes-boot-splash.service (a change between light and dark)
+# can start together; the second one waits, then sees what the first one did.
+if command -v flock >/dev/null 2>&1 && exec 9>/run/choutes-boot-setup.lock 2>/dev/null; then
+  flock -w 1800 9 || echo "boot-setup: still waiting for another run; going on"
+fi
+
 # An image of the installation medium being built: its own boot images are made by mkarchiso.
 if [[ -f /etc/mkinitcpio.conf.d/archiso.conf ]]; then
   /usr/lib/choutes/boot-splash --no-initramfs
@@ -93,7 +99,7 @@ fi
 # The boot screen needs "splash" (and "quiet") on the kernel command line: GRUB and, with systemd-boot,
 # /etc/kernel/cmdline (its images are made again below).
 grubdef=/etc/default/grub
-if [[ -f "${grubdef}" ]] && ! grep -qE '^GRUB_CMDLINE_LINUX_DEFAULT=.*[" ]splash[" ]' "${grubdef}"; then
+if [[ -f "${grubdef}" ]] && ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*[\"' ]splash[\"' ]" "${grubdef}"; then
   cp -f "${grubdef}" "${grubdef}.choutes-backup"
   # The first line of its own (not the lines that add to it, as grub-quiet does) gets "quiet splash".
   if python3 - "${grubdef}" <<'PY'
@@ -127,20 +133,28 @@ if [[ -f /etc/kernel/cmdline ]] && ! grep -qw splash /etc/kernel/cmdline; then
   changed=1
 fi
 
-/usr/lib/choutes/boot-splash --no-initramfs
-splash="$(plymouth-set-default-theme 2>/dev/null)"
 stampfile=/var/lib/choutes/boot-images
 mkdir -p /var/lib/choutes
-state="$(cat "${CONF}" "${GPU}" /usr/share/plymouth/themes/choutes-splash/.stamp 2>/dev/null | sha256sum | cut -c1-16) ${splash}"
-[[ "$(cat "${stampfile}" 2>/dev/null)" == "${state}" ]] || changed=1
-(( changed || force )) || exit 0
-ls /usr/lib/modules/*/vmlinuz >/dev/null 2>&1 || exit 0
-echo "boot-setup: making the boot images again"
-if command -v systemd-inhibit >/dev/null 2>&1 && [[ -d /run/systemd/system ]] && ! systemd-detect-virt --chroot --quiet 2>/dev/null; then
-  systemd-inhibit --what=shutdown:sleep --who="Choutes Project" --why="Updating the boot screen" --mode=block /usr/bin/mkinitcpio -P
-else
-  /usr/bin/mkinitcpio -P
-fi
-rc=$?
-(( rc == 0 )) && echo "${state}" > "${stampfile}"
+ls /usr/lib/modules/*/vmlinuz >/dev/null 2>&1 || { /usr/lib/choutes/boot-splash --no-initramfs; exit 0; }
+# Light or dark can change again while the boot images are made (they take a minute or more), and a
+# start of choutes-boot-splash.service during this run does not start it again: after every build the
+# boot screen is checked once more, and the boot images are made again when it changed meanwhile.
+rc=0
+for round in 1 2 3 4 5; do
+  /usr/lib/choutes/boot-splash --no-initramfs
+  splash="$(plymouth-set-default-theme 2>/dev/null)"
+  state="$(cat "${CONF}" "${GPU}" /usr/share/plymouth/themes/choutes-splash/.stamp 2>/dev/null | sha256sum | cut -c1-16) ${splash}"
+  [[ "$(cat "${stampfile}" 2>/dev/null)" == "${state}" ]] || changed=1
+  (( changed || force )) || exit 0
+  echo "boot-setup: making the boot images again"
+  if command -v systemd-inhibit >/dev/null 2>&1 && [[ -d /run/systemd/system ]] && ! systemd-detect-virt --chroot --quiet 2>/dev/null; then
+    systemd-inhibit --what=shutdown:sleep --who="Choutes Project" --why="Updating the boot screen" --mode=block /usr/bin/mkinitcpio -P
+  else
+    /usr/bin/mkinitcpio -P
+  fi
+  rc=$?
+  (( rc == 0 )) || exit "${rc}"
+  echo "${state}" > "${stampfile}"
+  changed=0 force=0
+done
 exit "${rc}"
