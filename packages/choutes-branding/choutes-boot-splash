@@ -103,7 +103,36 @@ rm -rf "${FIT}.old"
 mv "${tmp}" "${FIT}"
 trap - EXIT
 rm -rf "${FIT}.old"
-plymouth-set-default-theme choutes-splash || exit 1
+# The theme goes into /etc/plymouth/plymouthd.conf here, not with plymouth-set-default-theme: on an
+# empty plymouthd.conf (0 bytes, as Plymouth 26 leaves it) that tool writes nothing and still ends
+# with success, so the boot images kept the Arch Linux theme (bgrt). Other settings in the file stay.
+set_theme() {
+  local conf=/etc/plymouth/plymouthd.conf want="$1" tmp
+  local plugins; plugins="$(plymouth --get-splash-plugin-path 2>/dev/null)"; plugins="${plugins:-/usr/lib/plymouth/}"
+  [[ -e "${plugins%/}/script.so" ]] || { echo "boot-splash: ${plugins%/}/script.so is missing" >&2; return 1; }
+  mkdir -p /etc/plymouth
+  [[ -e "${conf}" ]] || : > "${conf}"
+  tmp="$(mktemp /etc/plymouth/.plymouthd.conf.XXXXXX)" || return 1
+  awk -v t="${want}" '
+    function close_daemon() { if (sec == "Daemon" && !done) { print "Theme=" t; done = 1 } }
+    /^[[:space:]]*\[/ {
+      close_daemon(); sec = $0; gsub(/^[[:space:]]*\[|\][[:space:]]*$/, "", sec)
+      if (sec == "Daemon") had = 1
+      print; next
+    }
+    sec == "Daemon" && /^[[:space:]]*Theme[[:space:]]*=/ { if (!done) { print "Theme=" t; done = 1 }; next }
+    { print }
+    END { if (!done) { if (!had) print "[Daemon]"; print "Theme=" t } }
+  ' "${conf}" > "${tmp}" || { rm -f "${tmp}"; return 1; }
+  if cmp -s "${tmp}" "${conf}"; then
+    rm -f "${tmp}"
+  else
+    chmod 644 "${tmp}" && mv -f "${tmp}" "${conf}" || { rm -f "${tmp}"; return 1; }
+  fi
+  [[ -L "${THEMES}/default.plymouth" ]] && rm -f "${THEMES}/default.plymouth"
+  [[ "$(plymouth-set-default-theme 2>/dev/null)" == "${want}" ]] || { echo "boot-splash: Plymouth does not take the theme ${want}" >&2; return 1; }
+}
+set_theme choutes-splash || exit 1
 echo "boot-splash: ${name}, sizes ${sizes}"
 (( initramfs )) || exit 0
 # No kernel yet (an image being built): nothing to make.
