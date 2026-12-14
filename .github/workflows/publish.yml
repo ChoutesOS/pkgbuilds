@@ -1,6 +1,6 @@
 # Builds, signs, and publishes Choutes Project packages on GitHub, without a PC.
 # Start it from Termux or a PC:
-#   gh workflow run publish.yml -R Choutes-Project/choutes-pkgs -f packages="choutes-welcome choutes-settings"
+#   gh workflow run publish.yml -R ChoutesOS/choutes-pkgs -f packages="choutes-welcome choutes-settings"
 # Only the named packages are built; the rest of the repository stays as it is. A package that
 # Choutes Project no longer offers (its folder is removed) is taken out with -f remove="name".
 name: Publish packages

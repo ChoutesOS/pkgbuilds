@@ -9,7 +9,7 @@
 # after it is released here; until then they wait, at most 14 days after KDE released it.
 # The version is published as choutes-plasma.json next to the package repository.
 set -euo pipefail
-GH_REPO="${GITHUB_REPOSITORY:-Choutes-Project/packages}"
+GH_REPO="${GITHUB_REPOSITORY:-ChoutesOS/packages}"
 TAG="repo-x86_64"
 NAME="choutes-plasma.json"
 BASE="https://github.com/${GH_REPO}/releases/download/${TAG}"

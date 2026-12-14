@@ -1,6 +1,6 @@
 # Builds the compiled packages (plasma-setup) of a test branch, without signing or publishing
 # anything. The built packages are kept for 7 days as a download of the run, for test images:
-#   gh run download <run> -R Choutes-Project/choutes-pkgs -n compiled-packages
+#   gh run download <run> -R ChoutesOS/choutes-pkgs -n compiled-packages
 name: Test build
 
 on:

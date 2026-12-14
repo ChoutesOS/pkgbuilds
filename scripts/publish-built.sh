@@ -10,7 +10,7 @@
 #   GPG_FINGERPRINT  Fingerprint of the Choutes Project signing key (default: the project key).
 #   GNUPGHOME        Keyring that holds the signing subkey (default: that of the user).
 #   TAG              Release that pacman reads (default: repo-x86_64).
-#   GITHUB_REPOSITORY  Repository of that release (default: Choutes-Project/packages).
+#   GITHUB_REPOSITORY  Repository of that release (default: ChoutesOS/packages).
 #   LEGACY=1         Also publish the database under the earlier name (choutesos), so that
 #                    computers installed before the packages were renamed update to them.
 #   PRUNE=1          Remove the files of the release that the new database no longer lists.
@@ -24,7 +24,7 @@ REPO_NAME="choutes"
 LEGACY_NAME="choutesos"
 FPR="${GPG_FINGERPRINT:-45EE66CD70D6F24F3188C04B9E96425D7F3A3F8A}"
 TAG="${TAG:-repo-x86_64}"
-GH_REPO="${GITHUB_REPOSITORY:-Choutes-Project/packages}"
+GH_REPO="${GITHUB_REPOSITORY:-ChoutesOS/packages}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$(cd "${1:?usage: $0 DIR}" && pwd)"
 OUT="${SRC}/signed"

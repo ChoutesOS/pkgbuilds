@@ -8,10 +8,10 @@
 # Environment:
 #   GPG_FINGERPRINT  Fingerprint of the Choutes Project signing key (required).
 #   GPG_KEY_FILE     Optional file with the signing subkey to import first (used by CI).
-#   GITHUB_REPOSITORY  Target repository for --publish (default: Choutes-Project/packages).
+#   GITHUB_REPOSITORY  Target repository for --publish (default: ChoutesOS/packages).
 #
 # Output is written to out/x86_64/. With --publish the files are uploaded to the
-# "repo-x86_64" release of the public Choutes-Project/packages repository, from which pacman
+# "repo-x86_64" release of the public ChoutesOS/packages repository, from which pacman
 # downloads them. notes.json (what changed in the Choutes Project packages, shown by Software
 # Update) is published next to the database as choutes-notes.json.
 set -euo pipefail
@@ -23,7 +23,7 @@ REPO_NAME="choutes"
 LEGACY_NAME="choutesos"
 ARCH="x86_64"
 TAG="repo-${ARCH}"
-GH_REPO="${GITHUB_REPOSITORY:-Choutes-Project/packages}"
+GH_REPO="${GITHUB_REPOSITORY:-ChoutesOS/packages}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${OUT_DIR:-${ROOT}/out/${ARCH}}"
 PUBLISH=0
