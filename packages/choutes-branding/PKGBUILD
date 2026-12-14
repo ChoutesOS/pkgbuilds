@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.1.0
-pkgrel=6
+pkgrel=7
 _assetver=5.0.3
 pkgdesc='Choutes Project logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -34,10 +34,10 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
 sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '1d1e75ebbe517831971c6af09d0634f318a74f46d2bcf1f015534a7546c3567e'
             'a3febb344a8245f81ef862c5621f1cb3182f40d1bf504af6bfbe711f4a7837c5'
-            'adb51d758f8abe3603840b532a7deafc274839c984a67e593bcb63553ed1cefe'
-            'a91e33fbec691301131cf8070e3f4925bd69772b481188f1ed9a63bc50b63882'
+            '995ee46cfeff0129461af14c9a19fe224cb029c9a4ef3c87ed238b72e5d8aa88'
+            'b8a6c1fe27b67c2eba864812b5c6e0dbb6c2787cc156f0977cf4fb47d1f26acc'
             '776bbf8414f60f686d873cd35b244a329d5cb6a905be1e2ca6026da15fd4d205'
-            '86a98e8ed6f4c4e9366b11358c1d33f73d767736d6bbd561f65b455753b11852'
+            '7a7af11373991a6e2ec938ae242760727edfaf24607d113c0cd97155e9000e9b'
             '3015ba3830dd28de479b0efcca6a9c1765f5868469840b481125d293223bb823'
             '943478f0d9e93bb44752df04a7940f03a00fb28b0914bce384d7ee2e3a134dcf'
             '6b307ce4d01393babcb85f231ce7a74b5c052f2d4e064ef75fa9bee721e17da0'
