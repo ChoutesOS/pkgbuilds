@@ -55,7 +55,8 @@
         "5.4.5-1": "Updated together with Software 5.4.5.",
         "5.4.6-1": "Updated together with Software 5.4.6.",
         "5.4.7-1": "Updated together with Software 5.4.7.",
-        "5.4.8-1": "Settings in every Choutes Project application."
+        "5.4.8-1": "Settings in every Choutes Project application.",
+        "5.4.9-1": "Updated together with Software 5.4.9."
     },
     "choutes-release": {
         "0.3.0-1": "Choutes Project packages are now downloaded from the new Choutes Project package repository.",
@@ -220,7 +221,8 @@
         "5.4.5-1": "Installing shows on the icon of the application, as in the store of a phone; with several applications, the button at the top lists them with their progress and Cancel. Updates show a ring on the icon of every package and application. After an installation the lists of Flathub show Open at once. WinBoat and EasySSH are in their categories.",
         "5.4.6-1": "FlatPark is next to Flathub: its applications (for example ZapFast, a fast WhatsApp application) are in search and in the categories, with the label FlatPark. The large pick at the top of Home has round corners again.",
         "5.4.7-1": "An application on Flathub and FlatPark shows both on its page: you choose. Closing Software during an installation or an update no longer stops it. Check Now has no waiting time. ZapTide replaces ZapZap.",
-        "5.4.8-1": "Settings in every Choutes Project application."
+        "5.4.8-1": "Settings in every Choutes Project application.",
+        "5.4.9-1": "Software tells you that a big update, version 27, is coming in 2027, maybe in just a few months."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -267,7 +269,8 @@
         "5.4.5-1": "Updated together with Software 5.4.5.",
         "5.4.6-1": "Updated together with Software 5.4.6.",
         "5.4.7-1": "Updated together with Software 5.4.7.",
-        "5.4.8-1": "Settings in every Choutes Project application."
+        "5.4.8-1": "Settings in every Choutes Project application.",
+        "5.4.9-1": "Updated together with Software 5.4.9."
     },
     "choutes-about": {
         "3.0.0-1": "About Choutes Project is now a package of its own.",
@@ -325,7 +328,8 @@
         "5.4.5-1": "Computers installed with an older image get the new parts of Choutes Project: Disk Usage Analyzer and Mission Center are added by Software in the background.",
         "5.4.6-1": "ZapFast is the WhatsApp application on the Applications page of Welcome.",
         "5.4.7-1": "Software asks for a restart after its own update; ZapTide on the Applications page of Welcome.",
-        "5.4.8-1": "Settings in every Choutes Project application: Welcome, Drivers, Cleaner, Kernel Manager, Game Center, System Health, Restore Points, and Windows App Support, with the look (system, light, or dark) of all of them."
+        "5.4.8-1": "Settings in every Choutes Project application: Welcome, Drivers, Cleaner, Kernel Manager, Game Center, System Health, Restore Points, and Windows App Support, with the look (system, light, or dark) of all of them.",
+        "5.4.9-1": "Updated together with Software 5.4.9."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
@@ -371,7 +375,8 @@
         "5.4.5-1": "Updated together with Software 5.4.5.",
         "5.4.6-1": "Updated together with Software 5.4.6.",
         "5.4.7-1": "Updated together with Software 5.4.7.",
-        "5.4.8-1": "Settings in every Choutes Project application."
+        "5.4.8-1": "Settings in every Choutes Project application.",
+        "5.4.9-1": "Updated together with Software 5.4.9."
     },
     "choutes-backgrounds": {
         "5.0.0-1": "Fourteen wallpapers in a dark and a light version."
