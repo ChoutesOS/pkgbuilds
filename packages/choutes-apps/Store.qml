@@ -3715,6 +3715,54 @@ Window {
                     }
                 }
 
+                // The big 2027 update (version 27): a notice for everyone until it is out.
+                // Hidden once this computer runs version 27 or newer.
+                Rectangle {
+                    readonly property bool onBigUpdate: /^(27|2027)\./.test(backend.currentVersion)
+                    width: parent.width
+                    visible: !onBigUpdate
+                    height: bigUpdateRow.implicitHeight + 36
+                    radius: 18
+                    color: theme.c.accentSoft
+                    border.width: 1
+                    border.color: theme.c.accentSoftBorder
+                    Row {
+                        id: bigUpdateRow
+                        x: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 44
+                        spacing: 16
+                        ChoutesIconTile {
+                            anchors.verticalCenter: parent.verticalCenter
+                            size: 46
+                            glyph: "rocket"
+                            tone: "accent"
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 62
+                            spacing: 4
+                            Text {
+                                width: parent.width
+                                text: qsTr("A big update is coming in 2027")
+                                color: theme.c.text
+                                font.family: "Inter"
+                                font.pixelSize: 17
+                                font.weight: Font.Bold
+                                wrapMode: Text.WordWrap
+                            }
+                            Text {
+                                width: parent.width
+                                text: qsTr("Version 27 is planned for 2027, maybe in just a few months. When it is available, we recommend that you update to it. Until then, 2026.12.05 is the newest version.")
+                                color: theme.c.accentText
+                                font.family: "Inter"
+                                font.pixelSize: 13
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+                }
+
                 // Pause updates: 1, 2, or 3 weeks, or 1 month, never longer (new card, pack 267).
                 PauseCard {
                     width: parent.width
