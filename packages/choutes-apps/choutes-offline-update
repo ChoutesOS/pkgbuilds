@@ -99,7 +99,7 @@ PY
   exit 0
 }
 kernel_versions() {   # the installed kernel packages and their versions
-  pacman -Q 2>/dev/null | awk '$1 ~ /^(linux|linux-lts|linux-zen|linux-hardened|linux-xanmod.*|linux-choutesproject.*)$/ {print $1" "$2}' \
+  pacman -Q 2>/dev/null | awk '$1 ~ /^(linux|linux-lts|linux-zen|linux-hardened|linux-xanmod.*|linux-choutes)$/ {print $1" "$2}' \
     | tr '\n' ',' | sed 's/,$//'
 }
 
@@ -209,10 +209,10 @@ if (( ${#files[@]} > 0 )); then
   fi
 fi
 
-# 3. The ChoutesOS kernel for this processor (downloaded before the restart). The other kernels
+# 3. The Choutes Kernel (downloaded before the restart). The other kernels
 #    are removed only when the new one is complete and in the boot menu; otherwise they stay.
 if [[ -f "${DIR}/kernel" && -x /usr/lib/choutes/kernel ]]; then
-  say "Setting up the ChoutesOS kernel…"
+  say "Setting up the Choutes Kernel…"
   progress 98
   if ! "${inhibit[@]}" /usr/lib/choutes/kernel apply "$(head -n 1 "${DIR}/kernel")" >> "${OFFLINE_LINES}" 2>&1; then
     say "The new kernel was not set up; the current kernel stays."
@@ -220,7 +220,7 @@ if [[ -f "${DIR}/kernel" && -x /usr/lib/choutes/kernel ]]; then
   fi
 fi
 
-# 4. Pack 264: only the chosen ChoutesOS kernel stays, with the kernels the user added
+# 4. Pack 264: only the Choutes Kernel stays, with the LTS kernel and the kernels the user added
 #    (the installer of 2026.11.28 left linux-lts or a second kernel). The computer restarts next,
 #    so the kernel that runs now may go too.
 if [[ "$(cat "${DIR}/kind" 2>/dev/null)" != drivers && -x /usr/lib/choutes/kernel ]]; then

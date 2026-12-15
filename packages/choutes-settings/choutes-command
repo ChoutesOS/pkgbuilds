@@ -25,7 +25,7 @@ ${purple}${bold}choutes${plain}: the ChoutesOS command
   choutes info NAME            details of a package
   choutes list                 the applications installed by you (packages and Flatpak)
   choutes clean [-y]           free space: old package versions, unused Flatpak runtimes, old logs
-  choutes kernel               the kernel in use, and Kernel Manager
+  choutes kernel               the kernel in use and the installed kernels
   choutes desktop on|off       start KDE Plasma at every start, or only the text console
   choutes version              the version of ChoutesOS
   choutes help                 this text
@@ -195,9 +195,6 @@ case "${cmd}" in
     for f in /usr/lib/modules/*/pkgbase; do
       [[ -r "${f}" ]] && echo "Installed: $(<"${f}") ($(basename "$(dirname "${f}")"))"
     done
-    if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && command -v choutes-kernel-manager >/dev/null; then
-      ask "Open Kernel Manager?" && { choutes-kernel-manager >/dev/null 2>&1 & disown; }
-    fi
     ;;
   desktop)
     # The desktop of ChoutesOS (KDE Plasma): on at every start, or only the text console.

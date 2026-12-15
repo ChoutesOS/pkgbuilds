@@ -3763,6 +3763,53 @@ Window {
                     }
                 }
 
+                // The Choutes Kernel: one kernel for every computer, with NVIDIA and Secure Boot support.
+                // Shown until this computer runs it.
+                Rectangle {
+                    width: parent.width
+                    visible: !/-choutes$/.test(backend.runningKernel)
+                    height: kernelRow.implicitHeight + 36
+                    radius: 18
+                    color: theme.c.accentSoft
+                    border.width: 1
+                    border.color: theme.c.accentSoftBorder
+                    Row {
+                        id: kernelRow
+                        x: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 44
+                        spacing: 16
+                        ChoutesIconTile {
+                            anchors.verticalCenter: parent.verticalCenter
+                            size: 46
+                            glyph: "kernel"
+                            tone: "accent"
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 62
+                            spacing: 4
+                            Text {
+                                width: parent.width
+                                text: qsTr("The new Choutes Kernel supports NVIDIA and Secure Boot")
+                                color: theme.c.text
+                                font.family: "Inter"
+                                font.pixelSize: 17
+                                font.weight: Font.Bold
+                                wrapMode: Text.WordWrap
+                            }
+                            Text {
+                                width: parent.width
+                                text: qsTr("ChoutesOS now has one kernel for every computer, tuned for games and the desktop. It comes with NVIDIA drivers built for it, and it works with Secure Boot. The next system update moves this computer to it, then a restart starts it. With Secure Boot on, the current kernel stays until Secure Boot is set up for the new one.")
+                                color: theme.c.accentText
+                                font.family: "Inter"
+                                font.pixelSize: 13
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+                }
+
                 // Pause updates: 1, 2, or 3 weeks, or 1 month, never longer (new card, pack 267).
                 PauseCard {
                     width: parent.width

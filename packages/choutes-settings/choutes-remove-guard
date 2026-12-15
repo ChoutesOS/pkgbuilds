@@ -6,7 +6,7 @@
 #   - every ChoutesOS package (choutes-*), the guards included;
 #   - the parts that the system needs to start and to show its desktop (the list below);
 #   - the last kernel (another kernel may be removed while one stays).
-# Software, Kernel Manager, Drivers, Usage Profile, and the installer pass with their one-time key
+# Software, Drivers, Usage Profile, and the installer pass with their one-time key
 # (see /usr/lib/choutes/pacman-token.sh), so that their own changes go ahead. A removal inside a
 # chroot (the installer, a repair from the installation medium) is not checked.
 # Every stop is written to /var/log/choutes-warnings.log.
@@ -54,13 +54,23 @@ for t in "${targets[@]}"; do
 done
 
 # Kernels: the packages that own a kernel in /usr/lib/modules (pkgbase files). At least one stays.
+# A kernel that the Choutes Kernel (linux-choutes) replaces in a system upgrade (pacman -Su) is not
+# counted: linux-choutes comes in the same step.
+upgrade=0
+if tr '\0' ' ' < "/proc/${PPID}/cmdline" 2>/dev/null | grep -qE '(^| )(-[A-Za-z]*S[A-Za-z]*u[A-Za-z]*|--sysupgrade)( |$)'; then
+  upgrade=1
+fi
+replaced_by_choutes() {
+  (( upgrade )) && [[ "$1" == linux-choutesproject || "$1" == linux-choutesproject-lts ]] || return 1
+  pacman -Si linux-choutes 2>/dev/null | grep -E '^Replaces' | grep -qw -- "$1"
+}
 kernels=() left=0 kernel_targets=()
 for f in /usr/lib/modules/*/pkgbase; do
   [[ -r "${f}" ]] || continue
   read -r k <"${f}" || continue
   [[ -n "${k}" ]] || continue
   kernels+=("${k}")
-  if [[ -n "${removing[${k}]:-}" ]]; then
+  if [[ -n "${removing[${k}]:-}" ]] && ! replaced_by_choutes "${k}"; then
     kernel_targets+=("${k}")
   else
     left=$(( left + 1 ))
@@ -85,7 +95,7 @@ cat <<TEXT
 
   Applications that you installed yourself can be removed in Software, or with:
     choutes remove NAME
-  Another kernel: Kernel Manager. Printing and scanning: Usage Profile (Gaming removes them).
+  Printing and scanning: Usage Profile (Gaming removes them).
   Questions? Ask on the ChoutesOS Discord server: ${DISCORD}
 
 TEXT

@@ -11,7 +11,7 @@ import sys
 APPS = "/usr/lib/choutes/apps/choutes-apps"
 NAMES = {"choutes-store": "store", "choutes-driver-manager": "drivers",
          "choutes-cleaner": "cleaner", "choutes-reset": "reset",
-         "choutes-kernel-manager": "kernel", "choutes-game-center": "games",
+         "choutes-game-center": "games",
          "choutes-restore-points": "restore", "choutes-system-health": "health"}
 
 args = sys.argv[1:]

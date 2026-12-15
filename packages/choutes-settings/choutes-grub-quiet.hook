@@ -8,6 +8,7 @@ Target = choutes-settings
 Target = choutes-branding
 Target = memtest86+
 Target = memtest86+-efi
+Target = linux-choutes
 Target = linux-choutesproject
 Target = linux-choutesproject-lts
 
