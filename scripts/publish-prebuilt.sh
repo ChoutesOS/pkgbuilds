@@ -5,8 +5,10 @@
 # A package that is already in the database at the same version is refused, so a published
 # file is never replaced by different bytes under the same name. Older versions of a package
 # that is added are removed from the release after the new database is up.
+# REMOVE names packages that leave the repository for good (their database entry, then their
+# files); a package that another package of the repository still needs is refused.
 #
-# Environment: ARTIFACT_DIR (the downloaded packages), PACKAGES ("sha256:file ..."),
+# Environment: ARTIFACT_DIR (the downloaded packages), PACKAGES ("sha256:file ..."), REMOVE ("name ..."),
 # GPG_SIGNING_KEY (the signing subkey), GH_TOKEN (may upload to ChoutesOS/packages).
 set -euo pipefail
 
@@ -24,7 +26,12 @@ die() { echo "error: $*" >&2; exit 1; }
 [[ -n "${GH_TOKEN:-}" ]] || die "the PACKAGES_TOKEN secret is missing"
 [[ -d "${ARTIFACT_DIR:-}" ]] || die "no artifact folder"
 read -r -a items <<<"${PACKAGES:-}"
-(( ${#items[@]} > 0 )) || die "no package was named"
+read -r -a remove <<<"${REMOVE:-}"
+(( ${#items[@]} + ${#remove[@]} > 0 )) || die "no package was named"
+for n in "${remove[@]}"; do
+  [[ "${n}" =~ ^[a-z0-9][a-z0-9.+_-]*$ ]] || die "not a package name: ${n}"
+  [[ "${n}" =~ ^(choutes-keyring|choutes-release|choutes-apps|choutes-settings|choutes-branding)$ ]] && die "${n} cannot be removed here"
+done
 
 echo "==> Checking the packages"
 built=(); names=()
@@ -83,10 +90,19 @@ for n in "${names[@]}"; do
        | awk -v want="${n}" '/^%FILENAME%/{getline; file=$0} /^%NAME%/{getline; if ($0==want && !done) {print file; done=1}}' || true)"
   [[ -n "${f}" ]] && old+=("${f}")
 done
+gone=()
+for n in "${remove[@]}"; do
+  for a in "${names[@]}"; do [[ "${a}" != "${n}" ]] || die "${n} is both added and removed"; done
+  f="$( { bsdtar -xOf "${OUT}/${REPO_NAME}.db.tar.zst" --include "${n}-*/desc" 2>/dev/null || true; } \
+       | awk -v want="${n}" '/^%FILENAME%/{getline; file=$0} /^%NAME%/{getline; if ($0==want && !done) {print file; done=1}}' || true)"
+  [[ -n "${f}" ]] || die "${n} is not in the repository"
+  gone+=("${f}")
+done
 
 echo "==> Signing and adding to the database"
 for p in "${built[@]}"; do sign "${p}"; done
-repo-add "${OUT}/${REPO_NAME}.db.tar.zst" "${built[@]}"
+(( ${#remove[@]} == 0 )) || repo-remove "${OUT}/${REPO_NAME}.db.tar.zst" "${remove[@]}"
+(( ${#built[@]} == 0 )) || repo-add "${OUT}/${REPO_NAME}.db.tar.zst" "${built[@]}"
 for kind in db files; do
   sign "${OUT}/${REPO_NAME}.${kind}.tar.zst"
   # GitHub release assets cannot be symbolic links, so use real copies (cp -f replaces repo-add's links).
@@ -100,6 +116,16 @@ for p in "${built[@]}"; do
 done
 # Every dependency of the new packages that names an exact version must be met by the repository.
 ddir="${WORK}/db"; mkdir -p "${ddir}"; bsdtar -xf "${OUT}/${REPO_NAME}.db.tar.zst" -C "${ddir}"
+# A removed package is gone from the database, and no package that stays needs it.
+for n in "${remove[@]}"; do
+  if awk -v want="${n}" 'FNR==1{sec=""} /^%[A-Z0-9]+%$/{sec=$0; next} sec=="%NAME%" && $0==want {f=1} END{exit !f}' "${ddir}"/*/desc; then
+    die "${n} is still in the new database"
+  fi
+  need="$(awk -v want="${n}" 'FNR==1{sec=""} /^%[A-Z0-9]+%$/{sec=$0; next}
+           sec=="%NAME%" && $0!="" {name=$0} sec=="%DEPENDS%" && $0!="" {d=$0; sub(/[<>=].*/, "", d); if (d==want) print name}' "${ddir}"/*/desc | sort -u | tr '\n' ' ')"
+  [[ -z "${need}" ]] || die "${n} is still needed by: ${need}"
+  echo "removed ${n}"
+done
 for p in "${built[@]}"; do
   while read -r dep; do
     [[ -n "${dep}" ]] || continue
@@ -127,6 +153,11 @@ gh release upload "${TAG}" -R "${GH_REPO}" --clobber \
   "${OUT}/${REPO_NAME}.files" "${OUT}/${REPO_NAME}.files.sig" "${OUT}/${REPO_NAME}.files.tar.zst" "${OUT}/${REPO_NAME}.files.tar.zst.sig"
 gh release upload "${TAG}" -R "${GH_REPO}" --clobber "${OUT}/${REPO_NAME}-notes.json" \
   "${OUT}/${REPO_NAME}-index.json" "${OUT}/${REPO_NAME}-files.json"
+for f in "${gone[@]}"; do
+  echo "removing from the repository: ${f}"
+  gh release delete-asset "${TAG}" "${f}" -R "${GH_REPO}" --yes || true
+  gh release delete-asset "${TAG}" "${f}.sig" -R "${GH_REPO}" --yes || true
+done
 for f in "${old[@]}"; do
   echo "removing the previous version: ${f}"
   gh release delete-asset "${TAG}" "${f}" -R "${GH_REPO}" --yes || true
@@ -146,6 +177,9 @@ for p in "${built[@]}"; do
   curl -fsSL -o "${check}/${b}.sig" "https://github.com/${GH_REPO}/releases/download/${TAG}/${b}.sig" || die "${b}.sig cannot be downloaded"
   gpg --batch --verify "${check}/${b}.sig" "${check}/${b}" 2>/dev/null || die "${b} as downloaded is not signed correctly"
   echo "published: ${b}"
+done
+for n in "${remove[@]}"; do
+  ! grep -q "^${n}-[^-/]*-[^-/]*/" <<<"${entries}" || die "the published database still has ${n}"
 done
 (cd "${OUT}" && sha256sum "${REPO_NAME}.db.tar.zst" "${REPO_NAME}.files.tar.zst")
 echo "PUBLISHED OK"
