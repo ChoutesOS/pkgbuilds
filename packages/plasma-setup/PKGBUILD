@@ -6,7 +6,7 @@
 # Update pkgver and _commit together with Plasma (see the Plasma update policy).
 pkgname=plasma-setup
 pkgver=6.8.2
-pkgrel=17
+pkgrel=18
 _commit=1f7fee06103f2b0207a851da9b258c7c241bbb1e  # tag v6.8.2
 pkgdesc='Plasma first start wizard: language, keyboard, time zone, network, and the first user account'
 arch=('x86_64')
@@ -95,6 +95,17 @@ package() {
   test -f "${pkgdir}/usr/lib/sysusers.d/plasma-setup-sysuser.conf"
   test -x "${pkgdir}/usr/lib/plasma-setup-bootutil"
   bash "${srcdir}/choutes-setup-extra/install.sh" "${srcdir}/choutes-setup-extra" "${pkgdir}"
+
+  # The name ChoutesOS in what the person sees (Choutes Project is the maintainer, and stays in
+  # the authors and copyright lines).
+  local autostart="${pkgdir}/etc/xdg/autostart/choutes-setup-user.desktop"
+  sed -i '/i18n(/s/Choutes Project/ChoutesOS/g' \
+    "${pkgdir}"/usr/share/plasma/packages/org.choutes.plasmasetup.*/contents/ui/main.qml
+  sed -i '/^Name=/s/Choutes Project/ChoutesOS/' "${autostart}"
+  if grep -n 'i18n(.*Choutes Project' "${pkgdir}"/usr/share/plasma/packages/*/contents/ui/*.qml \
+     || grep -n '^Name=.*Choutes Project' "${autostart}"; then
+    echo "the name Choutes Project is still shown in Plasma Setup" >&2; return 1
+  fi
 }
 
 # The ChoutesOS cursors (pack 206).
