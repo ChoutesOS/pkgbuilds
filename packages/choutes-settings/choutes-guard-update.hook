@@ -1,4 +1,4 @@
-# Choutes Project: updates are installed in Software (see /usr/lib/choutes/pacman-guard).
+# ChoutesOS: updates are installed in Software (see /usr/lib/choutes/pacman-guard).
 [Trigger]
 Type = Package
 Operation = Upgrade

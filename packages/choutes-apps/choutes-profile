@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project usage profile (root, through pkexec; action org.choutes.profile, no password for the
+# ChoutesOS usage profile (root, through pkexec; action org.choutes.profile, no password for the
 # people who use the computer):
 #   profile apply gaming|daily|both   install what the profile needs and remove what it does not
 #   profile skip                      keep everything (Both), choose later in Usage Profile
@@ -142,7 +142,7 @@ case "${1:-}" in
     esac
     install -d -m 755 /var/lib/choutes
     printf '%s\n' "${profile}" > "${STATE}"
-    # Choutes Project Setup is done: it is not opened again at login.
+    # ChoutesOS Setup is done: it is not opened again at login.
     date '+%Y-%m-%d %H:%M' > /var/lib/choutes/setup-done
     say "Done. Your computer is set up for $(case ${profile} in gaming) echo Gaming;; daily) echo Daily Use;; both) echo Gaming and Daily Use;; esac)."
     ;;

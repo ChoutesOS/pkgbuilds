@@ -1,8 +1,8 @@
-# Choutes Project 2026.11.28: the Arch Linux repositories (core, extra, and multilib) at one fixed date,
+# ChoutesOS 2026.11.28: the Arch Linux repositories (core, extra, and multilib) at one fixed date,
 # from the Arch Linux Archive. Every package comes from the same day, so the system stays the
-# way it was tested. A new Choutes Project version moves this date for all repositories together.
+# way it was tested. A new ChoutesOS version moves this date for all repositories together.
 # This file belongs to the choutes-release package; changes made here are replaced at the next version.
-# First the Choutes Project mirror (packages.choutes.com, the same packages of the same date), then the
+# First the ChoutesOS mirror (packages.choutes.com, the same packages of the same date), then the
 # Arch Linux Archive for every package the mirror does not hold.
 Server = https://packages.choutes.com/archive/repos/2026/11/15/$repo/os/$arch
 Server = https://archive.archlinux.org/repos/2026/11/15/$repo/os/$arch

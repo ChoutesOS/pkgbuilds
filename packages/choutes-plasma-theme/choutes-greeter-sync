@@ -1,12 +1,12 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copies the Plasma settings of every user that the Choutes Project login screen follows into its
+# Copies the Plasma settings of every user that the ChoutesOS login screen follows into its
 # configuration (theme.conf.user), so that the login screen looks like the rest of the system
 # for the chosen user:
 #   clock_USER   12, 24, or region: the Digital Clock of the panel ("12-Hour" or "24-Hour"),
 #                otherwise ("Use region defaults") the time format of Region & Language
 #                (LC_TIME), otherwise the language of the system;
-#   scheme_USER  light or dark: the colours of the user (Choutes Project Light or Dark, or any
+#   scheme_USER  light or dark: the colours of the user (ChoutesOS Light or Dark, or any
 #                other colour scheme, judged by its window background);
 #   accent_USER  the accent colour chosen in System Settings > Colours (#RRGGBB);
 #   locale_USER  the time format of Region & Language (LC_TIME), so that AM and PM are
@@ -14,7 +14,7 @@
 #   face_USER    custom when the user chose a picture (System Settings > Users), otherwise
 #                letter: the first letter of the name, as on the lock screen;
 # plus clockFormat, scheme, and accent of the first user as defaults, and osVersion.
-# The same settings, the computer name, and the version go to the Choutes Project lock screen
+# The same settings, the computer name, and the version go to the ChoutesOS lock screen
 # (/var/lib/choutes/lockscreen/ChoutesInfo.qml, read by ChoutesLock.qml).
 # Runs as root (choutes-greeter-sync.service): at boot, and through
 # choutes-greeter-sync.path when a user logs in or changes one of these settings (the user
@@ -124,7 +124,7 @@ accent_of() {
   echo "${a}"
 }
 
-# Defaults of the system (Choutes Project Dark with the Choutes Project purple).
+# Defaults of the system (ChoutesOS Dark with the ChoutesOS purple).
 system_scheme="$(scheme_of /etc/xdg/kdeglobals)"
 [[ -n "${system_scheme}" ]] || system_scheme=dark
 system_accent="$(accent_of /etc/xdg/kdeglobals)"
@@ -195,17 +195,17 @@ if ! cmp -s "${tmp}.new" "${CONF}"; then
   install -m644 "${tmp}.new" "${CONF}"
 fi
 
-# The Choutes Project lock screen: the same settings for the user who locked the screen, the name
+# The ChoutesOS lock screen: the same settings for the user who locked the screen, the name
 # of the computer, and the version (only checked values: the file is QML).
 host="$(head -n 1 /etc/hostname 2>/dev/null | tr -d '[:space:]')"
 [[ -n "${host}" ]] || host="$(uname -n)"
 [[ "${host}" =~ ^[A-Za-z0-9][A-Za-z0-9.-]{0,62}$ ]] || host=""
 [[ "${version}" =~ ^[0-9A-Za-z._-]+$ ]] || version=""
 {
-  printf '// Made by /usr/lib/choutes/greeter-sync for the Choutes Project lock screen; do not edit.\n'
+  printf '// Made by /usr/lib/choutes/greeter-sync for the ChoutesOS lock screen; do not edit.\n'
   printf 'import QtQuick\n\nItem {\n    visible: false\n'
   printf '    readonly property string hostName: "%s"\n' "${host}"
-  printf '    readonly property string osName: "Choutes Project"\n'
+  printf '    readonly property string osName: "ChoutesOS"\n'
   printf '    readonly property string osVersion: "%s"\n' "${version}"
   printf '    readonly property var clocks: ({ %s })\n' "${info_clocks%, }"
   printf '    readonly property var schemes: ({ %s })\n' "${info_schemes%, }"
@@ -217,7 +217,7 @@ if ! cmp -s "${tmp}.new" "${INFO}"; then
   install -m644 "${tmp}.new" "${INFO}"
 fi
 
-# The boot splash follows Choutes Project Light or Dark of the first user, as the login screen
+# The boot splash follows ChoutesOS Light or Dark of the first user, as the login screen
 # (choutes-boot-splash.service of choutes-branding; the boot images are made again in
 # the background only when it changes).
 if [[ -z "${CHOUTES_SDDM_THEME:-}" && "${EUID}" -eq 0 && -d /run/systemd/system ]]; then

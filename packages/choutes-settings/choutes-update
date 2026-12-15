@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# choutes-update: the Choutes Project update in a terminal, the same as Software > Update All
-# (the system, the Choutes Project kernel for this processor, and the Flatpak applications).
+# choutes-update: the ChoutesOS update in a terminal, the same as Software > Update All
+# (the system, the ChoutesOS kernel for this processor, and the Flatpak applications).
 # pacman -Syu stays locked: this is the supported way in a terminal. Asks for the password once.
 # From the application menu (no terminal) it opens the Updates page of Software.
 set -u
@@ -16,19 +16,19 @@ fi
 case "${1:-}" in
   -h|--help)
     echo "Usage: choutes-update"
-    echo "Updates Choutes Project: the system packages, the kernel, and the Flatpak applications."
+    echo "Updates ChoutesOS: the system packages, the kernel, and the Flatpak applications."
     echo "AUR packages are updated in Software (Updates)."
     exit 0 ;;
 esac
 bold=$'\e[1m'; purple=$'\e[38;2;150;96;248m'; green=$'\e[32m'; red=$'\e[31m'; plain=$'\e[0m'
 [[ -t 1 ]] || { bold=""; purple=""; green=""; red=""; plain=""; }
-echo "${purple}${bold}Choutes Project update${plain}"
+echo "${purple}${bold}ChoutesOS update${plain}"
 echo
 echo "${bold}1/2 System and kernel${plain}"
 if ! pkexec /usr/lib/choutes/system-update cli; then
   echo
   echo "${red}The system update did not finish.${plain} Nothing is half done: run choutes-update again,"
-  echo "or send the lines above on the Choutes Project Discord server: https://discord.gg/nYdsKv7Fra"
+  echo "or send the lines above on the ChoutesOS Discord server: https://discord.gg/nYdsKv7Fra"
   exit 1
 fi
 echo

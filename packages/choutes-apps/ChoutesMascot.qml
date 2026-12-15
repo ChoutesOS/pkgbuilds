@@ -1,5 +1,5 @@
 /*
-    The Choutes Project mascot, the stick figure (its head is the dot of the "j"), in one of its
+    The ChoutesOS mascot, the stick figure (its head is the dot of the "j"), in one of its
     scenes: hello, presents, repair, gamer, reader, sleepy, party, delivery, explorer, coder, oops,
     guard, guide. Still pictures (the stick figure moves only in the boot splash and while loading),
     on a light round badge so that it reads on every background.

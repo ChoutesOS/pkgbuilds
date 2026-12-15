@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project: the system information (Fastfetch, /etc/xdg/fastfetch/config.jsonc) when a terminal
+# ChoutesOS: the system information (Fastfetch, /etc/xdg/fastfetch/config.jsonc) when a terminal
 # or a text console opens. Started by /etc/profile.d/choutes-fastfetch.sh (text consoles and other
 # login shells), /etc/fish/conf.d/choutes-fastfetch.fish, and the lines that user-fixes adds to
 # ~/.bashrc and ~/.zshrc. Shown once per terminal (CHOUTES_FASTFETCH_SHOWN), only on a real

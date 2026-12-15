@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project keyboard shortcuts: like Windows, on KDE Plasma.
+"""ChoutesOS keyboard shortcuts: like Windows, on KDE Plasma.
 
 Runs as the user before Plasma starts (/etc/xdg/plasma-workspace/env/choutes-shortcuts.sh), so the
 global shortcut service reads the new shortcuts when it starts. Changed only once for each version

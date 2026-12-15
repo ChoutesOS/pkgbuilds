@@ -1,5 +1,5 @@
 /*
-    Check box of the Choutes Project applications; the check mark grows in when it is turned on.
+    Check box of the ChoutesOS applications; the check mark grows in when it is turned on.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick

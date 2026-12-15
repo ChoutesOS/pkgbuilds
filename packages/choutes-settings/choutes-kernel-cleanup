@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project: removes the files of kernels that were replaced by an update, after the computer
+# ChoutesOS: removes the files of kernels that were replaced by an update, after the computer
 # started with the new kernel (choutes-kernel-cleanup.timer, a few minutes after start).
 # A kernel update replaces the kernel package, but files that the system made for the old kernel
 # stay in /usr/lib/modules (module lists of depmod, DKMS modules, the copy kept for the running

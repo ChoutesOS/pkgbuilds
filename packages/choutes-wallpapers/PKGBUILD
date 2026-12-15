@@ -1,8 +1,8 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-wallpapers
 pkgver=5.1.0
-pkgrel=5
-pkgdesc='Choutes Project wallpapers (3840x2160 and 1920x1080), each in a light and a dark version, with the default wallpaper that follows light and dark, and three wallpapers of the KDE community'
+pkgrel=6
+pkgdesc='ChoutesOS wallpapers (3840x2160 and 1920x1080), each in a light and a dark version, with the default wallpaper that follows light and dark, and three wallpapers of the KDE community'
 arch=('any')
 url='https://choutes.com'
 license=('custom:Choutes-Project-Artwork' 'CC-BY-SA-4.0')
@@ -36,7 +36,7 @@ _kdewalls=('Mountain:Andy Betts:png' 'Flow:Sandra Smukaste:jpg' 'Nuvole:Krystian
 
 _metadata() {   # _metadata ID NAME [AUTHOR LICENSE]
   printf '{\n    "KPlugin": {\n        "Authors": [\n            {\n                "Name": "%s"\n            }\n        ],\n        "Id": "%s",\n        "License": "%s",\n        "Name": "%s"\n    }\n}\n' \
-    "${3:-Choutes Project}" "$1" "${4:-Custom}" "$2"
+    "${3:-ChoutesOS}" "$1" "${4:-Custom}" "$2"
 }
 
 _install_pair() {   # _install_pair DIR DESIGN: light pictures in images, dark ones in images_dark
@@ -62,15 +62,15 @@ package() {
   for item in "${_designs[@]}"; do
     design="${item%%:*}"; name="${item#*:}"; id="ChoutesProject-${name// /}"
     _install_pair "${pkgdir}/usr/share/wallpapers/${id}" "${design}"
-    _metadata "${id}" "Choutes Project ${name}" > "${pkgdir}/usr/share/wallpapers/${id}/metadata.json"
+    _metadata "${id}" "ChoutesOS ${name}" > "${pkgdir}/usr/share/wallpapers/${id}/metadata.json"
     count=$((count + 1))
   done
   (( count == 14 )) || { echo "expected 14 wallpapers, found ${count}" >&2; return 1; }
-  # "Choutes Project": the default wallpaper (the waves), light or dark with the colours of the
+  # "ChoutesOS": the default wallpaper (the waves), light or dark with the colours of the
   # desktop. The name stays for the settings of earlier versions.
   local auto="${pkgdir}/usr/share/wallpapers/Choutes"
   _install_pair "${auto}" 04-gelombang
-  _metadata Choutes "Choutes Project (light and dark)" > "${auto}/metadata.json"
+  _metadata Choutes "ChoutesOS (light and dark)" > "${auto}/metadata.json"
   sed -i 's/^    }$/    },\n    "X-KDE-PlasmaImageWallpaper-AccentColor": {\n        "Light": "#9660F8",\n        "Dark": "#9660F8"\n    }/' "${auto}/metadata.json"
   python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "${auto}/metadata.json"
   # The pictures as plain files too, for the login screen and other programs, with English names

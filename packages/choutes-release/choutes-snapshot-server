@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Choutes Project: the download servers of the fixed date.
+"""ChoutesOS: the download servers of the fixed date.
 /etc/pacman.d/choutes-snapshot (choutes-release) names the fixed date of the Arch repositories with
 the Arch Linux Archive. When /etc/choutes/download-server exists (written by the installer, or by
 hand: one name per line, the first is used first), this writes the same date for those servers,
@@ -8,8 +8,8 @@ layout of the Arch Linux Archive (repos/YYYY/MM/DD/REPO/os/ARCH), so the date ne
 Runs after every update of choutes-release (choutes-snapshot-server.hook) and by the installer.
   snapshot-server            write the list
   snapshot-server --list     print the known names
-Without that file the Choutes Project mirror comes first (pack 233).
-Names: choutes (Choutes Project mirror, Cloudflare), archive (Arch Linux Archive), asia, europe,
+Without that file the ChoutesOS mirror comes first (pack 233).
+Names: choutes (ChoutesOS mirror, Cloudflare), archive (Arch Linux Archive), asia, europe,
 america (the regional archive mirrors of Arch Linux)."""
 import os
 import re
@@ -45,7 +45,7 @@ def main():
     try:
         wanted = [l.strip() for l in CHOICE.read_text().splitlines() if l.strip() and not l.lstrip().startswith("#")]
     except FileNotFoundError:
-        wanted = ["choutes"]    # no choice of the installer: the Choutes Project mirror first (pack 233)
+        wanted = ["choutes"]    # no choice of the installer: the ChoutesOS mirror first (pack 233)
     except OSError as error:
         print(f"snapshot-server: {error}")
         return 0

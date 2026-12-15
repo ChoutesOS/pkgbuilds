@@ -1,19 +1,19 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project: small changes for every account, once per version of this list, before Plasma
+"""ChoutesOS: small changes for every account, once per version of this list, before Plasma
 starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user chose is replaced.
   1. The Projects folder and its place in Dolphin get the purple Projects icon (was the blue one).
-  2. The Choutes Project window decoration (dark or light with the colours), fixed in pack 175: an
+  2. The ChoutesOS window decoration (dark or light with the colours), fixed in pack 175: an
      account with the Breeze decoration of pack 171 (or the Breeze default) gets it back, with its
      1 pixel border (BorderSize Tiny) unless the user chose a border size. Pack 181: the buttons
      of the new decoration sit in one capsule (minimize, maximize, close on the right, the window
      menu on the left); buttons that are still the KDE default get this order, buttons the user
      arranged stay.
   3. Discord instead of Vesktop in the favourites of the application menu and the task bar.
-  4. The new application launcher icon on the menu button (when it still has a Choutes Project icon).
+  4. The new application launcher icon on the menu button (when it still has a ChoutesOS icon).
   5. Horizon is the look of new accounts since 0.15.0; an account that exists keeps its look, so
      the look, colours and animations it had are written into its own files when they are not there.
-  7. (Pack 185) Every application with the Choutes Project window decoration: Helium uses the title
+  7. (Pack 185) Every application with the ChoutesOS window decoration: Helium uses the title
      bar of the system (at every sign-in, unless the user turned "Use system title bar" off), and
      the GTK and libadwaita applications (which always draw their own title bar) get the buttons in
      one capsule with the purple close button; Flatpak applications may read these styles.
@@ -21,10 +21,10 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
      (KDE gives them a transparent colour; GNOME Disks had empty buttons). Fastfetch when a
      terminal opens (a few lines at the end of ~/.bashrc and ~/.zshrc, once).
   9. (Pack 215) The window decoration is Breeze (the KDE decoration): accounts with the old
-     Choutes Project design go back to Breeze; GTK applications get the Breeze buttons again.
+     ChoutesOS design go back to Breeze; GTK applications get the Breeze buttons again.
   10. (Pack 264) No KDE Plasma splash screen after login (the boot screen is the only one); the
      wallpapers of the desktop and the lock screen that point to pictures that are no longer there
-     (computers updated from 2026.11.21) become the Choutes Project wallpaper again.
+     (computers updated from 2026.11.21) become the ChoutesOS wallpaper again.
   0. Horizon was removed (pack 169): an account on Horizon goes back to Classic (first step).
   6. (Before pack 169) Horizon of pack 164 (with the Icons-only Task Manager): Plasma makes the new Horizon panels
      (Choutes Dock, the active application in the top bar). The panels before are kept in
@@ -100,8 +100,8 @@ def projects():
 
 def decoration():
     """Breeze, the window decoration of KDE (pack 215, the maintainer's choice): an account with the
-    old Choutes Project design (Aurorae ChoutesDark or ChoutesLight) goes back to Breeze, and the
-    border size and buttons that Choutes Project wrote (Tiny, M, IAX) go back to the KDE default.
+    old ChoutesOS design (Aurorae ChoutesDark or ChoutesLight) goes back to Breeze, and the
+    border size and buttons that ChoutesOS wrote (Tiny, M, IAX) go back to the KDE default.
     A decoration, border size, or button order that the user chose stays."""
     rc = CONFIG / "kwinrc"
     group = "org.kde.kdecoration2"
@@ -138,7 +138,7 @@ def favourites():
             text = re.sub(r"(?m)^(favorites=.*?)\bvesktop\.desktop", r"\1discord.desktop", text)
         else:
             text = re.sub(r",?applications:vesktop\.desktop", "", text)
-        # The launcher button: the new launcher icon instead of a Choutes Project logo.
+        # The launcher button: the new launcher icon instead of a ChoutesOS logo.
         text = re.sub(r"(?m)^icon=(choutes|choutes-project|choutesos|start-here-choutes)$", "icon=choutes-menu", text)
         return text
     if edit(applets, change):
@@ -199,7 +199,7 @@ def horizon_panels():
 
 
 def horizon_off():
-    """Horizon is no longer part of Choutes Project: an account that uses it goes back to Classic,
+    """Horizon is no longer part of ChoutesOS: an account that uses it goes back to Classic,
     with the panels it had before Horizon when they were saved (otherwise the Classic panels)."""
     globals_ = CONFIG / "kdeglobals"
     look = own_value(globals_, "KDE", "LookAndFeelPackage") or ""
@@ -230,7 +230,7 @@ def horizon_off():
 
 def no_splash():
     """Pack 264: no KDE Plasma splash screen after login (the maintainer's choice). Accounts that set
-    a splash themselves (or got the Choutes Project splash from keep_look) have it turned off."""
+    a splash themselves (or got the ChoutesOS splash from keep_look) have it turned off."""
     path = CONFIG / "ksplashrc"
     if own_value(path, "KSplash", "Engine") == "none" and own_value(path, "KSplash", "Theme") == "None":
         return
@@ -245,7 +245,7 @@ WALLPAPER = "file:///usr/share/wallpapers/Choutes/"
 def wallpapers():
     """Pack 264: a desktop or lock screen whose wallpaper (or slideshow folder) is a picture that is no
     longer installed showed a black or empty background (computers updated from 2026.11.21). Those
-    get the Choutes Project wallpaper (light and dark); wallpapers that exist are never changed."""
+    get the ChoutesOS wallpaper (light and dark); wallpapers that exist are never changed."""
     if not Path("/usr/share/wallpapers/Choutes/metadata.json").exists():
         return
 
@@ -293,7 +293,7 @@ def discord_activity():
 
 def helium_frame():
     """Helium (Chromium) draws its own title bar by default; with the system title bar it gets the
-    Choutes Project window decoration. Only when the user never chose (the key is absent)."""
+    ChoutesOS window decoration. Only when the user never chose (the key is absent)."""
     for folder in CONFIG.iterdir():
         if "helium" not in folder.name.lower() or not (folder / "Local State").exists():
             continue
@@ -312,7 +312,7 @@ def helium_frame():
             log(f"Helium {prefs.parent.name}: system title bar")
 
 
-GTK_CSS = """/* Choutes Project: the window buttons of GTK and libadwaita applications like the Choutes Project
+GTK_CSS = """/* ChoutesOS: the window buttons of GTK and libadwaita applications like the ChoutesOS
    window decoration (minimize, maximize, close in one capsule, close as its purple end).
    KDE draws these buttons with pictures and a transparent text colour; these rules draw the
    symbols of the icon theme instead, in every state, so that no button is ever empty (pack 212).
@@ -436,7 +436,7 @@ headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximi
 
 def gtk_buttons():
     """Pack 215: the window decoration is Breeze again, so GTK and libadwaita applications use the
-    Breeze buttons that KDE gives them; the stylesheet of the Choutes Project buttons is removed."""
+    Breeze buttons that KDE gives them; the stylesheet of the ChoutesOS buttons is removed."""
     line = "@import 'choutes-window-buttons.css';"
     for version in ("gtk-3.0", "gtk-4.0"):
         folder = CONFIG / version
@@ -449,7 +449,7 @@ def gtk_buttons():
 
 
 SHELL_BLOCK = """
-# Choutes Project: the system information when a terminal opens (Fastfetch).
+# ChoutesOS: the system information when a terminal opens (Fastfetch).
 # To turn it off: echo off > ~/.config/choutes-fastfetch
 if [[ $- == *i* && -z ${CHOUTES_FASTFETCH_SHOWN-} && -x /usr/lib/choutes/fastfetch-greeting ]]; then
   /usr/lib/choutes/fastfetch-greeting && export CHOUTES_FASTFETCH_SHOWN=1

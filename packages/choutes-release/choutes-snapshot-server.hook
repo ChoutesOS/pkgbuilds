@@ -1,4 +1,4 @@
-# Choutes Project: the download servers chosen in the installer keep their order after every update
+# ChoutesOS: the download servers chosen in the installer keep their order after every update
 # of choutes-release (see /usr/lib/choutes/snapshot-server).
 [Trigger]
 Type = Path

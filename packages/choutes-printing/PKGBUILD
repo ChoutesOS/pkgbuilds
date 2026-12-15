@@ -4,15 +4,15 @@
 # printers, the printer pages of System Settings, printing from 32-bit Windows programs, and scanners.
 pkgname=choutes-printing
 pkgver=1.0.0
-pkgrel=1
-pkgdesc='Choutes Project printing and scanning: print server, drivers, network printers, and Print to PDF'
+pkgrel=2
+pkgdesc='ChoutesOS printing and scanning: print server, drivers, network printers, and Print to PDF'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
 depends=('cups' 'cups-filters' 'libcupsfilters' 'libppd' 'ghostscript' 'poppler' 'cups-pdf' 'gutenprint' 'foomatic-db' 'foomatic-db-engine' 'foomatic-db-ppds' 'foomatic-db-gutenprint-ppds' 'hplip' 'ipp-usb' 'avahi' 'nss-mdns' 'print-manager' 'system-config-printer' 'cups-pk-helper' 'xdg-desktop-portal-kde' 'lib32-libcups' 'sane' 'sane-airscan' 'skanlite')
 install=choutes-printing.install
 source=('49-choutes-printing.rules')
-sha256sums=('299eea2d2cef105a6998504210df92c78110714c137e5f2098b62b7f07ce128e')
+sha256sums=('059abcb25ebc815f036143019a9e2c3ac4988875e714e9becb442a823b1403d7')
 
 package() {
   install -Dm644 49-choutes-printing.rules "${pkgdir}/usr/share/polkit-1/rules.d/49-choutes-printing.rules"

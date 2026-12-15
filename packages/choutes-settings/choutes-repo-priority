@@ -1,11 +1,11 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project packages come first.
+"""ChoutesOS packages come first.
 
 Moves the [choutes] section of /etc/pacman.conf before the Arch repositories, so that a
-Choutes Project package always takes the place of an Arch package with the same name (for example
-plasma-setup, which Choutes Project builds with its own first-start screen). Otherwise a newer Arch
-package with that name would replace the Choutes Project one at an update, and its changes would be
+ChoutesOS package always takes the place of an Arch package with the same name (for example
+plasma-setup, which ChoutesOS builds with its own first-start screen). Otherwise a newer Arch
+package with that name would replace the ChoutesOS one at an update, and its changes would be
 lost. Runs after every change of /etc/pacman.conf or of this file (choutes-repo-priority.hook).
 Changes nothing when the order is already right or the file is not as expected.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 CONF = Path(os.environ.get("CHOUTES_PACMAN_CONF", "/etc/pacman.conf"))     # changed only by tests
 HEADER = re.compile(r"^\s*\[([^\]]+)\]\s*$")
-NOTE = "# Choutes Project first: its packages take the place of packages with the same name."
+NOTE = "# ChoutesOS first: its packages take the place of packages with the same name."
 # The note and the name of the section before the packages were renamed (choutesos -> choutes).
 OLD_NOTES = {"# ChoutesOS first: its packages take the place of packages with the same name."}
 OLD_SECTION = "choutesos"
@@ -51,7 +51,7 @@ def main():
         except OSError as error:
             print(f"repo-priority: {error}")
             return 0
-        print("The Choutes Project repository now has its current name in pacman.conf.")
+        print("The ChoutesOS repository now has its current name in pacman.conf.")
         sections = [(i, HEADER.match(l).group(1)) for i, l in enumerate(lines) if HEADER.match(l)]
         names = [n for _, n in sections]
     if "choutes" not in names:
@@ -90,7 +90,7 @@ def main():
     except OSError as error:
         print(f"repo-priority: {error}")
         return 0
-    print("Choutes Project packages now come before the Arch packages.")
+    print("ChoutesOS packages now come before the Arch packages.")
     return 0
 
 

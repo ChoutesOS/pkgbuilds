@@ -1,7 +1,7 @@
 /*
-    Button of the Choutes Project applications. Follows the light or dark colours of the system
-    (context property "theme"). Primary buttons use the Choutes Project purple. "glyph" names a
-    Choutes Project line icon (ChoutesGlyph.qml).
+    Button of the ChoutesOS applications. Follows the light or dark colours of the system
+    (context property "theme"). Primary buttons use the ChoutesOS purple. "glyph" names a
+    ChoutesOS line icon (ChoutesGlyph.qml).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick

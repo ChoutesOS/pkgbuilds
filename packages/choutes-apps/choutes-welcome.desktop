@@ -2,7 +2,7 @@
 Type=Application
 Name=Welcome
 GenericName=Your computer at a glance
-Comment=Updates, storage, Choutes Project tools, your apps and games, and help
+Comment=Updates, storage, ChoutesOS tools, your apps and games, and help
 Exec=choutes-welcome
 Icon=choutes-welcome
 Terminal=false

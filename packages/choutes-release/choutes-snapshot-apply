@@ -1,11 +1,11 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project stable model: the Arch repositories at one fixed date.
+"""ChoutesOS stable model: the Arch repositories at one fixed date.
 
 The Arch repositories core, extra, and multilib read the list of servers in
 /etc/pacman.d/choutes-snapshot instead of /etc/pacman.d/mirrorlist. That list points to one date
 of the Arch Linux Archive, the same date for every repository, so every package of the system
-comes from the same day and the system stays the way it was tested. A new Choutes Project
+comes from the same day and the system stays the way it was tested. A new ChoutesOS
 version (package choutes-release) moves the date for all repositories together; a single
 package or group is never held back on its own.
 
@@ -115,7 +115,7 @@ def main():
         new = switch(lines, LIST, MIRRORS)
         if new is not None and new != lines:
             write(new)
-            print("The Arch repositories read /etc/pacman.d/mirrorlist again (not the date of Choutes Project).")
+            print("The Arch repositories read /etc/pacman.d/mirrorlist again (not the date of ChoutesOS).")
         return 0
     if not snapshot_date():
         print(f"snapshot: {LIST} has no date; not changed")
@@ -132,7 +132,7 @@ def main():
     except OSError as error:
         print(f"snapshot: {error}")
         return 0
-    print(f"The Arch repositories now read the date of this Choutes Project version ({snapshot_date()}).")
+    print(f"The Arch repositories now read the date of this ChoutesOS version ({snapshot_date()}).")
     return 0
 
 

@@ -399,7 +399,7 @@ Window {
                         model: [
                             qsTr("A game Discord does not know: Discord > User Settings > Registered Games > Add it, and choose the game."),
                             qsTr("To hide what you play: Discord > User Settings > Activity Privacy > Share your detected activities with others: off."),
-                            qsTr("Choutes Project sends nothing anywhere: the game and Discord talk only on this computer.")
+                            qsTr("ChoutesOS sends nothing anywhere: the game and Discord talk only on this computer.")
                         ]
                         Text {
                             required property string modelData

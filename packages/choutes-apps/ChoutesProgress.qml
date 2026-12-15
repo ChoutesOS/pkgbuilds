@@ -1,5 +1,5 @@
 /*
-    Progress bar of the Choutes Project applications. With value < 0 it is indeterminate: a short
+    Progress bar of the ChoutesOS applications. With value < 0 it is indeterminate: a short
     bar moves from left to right while the work runs.
     SPDX-License-Identifier: GPL-3.0-or-later
 */

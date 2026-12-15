@@ -1,8 +1,8 @@
 post_install() {
-  # The Plasma settings of the users for the Choutes Project login screen: 12 or 24 hours, light or
+  # The Plasma settings of the users for the ChoutesOS login screen: 12 or 24 hours, light or
   # dark, and the accent colour.
   /usr/lib/choutes/greeter-sync || true
-  # The Choutes Project lock screen (also made again by choutes-lockscreen.hook after updates).
+  # The ChoutesOS lock screen (also made again by choutes-lockscreen.hook after updates).
   /usr/lib/choutes/lockscreen-build || true
 }
 

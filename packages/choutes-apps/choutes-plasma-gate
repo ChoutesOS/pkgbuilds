@@ -1,12 +1,12 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project Plasma gate: KDE Plasma updates wait until Choutes Project releases them.
+"""ChoutesOS Plasma gate: KDE Plasma updates wait until ChoutesOS releases them.
 
-Choutes Project tests every KDE Plasma version with its own desktop before users get it. The version
-that is released for Choutes Project is published next to the package repository as
+ChoutesOS tests every KDE Plasma version with its own desktop before users get it. The version
+that is released for ChoutesOS is published next to the package repository as
 choutes-plasma.json ({"plasma": "6.8.2"}). While Arch has a newer Plasma than that, the
 system updates wait (installing a newer Qt or KDE Frameworks without the matching Plasma could
-break the desktop); Choutes Project packages, Flatpak applications, and the AUR keep updating.
+break the desktop); ChoutesOS packages, Flatpak applications, and the AUR keep updating.
 When a held Plasma version is 14 days old, the wait ends by itself, so that security fixes
 are never held back for long.
 
@@ -49,7 +49,7 @@ def vercmp(a, b):
 
 
 def server():
-    """The Choutes Project repository address (first Server of the Choutes Project mirror list)."""
+    """The ChoutesOS repository address (first Server of the ChoutesOS mirror list)."""
     try:
         for line in Path("/etc/pacman.d/choutes-mirrorlist").read_text().splitlines():
             match = re.match(r"^\s*Server\s*=\s*(\S+)", line)
@@ -132,7 +132,7 @@ def check(config=None, dbpath=None, cache=None):
     plasma = {}
     for name, (old, new) in pending.items():
         if name in ours:
-            continue      # Choutes Project's own packages (plasma-setup) are released by Choutes Project itself
+            continue      # ChoutesOS's own packages (plasma-setup) are released by ChoutesOS itself
         same_release = workspace and plain(old) == plain(workspace[0]) and plain(new) == plain(workspace[1])
         if name in group or same_release:
             plasma[name] = new

@@ -13,7 +13,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasmasetup.components as PlasmaSetupComponents
 
 /**
- * Choutes Project: the look of the new account, dark or light, an accent colour, and the cursor
+ * ChoutesOS: the look of the new account, dark or light, an accent colour, and the cursor
  * (Choutes or Choutes Light; folders Choutes-Cursors and Choutes-Cursors-Light). The choice is kept in /var/lib/choutes/setup/appearance.conf, shown
  * at once in this setup session (choutes-setup-preview.path), and applied to the new account before
  * its first desktop starts (/usr/lib/choutes/first-appearance); the cursor at its first login
@@ -80,7 +80,7 @@ PlasmaSetupComponents.SetupModule {
         border.color: chosen ? accentColor : Qt.rgba(ink.r, ink.g, ink.b, 0.15)
         Behavior on color { ColorAnimation { duration: 150 } }
 
-        // The preview of the look in the new design of Choutes Project.
+        // The preview of the look in the new design of ChoutesOS.
         Rectangle {
             id: shotFrame
             x: 10
@@ -240,7 +240,7 @@ PlasmaSetupComponents.SetupModule {
                 font.weight: Font.DemiBold
             }
 
-            // The Choutes Project cursors: dark with a white outline, or light with a dark outline.
+            // The ChoutesOS cursors: dark with a white outline, or light with a dark outline.
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.largeSpacing * 2
@@ -266,12 +266,12 @@ PlasmaSetupComponents.SetupModule {
                 }
             }
 
-            // Back to the look of Choutes Project: dark, purple, the Choutes cursor.
+            // Back to the look of ChoutesOS: dark, purple, the Choutes cursor.
             Button {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: Kirigami.Units.largeSpacing
                 icon.name: "edit-reset"
-                text: i18n("Reset to the Choutes Project look")
+                text: i18n("Reset to the ChoutesOS look")
                 enabled: root.scheme !== "dark" || root.accent.toUpperCase() !== root.accents[0].color.toUpperCase()
                          || root.cursor !== "Choutes-Cursors"
                 onClicked: {

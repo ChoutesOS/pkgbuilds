@@ -14,7 +14,7 @@ newest="$(find "${PSTORE}" -type f -name 'dmesg*' -newer "${SEEN}" 2>/dev/null |
 touch "${SEEN}"
 [[ -n "${newest}" ]] || exit 0
 {
-  echo "Choutes Project crash report"
+  echo "ChoutesOS crash report"
   echo "Version: $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release | tr -d '"')"
   echo "Kernel:  $(uname -r)"
   echo "Saved:   $(date -r "${newest}" '+%Y-%m-%d %H:%M')"

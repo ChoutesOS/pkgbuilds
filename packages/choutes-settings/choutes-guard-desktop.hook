@@ -1,4 +1,4 @@
-# Choutes Project: no other desktop environment or window manager (see /usr/lib/choutes/pacman-guard).
+# ChoutesOS: no other desktop environment or window manager (see /usr/lib/choutes/pacman-guard).
 [Trigger]
 Type = Package
 Operation = Install

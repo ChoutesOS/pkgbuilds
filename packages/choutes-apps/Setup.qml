@@ -1,8 +1,8 @@
 /*
-    Choutes Project Setup: after the update, people who installed 2026.11.14 choose what the computer
+    ChoutesOS Setup: after the update, people who installed 2026.11.14 choose what the computer
     is for (Gaming, Daily Use, or both) and its look (dark or light). Accounts, files, and settings are
     not touched; no new account is made. The look follows the installer: dark, cards with soft borders,
-    the Choutes Project purple. Opened at login after the update until it is done: full screen, above
+    the ChoutesOS purple. Opened at login after the update until it is done: full screen, above
     every other window, and it cannot be skipped or closed (like the first start of a new computer).
     When it is done, the desktop comes back as it was, and What's New opens.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -21,7 +21,7 @@ Window {
     visibility: Window.FullScreen
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "#15131F"
-    title: qsTr("Choutes Project Setup")
+    title: qsTr("ChoutesOS Setup")
 
     // The colours of the installer.
     readonly property color card: "#1A1726"
@@ -156,7 +156,7 @@ Window {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Welcome to the new Choutes Project")
+                text: qsTr("Welcome to the new ChoutesOS")
                 color: root.text
                 font.family: "Inter"
                 font.pixelSize: 34
@@ -194,7 +194,7 @@ Window {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Choutes Project installs what you need and keeps the rest out of your way. This is for the whole computer, for every account.")
+                text: qsTr("ChoutesOS installs what you need and keeps the rest out of your way. This is for the whole computer, for every account.")
                 color: root.muted
                 font.family: "Inter"
                 font.pixelSize: 15
@@ -455,7 +455,7 @@ Window {
                 horizontalAlignment: Text.AlignHCenter
                 text: root.failed
                       ? qsTr("Your computer works as before. Check the internet connection and try again. If you continue later, this setup opens again at the next login.")
-                      : qsTr("Your files, accounts, and settings are all here. Enjoy Choutes Project.")
+                      : qsTr("Your files, accounts, and settings are all here. Enjoy ChoutesOS.")
                 color: root.muted
                 font.family: "Inter"
                 font.pixelSize: 16

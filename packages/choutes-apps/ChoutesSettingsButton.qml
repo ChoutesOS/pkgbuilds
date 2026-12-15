@@ -1,7 +1,7 @@
 /*
-    Settings of a Choutes Project application (pack 283): the Settings button at the top right (as in
+    Settings of a ChoutesOS application (pack 283): the Settings button at the top right (as in
     Software) and its sheet. Every application has the look (follow the system, light, or dark, for all
-    the Choutes Project applications) and About; some have their own options (backend.appSettings:
+    the ChoutesOS applications) and About; some have their own options (backend.appSettings:
     [{key, title, text, value}], changed with backend.setAppSetting(key, value)).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -178,7 +178,7 @@ Item {
                     }
                 }
 
-                // The look of every Choutes Project application.
+                // The look of every ChoutesOS application.
                 Rectangle {
                     width: parent.width
                     height: lookCol.implicitHeight + 36
@@ -202,7 +202,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("For every Choutes Project application: Software, Drivers, Cleaner, Welcome, and the others.")
+                            text: qsTr("For every ChoutesOS application: Software, Drivers, Cleaner, Welcome, and the others.")
                             color: theme.c.textMuted
                             font.family: "Inter"
                             font.pixelSize: 12
@@ -251,7 +251,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("%1, version %2. Part of Choutes Project: free and open source (GPL-3.0-or-later), without telemetry.").arg(sb.appTitle).arg(backend.appVersion)
+                            text: qsTr("%1, version %2. Part of ChoutesOS: free and open source (GPL-3.0-or-later), without telemetry.").arg(sb.appTitle).arg(backend.appVersion)
                             color: theme.c.textMuted
                             font.family: "Inter"
                             font.pixelSize: 12

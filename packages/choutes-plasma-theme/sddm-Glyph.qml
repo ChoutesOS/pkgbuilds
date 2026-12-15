@@ -1,5 +1,5 @@
 /*
-    Line icons of the Choutes Project login screen, drawn as vector paths on a 24 x 24 grid.
+    Line icons of the ChoutesOS login screen, drawn as vector paths on a 24 x 24 grid.
     Some shapes follow Lucide icons (ISC License, Copyright (c) Lucide Contributors).
     SPDX-License-Identifier: GPL-3.0-or-later
 */

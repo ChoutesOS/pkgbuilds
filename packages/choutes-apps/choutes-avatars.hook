@@ -1,4 +1,4 @@
-# Choutes Project: the avatar list of System Settings (Users > Change Avatar) shows only the photos
+# ChoutesOS: the avatar list of System Settings (Users > Change Avatar) shows only the photos
 # (/usr/share/plasma/avatars/photos); the KDE mascot pictures next to them are left out.
 [Trigger]
 Operation = Install
@@ -9,6 +9,6 @@ Target = plasma-desktop
 Target = choutes-app-base
 
 [Action]
-Description = Choutes Project: only the photos in the avatar list...
+Description = ChoutesOS: only the photos in the avatar list...
 When = PostTransaction
 Exec = /usr/bin/find /usr/share/plasma/avatars -maxdepth 1 -type f ( -iname *.png -o -iname *.jpg -o -iname *.svg ) -delete

@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Windows App Support of Choutes Project: opens Windows programs (.exe, .msi, .bat, .lnk) with
+# Windows App Support of ChoutesOS: opens Windows programs (.exe, .msi, .bat, .lnk) with
 # a double-click, as on Windows.
 #   Install or Run  Wine, in ~/.wine: installers work as on Windows, and the programs they
 #                   install appear in the application menu.
@@ -13,7 +13,7 @@ set -u
 TITLE="Windows App Support"
 ICON=choutes-windows-apps
 export WINEPREFIX="${WINEPREFIX:-${HOME}/.wine}"
-# What Wine says goes to a log, so that a program that stops can be explained (Choutes Project support).
+# What Wine says goes to a log, so that a program that stops can be explained (ChoutesOS support).
 LOG="${XDG_STATE_HOME:-${HOME}/.local/state}/choutes/windows-apps.log"
 mkdir -p "$(dirname "${LOG}")"
 printf '\n== %s %s\n' "$(date '+%F %T')" "$*" >>"${LOG}" 2>/dev/null || LOG=/dev/null

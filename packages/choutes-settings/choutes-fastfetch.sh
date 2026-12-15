@@ -1,4 +1,4 @@
-# Choutes Project: the system information (Fastfetch) when a text console or another login shell
+# ChoutesOS: the system information (Fastfetch) when a text console or another login shell
 # opens (see /usr/lib/choutes/fastfetch-greeting; to turn it off: echo off > ~/.config/choutes-fastfetch).
 case "$-" in
   *i*)

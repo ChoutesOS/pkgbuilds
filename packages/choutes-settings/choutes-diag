@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Prints the facts needed to check a Choutes Project installation: system, memory, services,
+# Prints the facts needed to check a ChoutesOS installation: system, memory, services,
 # desktop defaults, file associations, boot parameters, and graphics driver status.
 out="${HOME}/choutes-diag.txt"
 {

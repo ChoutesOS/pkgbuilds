@@ -1,7 +1,7 @@
 /*
-    Welcome to Choutes Project: the home of the computer, not a tour. The choices of the first start
+    Welcome to ChoutesOS: the home of the computer, not a tour. The choices of the first start
     (Gaming, Daily Use, or both, and the look) are made once in the setup (plasma-setup on a new
-    installation, Choutes Project Setup after the update), so Welcome shows what matters every day:
+    installation, ChoutesOS Setup after the update), so Welcome shows what matters every day:
     the state of the computer (updates, drivers, storage, performance), one click to every Choutes
     Project tool, the apps and games of this computer, the colours, and help from the community.
     Flat and light on the computer: no blur, no animated background.
@@ -20,7 +20,7 @@ Window {
     minimumHeight: 620
     visible: true
     color: theme.c.bg
-    title: qsTr("Welcome to Choutes Project")
+    title: qsTr("Welcome to ChoutesOS")
 
     // Kept for the package check (it draws the window once per old step).
     property int page: 0
@@ -154,7 +154,7 @@ Window {
         }
     }
 
-    // A Choutes Project tool: its illustrated icon, its name, and what it does.
+    // A ChoutesOS tool: its illustrated icon, its name, and what it does.
     component ToolTile: Rectangle {
         id: tool
         property string icon
@@ -461,7 +461,7 @@ Window {
                         c2: "#5B18E5"
                         label: qsTr("Updates")
                         value: root.summary.count > 0 ? qsTr("%n waiting", "", root.summary.count) : qsTr("Up to date")
-                        note: root.summary.release !== "" ? qsTr("Choutes Project %1 is ready").arg(root.summary.release)
+                        note: root.summary.release !== "" ? qsTr("ChoutesOS %1 is ready").arg(root.summary.release)
                             : root.summary.checked !== "" ? qsTr("Checked %1").arg(root.summary.checked) : qsTr("Not checked yet")
                         action: root.summary.count > 0 ? qsTr("Install") : qsTr("Open Software")
                         onActivated: backend.openApp("update")
@@ -592,12 +592,12 @@ Window {
                 }
             }
 
-            // The Choutes Project tools.
+            // The ChoutesOS tools.
             Column {
                 width: parent.width
                 spacing: 14
                 Heading {
-                    title: qsTr("Choutes Project tools")
+                    title: qsTr("ChoutesOS tools")
                     text: qsTr("Everything to keep this computer fast, safe, and yours.")
                 }
                 Flow {
@@ -680,7 +680,7 @@ Window {
                         icon: "choutes-kernel-manager"
                         fallback: "kernel"
                         name: qsTr("Kernel Manager")
-                        text: qsTr("The Choutes Project kernel or the LTS kernel")
+                        text: qsTr("The ChoutesOS kernel or the LTS kernel")
                         onActivated: backend.openApp("kernel")
                     }
                 }
@@ -953,7 +953,7 @@ Window {
                                 x: 4
                                 anchors.verticalCenter: parent.verticalCenter
                                 Repeater {
-                                    model: [{ id: "choutes", label: qsTr("Choutes Project") }, { id: "kde", label: qsTr("Original KDE") }]
+                                    model: [{ id: "choutes", label: qsTr("ChoutesOS") }, { id: "kde", label: qsTr("Original KDE") }]
                                     Rectangle {
                                         id: keysButton
                                         required property var modelData
@@ -1076,7 +1076,7 @@ Window {
                 spacing: 14
                 Heading {
                     title: qsTr("Help and community")
-                    text: qsTr("Questions, ideas, or a problem? People of Choutes Project are there to help.")
+                    text: qsTr("Questions, ideas, or a problem? People of ChoutesOS are there to help.")
                 }
                 Flow {
                     width: parent.width

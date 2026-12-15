@@ -1,5 +1,5 @@
 /*
-    Round user picture of the Choutes Project login screen. Without a picture: the first letter of
+    Round user picture of the ChoutesOS login screen. Without a picture: the first letter of
     the name (or a person icon for "Other user") on the accent colour. The stock face of SDDM
     is not used. "ringed" adds a ring in the accent colour that turns while "turning" is on.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -95,7 +95,7 @@ Item {
         anchors.fill: disc
         readonly property string source: {
             // The stock face of SDDM (given as a path or as a file:// address) is never shown:
-            // the first letter of the name is, as on the Choutes Project lock screen.
+            // the first letter of the name is, as on the ChoutesOS lock screen.
             var p = avatar.picture;
             var plain = p && p.indexOf("file://") === 0 ? p.substring(7) : p;
             if (!plain || plain.indexOf("/usr/share/sddm/faces/") === 0) return "";

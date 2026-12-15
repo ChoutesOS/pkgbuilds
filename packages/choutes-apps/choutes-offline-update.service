@@ -1,5 +1,5 @@
 [Unit]
-Description=Install the Choutes Project update after a restart (new kernel)
+Description=Install the ChoutesOS update after a restart (new kernel)
 Documentation=https://help.choutes.com/updates.html
 DefaultDependencies=no
 Requires=sysinit.target dbus.socket

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Kernel Manager
-Comment=Choose the Choutes Project kernel or the LTS kernel
+Comment=Choose the ChoutesOS kernel or the LTS kernel
 Exec=/usr/bin/choutes-kernel-manager
 Icon=choutes-kernel-manager
 Terminal=false

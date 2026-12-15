@@ -1,15 +1,15 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project default applications for computers installed with an older image.
+"""ChoutesOS default applications for computers installed with an older image.
 
-A new Choutes Project image can bring a new default application (Flatpak). Computers installed with an
+A new ChoutesOS image can bring a new default application (Flatpak). Computers installed with an
 older image get it once with this, when they are online (choutes-default-apps.timer, a few
 minutes after start, and after the update that brings a new entry). Each application is installed
 only once: when it is removed later, it is not installed again. Computers whose image already had
 it are left alone (the version of the image is the first choutes-release in the pacman log).
 
-Packages that Choutes Project no longer offers (WITHDRAWN) are removed again, with what only they needed.
-Applications that are part of Choutes Project (KEPT: Mission Center, the Task Manager) are installed
+Packages that ChoutesOS no longer offers (WITHDRAWN) are removed again, with what only they needed.
+Applications that are part of ChoutesOS (KEPT: Mission Center, the Task Manager) are installed
 again whenever they are missing (pack 264).
 """
 import os
@@ -29,12 +29,12 @@ DEFAULTS = [
 NATIVE = [
     ("2026.11.14", "fwupd"),
 ]
-# Choutes Project packages that were offered for a short time and are withdrawn (LXQt on X11).
+# ChoutesOS packages that were offered for a short time and are withdrawn (LXQt on X11).
 WITHDRAWN = ["choutes-x11-session"]
 # Flatpak applications replaced by another default (removed once the new one is installed):
 # (replaced application, the one that replaces it).
 REPLACED_FLATPAKS = [("org.kde.haruna", "org.gnome.Showtime")]
-# Flatpak applications that are part of Choutes Project: installed again when they are missing.
+# Flatpak applications that are part of ChoutesOS: installed again when they are missing.
 KEPT = ["io.missioncenter.MissionCenter"]
 DONE = Path("/var/lib/choutes/default-apps.done")
 ENV = {"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C", "LANG": "C"}
@@ -49,7 +49,7 @@ def run(args, timeout=3600):
 
 
 def image_version():
-    """The Choutes Project version this computer was installed with, or ""."""
+    """The ChoutesOS version this computer was installed with, or ""."""
     try:
         with open("/var/log/pacman.log", encoding="utf-8", errors="replace") as log:
             for line in log:

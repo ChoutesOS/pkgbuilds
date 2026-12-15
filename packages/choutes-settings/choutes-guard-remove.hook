@@ -1,4 +1,4 @@
-# Choutes Project: the parts of Choutes Project cannot be removed (see /usr/lib/choutes/remove-guard).
+# ChoutesOS: the parts of ChoutesOS cannot be removed (see /usr/lib/choutes/remove-guard).
 [Trigger]
 Type = Package
 Operation = Remove

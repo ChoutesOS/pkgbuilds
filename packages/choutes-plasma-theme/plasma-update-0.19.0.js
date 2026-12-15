@@ -1,6 +1,6 @@
-// Choutes Project: runs once for every user, when Plasma starts after the update to
+// ChoutesOS: runs once for every user, when Plasma starts after the update to
 // choutes-plasma-theme 0.19.0 (pack 264).
-// The task manager of every panel gets the Choutes Project icons again, as on a new
+// The task manager of every panel gets the ChoutesOS icons again, as on a new
 // installation: Dolphin, the browser, Steam, Software, and System Settings. Computers updated
 // from 2026.11.14 and 2026.11.21 kept old icons there (Konsole, Bazaar, Vesktop, an empty icon of
 // an application that is no longer installed). Icons of applications that are not installed are
@@ -11,7 +11,7 @@ function installed(name) {
         if (typeof applicationExists === "function")
             return applicationExists(name);
     } catch (error) {
-        print("Choutes Project: " + error);
+        print("ChoutesOS: " + error);
     }
     return true;
 }

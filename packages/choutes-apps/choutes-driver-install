@@ -35,7 +35,7 @@ allowed() {
 (( EUID == 0 )) || fail "This helper must run as root."
 # shellcheck source=/dev/null
 . /usr/lib/choutes/pacman-token.sh
-choutes_pacman_token      # the Choutes Project pacman guard allows the drivers and their updates
+choutes_pacman_token      # the ChoutesOS pacman guard allows the drivers and their updates
 held=0
 action="${1:-}"
 [[ "${action}" == apply || "${action}" == prepare ]] \
@@ -44,7 +44,7 @@ shift
 install=() remove=() firmware=()
 while (( $# >= 2 )); do
   case "$1" in
-    --install) allowed "$2" || fail "Not a driver package of Choutes Project: $2"; install+=("$2") ;;
+    --install) allowed "$2" || fail "Not a driver package of ChoutesOS: $2"; install+=("$2") ;;
     --remove) in_list "$2" "${REMOVABLE[@]}" || fail "This package cannot be removed here: $2"; remove+=("$2") ;;
     --firmware)
       [[ "$2" =~ ^[A-Za-z0-9._+-]+(/[A-Za-z0-9._+-]+)*$ && "$2" != *..* ]] || fail "Not a firmware file name: $2"
@@ -96,7 +96,7 @@ if (( ${#install[@]} + ${#firmware[@]} > 0 )); then
   pacman -Sy --noconfirm >/dev/null 2>&1 || fail "Could not reach the package repository. Connect to the internet and try again."
   # New signing keys first, so that the packages can be verified.
   pacman -S --needed --noconfirm archlinux-keyring choutes-keyring >/dev/null 2>&1 || true
-  # KDE Plasma updates wait until Choutes Project releases them (/usr/lib/choutes/plasma-gate): while
+  # KDE Plasma updates wait until ChoutesOS releases them (/usr/lib/choutes/plasma-gate): while
   # one waits, the drivers are installed without the system updates.
   if [[ -x /usr/lib/choutes/plasma-gate ]] \
      && [[ "$(/usr/lib/choutes/plasma-gate --brief --cache /var/lib/choutes/plasma-approved.json 2>/dev/null)" == held* ]]; then
@@ -139,11 +139,11 @@ if (( ${#install[@]} > 0 )); then
   if (( held )); then
     echo "Installing ${install[*]}…"
     pacman -S --needed --noconfirm -- "${install[@]}" \
-      || fail "The installation failed. Send a screenshot on the Choutes Project Discord server, and we will help."
+      || fail "The installation failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
   else
     echo "Installing ${install[*]} and the latest updates…"
     pacman -Su --needed --noconfirm -- "${install[@]}" \
-      || fail "The installation failed. Send a screenshot on the Choutes Project Discord server, and we will help."
+      || fail "The installation failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
   fi
   remake_images
   echo "Done. Installed: ${install[*]}"

@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project Reset System: puts the computer back to a fresh Choutes Project, as it was
+# ChoutesOS Reset System: puts the computer back to a fresh ChoutesOS, as it was
 # right after the installation, with the latest updates. Every account, every file in /home,
 # every installed app, and every setting is erased; the first start (Plasma Setup) asks for a
 # new account.
@@ -12,7 +12,7 @@
 #             that are not downloaded yet), and arms the reset for the next start. The app
 #             then restarts the computer.
 #   run       (root, at the start, from choutes-offline-update.service of
-#             system-update.target): the boot splash shows "Resetting Choutes Project" and the
+#             system-update.target): the boot splash shows "Resetting ChoutesOS" and the
 #             progress. A new system is made from the factory copy and brought up to date with
 #             the downloaded packages. Only when that worked, the new system and an empty
 #             /home take the place of the old ones; the old ones are kept until the new system
@@ -68,10 +68,10 @@ status)
 prepare)
   [[ ${EUID} -eq 0 ]] || fail_msg "must run as root"
   dev="$(system_device)"
-  [[ -n "${dev}" ]] || fail_msg "Reset System needs the disk layout of the Choutes Project installer (btrfs)."
+  [[ -n "${dev}" ]] || fail_msg "Reset System needs the disk layout of the ChoutesOS installer (btrfs)."
   mount_top "${dev}" || fail_msg "the disk could not be opened"
   trap umount_top EXIT
-  [[ -d "${TOP}/@factory" ]] || fail_msg "This computer has no factory copy of Choutes Project (it was installed before Reset System existed)."
+  [[ -d "${TOP}/@factory" ]] || fail_msg "This computer has no factory copy of ChoutesOS (it was installed before Reset System existed)."
   # Room for the new system next to the old one (they share what is the same).
   free_kb="$(df -k --output=avail / | tail -n 1 | tr -d ' ')"
   (( free_kb > 6 * 1024 * 1024 )) || fail_msg "Not enough free space: Reset System needs at least 6 GB free on the disk."
@@ -141,7 +141,7 @@ esac
 # ---- run: at the start, in system-update.target ----
 rm -f /system-update
 exec > >(tee -a "${LOG}") 2>&1
-echo "== Choutes Project Reset System, $(date '+%Y-%m-%d %H:%M:%S')"
+echo "== ChoutesOS Reset System, $(date '+%Y-%m-%d %H:%M:%S')"
 NEW=""
 STAMP="$(date +%Y%m%d-%H%M%S)"
 MOUNTS=()
@@ -270,7 +270,7 @@ if [[ -d "${TOP}/@home" ]]; then
 fi
 sync
 progress 100
-say "Choutes Project is like new. Restarting…"
+say "ChoutesOS is like new. Restarting…"
 umount_top
 sleep 4
 systemctl reboot

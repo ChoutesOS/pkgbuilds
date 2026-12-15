@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""First start of Choutes Project: creates the account of this computer, sets the administrator
+"""First start of ChoutesOS: creates the account of this computer, sets the administrator
 (root) password and the computer name, then restarts. Runs as root before the login screen,
 started by choutes-first-start.service, only while /var/lib/choutes/first-start exists."""
 import os
@@ -149,7 +149,7 @@ def main():
 
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication(sys.argv)
-    app.setApplicationName("Choutes Project Setup")
+    app.setApplicationName("ChoutesOS Setup")
     backend = Backend()
     engine = QQmlApplicationEngine()
     engine.rootContext().setContextProperty("backend", backend)

@@ -1,5 +1,5 @@
 /*
-    Choutes Project lock screen: the same screen as the Choutes Project login screen (SDDM theme), shown over
+    ChoutesOS lock screen: the same screen as the ChoutesOS login screen (SDDM theme), shown over
     the lock screen of Plasma by /usr/lib/choutes/lockscreen-build.
 
     - Background, clock and date (no logo, computer name, or version since pack 264), the card with the user picture,
@@ -282,7 +282,7 @@ Item {
     }
     readonly property bool canSleep: root.lockRoot !== null && root.lockRoot.suspendToRamSupported === true
 
-    // --- Background: the Choutes Project contour lines of the login screen ----------------------
+    // --- Background: the ChoutesOS contour lines of the login screen ----------------------
     Rectangle {
         anchors.fill: parent
         color: root.light ? "#F5F4F9" : "#0B0A12"

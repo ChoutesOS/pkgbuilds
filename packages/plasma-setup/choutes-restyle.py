@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project: Plasma Setup in the design of the Choutes Project installer (requirements 5F).
+"""ChoutesOS: Plasma Setup in the design of the ChoutesOS installer (requirements 5F).
 Run by build() of the plasma-setup PKGBUILD on the unpacked source: python3 choutes-restyle.py SRCDIR
   - the card of the steps: the dark purple-night colours of the installer, a thin border, larger;
-  - the step heading in Inter, a progress bar of the steps in the Choutes Project purple;
+  - the step heading in Inter, a progress bar of the steps in the ChoutesOS purple;
   - Next and Finish are the highlighted (purple) buttons;
-  - the first page shows the dark Choutes Project background (the one of the login screen, without
+  - the first page shows the dark ChoutesOS background (the one of the login screen, without
     a logo) instead of the KDE one, on a dark colour while it loads;
   - (pack 197) after Finish, the new account signs in by itself once: straight to the desktop
     (the temporary automatic login of KDE, removed again by choutes-setup-apply.service as soon as
@@ -45,7 +45,7 @@ if not wizard:
 edit(wizard, "card colours", """            color: Kirigami.Theme.backgroundColor
             clip: true
 """, """            color: "#15131F"
-            // Choutes Project: the colours of the installer
+            // ChoutesOS: the colours of the installer
             Kirigami.Theme.backgroundColor: "#15131F"
             Kirigami.Theme.alternateBackgroundColor: "#1A1726"
             Kirigami.Theme.textColor: "#EEECF6"
@@ -55,7 +55,7 @@ edit(wizard, "card colours", """            color: Kirigami.Theme.backgroundColo
             border.color: "#2E2843"
             border.width: 1
             clip: true
-""", "// Choutes Project: the colours of the installer")
+""", "// ChoutesOS: the colours of the installer")
 edit(wizard, "card size", """            width: Kirigami.Settings.isMobile ? undefined : parent.width * 0.4
             height: Kirigami.Settings.isMobile ? undefined : parent.height * 0.7
 """, """            width: Kirigami.Settings.isMobile ? undefined : Math.min(parent.width * 0.92, Math.max(680, parent.width * 0.46))
@@ -68,7 +68,7 @@ edit(wizard, "heading", """                    font.pointSize: 18
                     color: "#FFFFFF"
 """, 'font.family: "Inter"')
 edit(wizard, "progress bar", """                // bottom footer
-""", """                // Choutes Project: the progress of the steps, as in the installer
+""", """                // ChoutesOS: the progress of the steps, as in the installer
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.leftMargin: Kirigami.Units.gridUnit * 2
@@ -98,10 +98,10 @@ edit(wizard, "Finish button", """                        text: i18nc("@action:bu
 """, """"Finish")
                         highlighted: true""")
 if landing:
-    # Any KDE "Next" wallpaper of the first page becomes the Choutes Project wallpaper (Waves).
+    # Any KDE "Next" wallpaper of the first page becomes the ChoutesOS wallpaper (Waves).
     t = landing.read_text(encoding="utf-8")
     if "wallpapers/ChoutesProject-" in t:
-        done.append("wallpaper (Choutes Project already)")
+        done.append("wallpaper (ChoutesOS already)")
     elif "wallpapers/Next/" in t:
         t = t.replace("wallpapers/Next/contents/images_dark/", "wallpapers/ChoutesProject-Waves/contents/images_dark/")
         t = t.replace("wallpapers/Next/contents/images/", "wallpapers/ChoutesProject-Waves/contents/images/")
@@ -120,7 +120,7 @@ if main:
     edit(main, "full screen", """    visibility: Window.FullScreen
 """, """    visibility: Window.FullScreen
 
-    // Choutes Project: always full screen, also when the window manager first shows a window
+    // ChoutesOS: always full screen, also when the window manager first shows a window
     // (a few tries only, so that it never loops).
     property int fullScreenTries: 0
     Component.onCompleted: root.showFullScreen()
@@ -135,8 +135,8 @@ else:
     skipped.append("full screen (Main.qml not found)")
 
 if landing:
-    # The background of the welcome screen: the dark Choutes Project background of the login screen
-    # (no logo; Choutes Project is dark by default) instead of the old setup background.
+    # The background of the welcome screen: the dark ChoutesOS background of the login screen
+    # (no logo; ChoutesOS is dark by default) instead of the old setup background.
     edit(landing, "welcome background", """            const landscapeFile = "setup-background.jpg";
             const portraitFile  = "setup-background.jpg";
 
@@ -149,7 +149,7 @@ if landing:
     # A dark colour under the picture (never a white screen while it loads).
     edit(landing, "dark colour under the background", """    Image {
         id: backgroundImage
-""", """    // Choutes Project: dark under the background picture
+""", """    // ChoutesOS: dark under the background picture
     Rectangle {
         anchors.fill: parent
         color: "#0B0816"
@@ -157,7 +157,7 @@ if landing:
 
     Image {
         id: backgroundImage
-""", "// Choutes Project: dark under the background picture")
+""", "// ChoutesOS: dark under the background picture")
     # The stick figure as a still picture in its new design (it moves only in Plymouth).
     edit(landing, "still stick figure", """            AnimatedSprite {
                 id: mascot
@@ -199,10 +199,10 @@ util = [p for p in src.rglob("initialstartutil.cpp") if "/src/" in str(p)]
 if len(util) == 1:
     edit(util[0], "automatic first login", """    // setNewUserTempAutologin();
     // createNewUserAutostartHook();
-""", """    // Choutes Project: the new account signs in by itself once (choutes-setup-apply.service
+""", """    // ChoutesOS: the new account signs in by itself once (choutes-setup-apply.service
     // removes the temporary automatic login when it is signed in).
     setNewUserTempAutologin();
-""", "// Choutes Project: the new account signs in by itself once")
+""", "// ChoutesOS: the new account signs in by itself once")
 else:
     skipped.append("automatic first login (initialstartutil.cpp not found)")
 

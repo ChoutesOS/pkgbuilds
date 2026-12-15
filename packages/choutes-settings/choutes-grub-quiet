@@ -2,11 +2,11 @@
 # ChoutesOS boot menu (GRUB), after every update of GRUB, choutes-settings, choutes-branding,
 # and memtest86+ (choutes-grub-quiet.hook; also run by the installer):
 #   - no "Loading Linux ..." and "Loading initial ramdisk ..." lines before the boot splash;
-#   - the entries are called "ChoutesOS" (not "Choutes Project", "Choutes Linux" or "Arch Linux");
+#   - the entries are called "ChoutesOS" (not "ChoutesOS", "Choutes Linux" or "Arch Linux");
 #   - the ChoutesOS theme of the menu (choutes-branding), unless another theme was chosen;
 #   - the memory test that fits the computer: memtest86+-efi on UEFI, memtest86+ on BIOS;
 #   - old AMD graphics (GCN 1.0 and 1.1) with the amdgpu driver (kernel command line).
-#   - the Choutes Project kernel as the first entry (GRUB_TOP_LEVEL), unless the user chose one;
+#   - the ChoutesOS kernel as the first entry (GRUB_TOP_LEVEL), unless the user chose one;
 #   - the menu (GRUB and systemd-boot) hidden with one kernel, shown with several kernels.
 # Then the GRUB menu of an installed system is made again when something changed.
 set -u
@@ -38,9 +38,9 @@ if [ -f "${grub}" ]; then
     echo "GRUB_THEME='${theme}'" >> "${grub}"
     changed=1
   fi
-  # The Choutes Project kernel is the first entry of the menu, the one that starts: GRUB sorts the
+  # The ChoutesOS kernel is the first entry of the menu, the one that starts: GRUB sorts the
   # kernels by name, and linux-lts came before linux-choutesproject-lts (pack 238). The installer
-  # wrote linux-lts when the Choutes Project kernel was not there yet; a kernel chosen by the user stays.
+  # wrote linux-lts when the ChoutesOS kernel was not there yet; a kernel chosen by the user stays.
   top=""
   for k in linux-choutesproject linux-choutesproject-lts; do
     if [ -s "/boot/vmlinuz-${k}" ]; then top="/boot/vmlinuz-${k}"; break; fi

@@ -1,8 +1,8 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project: "pacman" as typed in a terminal (/usr/local/bin comes before /usr/bin, also for
+# ChoutesOS: "pacman" as typed in a terminal (/usr/local/bin comes before /usr/bin, also for
 # sudo, paru, and yay). System updates and fresh package lists (pacman -Syu, -Syyu, -Sy,
-# -Su, paru, yay) are stopped here, before anything is downloaded: Choutes Project is updated in the
+# -Su, paru, yay) are stopped here, before anything is downloaded: ChoutesOS is updated in the
 # Software only. Everything else goes to /usr/bin/pacman unchanged, also installing
 # and removing applications. Updates that reach /usr/bin/pacman in another way are still
 # stopped by the pacman guard (/usr/lib/choutes/pacman-guard) before they change anything.
@@ -48,13 +48,13 @@ for arg in "$@"; do
   esac
 done
 
-# The guards of Choutes Project cannot be switched off from here (pack 212): no other hook folder on
+# The guards of ChoutesOS cannot be switched off from here (pack 212): no other hook folder on
 # the command line, and no hook of the same name in a hook folder of pacman.conf (it would hide a guard).
 if ! allowed; then
   for arg in "$@"; do
     case "${arg}" in
       --hookdir|--hookdir=*)
-        echo "  pacman --hookdir is not used on Choutes Project (it could switch off its guards). Nothing was changed." >&2
+        echo "  pacman --hookdir is not used on ChoutesOS (it could switch off its guards). Nothing was changed." >&2
         exit 1 ;;
     esac
   done
@@ -64,7 +64,7 @@ if ! allowed; then
   for d in "${hookdirs[@]}"; do
     for h in "${d%/}"/00-choutes-guard-*.hook; do
       if [[ -e "${h}" || -L "${h}" ]]; then
-        echo "  ${h} hides a guard of Choutes Project; remove it first (sudo rm ${h}). Nothing was changed." >&2
+        echo "  ${h} hides a guard of ChoutesOS; remove it first (sudo rm ${h}). Nothing was changed." >&2
         exit 1
       fi
     done
@@ -74,15 +74,15 @@ fi
 if (( sync && (refresh || upgrade) && ! other_db )) && ! allowed; then
   cat >&2 <<TEXT
 
-  Choutes Project updates are installed in Software, not with pacman, paru, or yay.
+  ChoutesOS updates are installed in Software, not with pacman, paru, or yay.
 
-  Software installs every update of Choutes Project together, the tested way, with a
+  Software installs every update of ChoutesOS together, the tested way, with a
   snapshot before and after on Btrfs. Updating a part of the system from a terminal can
-  break Choutes Project, so it is stopped here. Nothing was changed.
+  break ChoutesOS, so it is stopped here. Nothing was changed.
 
   Open Software and choose Updates, or type: choutes upgrade
   If an update fails in Software, choose Copy Log and send it on the
-  Choutes Project Discord server: ${DISCORD}
+  ChoutesOS Discord server: ${DISCORD}
 
   Installing a new application stays possible, for example: choutes install name
 

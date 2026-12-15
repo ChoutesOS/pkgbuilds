@@ -1,4 +1,4 @@
-# Choutes Project: the Arch repositories read one fixed date (see /usr/lib/choutes/snapshot).
+# ChoutesOS: the Arch repositories read one fixed date (see /usr/lib/choutes/snapshot).
 [Trigger]
 Type = Path
 Operation = Install

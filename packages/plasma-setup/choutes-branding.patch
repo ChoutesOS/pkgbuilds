@@ -8,7 +8,7 @@ index 92c1d9f..cfcd7b1 100644
  
 -            Image {
 -                Layout.fillWidth: true
-+            // Choutes Project: the mascot of Choutes Project jumps for joy (frames of
++            // ChoutesOS: the mascot of ChoutesOS jumps for joy (frames of
 +            // /usr/share/choutes/mascot).
 +            AnimatedSprite {
                  Layout.alignment: Qt.AlignHCenter
@@ -38,8 +38,8 @@ index 422088a..1b36587 100644
  
      nextEnabled: true
  
-+    // Choutes Project: this page only has the "Dark Theme" switch, which would replace the
-+    // Choutes Project theme with Breeze, so the page is skipped.
++    // ChoutesOS: this page only has the "Dark Theme" switch, which would replace the
++    // ChoutesOS theme with Breeze, so the page is skipped.
 +    available: false
 +
      contentItem: ColumnLayout {
@@ -54,8 +54,8 @@ index 0669cae..3e17af6 100644
  
      DisplayUtil displayUtil;
 -    displayUtil.setGlobalThemeForNewUser(m_window, m_accountController->username());
-+    // Choutes Project: the global theme of the setup session is not copied to the new user. The
-+    // new user starts with the Choutes Project defaults of /etc/xdg, including the panel layout.
++    // ChoutesOS: the global theme of the setup session is not copied to the new user. The
++    // new user starts with the ChoutesOS defaults of /etc/xdg, including the panel layout.
      displayUtil.setScalingForNewUser(m_window, m_accountController->username());
  }
  
@@ -69,7 +69,7 @@ index 24d8c89..e8ffae3 100644
          source: {
 -            const landscapeFile = "5120x2880.png";
 -            const portraitFile  = "1440x2960.png";
-+            // Choutes Project: the setup background of choutes-branding instead of Next.
++            // ChoutesOS: the setup background of choutes-branding instead of Next.
 +            const landscapeFile = "setup-background.jpg";
 +            const portraitFile  = "setup-background.jpg";
  
@@ -84,7 +84,7 @@ index 24d8c89..e8ffae3 100644
              Layout.alignment: Qt.AlignHCenter
              spacing: Kirigami.Units.largeSpacing
  
-+            // Choutes Project: the mascot of Choutes Project waves hello (frames of
++            // ChoutesOS: the mascot of ChoutesOS waves hello (frames of
 +            // /usr/share/choutes/mascot).
 +            AnimatedSprite {
 +                id: mascot
@@ -107,7 +107,7 @@ index 24d8c89..e8ffae3 100644
 -                text: Kirigami.Settings.isMobile
 -                    ? i18n("Welcome to<br/><b>Plasma Mobile</b>")
 -                    : i18n("Welcome to<br/><b>Plasma Desktop</b>")
-+                text: i18n("Welcome to<br/><b>Choutes Project</b>")
++                text: i18n("Welcome to<br/><b>ChoutesOS</b>")
  
                  horizontalAlignment: Text.AlignHCenter
                  wrapMode: Text.Wrap
@@ -141,7 +141,7 @@ index 24d8c89..e8ffae3 100644
                  ? poweredBy.implicitHeight + Kirigami.Units.smallSpacing + sessionMenu.implicitHeight
                  : Math.max(poweredBy.implicitHeight, sessionMenu.implicitHeight)
  
-+            // Choutes Project: no "Powered by" line.
++            // ChoutesOS: no "Powered by" line.
              Kirigami.Heading {
                  id: poweredBy
  
@@ -153,7 +153,7 @@ index 24d8c89..e8ffae3 100644
                  color: "white"
              }
  
-+            // Choutes Project: no Restart and Shut Down on the welcome screen of the first start.
++            // ChoutesOS: no Restart and Shut Down on the welcome screen of the first start.
              SessionMenu {
                  id: sessionMenu
 +                visible: false
@@ -170,7 +170,7 @@ index 0b18735..2923887 100644
      id: root
  
 -    title: i18n("Plasma Setup")
-+    title: i18n("Choutes Project Setup")
++    title: i18n("ChoutesOS Setup")
  
      visibility: Window.FullScreen
  

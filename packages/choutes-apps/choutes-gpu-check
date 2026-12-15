@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project (Drivers): a graphics card that was changed (pack 264). After a change, for example
+# ChoutesOS (Drivers): a graphics card that was changed (pack 264). After a change, for example
 # from a Radeon RX 580 to a Radeon R5 430, the computer kept what was made for the old card and the
 # desktop was slow: the boot images loaded the driver of the old card first, and the shader caches
 # of the old card were used again. At every start this compares the graphics cards with the ones of
