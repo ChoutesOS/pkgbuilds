@@ -1,0 +1,52 @@
+# Signs and publishes Choutes Kernel packages that the CI of ChoutesOS/kernel built and tested.
+# The packages come from one workflow run's artifact "choutes-kernel-unsigned". Only the named
+# packages are signed and added, and each must match the SHA-256 given here, so nothing else
+# from the artifact reaches the repository. Everything else in the repository stays as it is.
+#   gh workflow run publish-kernel.yml -R ChoutesOS/pkgbuilds --ref release1 \
+#     -f run_id=49278122641 -f packages="sha256:file sha256:file ..."
+name: Publish kernel packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Workflow run of ChoutesOS/kernel whose artifact holds the packages"
+        required: true
+        type: string
+      packages:
+        description: "Packages to publish, as sha256:filename, separated by spaces"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-packages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git github-cli python gnupg unzip
+      - uses: actions/checkout@v4
+      - name: Download the tested packages
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "${RUN_ID}" =~ ^[0-9]+$ ]] || { echo "error: not a run id"; exit 1; }
+          mkdir -p /tmp/kernel-artifact
+          gh run download "${RUN_ID}" -R ChoutesOS/kernel -n choutes-kernel-unsigned -D /tmp/kernel-artifact
+          ls -la /tmp/kernel-artifact
+      - name: Sign and publish
+        env:
+          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          ARTIFACT_DIR: /tmp/kernel-artifact
+          PACKAGES: ${{ inputs.packages }}
+        run: bash scripts/publish-prebuilt.sh
