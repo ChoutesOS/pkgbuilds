@@ -1,48 +1,58 @@
-# Builds the compiled packages (plasma-setup) of a test branch, without signing or publishing
-# anything. The built packages are kept for 7 days as a download of the run, for test images:
-#   gh run download <run> -R Choutes-Project/choutes-pkgs -n compiled-packages
+# Temporary probe on v5-test: reads the official Thorium releases and the Helium package.
 name: Test build
 
 on:
   push:
     branches: [v5-test]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: test-build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  build:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     container: archlinux:base-devel
     steps:
       - name: Tools
-        run: pacman -Syu --noconfirm --needed git
-      - uses: actions/checkout@v4
-      - name: Build dependencies
+        run: pacman -Syu --noconfirm --needed git github-cli python binutils
+      - name: Thorium releases
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mapfile -t deps < <(bash scripts/build-deps.sh | sed 's/[<>=].*//' | sort -u)
-          pacman -S --noconfirm --needed "${deps[@]}"
-      - name: Build
+          gh api 'repos/Alex313031/thorium/releases?per_page=30' --jq '.[] | "\(.tag_name)\t\(.published_at)\tpre=\(.prerelease)\t\(.author.login)\t\(.assets|map(.name)|join(","))"'
+          echo ---latest
+          gh api repos/Alex313031/thorium/releases/latest --jq '.tag_name, .published_at, (.assets[]|"\(.name) \(.size) \(.digest)")'
+          echo ---license
+          gh api repos/Alex313031/thorium/license --jq '.license.spdx_id, .path'
+      - name: Debs
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          useradd -m builder
-          mkdir -p /tmp/out
-          chown -R builder: "${GITHUB_WORKSPACE}" /tmp/out
-          for pkgbuild in packages/*/PKGBUILD; do
-            dir="$(dirname "${pkgbuild}")"
-            grep -Eq "^arch=\('any'\)" "${pkgbuild}" && continue
-            runuser -u builder -- bash -c "cd '${dir}' && PKGDEST=/tmp/out makepkg --nodeps --force --noconfirm --clean"
+          set -x
+          mkdir -p /tmp/t && cd /tmp/t
+          tag="$(gh api repos/Alex313031/thorium/releases/latest --jq .tag_name)"
+          gh release download "${tag}" -R Alex313031/thorium -p '*AVX2.deb' -p '*SSE4.deb' -p '*SSE3.deb' -p '*AVX.deb' || true
+          ls -la; sha256sum *.deb || true
+          for d in *AVX2.deb *SSE4.deb; do
+            [ -f "$d" ] || continue
+            mkdir -p "x-$d" && (cd "x-$d" && bsdtar -xf "../$d" && bsdtar -xf data.tar.* && bsdtar -xf control.tar.* )
+            echo "=== $d"; cat "x-$d/control"; cat "x-$d/postinst" 2>/dev/null | head -60
+            find "x-$d" -maxdepth 4 -not -path '*/locales/*' | sort | head -120
+            du -sh "x-$d/opt" "x-$d/usr" 2>/dev/null
           done
-          ls -l /tmp/out
-          (cd /tmp/out && sha256sum *.pkg.tar.zst)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: compiled-packages
-          path: /tmp/out/*.pkg.tar.zst
-          retention-days: 7
-          if-no-files-found: error
+          d="$(ls -d x-*AVX2.deb | head -1)"
+          find "$d/usr/share/applications" -type f -exec sh -c 'echo "== $1"; cat "$1"' _ {} \;
+          ls -la "$d/usr/bin" "$d/opt"/* | head -60
+          bin="$(find "$d/opt" -maxdepth 3 -type f -name thorium | head -1)"; echo "bin=$bin"
+          strings -n 8 "$bin" | grep -E '^/etc/[a-z-]+/policies|policies/managed|policies/recommended|\.config/thorium|/etc/opt|thorium-browser' | sort -u | head -40
+          find "$d" -iname '*license*' -o -iname 'copyright' | head
+          cat "$(find "$d" -name copyright | head -1)" 2>/dev/null | head -40
+          cat "$d/opt"/*/thorium-browser 2>/dev/null | head -60 || true
+      - name: AUR reference
+        run: |
+          for p in helium-browser-bin thorium-browser-bin; do
+            echo "=== $p"; curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=$p" || true
+          done
+          curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/helium-browser.sh?h=helium-browser-bin" || true
+          curl -fsSL "https://aur.archlinux.org/rpc/v5/info?arg[]=helium-browser-bin" || true
