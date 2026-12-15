@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.2.0
-pkgrel=1
+pkgrel=2
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -29,7 +29,12 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
         'mascot-celebrate-frames.png'
         'mascot-walk-frames.png'
         'choutes-logo-v8.tar.gz'
-        'choutes-grub-theme.tar.gz')
+        'choutes-grub-theme.tar.gz'
+        'choutesos-lockup-white.svg'
+        'choutesos-lockup-dark.svg'
+        'choutesos-lockup-white.png'
+        'choutesos-lockup-dark.png'
+        'choutesos-grub-logo.png')
 sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '5ca936dd41da573ed8a051913bcb22db6f86323f25da33a7a3feed6a871814e8'
             '9a38774fa1b6d76590d850c8fa33a1d82a858a8bd54fa8f0f28ec969f93dfb80'
@@ -46,7 +51,12 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '401bfc24b5a9582e6d9a9e47a29c18c7d16bd956525f2123f572515e5cc73c05'
             '2ae2dde947c91d50fea066651e3106be55da7f2113002cc285a7307342e8489b'
             'a19168304ebe11c87f6a704ba9310e0772b5a54ca9544cf8c8c1faa942dc03f2'
-            'f2e57416b33b6681f43e45b5b798e57963454507e7f921d46d87a1f25cf15fad')
+            'f2e57416b33b6681f43e45b5b798e57963454507e7f921d46d87a1f25cf15fad'
+            '242dd22d9e79cc35952ccbefceb2d97ecfe7b079bdaab45ac64cc5d3c1061b71'
+            '8945ee84a3774c52b9d3061aaa55906e8f9246f5c7ffb9df343fb2ca978bc8e2'
+            'fdaa7ed971504fe17d3d21311f2c69a32c7fc3ee15f20aa6e14c5ba1a7f40b88'
+            'ca9075caf7c6732259540f5a12fec0db9637493931d7a045ffdfa70d41916373'
+            '67ec40c390de906e3627d48a116f79140d1ac6d35fc7f22f45e78ddf5a2aeb8a')
 
 # The boot screen of 14 December 2026 (v12.1, by the maintainer, dark and light) with its recovery
 # screens, as it is; two changes for ChoutesOS, checked here:
@@ -156,10 +166,17 @@ package() {
   install -Dm644 "${v8}/hicolor/256x256/choutes.png" "${pkgdir}/usr/share/pixmaps/choutes.png"
   install -Dm644 "${v8}/hicolor/scalable/choutes.svg" "${pkgdir}/usr/share/pixmaps/choutes.svg"
   install -m644 "${v8}"/logo/* "${pkgdir}/usr/share/choutes/logo/"
-  install -m644 "${v8}/logo/choutes-project-lockup-white-1000.png" "${pkgdir}/usr/share/choutes/logo/choutes-horizontal-white.png"
-  install -m644 "${v8}/logo/choutes-project-lockup-white.svg" "${pkgdir}/usr/share/choutes/logo/choutes-horizontal-white.svg"
-  install -m644 "${v8}/logo/choutes-project-lockup-dark-1000.png" "${pkgdir}/usr/share/choutes/logo/choutes-horizontal.png"
-  install -m644 "${v8}/logo/choutes-project-lockup-dark.svg" "${pkgdir}/usr/share/choutes/logo/choutes-horizontal.svg"
+  # The ChoutesOS lockup (icon and the word ChoutesOS), the official files of the ChoutesOS
+  # website (press kit), unchanged. It is the horizontal logo of the system: login screen,
+  # applications, first start. The Choutes Project lockup above stays as the maintainer's logo.
+  local lk
+  for lk in choutesos-lockup-white.svg choutesos-lockup-dark.svg choutesos-lockup-white.png choutesos-lockup-dark.png; do
+    install -m644 "${srcdir}/${lk}" "${pkgdir}/usr/share/choutes/logo/${lk}"
+  done
+  install -m644 "${srcdir}/choutesos-lockup-white.png" "${pkgdir}/usr/share/choutes/logo/choutes-horizontal-white.png"
+  install -m644 "${srcdir}/choutesos-lockup-white.svg" "${pkgdir}/usr/share/choutes/logo/choutes-horizontal-white.svg"
+  install -m644 "${srcdir}/choutesos-lockup-dark.png" "${pkgdir}/usr/share/choutes/logo/choutes-horizontal.png"
+  install -m644 "${srcdir}/choutesos-lockup-dark.svg" "${pkgdir}/usr/share/choutes/logo/choutes-horizontal.svg"
   # One-colour marks are not part of the official logo.
   rm -f "${pkgdir}"/usr/share/choutes/logo/choutes-mark-*
   for v8name in choutes-icon.svg choutes-project-lockup-white.svg choutes-project-lockup-dark.svg choutes-icon-512.png; do
@@ -171,5 +188,7 @@ package() {
   # Restart and Shut Down at the end of the menu.
   install -Dm644 -t "${pkgdir}/usr/share/grub/themes/choutes" \
     "${srcdir}"/grub-theme/{theme.txt,background.png,logo.png,select_c.png,select_w.png,select_e.png}
+  # The boot menu's logo: the ChoutesOS lockup, at the size of the old one (360 x 107).
+  install -m644 "${srcdir}/choutesos-grub-logo.png" "${pkgdir}/usr/share/grub/themes/choutes/logo.png"
   install -Dm755 "${srcdir}/grub-theme/95_choutes-power" "${pkgdir}/etc/grub.d/95_choutes-power"
 }

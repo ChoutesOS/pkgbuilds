@@ -103,7 +103,7 @@ ApplicationWindow {
             x: 22 * win.u; y: 26 * win.u
             width: 138 * win.u
             fillMode: Image.PreserveAspectFit
-            source: "file:///usr/share/choutes/logo/choutes-project-lockup-white-1000.png"
+            source: "file:///usr/share/choutes/logo/choutesos-lockup-white.png"
             sourceSize.width: 276 * win.u
             smooth: true; mipmap: true
         }

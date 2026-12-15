@@ -355,7 +355,7 @@ Window {
                     width: parent.width - 72 - (heroMascot.visible ? heroMascot.width + 30 : 0)
                     spacing: 10
                     Image {
-                        source: "file:///usr/share/choutes/logo/choutes-project-lockup-white.svg"
+                        source: "file:///usr/share/choutes/logo/choutesos-lockup-white.svg"
                         sourceSize.height: 64
                         height: 34
                         fillMode: Image.PreserveAspectFit
