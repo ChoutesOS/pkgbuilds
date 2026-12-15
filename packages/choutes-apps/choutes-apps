@@ -45,7 +45,7 @@ PAGES = ["welcome", "performance", "look", "system", "apps", "done"]
 PAGE_ALIASES = {"drivers": "system", "updates": "system", "gaming": "performance", "help": "done"}
 APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Store.qml",
             "cleaner": "Cleaner.qml", "reset": "Reset.qml", "whatsnew": "WhatsNew.qml",
-            "setup": "Setup.qml", "kernel": "KernelManager.qml", "games": "GameCenter.qml",
+            "setup": "Setup.qml", "games": "GameCenter.qml",
             "restore": "RestorePoints.qml", "health": "SystemHealth.qml", "windows": "WindowsApps.qml"}   # About is part of Settings since 5.0
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
 AUR_KEYS = "/usr/lib/choutes/aur-keys"     # gets the signing keys of AUR packages, then runs paru
@@ -124,9 +124,9 @@ DRIVER_PACKAGE = re.compile(r"^(mesa|lib32-mesa|vulkan-.*|lib32-vulkan-.*|linux-
                             r"linux-xanmod.*|broadcom-wl.*|hplip|xf86-video-.*|nvidia.*|lib32-nvidia.*)$")
 # Kernels: their updates are installed after a restart (offline update), never while the old
 # kernel runs.
-# Updates that nobody can leave out or pause (pack 280): the kernels of ChoutesOS (with their
-# NVIDIA drivers, which need exactly their kernel), the signing keys, and the version of ChoutesOS.
-REQUIRED_UPDATE = re.compile(r"^(linux-choutesproject(-lts)?(-headers)?|linux-choutesproject(-lts)?-nvidia-.*|choutes-keyring|choutes-release)$")
+# Updates that nobody can leave out or pause (pack 280): the Choutes Kernel (with its NVIDIA
+# drivers, which need exactly its release), the signing keys, and the version of ChoutesOS.
+REQUIRED_UPDATE = re.compile(r"^(linux-choutes(-headers)?|linux-choutes-nvidia-.*|choutes-keyring|choutes-release)$")
 
 
 def own_stamp():
@@ -140,7 +140,7 @@ def own_stamp():
     return tuple(out)
 
 
-KERNEL_PACKAGE = re.compile(r"^(linux|linux-lts|linux-zen|linux-hardened|linux-xanmod.*)(-headers)?$")
+KERNEL_PACKAGE = re.compile(r"^(linux|linux-lts|linux-zen|linux-hardened|linux-xanmod.*|linux-choutes)(-headers)?$")
 # Updates after which a restart is recommended.
 RESTART_PACKAGE = re.compile(r"^(linux.*|systemd.*|glibc|mesa|lib32-mesa|.*-ucode|plasma-workspace|kwin|"
                              r"nvidia.*|dbus.*|linux-firmware.*|qt6-base)$")
@@ -155,7 +155,7 @@ NOUVEAU_PACKAGES = ["mesa", "lib32-mesa", "vulkan-nouveau", "lib32-vulkan-nouvea
 
 # What an update is, for the Updates page of Software: the first matching rule names its kind.
 CATEGORIES = [
-    (re.compile(r"^(linux|linux-lts|linux-zen|linux-xanmod.*)(-headers)?$"), "Kernel", "kernel"),
+    (re.compile(r"^(linux|linux-lts|linux-zen|linux-xanmod.*|linux-choutes)(-headers)?$"), "Kernel", "kernel"),
     (re.compile(r"^(linux-firmware.*|.*-ucode|sof-firmware|alsa-firmware)$"), "Firmware", "firmware"),
     (re.compile(r"^(mesa|lib32-mesa|vulkan-.*|lib32-vulkan-.*|nvidia.*|lib32-nvidia.*|libva.*|intel-media-driver|"
                 r"xf86-video-.*|libdrm|lib32-libdrm)$"), "Graphics driver", "gpu"),
@@ -506,6 +506,18 @@ def option(oid, label, detail, packages=(), firmware=(), have=None, recommended=
             "remove": list(remove if remove is not None else (packages if removable else ())), "aur": list(aur)}
 
 
+# The NVIDIA drivers of the Choutes Kernel (packages of the ChoutesOS repository).
+CHOUTES_NVIDIA = {"open": ("620xx-open", "620xx", "620"), "legacy": ("580xx", "580xx", "580")}
+NVIDIA_DRIVER = re.compile(r"^((lib32-)?nvidia(-open)?(-dkms|-utils|-settings|-lts)?|nvidia-open-lts|(lib32-)?opencl-nvidia|"
+                           r"(lib32-)?nvidia-[0-9]+xx-(dkms|utils|settings)|(lib32-)?nvidia-[0-9]+xx-(utils|settings)-tkg|"
+                           r"linux-choutes-nvidia-[0-9]+xx(-open)?-tkg)$")
+
+
+def choutes_nvidia_packages(branch, series):
+    return [f"linux-choutes-nvidia-{branch}-tkg", f"nvidia-{series}-utils-tkg", f"lib32-nvidia-{series}-utils-tkg",
+            f"nvidia-{series}-settings-tkg"]
+
+
 def nvidia_family(device_id):
     """open: Turing and newer; legacy: Maxwell, Pascal, Volta (580 driver); old: Kepler and older."""
     try:
@@ -522,7 +534,7 @@ def nvidia_family(device_id):
 def kernel_headers(have):
     """Headers of the installed kernels, so that DKMS drivers are built for each of them."""
     headers = []
-    for kernel in ("linux", "linux-lts", "linux-zen"):
+    for kernel in ("linux-choutes", "linux", "linux-lts", "linux-zen"):
         if kernel in have:
             headers.append(f"{kernel}-headers")
     return headers
@@ -602,13 +614,32 @@ def driver_devices():
                               + (" Some parts are missing and will be installed." if missing else ""),
                               pkgs, have=not missing, recommended=True)]
             watch, version = pkgs, package_version("mesa")
+        elif v == "10de" and "linux-choutes" in have and nvidia_family(dev["device"]) in CHOUTES_NVIDIA:
+            # The Choutes Kernel comes with NVIDIA drivers built and signed for it: 620 with the open
+            # kernel modules for Turing and newer, 580 for Maxwell, Pascal, and Volta.
+            branch, series, number = CHOUTES_NVIDIA[nvidia_family(dev["device"])]
+            ours = choutes_nvidia_packages(branch, series)
+            have_ours = ours[0] in have and ours[1] in have     # the modules and the driver itself
+            other = sorted(p for p in have if NVIDIA_DRIVER.match(p) and p not in ours)
+            options = [option("choutes", f"NVIDIA driver {number} for the Choutes Kernel",
+                              "Built and signed for the Choutes Kernel: the best performance in games. "
+                              "Works with Secure Boot once this computer's key is set up. A restart is needed.",
+                              ours, have=have_ours, recommended=True, removable=True,
+                              remove=ours + [p for p in have if p.startswith("opencl-nvidia-") or p.startswith("lib32-opencl-nvidia-")])]
+            if other and not have_ours:
+                options.append(option("other", "The NVIDIA driver installed now",
+                                      "Another NVIDIA driver; it is replaced if you choose the driver above.",
+                                      have=True, removable=True, remove=other))
+            options.append(option("nouveau", "Open-source driver (Nouveau)", "Works without the NVIDIA driver, slower in games.",
+                                  have=not have_ours and not other))
+            watch, version = ours, package_version(ours[1])
         elif v == "10de":
-            # NVIDIA graphics cards are not supported by ChoutesOS: no driver is offered.
-            # A driver that is already installed stays; nothing is removed here.
-            options = [option("none", "No driver offered",
-                              "NVIDIA graphics cards are not supported by ChoutesOS.", have=True,
+            # The NVIDIA drivers come with the Choutes Kernel (linux-choutes): the update moves this
+            # computer to it. A driver that is already installed stays; nothing is removed here.
+            options = [option("none", "No driver offered yet",
+                              "The NVIDIA driver comes with the Choutes Kernel, which the next system update installs.", have=True,
                               recommended=True)]
-            note = "NVIDIA graphics cards are not supported by ChoutesOS."
+            note = "The NVIDIA driver comes with the Choutes Kernel, which the next system update installs."
             watch, version = [], ""
         else:
             pkgs = ["mesa", "lib32-mesa"]
@@ -670,13 +701,13 @@ def driver_devices():
                             ]})
 
     # The kernel and the firmware of all devices: no choice, but updates are shown here too.
-    kernels = [k for k in ("linux", "linux-lts", "linux-zen") if k in have]
+    kernels = [k for k in ("linux-choutes", "linux", "linux-lts", "linux-zen") if k in have]
     devices.append({"id": "system", "category": "System", "title": "Linux kernel and firmware", "glyph": "kernel",
                     "subtitle": f"Kernel in use: {os.uname().release}", "note": "",
                     "watch": kernels + [h for h in kernel_headers(have) if h in have] + sorted(p for p in have if p.startswith("linux-firmware")),
                     "version": package_version("linux-firmware"),
                     "options": [option("kernel", "Kernel and firmware of ChoutesOS",
-                                       "The kernel of ChoutesOS, with the LTS kernel as a fallback in the boot menu.",
+                                       "The Choutes Kernel, with NVIDIA drivers and Secure Boot support, and the LTS kernel as a fallback in the boot menu.",
                                        have=True, recommended=True)]})
 
     firmware = missing_firmware()
@@ -1266,7 +1297,7 @@ def whats_new(result=None, notes=None, running=None):
         groups[label] = groups.get(label, 0) + 1
     out["groups"] = [f"{label} ({count})" for label, count in sorted(groups.items(), key=lambda kv: -kv[1])][:6]
 
-    # The kernel: the version of the kernel that this computer runs by default (XanMod first).
+    # The kernel: the version of the kernel that this computer runs by default (the Choutes Kernel first).
     def kernels(text):
         found = {}
         for part in (text or "").split(","):
@@ -1276,11 +1307,11 @@ def whats_new(result=None, notes=None, running=None):
         return found
     old, new = kernels(result.get("old")), kernels(result.get("new"))
     changed = sorted((n for n in new if old.get(n) != new[n] and not n.endswith("-headers")),
-                     key=lambda n: (not n.startswith("linux-xanmod"), n))
+                     key=lambda n: (n != "linux-choutes", not n.startswith("linux-xanmod"), n))
     if changed:
         name = changed[0]
         base = plain_version(new[name])
-        out["kernel"] = {"name": name, "label": "XanMod" if name.startswith("linux-xanmod") else ("LTS" if name == "linux-lts" else name),
+        out["kernel"] = {"name": name, "label": "Choutes Kernel" if name == "linux-choutes" else "XanMod" if name.startswith("linux-xanmod") else ("LTS" if name == "linux-lts" else name),
                          "old": plain_version(old.get(name, "")) or "-", "new": base,
                          "running": bool(base) and running.startswith(base), "current": running}
     return out
@@ -2385,7 +2416,7 @@ def store_extras():
         out.append(dict(extra, icon=("file://" + str(icon)) if icon.is_file() else ""))
     return out
 # Packages that Software never removes: ChoutesOS itself needs them.
-PROTECTED_PACKAGES = re.compile(r"^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutesproject.*|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|"
+PROTECTED_PACKAGES = re.compile(r"^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutes(-headers)?|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|"
                                 r"grub|mkinitcpio.*|networkmanager.*|pipewire.*|wireplumber|sudo|polkit.*|dolphin|"
                                 r"konsole|systemsettings|flatpak|xdg-desktop-portal.*|mesa|lib32-mesa|nvidia.*|"
                                 r"calamares.*|kio.*|breeze.*|qt6-.*|kf6-.*|python.*|paru.*|gwenview)$")
@@ -2400,6 +2431,7 @@ SYSTEM_LIST = Path("/usr/share/choutes/system-packages")
 # Names for system packages that have no launcher.
 SYSTEM_NAMES = {
     "bibata-cursor-theme-bin": "Bibata Cursor",
+    "linux-choutes": "Choutes Kernel",
     "linux-xanmod-linux-bin-x64v2": "XanMod Kernel",
     "linux-lts": "LTS Kernel",
     "paru-bin": "paru",
@@ -2489,94 +2521,6 @@ def user_setup():
                  "org.kde.Solid.PowerManagement", "reparseConfiguration"], timeout=5)
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     done.write_text(time.strftime("%Y-%m-%d %H:%M\n"))
-
-
-def kernel_status():
-    """Kernel Manager: the running kernel, what this processor supports, and the ChoutesOS
-    kernels (installed and available)."""
-    help_text = run(["/usr/lib/ld-linux-x86-64.so.2", "--help"], timeout=5)
-    v3 = "x86-64-v3 (supported" in help_text
-    secure = False
-    try:
-        raw = Path("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c").read_bytes()
-        secure = len(raw) >= 5 and raw[4] == 1
-    except OSError:
-        pass
-    installed = {}
-    for line in run(["pacman", "-Q"], timeout=20).splitlines():
-        bits = line.split()
-        if len(bits) == 2 and re.fullmatch(r"linux(-lts|-zen|-hardened|-rt|-rt-lts|-xanmod.*|-cachyos.*|-choutesproject|-choutesproject-lts)?", bits[0]):
-            installed[bits[0]] = bits[1]
-    available = {}
-    for name in ("linux-choutesproject", "linux-choutesproject-lts"):
-        for line in run(["pacman", "-Si", name], timeout=20).splitlines():
-            if line.startswith("Version"):
-                available[name] = line.split(":", 1)[1].strip()
-                break
-    running = os.uname().release
-    pkgbase = ""
-    try:
-        pkgbase = Path(f"/usr/lib/modules/{running}/pkgbase").read_text().strip()
-    except OSError:
-        pass
-    current = "choutes" if pkgbase == "linux-choutesproject" else "lts" if pkgbase == "linux-choutesproject-lts" else "other"
-    if os.environ.get("QT_QPA_PLATFORM") == "offscreen":
-        installed = installed or {"linux-xanmod-lts": "6.12.40-1"}
-        available = available or {"linux-choutesproject": "7.3.5-1", "linux-choutesproject-lts": "6.18.64-1"}
-    return {"running": running, "pkgbase": pkgbase, "current": current, "v3": v3, "secureBoot": secure,
-            "installed": [{"name": k, "version": v} for k, v in sorted(installed.items())],
-            "available": available, "catalog": kernel_catalog(installed, pkgbase)}
-
-
-# Kernel Manager, other kernels (pack 220): the kernels of the Arch Linux repositories can be added
-# next to the ChoutesOS kernel; kernels of the AUR (CachyOS and others) are built by Software.
-REPO_KERNELS = [
-    ("linux", "Arch Linux kernel", "The newest stable kernel of Arch Linux"),
-    ("linux-lts", "Arch Linux LTS kernel", "Long-term support kernel of Arch Linux"),
-    ("linux-zen", "Zen kernel", "Tuned for desktops and games (lower latency)"),
-    ("linux-hardened", "Hardened kernel", "Extra security protections, a little slower"),
-    ("linux-rt", "Real-time kernel", "For audio and music production"),
-    ("linux-rt-lts", "Real-time LTS kernel", "Real-time, long-term support"),
-]
-AUR_KERNELS = [
-    ("linux-cachyos", "CachyOS kernel", "BORE scheduler and the CachyOS tuning; built on this computer by Software (about an hour)"),
-    ("linux-cachyos-lts", "CachyOS LTS kernel", "The CachyOS tuning on the long-term support kernel; built on this computer by Software"),
-]
-
-
-def kernel_catalog(installed, running_pkgbase):
-    """The kernels that can be added: [{name, title, text, source, version, installed, running}]."""
-    out = []
-    offscreen = os.environ.get("QT_QPA_PLATFORM") == "offscreen"
-    for name, title, text in REPO_KERNELS:
-        version = ""
-        for line in run(["pacman", "-Si", name], timeout=20).splitlines():
-            if line.startswith("Version"):
-                version = line.split(":", 1)[1].strip()
-                break
-        if offscreen and not version:
-            version = "sample"
-        if version or name in installed:
-            out.append({"name": name, "title": title, "text": text, "source": "repo", "version": installed.get(name, version),
-                        "installed": name in installed, "running": name == running_pkgbase})
-    for name, title, text in AUR_KERNELS:
-        out.append({"name": name, "title": title, "text": text, "source": "aur", "version": installed.get(name, ""),
-                    "installed": name in installed, "running": name == running_pkgbase})
-    return out
-
-
-def kernel_search(term):
-    """Kernels of the AUR for a search (Kernel Manager): packages named linux-... that are a kernel."""
-    term = " ".join(term.split())[:40]
-    if len(term) < 2:
-        return {"results": [], "error": ""}
-    found, error = aur_search(term if "linux" in term.lower() else "linux " + term)
-    if not found and not error and "linux" not in term.lower():
-        found, error = aur_search(term)
-    skip = re.compile(r"-(headers|docs|api-headers|firmware|tools|meta)$")
-    results = [r for r in found if r["name"].startswith("linux-") and not skip.search(r["name"])
-               and "kernel" in (r["summary"] or "").lower()]
-    return {"results": results[:12], "error": error}
 
 
 def odrs_reviews(app_id):
@@ -4380,7 +4324,7 @@ SAMPLE_DEVICES = annotate([
     {"id": "system", "category": "System", "title": "Linux kernel and firmware", "glyph": "kernel", "note": "",
      "subtitle": "Kernel in use: 7.2.15-x64v2-xanmod1", "watch": ["linux-firmware"], "version": "20261020",
      "current": 0, "recommendedIndex": 0, "needsAction": False, "options": [
-         option("kernel", "Kernel and firmware of ChoutesOS", "XanMod by default.", have=True, recommended=True)]},
+         option("kernel", "Kernel and firmware of ChoutesOS", "The Choutes Kernel by default.", have=True, recommended=True)]},
     {"id": "net-10ec-8168", "category": "Network", "title": "RTL8111/8168 Gigabit Ethernet", "glyph": "network",
      "note": "No driver is available for this device yet.", "subtitle": "No driver in use", "watch": [], "version": "",
      "current": -1, "recommendedIndex": 0, "needsAction": False, "options": [
@@ -5409,8 +5353,7 @@ def main():
                 self.lookChanged.emit()
             threading.Thread(target=work, daemon=True).start()
 
-        # Kernel Manager, Game Center, Restore Points, System Health ------------------------------
-        _kernelInfo = "{}"
+        # Game Center, Restore Points, System Health ---------------------------------------------
         _gamesInfo = "{}"
         _restoreInfo = "{}"
         _healthInfo = "{}"
@@ -5427,54 +5370,6 @@ def main():
                     value = {"error": str(error)[:200]}
                 self._extraReady.emit(which, json.dumps(value))
             threading.Thread(target=work, daemon=True).start()
-
-        @pyqtProperty(str, notify=extraChanged)
-        def kernelInfo(self):
-            return self._kernelInfo
-
-        @pyqtSlot()
-        def refreshKernel(self):
-            self._background("kernel", kernel_status)
-
-        @pyqtSlot(str)
-        def switchKernel(self, target):
-            if target not in ("choutes", "lts"):
-                return
-            name = "ChoutesOS kernel" if target == "choutes" else "ChoutesOS LTS kernel"
-            self._start("kernel", "pkexec", [UPDATE_HELPER, "kernel", "switch", target], restart=True,
-                        after=self.refreshKernel, done=f"Done. The {name} is installed. Restart to use it.")
-
-        # Kernel Manager: other kernels (pack 220) ----------------------------------------------
-        _kernelSearchInfo = "{}"
-
-        @pyqtProperty(str, notify=extraChanged)
-        def kernelSearchInfo(self):
-            return self._kernelSearchInfo
-
-        @pyqtSlot(str)
-        def searchKernels(self, term):
-            self._background("kernelSearch", lambda: kernel_search(term))
-
-        @pyqtSlot(str)
-        def addKernel(self, name):
-            if name not in [k[0] for k in REPO_KERNELS]:
-                return
-            self._start("kernel", "pkexec", [UPDATE_HELPER, "kernel", "add", name], restart=True,
-                        after=self.refreshKernel, done=f"Done. {name} is added; choose it in the boot menu when you want it.")
-
-        @pyqtSlot(str)
-        def removeKernel(self, name):
-            if not re.fullmatch(r"linux(-[a-z0-9]+)*", name or "") or name.startswith("linux-choutesproject"):
-                return
-            self._start("kernel", "pkexec", [UPDATE_HELPER, "kernel", "remove", name], restart=False,
-                        after=self.refreshKernel, done=f"Done. {name} is removed.")
-
-        @pyqtSlot(str)
-        def openKernelAur(self, name):
-            if not PACKAGE_NAME.match(name or "") or not (SHARE / APPS_QML["store"]).is_file():
-                return
-            QProcess.startDetached(sys.executable, [os.path.abspath(sys.argv[0]), "--app", "store",
-                                                    "--show", "aur:" + name, "--name", name[:80]])
 
         # Software: ratings and reviews (pack 220) ------------------------------------------------
         _reviewsInfo = "{}"
@@ -6437,6 +6332,10 @@ def main():
         @pyqtProperty(str, constant=True)
         def currentVersion(self):
             return current_version()
+
+        @pyqtProperty(str, constant=True)
+        def runningKernel(self):
+            return os.uname().release
 
         @pyqtProperty(str, notify=updatesChanged)
         def pausedUntil(self):
@@ -7908,7 +7807,7 @@ def main():
     app_name = "welcome" if args.autostart else args.app
     titles = {"welcome": "Welcome to ChoutesOS", "drivers": "Drivers", "store": "Software",
               "cleaner": "Cleaner", "reset": "Reset System", "whatsnew": "What's New",
-              "setup": "ChoutesOS Setup", "kernel": "Kernel Manager", "games": "Game Center",
+              "setup": "ChoutesOS Setup", "games": "Game Center",
               "restore": "Restore Points", "health": "System Health", "windows": "Windows App Support"}
     app = QGuiApplication(sys.argv)
     app.setApplicationName(f"choutes-{app_name}")
@@ -7917,13 +7816,13 @@ def main():
                             "store": "choutes-store",
                             "cleaner": "choutes-cleaner", "reset": "choutes-reset",
                             "whatsnew": "choutes-whats-new", "setup": "choutes-setup",
-                            "kernel": "choutes-kernel-manager", "games": "choutes-game-center",
+                            "games": "choutes-game-center",
                             "restore": "choutes-restore-points", "health": "choutes-system-health",
                             "windows": "choutes-windows-apps"}[app_name])
     app.setWindowIcon(QIcon.fromTheme({"store": "choutes-store", "drivers": "choutes-drivers",
                                        "cleaner": "choutes-cleaner", "reset": "choutes-reset",
                                        "whatsnew": "choutes", "setup": "choutes-profile-both",
-                                       "kernel": "choutes-kernel-manager", "games": "choutes-game-center",
+                                       "games": "choutes-game-center",
                                        "restore": "choutes-restore-points", "health": "choutes-system-health",
                                        "windows": "choutes-windows-apps"}.get(app_name, "choutes")))
 
@@ -8019,8 +7918,6 @@ def main():
                 backend._cleanerLoaded("ready", json.dumps(SAMPLE_CLEANER), "")
             if name == "setup":
                 backend._profileInstalled = {"steam", "gamemode", "org.onlyoffice.desktopeditors"}
-            if name == "kernel":
-                backend._extraLoaded("kernel", json.dumps(kernel_status()))
             if name == "games":
                 backend._extraLoaded("games", json.dumps(games_info()))
             if name == "health":

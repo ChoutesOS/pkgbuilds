@@ -675,14 +675,6 @@ Window {
                         text: qsTr("Memory, temperature, disks, and what slows the computer")
                         onActivated: backend.openApp("health")
                     }
-                    ToolTile {
-                        width: (parent.width - 32) / 3
-                        icon: "choutes-kernel-manager"
-                        fallback: "kernel"
-                        name: qsTr("Kernel Manager")
-                        text: qsTr("The ChoutesOS kernel or the LTS kernel")
-                        onActivated: backend.openApp("kernel")
-                    }
                 }
             }
 

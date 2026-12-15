@@ -8,8 +8,8 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.4.9
-pkgrel=2
+pkgver=5.5.0
+pkgrel=1
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -74,7 +74,6 @@ source=('choutes-apps'
         'choutes-shortcuts.sh'
         'choutes-task-manager'
         'choutes-task-manager.desktop'
-        'KernelManager.qml'
         'GameCenter.qml'
         'RestorePoints.qml'
         'SystemHealth.qml'
@@ -85,8 +84,6 @@ source=('choutes-apps'
         'org.choutes.extra.policy'
         'choutes-user-fixes'
         'choutes-user-fixes.sh'
-        'choutes-kernel-manager.desktop'
-        'choutes-kernel-manager.svg'
         'choutes-game-center.desktop'
         'choutes-game-center.svg'
         'choutes-restore-points.desktop'
@@ -117,11 +114,11 @@ source=('choutes-apps'
         'choutes-gpu-notice'
         'choutes-gpu-notice.desktop'
         'ChoutesSettingsButton.qml')
-sha256sums=('d905e08bf16b412817b533423f72ec2243358242763ae15be28b60769ab2313f'
-            '94c696535a36d0993b708cf01d138ba618255ec5eb016d36099e5e9ef82c9963'
-            '329a888b0cf46f1aea57f26324f3ced3d83d3604651840ab40c63b13523c9526'
+sha256sums=('34df5c5d1d4d420ee0725ccea08a6cb919fe94f07416d003d9452afe8313a145'
+            '310e5270d0270d6d819a7c49682385adfc17468fce8c09aabfbae10906ef36ca'
+            'de79e0058532f0b4d829a45fac54d4a477f5a1648c325d63a6d07c47b142d2c3'
             '80b384ac0ba61594efda35ade86304d3cb382580196d7c64f416e9ecc24fe4cc'
-            'c6885a35dfd87f9f0cf5dffb32de05a07e0c7a8f3dd8ee1ff889c99d2f587eaa'
+            '6fb156d1a40fd53335d355ec28995207521b2bedb423cba0799165d4018acf81'
             'b281b44a5d50020ba1c88a06a8d3f52bcb39ad9fa889a2237db4b29cd1eb29cb'
             '4282559b30e30b286f83e6b79b5be0db5d324014cabad0ec93bb8d3c9e7cc253'
             '72ea8a58ec78f22a19b218b1c7b379da9cf354aee09eb74bc9b6f9288ebbfab2'
@@ -138,8 +135,8 @@ sha256sums=('d905e08bf16b412817b533423f72ec2243358242763ae15be28b60769ab2313f'
             'd5823b7ddf160db10cd7812153f013f8b6c158981d7bd15d5debac300396f576'
             'afe93ea8a0dfbd1905350480bb3c80b6ba6770b3d846ded0ab0b62c0c9a37be6'
             '18ce9d8a275bff3362c41cd68158472228ed4eec9f84edebe476328c4af93f57'
-            '057845d9c36f3d48d0aaae096ff4c0c628aac9c987589cbf980c48ce2fdd0bdb'
-            '21286e2a58794105a1e8d1d7d228fc30b7a6a3b2fb9fe4424bd7472e378c654a'
+            '1464410ebc65a48f347cc6fa62fe7f6c66544a0be7e6dcbc0621fe8f4e52dbda'
+            '3a4905f77cd428ebbbf60cf17f0e2b0f48cf4bb1c5ee5fca4251290be58bbca1'
             'b3e905e982b82e79a179a16c462a27d915f413ccb2eecf3c781889bc59516314'
             '22f9f8f66dda26127f18465a2eff147158464d35e7bd8e5e260d0642d3e88624'
             'f9d5b7b2ffd673a5655a9f7de7d8e0efa77b5048bd5c5653498fb6e3bb97e6e1'
@@ -160,7 +157,7 @@ sha256sums=('d905e08bf16b412817b533423f72ec2243358242763ae15be28b60769ab2313f'
             '784292e21c98b3292ef11983110ebb15c9a85458a226d5b339af5eb6e69f980c'
             'c862251e06252b4484861e64ba78af92c4fcef9512e817fe55d52d12d53af220'
             '724c2e66653d69b2ae0ddbe15474b8d83bfeab46d7d29cabaa7527a47323a1b0'
-            'e852c2bc3bca5e6582a0f646e2c728a97babb589b0ea94deb5ffb9a8db0342a4'
+            'c4fb8bc73cbb0a4ae76f186f1cf43d8f32ab97ad1c0dcd15051be8a3d4c913de'
             '9d3b00f6911e5209a8d9e0c8a4c748d22e5fefb78e5f8022bb1db9af3d2817a4'
             '29ca7df431d86072220215ec031d78281c060f9d215ea8e06acb8544a2359a24'
             'be32e3bfdcf66012a358d69e53dc2e2cc46afc2ee90e7d95934700216dac5a41'
@@ -178,19 +175,16 @@ sha256sums=('d905e08bf16b412817b533423f72ec2243358242763ae15be28b60769ab2313f'
             'cf2df1dea80fb6491bff10f346268b41bccc41c1fa66c3b46739316aa58065a2'
             '2ecc3b1f891252ee4e3be8bc74c5bdc86fb8210879035463d4c1a64a1d456471'
             'bb07ec33bb3ce0f93467efb8bb2cd517e89139c193dbf642f04bdd2826810bcd'
-            '96fcc42481428f1d50f474a3f5ab2f1f03ba829d7e0f78e8ec300528e3dd4246'
             '3f28afd9e9fef157554897f56033efe6d02ba6634ce98b875f0c2a82f51ae840'
             '949b5bc9177a3c1329faf26f1b88a71a58b9c82445fefd19e1f7de33b0a9eb10'
             '72ca90622c7b3ecef0aa462b0db27acd3a656e4ef26e88027f8e09562a433d45'
-            'f1393205b8fd17ba05309f9b1cab9e33bba81df7f094345bf3bfa1f43ce12906'
+            'bb37a65486598e027e79bdb9cc3335c79035f4dc701940abbc8d83a8fe439b48'
             '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
             'bd814e646a843c05b7b6e19f0b66c2e78c20b7b0a92bf933568a659db897e7f3'
             'b8ec166b091616888e4b7f9e16271a5275d17a2f018b5cf7afa95dc4a169c5be'
             '8a2c9737917e98bc19ed68be60bce7050379da5cc849e0638f2cb3ec49b1081d'
             '4c5122cc6db1068fa14689e5454f90ea9becbad9944b0107c46442123cf23fe7'
             '0506e52e52615c497399a5c9a1e083e20eb92ea76a0a7d28d6c7447f92be24fc'
-            '06abd6fa8062b84e36791f1b36707abb86d9dbe56c7fb4fd33e210caa78f2dad'
-            '4f91c7d95fe4763bff8dcbcb5eadf38959a6f6641dda685f519b4bec50fbe564'
             'b40c102e2f365d4bf7bbbe85ee7e18572d702aa5f0c4cccfe069c482f6263f1e'
             'e8103a5eddf324b6ac6d41bb3ff1600de28662419a8b3071a885d0188b270e4c'
             'c6c2a131500062b4f2b90cceafbd0d922a4135774cfdabd2076bac766cb4ff9f'
@@ -250,8 +244,6 @@ package_choutes-app-base() {
   install -Dm644 choutes-restore-points.desktop "${pkgdir}/usr/share/applications/choutes-restore-points.desktop"
   install -Dm644 choutes-game-center.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-game-center.svg"
   install -Dm644 choutes-game-center.desktop "${pkgdir}/usr/share/applications/choutes-game-center.desktop"
-  install -Dm644 choutes-kernel-manager.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-kernel-manager.svg"
-  install -Dm644 choutes-kernel-manager.desktop "${pkgdir}/usr/share/applications/choutes-kernel-manager.desktop"
   install -Dm644 choutes-user-fixes.sh "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh"
   install -Dm755 choutes-user-fixes "${pkgdir}/usr/lib/choutes/user-fixes"
   install -Dm644 org.choutes.extra.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.extra.policy"
@@ -262,7 +254,6 @@ package_choutes-app-base() {
   install -Dm644 SystemHealth.qml "${pkgdir}/usr/share/choutes/apps/SystemHealth.qml"
   install -Dm644 RestorePoints.qml "${pkgdir}/usr/share/choutes/apps/RestorePoints.qml"
   install -Dm644 GameCenter.qml "${pkgdir}/usr/share/choutes/apps/GameCenter.qml"
-  install -Dm644 KernelManager.qml "${pkgdir}/usr/share/choutes/apps/KernelManager.qml"
   install -Dm644 choutes-task-manager.desktop "${pkgdir}/usr/share/applications/choutes-task-manager.desktop"
   install -Dm755 choutes-task-manager "${pkgdir}/usr/lib/choutes/task-manager"
   install -Dm644 choutes-shortcuts.sh "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-shortcuts.sh"
@@ -301,7 +292,6 @@ package_choutes-app-base() {
   install -Dm755 choutes-apps "${pkgdir}/usr/lib/choutes/apps/choutes-apps"
   # Older launchers and autostart entries start "choutes-welcome ..." with options; it keeps working.
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-welcome"
-  install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-kernel-manager"
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-game-center"
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-restore-points"
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-system-health"

@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=26
+pkgrel=27
 pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, and update helper'
 arch=('any')
 url='https://choutes.com'
@@ -87,8 +87,8 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '4681b0637aa9acee9b4708950d766efd86f312cfa6d445b08eb445af2d269c1f'
             '6863279a3338735ef08bbf7cda20a6baab132ed17e1793cf973205814f5c6445'
             '47cfd2dae0a985b36588c5d5dc1c6738b92fcbbf84cd25608f54f122ff080844'
-            'fe8fe3bec6c9137368db172ce18ec9135a66e984ca42cff766875104f704db1d'
-            'b38c472958baa716843afcbcdfec2c41d684d16866c96d406691472a504ca01b'
+            '71f8c2a6fc0e5877a969cc3364b2b38bc1448eb587026c2c771d9655b16c318c'
+            'aaf2951dd35aaa1adb2cb9822856fec9cbc17c72c20c7b3f9b35aaa81d5b8e48'
             'd40844e1f4c9df5112364d7f5136b1d42210fe49150840560a62ba76ead0a3da'
             'f1ae107b757378acd7f61ea695542ddc7de491bf098a80ec426b7da59240ca7c'
             '39997cb82fef4d831ca657162110a911fceb3e1f57031c3dc82d791f79bf4c73'
@@ -139,9 +139,9 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             'e8113eeb263a26500301b144c29ef16de5a69cadbc4bf7559924430020d3ece7'
             '30681acdea8808209c12d1eafa27b472cdefe15db0f0330db18670aaa8e68793'
             '5d72201b43debb12a89cc2e4b6c6d3bd5fec889da10fa90c083b55d1a9a4961b'
-            '5071831738eca4d01275e946e7e31e30f8694185f540d9831af22e3875f18de4'
+            '190f82366d69bafd9f778643fa61cbf6b7e431b7c4f68951ae5a6a815bdb1159'
             '51371fbca2494a9e890ea6f8d84060b9c49854a7cf06ff6fb6a1066fb783eb6c'
-            '709e19cee44c85354b54b67c074b9509096ebf5ee064fb78a4ce069c819aba0f'
+            '1fc177eeb300cb2db7a761852212213f7f081005d74766d120cdf1e2e898492a'
             'aeafe7647e6a46b64b89db7c47c41d47d551007e93445e8aa573ec58d96c25dd'
             'ec367b42194e22a6659f6bf2ec52981440316e346b28072bdbf9872c06bafd12'
             '78ab5b389fa22f89a53cad19efaef15aa453ec6a03b33f59be878be3c782e37c'

@@ -15,9 +15,9 @@
 #                                      Software: install the packages it built (-U),
 #                                      their dependencies (-S without -y/-u), mark (-D), or
 #                                      remove what was only needed to build (-R)
-#   system-update cli                  choutes-update in a terminal: "all", then the ChoutesOS kernel
+#   system-update cli                  choutes-update in a terminal: "all", then the Choutes Kernel
 #   system-update kernel status|plan|switch TARGET
-#                                      the ChoutesOS kernels (Kernel Manager; /usr/lib/choutes/kernel)
+#                                      the Choutes Kernel (/usr/lib/choutes/kernel)
 #   system-update offline-prepare system|none
 #                                      a system update, part 1: fresh package lists and the
 #                                      downloads (system: the system update, as "all"; none: only
@@ -314,7 +314,7 @@ case "${mode}" in
       R)
         for p in "${files[@]}"; do
           name_ok "${p}" || fail "Not a package name: ${p}"
-          [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutesproject.*|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|sudo|polkit.*|mesa|lib32-mesa|nvidia.*|paru.*|steam)$ ]] \
+          [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutes(-headers)?|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|sudo|polkit.*|mesa|lib32-mesa|nvidia.*|paru.*|steam)$ ]] \
             && fail "${p} is a part of ChoutesOS and is not removed."
         done
         pacman -R "${args[@]}" -- "${files[@]}" ;;
@@ -326,12 +326,12 @@ esac
 
 case "${mode}" in
   kernel)
-    # The ChoutesOS kernels (Kernel Manager): /usr/lib/choutes/kernel status|plan|switch TARGET.
+    # The Choutes Kernel: /usr/lib/choutes/kernel status|plan|switch TARGET.
     case "${1:-}" in
-      status|plan|switch|available|add|remove) ;;
+      status|plan|switch) ;;
       *) fail "Not allowed: kernel ${1:-}" ;;
     esac
-    [[ "${1}" == switch || "${1}" == add ]] && export ONLINE=1
+    [[ "${1}" == switch ]] && export ONLINE=1
     exec /usr/lib/choutes/kernel "$@"
     ;;
   flatpakref)
@@ -425,7 +425,7 @@ case "${mode}" in
         *)
           grep -qxF -- "${p}" /usr/share/choutes/system-packages 2>/dev/null \
             && fail "${p} is a part of ChoutesOS and cannot be removed here."
-          [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutesproject.*|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|pipewire.*|wireplumber|sudo|polkit.*|dolphin|konsole|systemsettings|flatpak|xdg-desktop-portal.*|mesa|lib32-mesa|nvidia.*|calamares.*|kio.*|breeze.*|qt6-.*|kf6-.*|python.*|paru.*|cups.*|ghostscript|lib32-libcups|wine.*)$ ]] \
+          [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutes(-headers)?|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|pipewire.*|wireplumber|sudo|polkit.*|dolphin|konsole|systemsettings|flatpak|xdg-desktop-portal.*|mesa|lib32-mesa|nvidia.*|calamares.*|kio.*|breeze.*|qt6-.*|kf6-.*|python.*|paru.*|cups.*|ghostscript|lib32-libcups|wine.*)$ ]] \
             && fail "${p} is a part of ChoutesOS and cannot be removed here."
           # Pack 264: other kernels (linux-cachyos, linux-zen, ...) are the user's own and can be
           # removed, but never the kernel that runs now, and never the last one (remove-guard).
@@ -540,13 +540,13 @@ case "${mode}" in
         # New parts of ChoutesOS come with the update (pack 264).
         (( ${#added[@]} > 0 )) && printf '%s\n' "${added[@]}" > "${OFFLINE}/install"
       fi
-      # The ChoutesOS kernel for this processor, once (it replaces XanMod and the others).
+      # The Choutes Kernel, once (it replaces XanMod and the earlier ChoutesOS kernels).
       ktarget="$(/usr/lib/choutes/kernel plan 2>/dev/null)"
       if [[ "${ktarget}" == choutes || "${ktarget}" == lts ]]; then
         if /usr/lib/choutes/kernel download "${ktarget}"; then
           echo "${ktarget}" > "${OFFLINE}/kernel"
         else
-          echo "The ChoutesOS kernel follows with the next update."
+          echo "The Choutes Kernel follows with the next update."
         fi
       fi
     fi
@@ -598,9 +598,9 @@ esac
 if [[ "${mode}" == cli ]]; then
   ktarget="$(/usr/lib/choutes/kernel plan 2>/dev/null)"
   if [[ "${ktarget}" == choutes || "${ktarget}" == lts ]]; then
-    echo "Installing the ChoutesOS kernel for this processor…"
+    echo "Installing the Choutes Kernel…"
     ONLINE=1 /usr/lib/choutes/kernel switch "${ktarget}" || fail "The kernel was not changed; the system update is installed."
-    done_text="Done. Your system is up to date, with the ChoutesOS kernel. Restart the computer."
+    done_text="Done. Your system is up to date, with the Choutes Kernel. Restart the computer."
   fi
 fi
 echo "${done_text}"

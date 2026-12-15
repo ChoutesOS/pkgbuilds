@@ -164,7 +164,8 @@
         "0.19.0-21": "A clear picture on older AMD graphics cards (Radeon HD 7000, R5 340X, R7 240 and similar).",
         "0.19.0-22": "The Choutes Project kernel is the kernel that starts, also when other kernels are installed (the first entry of the boot menu).",
         "0.19.0-23": "The Choutes Project kernel is the kernel that starts, also when other kernels are installed. The boot menu is shown for 5 seconds while several kernels are installed, so that one can be chosen.",
-        "0.19.0-24": "The look chosen when the computer is set up (Choutes Project Light, the accent colour, and the light cursor) is applied for sure, also to the login screen."
+        "0.19.0-24": "The look chosen when the computer is set up (Choutes Project Light, the accent colour, and the light cursor) is applied for sure, also to the login screen.",
+        "0.19.0-27": "The boot menu starts the Choutes Kernel first, and it is made again whenever a kernel is replaced, so that the computer never starts a removed kernel."
     },
     "plasma-setup": {
         "6.8.2-4": "The first start wizard has no Restart or Shut Down buttons on its welcome screen.",
@@ -402,14 +403,6 @@
     "choutes-printing": {
         "1.0.0-1": "Printing works out of the box: Print to PDF, drivers for most printers, printers that need no driver (IPP Everywhere, AirPrint, USB), network and Wi-Fi printers, and scanners. Add a printer in System Settings > Printers without a password."
     },
-    "linux-choutesproject": {
-        "7.3.5-1": "The Choutes Project kernel, built for newer processors (x86-64-v3).",
-        "7.3.7-2": "Ready for Secure Boot. The NVIDIA drivers are now built for this kernel (GeForce GTX 750 and newer); Drivers offers them in its next update."
-    },
-    "linux-choutesproject-lts": {
-        "6.18.64-1": "The Choutes Project LTS kernel, for every 64-bit processor.",
-        "6.18.66-2": "Ready for Secure Boot. The NVIDIA drivers are now built for this kernel (GeForce GTX 750 and newer); Drivers offers them in its next update."
-    },
     "choutes-cursors": {
         "1.0.0-1": "The Choutes Project cursors, an original design: Choutes (dark) and Choutes Light. They replace the old default cursor.",
         "1.0.1-1": "The Choutes Project cursors in folders of their own (Choutes-Cursors, Choutes-Cursors-Light), apart from the icon themes."
@@ -421,7 +414,8 @@
         "5.2.0-38": "Ratings and reviews in Software open correctly. The stick figure has a new look.",
         "5.2.0-39": "Software has a new look: places on the left, the search in the middle, a large picture of the pick of the moment, and wide tiles. The Drivers headline is no longer cut off.",
         "5.2.0-40": "Software has a new look: places on the left, the search in the middle, a large picture of the pick of the moment, wide tiles, and a large card for every application with its rating.",
-        "5.2.0-41": "Software: the places on the left can be hidden with the menu button."
+        "5.2.0-41": "Software: the places on the left can be hidden with the menu button.",
+        "5.5.0-1": "Every computer moves to the new Choutes Kernel with the update, which supports NVIDIA and Secure Boot; Software tells about it. Drivers offers the NVIDIA driver of the Choutes Kernel. Kernel Manager is removed: ChoutesOS has one kernel."
     },
     "choutes-printing-off": {
         "1.0.0-1": "The Gaming profile without printing and scanning."
@@ -429,10 +423,10 @@
     "choutes-rounded-corners": {
         "0.11.0-1": "Rounded corners for every window of Choutes Project."
     },
-    "linux-choutesproject-headers": {
-        "7.3.7-2": "Ready for Secure Boot. The NVIDIA drivers are now built for this kernel (GeForce GTX 750 and newer); Drivers offers them in its next update."
+    "linux-choutes": {
+        "7.3.8-2": "The Choutes Kernel is now the one kernel of ChoutesOS, for every 64-bit processor, tuned for games and the desktop (CachyOS and linux-tkg). It supports NVIDIA graphics cards, with drivers built and signed for it, and Secure Boot. Computers move to it with this update; the LTS kernel stays as a second entry in the boot menu."
     },
-    "linux-choutesproject-lts-headers": {
-        "6.18.66-2": "Ready for Secure Boot. The NVIDIA drivers are now built for this kernel (GeForce GTX 750 and newer); Drivers offers them in its next update."
+    "linux-choutes-headers": {
+        "7.3.8-2": "Headers of the Choutes Kernel, so that DKMS drivers are built for it."
     }
 }
