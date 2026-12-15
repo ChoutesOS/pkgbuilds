@@ -148,7 +148,7 @@ Window {
             spacing: 18
             Image {
                 anchors.horizontalCenter: parent.horizontalCenter
-                source: "file:///usr/share/choutes/logo/choutes-project-lockup-white.svg"
+                source: "file:///usr/share/choutes/logo/choutesos-lockup-white.svg"
                 sourceSize.width: 360
                 width: 360
                 fillMode: Image.PreserveAspectFit
