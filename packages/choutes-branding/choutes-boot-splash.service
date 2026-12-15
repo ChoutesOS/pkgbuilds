@@ -1,5 +1,5 @@
 [Unit]
-Description=Show the Choutes Project boot screen in Choutes Project Light or Dark
+Description=Show the ChoutesOS boot screen in Light or Dark
 After=choutes-greeter-sync.service
 ConditionPathExists=/usr/bin/mkinitcpio
 

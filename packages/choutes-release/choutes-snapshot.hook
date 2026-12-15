@@ -8,6 +8,6 @@ Target = etc/pacman.d/choutes-snapshot
 Target = usr/lib/choutes/snapshot
 
 [Action]
-Description = Keeping the Arch repositories at the date of this Choutes Project version...
+Description = Keeping the Arch repositories at the date of this ChoutesOS version...
 When = PostTransaction
 Exec = /usr/lib/choutes/snapshot

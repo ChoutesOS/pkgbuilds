@@ -1,11 +1,7 @@
-# Choutes Project boot screen v10 (choutes-project, choutes-project-light): the copy for the screens of
+# ChoutesOS boot screen v12.1 (choutesos, choutesos-light): the copy for the screens of
 # this computer (choutes-splash) becomes the boot screen; the boot images are made by
 # 90-choutes-boot-setup.hook at the end of the update (or by the installer).
 _splash() {
-  local conf=/etc/plymouth/plymouthd.conf
-  if [ -f "${conf}" ] && grep -q '^Theme=choutesos' "${conf}"; then
-    sed -i 's/^Theme=choutesos/Theme=choutes/' "${conf}"
-  fi
   /usr/lib/choutes/boot-splash --no-initramfs || true
   mkdir -p /var/lib/choutes-recovery
   # The shutdown and restart animations need Plymouth at shutdown too (the installer of the boot
@@ -20,8 +16,7 @@ _splash() {
   # no package owns any more.
   local f
   for f in /usr/lib/initcpio/install/choutesos-sound /usr/lib/initcpio/hooks/choutesos-sound \
-           /etc/pacman.d/hooks/60-choutesos-firmware-logo.hook /usr/local/bin/choutesos-firmware-logo \
-           /usr/share/plymouth/themes/choutesos; do
+           /etc/pacman.d/hooks/60-choutesos-firmware-logo.hook /usr/local/bin/choutesos-firmware-logo; do
     [ -e "${f}" ] || continue
     pacman -Qoq "${f}" >/dev/null 2>&1 && continue
     rm -rf "${f}"

@@ -1,19 +1,19 @@
-# Choutes Project: the boot images after an update of the boot screen, of Plymouth, of mkinitcpio, or
+# ChoutesOS: the boot images after an update of the boot screen, of Plymouth, of mkinitcpio, or
 # of the recovery screens (see /usr/lib/choutes/boot-setup). The boot images of a kernel update are
 # made by the hook of mkinitcpio itself; this one only adds what changed for the boot screen.
 [Trigger]
 Operation = Install
 Operation = Upgrade
 Type = Path
-Target = usr/share/plymouth/themes/choutes-project/*
-Target = usr/share/plymouth/themes/choutes-project-light/*
+Target = usr/share/plymouth/themes/choutesos/*
+Target = usr/share/plymouth/themes/choutesos-light/*
 Target = usr/lib/choutes/recovery/*
 Target = usr/lib/initcpio/install/choutes-recovery
 Target = usr/lib/initcpio/hooks/plymouth
 Target = usr/lib/initcpio/install/plymouth
 
 [Action]
-Description = Preparing the Choutes Project boot screen...
+Description = Preparing the ChoutesOS boot screen...
 When = PostTransaction
 Depends = mkinitcpio
 Exec = /usr/lib/choutes/boot-setup

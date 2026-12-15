@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project: the boot images (mkinitcpio) for the boot screen and the recovery screens.
+# ChoutesOS: the boot images (mkinitcpio) for the boot screen and the recovery screens.
 #   boot-setup            check the settings below, make the boot screen (boot-splash), and make
 #                         the boot images again when something changed
 #   boot-setup --force    make the boot images again in any case
@@ -82,7 +82,7 @@ done
 want=""
 if (( ${#mods[@]} )); then
   mapfile -t mods < <(printf '%s\n' "${mods[@]}" | awk '!s[$0]++')
-  want="# Choutes Project (boot-setup): the drivers of the graphics cards of this computer, loaded first.
+  want="# ChoutesOS (boot-setup): the drivers of the graphics cards of this computer, loaded first.
 MODULES+=(${mods[*]})"
 fi
 if [[ -n "${want}" ]]; then
@@ -148,7 +148,7 @@ for round in 1 2 3 4 5; do
   (( changed || force )) || exit 0
   echo "boot-setup: making the boot images again"
   if command -v systemd-inhibit >/dev/null 2>&1 && [[ -d /run/systemd/system ]] && ! systemd-detect-virt --chroot --quiet 2>/dev/null; then
-    systemd-inhibit --what=shutdown:sleep --who="Choutes Project" --why="Updating the boot screen" --mode=block /usr/bin/mkinitcpio -P
+    systemd-inhibit --what=shutdown:sleep --who="ChoutesOS" --why="Updating the boot screen" --mode=block /usr/bin/mkinitcpio -P
   else
     /usr/bin/mkinitcpio -P
   fi

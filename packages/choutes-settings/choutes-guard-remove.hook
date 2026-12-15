@@ -5,7 +5,7 @@ Operation = Remove
 Target = *
 
 [Action]
-Description = Checking that no part of Choutes Project is removed...
+Description = Checking that no part of ChoutesOS is removed...
 When = PreTransaction
 Exec = /usr/lib/choutes/remove-guard
 NeedsTargets

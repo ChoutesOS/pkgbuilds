@@ -50,7 +50,7 @@ Target = ukui-session-manager
 Target = liri-shell
 
 [Action]
-Description = Checking that Choutes Project keeps its own desktop...
+Description = Checking that ChoutesOS keeps its own desktop...
 When = PreTransaction
 Exec = /usr/lib/choutes/pacman-guard desktop
 NeedsTargets
