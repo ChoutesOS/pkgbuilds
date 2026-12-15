@@ -1,0 +1,56 @@
+# Signs and publishes compiled (x86_64) packages that the Test build workflow of this repository
+# built from a commit of release1. The packages come from one run's artifact "compiled-packages".
+# Only the named packages are signed and added, and each must match the SHA-256 given here, so
+# nothing else from the artifact reaches the repository. Everything else in the repository stays.
+#   gh workflow run publish-compiled.yml -R ChoutesOS/pkgbuilds --ref release1 \
+#     -f run_id=<Test build run> -f packages="sha256:file sha256:file ..."
+name: Publish compiled packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Test build run of ChoutesOS/pkgbuilds whose artifact holds the packages"
+        required: true
+        type: string
+      packages:
+        description: "Packages to publish, as sha256:filename, separated by spaces"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: publish-packages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git github-cli python gnupg unzip
+      - uses: actions/checkout@v4
+      - name: Download the built packages
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "${RUN_ID}" =~ ^[0-9]+$ ]] || { echo "error: not a run id"; exit 1; }
+          info="$(gh api "repos/ChoutesOS/pkgbuilds/actions/runs/${RUN_ID}" --jq '[.name,.head_branch,.conclusion]|@tsv')"
+          [[ "${info}" == $'Test build\trelease1\tsuccess' ]] \
+            || { echo "error: run ${RUN_ID} is not a successful Test build of release1 (${info})"; exit 1; }
+          mkdir -p /tmp/compiled-artifact
+          gh run download "${RUN_ID}" -R ChoutesOS/pkgbuilds -n compiled-packages -D /tmp/compiled-artifact
+          ls -la /tmp/compiled-artifact
+      - name: Sign and publish
+        env:
+          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          ARTIFACT_DIR: /tmp/compiled-artifact
+          PACKAGES: ${{ inputs.packages }}
+        run: bash scripts/publish-prebuilt.sh
