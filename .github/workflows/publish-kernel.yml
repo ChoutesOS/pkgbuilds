@@ -3,7 +3,9 @@
 # packages are signed and added, and each must match the SHA-256 given here, so nothing else
 # from the artifact reaches the repository. Everything else in the repository stays as it is.
 #   gh workflow run publish-kernel.yml -R ChoutesOS/pkgbuilds --ref release1 \
-#     -f run_id=49278122641 -f packages="sha256:file sha256:file ..."
+#     -f run_id=49278122641 -f packages="sha256:file sha256:file ..." [-f remove="name name ..."]
+# remove takes packages out of the repository for good (database entry and files), in the same
+# signed database; a package that another package still needs is refused.
 name: Publish kernel packages
 
 on:
@@ -16,6 +18,11 @@ on:
       packages:
         description: "Packages to publish, as sha256:filename, separated by spaces"
         required: true
+        type: string
+      remove:
+        description: "Packages to remove from the repository for good, separated by spaces"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -49,4 +56,5 @@ jobs:
           GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
           ARTIFACT_DIR: /tmp/kernel-artifact
           PACKAGES: ${{ inputs.packages }}
+          REMOVE: ${{ inputs.remove }}
         run: bash scripts/publish-prebuilt.sh
