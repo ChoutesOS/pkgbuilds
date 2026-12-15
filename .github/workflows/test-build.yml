@@ -39,6 +39,7 @@ jobs:
             runuser -u builder -- bash -c "cd '${dir}' && PKGDEST=/tmp/out makepkg --nodeps --force --noconfirm --clean"
           done
           ls -l /tmp/out
+          (cd /tmp/out && sha256sum *.pkg.tar.zst)
       - uses: actions/upload-artifact@v4
         with:
           name: compiled-packages
