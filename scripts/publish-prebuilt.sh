@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Signs and publishes prebuilt x86_64 packages (GitHub Actions, .github/workflows/publish-kernel.yml).
+# Signs and publishes prebuilt x86_64 packages (GitHub Actions, .github/workflows/publish-kernel.yml and publish-compiled.yml).
 # Each package is named with the SHA-256 that its build reported, and is refused if it differs.
 # The current repository database is downloaded and checked; the packages are added to it.
 # A package that is already in the database at the same version is refused, so a published
