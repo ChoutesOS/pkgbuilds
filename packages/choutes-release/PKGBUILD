@@ -1,8 +1,8 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-release
 pkgver=2026.12.05
-pkgrel=2
-pkgdesc='Choutes Project system identity and version (os-release), package mirror list and os-release hook'
+pkgrel=3
+pkgdesc='ChoutesOS system identity and version (os-release), package mirror list and os-release hook'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -22,18 +22,18 @@ source=('os-release'
         'choutes-snapshot-server'
         'choutes-snapshot-server.hook'
         'choutes-release.install')
-sha256sums=('4464edc7111ac6211bc387ae65648d5332cc167fc36d9a51c97c614dd3fc2fcf'
+sha256sums=('a833ae7a6fa5720f4c28b2eedf358b197e27fbd677f56e47758138cfa63bfa31'
             'e65f510d886b7154f43fb0a644fbb8c2c8ca1bfb6e07a85467e96700fdf4c58a'
-            '840dfae3afb61ab05592e1a937fd8522096363f6366e5e58d423fc1b5d209ae5'
-            '9e95111a010d78af9fb34bbea24c57a2478639e28d7a92bd7fd3cce62e108c15'
+            '12034eee7383722fe84896cceb74f9a64b68630ea6b61f7de3f8e9814d40fcff'
+            'e1e0a6035381b3cb218dab05e5e7976844748502520a126a06987508a72944b2'
             '29743c0875a80e24d6261db2e11e1ec8f0763ac994bc96e48624a2cd408cea19'
             'bbbc97afe4d604a3453152258debf2c577f81b06a5e87a0895323ac79b4c394e'
             '5210a73685b2e7c36e922e89223b244ee01227ae3fdc78674744f200d9f8210b'
             '857bef2a0b755828e3cda601fa0aae525a7d5ea9c3876e7c163589461e43ee37'
             '782904d1f09fece4bfddbbf689f68ff945619bfdeb34fec12c87506233f6a055')
 
-# The version of this package is the version of Choutes Project (YYYY.MM.DD, the date of the release).
-# A new Choutes Project release updates it on every installed system: the App Store then tells the
+# The version of this package is the version of ChoutesOS (YYYY.MM.DD, the date of the release).
+# A new ChoutesOS release updates it on every installed system: the App Store then tells the
 # users of older versions that a new version is available.
 package() {
   install -Dm644 choutes-snapshot "${pkgdir}/etc/pacman.d/choutes-snapshot"
@@ -41,7 +41,8 @@ package() {
   install -Dm644 choutes-snapshot.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-snapshot.hook"
   install -Dm644 os-release "${pkgdir}/usr/share/choutes/os-release"
   install -Dm644 choutes-mirrorlist "${pkgdir}/etc/pacman.d/choutes-mirrorlist"
-  install -Dm644 choutes-os-release.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-os-release.hook"
+  # 10-: before the boot images are made again (90-...), so that new boot images carry the name too.
+  install -Dm644 choutes-os-release.hook "${pkgdir}/usr/share/libalpm/hooks/10-choutes-os-release.hook"
   # Pack 214: the download servers chosen in the installer (see snapshot-server).
   install -Dm755 "${srcdir}/choutes-snapshot-server" "${pkgdir}/usr/lib/choutes/snapshot-server"
   install -Dm644 "${srcdir}/choutes-snapshot-server.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-snapshot-server.hook"

@@ -8,6 +8,6 @@ Operation = Remove
 Target = usr/lib/modules/*/vmlinuz
 
 [Action]
-Description = Preparing the Choutes Project boot menu for the kernels...
+Description = Preparing the ChoutesOS boot menu for the kernels...
 When = PostTransaction
 Exec = /usr/lib/choutes/grub-quiet

@@ -1,9 +1,9 @@
 #!/usr/bin/bash
-# Choutes Project boot menu (GRUB), after every update of GRUB, choutes-settings, choutes-branding,
+# ChoutesOS boot menu (GRUB), after every update of GRUB, choutes-settings, choutes-branding,
 # and memtest86+ (choutes-grub-quiet.hook; also run by the installer):
 #   - no "Loading Linux ..." and "Loading initial ramdisk ..." lines before the boot splash;
-#   - the entries are called "Choutes Project" (not "Choutes Linux" or "Arch Linux");
-#   - the Choutes Project theme of the menu (choutes-branding), unless another theme was chosen;
+#   - the entries are called "ChoutesOS" (not "Choutes Project", "Choutes Linux" or "Arch Linux");
+#   - the ChoutesOS theme of the menu (choutes-branding), unless another theme was chosen;
 #   - the memory test that fits the computer: memtest86+-efi on UEFI, memtest86+ on BIOS;
 #   - old AMD graphics (GCN 1.0 and 1.1) with the amdgpu driver (kernel command line).
 #   - the Choutes Project kernel as the first entry (GRUB_TOP_LEVEL), unless the user chose one;
@@ -25,11 +25,11 @@ if [ -f "${file}" ]; then
 fi
 grub=/etc/default/grub
 if [ -f "${grub}" ]; then
-  if ! grep -qx "GRUB_DISTRIBUTOR='Choutes Project'" "${grub}"; then
+  if ! grep -qx "GRUB_DISTRIBUTOR='ChoutesOS'" "${grub}"; then
     if grep -q '^GRUB_DISTRIBUTOR=' "${grub}"; then
-      sed -i -E "s|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR='Choutes Project'|" "${grub}"
+      sed -i -E "s|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR='ChoutesOS'|" "${grub}"
     else
-      echo "GRUB_DISTRIBUTOR='Choutes Project'" >> "${grub}"
+      echo "GRUB_DISTRIBUTOR='ChoutesOS'" >> "${grub}"
     fi
     changed=1
   fi

@@ -8,6 +8,6 @@ Target = etc/pacman.conf
 Target = usr/lib/choutes/repo-priority
 
 [Action]
-Description = Giving the Choutes Project packages priority...
+Description = Giving the ChoutesOS packages priority...
 When = PostTransaction
 Exec = /usr/lib/choutes/repo-priority

@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=24
+pkgrel=25
 pkgdesc='Choutes Project system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, and update helper'
 arch=('any')
 url='https://choutes.com'
@@ -87,19 +87,19 @@ sha256sums=('f1f1d95de050d16d503db8e6db14fe313fd11d557e1856640cea7464e9a0093c'
             '4681b0637aa9acee9b4708950d766efd86f312cfa6d445b08eb445af2d269c1f'
             'c48fa755fb7388a471bed6fa0c8703dd7da3f2bdc9346d1c827c9f49bcab33f7'
             '47cfd2dae0a985b36588c5d5dc1c6738b92fcbbf84cd25608f54f122ff080844'
-            'b8cb7db9713ae9235cd1aa44921381cd1e70fbd1f3815d2a557e4491c3b743d9'
-            '9633aea7682c851f114d5815c23ba29a249d09db1ab7fef7e69fa65b189a996e'
+            'ca13a3b828bbf6962120de9f527487d32f70c76e469de29ae2dc09e322dc00e6'
+            'b38c472958baa716843afcbcdfec2c41d684d16866c96d406691472a504ca01b'
             'da2359ae06434b2da095c7adeccbbbc79d95c7ba4eff99c193a908d9e1ec3ef5'
             'f1ae107b757378acd7f61ea695542ddc7de491bf098a80ec426b7da59240ca7c'
-            '8c3cb548aa3339c0c1ba08d19c72cdc249e9fda301045bbf6f3c1b1bb6ffcd4c'
-            '56714768ae88d572ace37dfae7c0fba9cde249c08855875bc8e39b59b673f9c0'
+            '39997cb82fef4d831ca657162110a911fceb3e1f57031c3dc82d791f79bf4c73'
+            '3a7ddbf7e979b3b3250fe6e4a5d825814cd530505df9b7a56da631881cf7f2a3'
             '34e61acda74a581aa3160218fffa91b7526ffb724d5efe9a7fa006c176875442'
             'aed96e8728ab0eda3a913c411f17db72ddfcdf0f85391fc605d985b4f01950ee'
             'c235fe7e2963e84dfe30d1db5382e3414b92e659597fbc396f67ed34b8e1e750'
             '35c18c1f1d536e6a860876b1fd923c67ece4a8049d75a4992729b69b250c0d50'
             '51072799f4aec27bf2c06d159297a35360b8bae53087ac3f71d07e53fb74f614'
             '67e240133d6c4ad538cf261f48b104ede36dbd0633ddd400f2ce8bc35dd3977b'
-            '6e88a987d53025c370381a634d65a748b6273c0564b310f40bad7cf09e4035d7'
+            '95a7373ef081e33614deb114ebc6a8d9d49d70c21fa3803689526c98f80c5787'
             'c9cf20769dc45ff9fbbae5fdb78a758f4d5565c9691ae69a945dfffa5c5b158f'
             '13262d5a5c5810e4789c127169e692a3c9163d21d4ed16ceed4b8585365f7216'
             '7f835d0dc4abe19de1f8e0ca1bbc01f6e5f3bfa902fba00a7c4cd7d0e0189381'
@@ -109,7 +109,7 @@ sha256sums=('f1f1d95de050d16d503db8e6db14fe313fd11d557e1856640cea7464e9a0093c'
             '608449f6635e2e26127f588c6323bfd790581fa15bbe70e03b78dea60039a0ad'
             'e88f7b2adaa9ec01d8cd7a01ebc6e5501058fd1f0b7d38886e098b46e7890a30'
             'ca1873a797d7484318adfc3155ae6a2750ffc7ba34f16b89ec639d11dfdc5409'
-            '6b1e8d13973a5fa1f780eba2589efaff0636483923c8a76d6ec6918efc0b4619'
+            '64995bbf5dccf0cdee4859d1820c93fa2a45fc8029c62097cd7ed2b47b051948'
             '00925ebbbea033293200be6869008951b73ea26b1adce237bbb25582f847145a'
             'e4ce395df8c3366d1a1d538041067cc058d87c80494608388f2cd2a16a333381'
             'b65508e5f4c86458ab25a3fda7db59e13faa52cecc567b8d9071928da05beea2'
@@ -140,13 +140,13 @@ sha256sums=('f1f1d95de050d16d503db8e6db14fe313fd11d557e1856640cea7464e9a0093c'
             '30681acdea8808209c12d1eafa27b472cdefe15db0f0330db18670aaa8e68793'
             '5d72201b43debb12a89cc2e4b6c6d3bd5fec889da10fa90c083b55d1a9a4961b'
             '56f8431df1b2f00a600bb81d239bab9246ff31d06d1dcf8d21cc1ea5c408afdb'
-            '937fdf0e8a42f05ddfe18fcf58a55a10e157c25f546cdc36c77a5cdadd98ffa4'
+            '5403d95eb41af3e9da433dcca347a1ba1d16fedeb00d6d71072126e0148ebf12'
             'a4946f6bf15cca17ca9ac18f9fb0ca3226377cde502244875cc8bf1bdf60539f'
             'b3707e155b5a120dcfe2709bbea6b846bff473b6844ac92c5da2f9a2ecf6bfec'
             'dcd0f3ce9d559f4d7585507ddf1d740ce4f35a4de3bd074ace9db19e116f6621'
             '136fda6466078d4046f505f2e019423c1e22ec9235442b75f124f03369151437'
             'a7a46d12523bc2a40189352ec10d5c50c9f6bf4a17d4ab6f98f6ec2529e64b1e'
-            '1f7730aa4f3f5dce5ee81edea263cc248e125974f7bb467fe1d423b636c1970e')
+            '472be145c38327a68dda9dd3b7d87d972c0a67d06ca6a670f1c9d40684289065')
 
 package() {
   install -Dm644 org.choutes.helium-newtab.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.helium-newtab.policy"

@@ -12,6 +12,6 @@ Target = linux-choutesproject
 Target = linux-choutesproject-lts
 
 [Action]
-Description = Preparing the Choutes Project boot menu...
+Description = Preparing the ChoutesOS boot menu...
 When = PostTransaction
 Exec = /usr/lib/choutes/grub-quiet
