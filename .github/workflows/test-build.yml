@@ -16,41 +16,29 @@ jobs:
     steps:
       - name: Tools
         run: pacman -Syu --noconfirm --needed git github-cli python binutils
-      - name: Release notes
+      - name: gz83 M158
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for t in M158.0.8127.41 M138.0.7204.303; do echo "=== $t"; gh api repos/Alex313031/thorium/releases/tags/$t --jq '.body' | head -60; done
-          echo "=== gz83/thorium releases"
-          gh api 'repos/gz83/thorium/releases?per_page=5' --jq '.[] | "\(.tag_name)\t\(.published_at)\tpre=\(.prerelease)\t\(.author.login)\t\(.assets|map(.name)|join(","))"' || true
-          gh api repos/gz83/thorium --jq '"fork=\(.fork) parent=\(.parent.full_name) archived=\(.archived)"' || true
-          gh api repos/Alex313031/thorium/collaborators 2>/dev/null | head -3 || true
-          gh api repos/Alex313031/thorium --jq '"archived=\(.archived) pushed=\(.pushed_at)"'
-          gh api 'repos/Alex313031/thorium/commits?per_page=8' --jq '.[]|"\(.commit.author.date) \(.author.login) \(.commit.message|split("\n")[0])"'
-      - name: Debs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
+          gh api repos/gz83/thorium/releases/tags/M158.0.8127.41 --jq '.body' | head -40
+          gh api repos/gz83/thorium/releases/tags/M158.0.8127.41 --jq '.assets[]|"\(.name) \(.size) \(.digest) \(.uploader.login)"'
           mkdir -p /tmp/t && cd /tmp/t
-          tag=M138.0.7204.303
-          gh release download "${tag}" -R Alex313031/thorium -p '*_AVX2.deb' -p '*_SSE4.deb' -p '*_SSE3.deb'
-          gh api repos/Alex313031/thorium/releases/tags/$tag --jq '.assets[]|"\(.name) \(.size) \(.digest)"' | grep deb
-          ls -la; sha256sum *.deb
-          d=thorium-browser_138.0.7204.303_AVX2.deb
-          mkdir x && cd x && bsdtar -xf ../$d && mkdir c && bsdtar -xf control.tar.* -C c && bsdtar -xf data.tar.* && rm -f data.tar.* control.tar.* debian-binary
-          cat c/control; echo "--- postinst"; cat c/postinst | head -80; echo "--- prerm"; head -30 c/prerm
-          find . -not -path '*/locales/*' -not -path './c/*' | sort | head -150
-          du -sh opt usr
-          for f in usr/share/applications/*; do echo "== $f"; cat "$f"; done
-          echo "--- wrapper"; cat opt/chromium.org/thorium/thorium-browser | head -80
-          echo "--- strings"
-          strings -n 8 opt/chromium.org/thorium/thorium | grep -E 'policies|\.config/thorium|/etc/thorium|/etc/opt/|chromium-flags|thorium-flags|CHROME_CONFIG_HOME' | sort -u | head -40
-          echo "--- widevine"; ls -la opt/chromium.org/thorium/WidevineCdm; head -60 opt/chromium.org/thorium/WidevineCdm/LICENSE 2>/dev/null
-          ls opt/chromium.org/thorium | head -80
-          cat opt/chromium.org/thorium/default-app-block 2>/dev/null | head -20
-          ls usr/share/doc/* 2>/dev/null; zcat usr/share/doc/*/copyright* 2>/dev/null | head -20; cat usr/share/doc/*/copyright 2>/dev/null | head -20
-      - name: AUR helpers
+          gh release download M158.0.8127.41 -R gz83/thorium -p '*_AVX2.deb' -p '*_SSE3.deb'
+          sha256sum *.deb
+          for d in *_AVX2.deb *_SSE3.deb; do
+            mkdir "x-$d" && cd "x-$d" && bsdtar -xf ../$d && mkdir c && bsdtar -xf control.tar.* -C c && bsdtar -xf data.tar.* && rm -f data.tar.* control.tar.* debian-binary
+            echo "=== $d"; cat c/control | head -12; ls opt/*/; ls opt/*/*/ | head -70; du -sh opt
+            ls usr/bin usr/share/applications
+            grep -E 'CHROME_VERSION_EXTRA|config/thorium' opt/*/*/thorium-browser
+            ls -la opt/*/*/WidevineCdm 2>&1 | head
+            cd ..
+          done
+      - name: Helium
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          for f in thorium-browser.sh thorium-cpu-check.sh; do echo "=== $f"; curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/$f?h=thorium-browser-bin" || true; done
-          echo "=== helium patch"; curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/0001-update-wrapper-arch.patch?h=helium-browser-bin" || true
-          curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/0002-align-desktop-entry.patch?h=helium-browser-bin" || true
+          gh api repos/imputnet/helium-linux/releases/latest --jq '.tag_name, .published_at'
+          gh api repos/imputnet/helium-linux/contents/package/helium-wrapper.sh --jq .content 2>/dev/null | base64 -d | head -60 || true
+          gh api 'repos/imputnet/helium-linux/contents/' --jq '.[].path' | head -40
+          gh api repos/imputnet/helium/contents/chromium_version.txt --jq .content 2>/dev/null | base64 -d || true
+          gh api 'repos/imputnet/helium/contents/' --jq '.[].path' | head -40
