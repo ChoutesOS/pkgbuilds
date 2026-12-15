@@ -1,5 +1,5 @@
 /*
-    Small label of the Choutes Project applications ("Recommended", "In use").
+    Small label of the ChoutesOS applications ("Recommended", "In use").
     tone: accent, success, warning, danger, or neutral.
     SPDX-License-Identifier: GPL-3.0-or-later
 */

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project: runs once for every user, before Plasma starts (plasma-workspace/env).
+"""ChoutesOS: runs once for every user, before Plasma starts (plasma-workspace/env).
 
 1. The favourites of the application menu named the browser and the file manager as
    "preferred://browser" and "preferred://filemanager". Some systems showed both as Helium, so
    Helium was there twice and Dolphin was missing. They are replaced by the launchers of
    Helium and Dolphin themselves, in the same place of the list.
-2. Choutes Project 2026.11.07: fewer favourites, only what is used every day. A menu that still has
-   only the favourites of Choutes Project 2026.11.06 gets the new list; a menu that the user changed
-   keeps everything except Konsole and Welcome to Choutes Project.
-3. Choutes Project 2026.11.13: Choutes Project Light has a light panel and light menus, like its
+2. ChoutesOS 2026.11.07: fewer favourites, only what is used every day. A menu that still has
+   only the favourites of ChoutesOS 2026.11.06 gets the new list; a menu that the user changed
+   keeps everything except Konsole and Welcome to ChoutesOS.
+3. ChoutesOS 2026.11.13: ChoutesOS Light has a light panel and light menus, like its
    windows. The first test images of 2026.11.13 gave it the dark panel; a computer where that
    happened (it has the mark of that step) gets the light panel back, once. Nothing else is
    changed."""
@@ -181,7 +181,7 @@ def ini_set(path, group, key, value):
 
 
 def light_panel_back(config):
-    """Choutes Project Light with the dark Plasma style of the first test images: the light one."""
+    """ChoutesOS Light with the dark Plasma style of the first test images: the light one."""
     if not MARKER3.exists():
         return
     if ini_get(config / "kdeglobals", "General", "ColorScheme") != "ChoutesLight":

@@ -1,5 +1,5 @@
 [Unit]
-Description=Show the Plasma settings of the user on the Choutes Project login and lock screens
+Description=Show the Plasma settings of the user on the ChoutesOS login and lock screens
 # Changing the global theme writes the settings many times in a few seconds: without a start
 # limit the watch keeps working (with the limit of systemd it stopped until the next start).
 StartLimitIntervalSec=0
@@ -12,7 +12,7 @@ Type=oneshot
 ExecStartPre=-/usr/bin/sleep 4
 # A note for choutes-greeter-sync.path (system), which copies the settings as root.
 # The accent colour in every part of Plasma (also after a change between light and dark), and
-# the folders in the accent colour (when the icons are the Choutes Project icons).
+# the folders in the accent colour (when the icons are the ChoutesOS icons).
 ExecStart=-/usr/lib/choutes/accent-sync
 ExecStart=-/usr/lib/choutes/accent-folders
 ExecStart=-/usr/bin/touch /run/choutes-greeter/%u

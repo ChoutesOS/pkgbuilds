@@ -1,6 +1,6 @@
 
 # Rounded corners for every window (choutes-rounded-corners, pack 212): the bottom corners are as
-# round as the top corners of the Choutes Project window decoration (9 pixels), without an outline;
+# round as the top corners of the ChoutesOS window decoration (9 pixels), without an outline;
 # the shadow is the one of the decoration. Maximized, tiled, and full-screen windows (games) keep
 # square corners.
 [Plugins]

@@ -4,6 +4,6 @@ Operation = Remove
 Target = choutes-plasma-theme
 
 [Action]
-Description = Removing the Choutes Project lock screen...
+Description = Removing the ChoutesOS lock screen...
 When = PreTransaction
 Exec = /usr/lib/choutes/lockscreen-build --remove

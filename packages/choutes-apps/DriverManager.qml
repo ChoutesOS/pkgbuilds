@@ -1,7 +1,7 @@
 /*
     Drivers: scans the hardware, shows for every device whether its driver is
     installed, missing, or out of date, and installs or updates drivers, firmware, and processor
-    microcode in one click. NVIDIA graphics cards are not supported by Choutes Project, so no
+    microcode in one click. NVIDIA graphics cards are not supported by ChoutesOS, so no
     NVIDIA driver is offered. Follows the light or dark colours of the system.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -527,7 +527,7 @@ Window {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Missing and newer drivers are found by comparing this computer with the Choutes Project and Arch repositories. Your installed drivers keep working in the meantime.")
+                text: qsTr("Missing and newer drivers are found by comparing this computer with the ChoutesOS and Arch repositories. Your installed drivers keep working in the meantime.")
                 color: theme.c.textMuted
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -1257,7 +1257,7 @@ Window {
                 }
                 Text {
                     width: parent.width - 26
-                    text: qsTr("Drivers come from the Arch and Choutes Project repositories and are updated together with the system.")
+                    text: qsTr("Drivers come from the Arch and ChoutesOS repositories and are updated together with the system.")
                     color: theme.c.textFaint
                     font.family: "Inter"
                     font.pixelSize: 12

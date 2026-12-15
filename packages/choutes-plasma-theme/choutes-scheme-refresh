@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project: after a change between light and dark (Choutes Project Dark and Light,
+# ChoutesOS: after a change between light and dark (ChoutesOS Dark and Light,
 # Automatic, or any colour scheme), the panel is drawn again from scratch. Plasma keeps the
 # icons of the panel (sound, network, clipboard, notifications, ...) drawn in the colours of
 # before in its picture cache, so they stayed dark on a dark panel (or light on a light one)

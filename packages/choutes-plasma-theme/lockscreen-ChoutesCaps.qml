@@ -1,5 +1,5 @@
 /*
-    Caps Lock for the Choutes Project lock screen, from the keyboard indicator of Plasma (as used by
+    Caps Lock for the ChoutesOS lock screen, from the keyboard indicator of Plasma (as used by
     Plasma's own lock screen). Loaded by ChoutesLock.qml; when it cannot be loaded, the lock
     screen simply shows no Caps Lock warning.
     SPDX-License-Identifier: GPL-3.0-or-later

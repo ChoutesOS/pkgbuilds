@@ -1,9 +1,9 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project: the accent colour in every part of Plasma (pack 264).
-# Switching between Choutes Project Dark and Light (Welcome, Plasma Setup, Automatic, or System
+# ChoutesOS: the accent colour in every part of Plasma (pack 264).
+# Switching between ChoutesOS Dark and Light (Welcome, Plasma Setup, Automatic, or System
 # Settings) applies the colour scheme again, and the colours of Plasma went back to purple while the
-# accent colour of the user stayed in its settings: the Choutes Project applications, the folders,
+# accent colour of the user stayed in its settings: the ChoutesOS applications, the folders,
 # and the login and lock screens showed the accent colour, the rest of Plasma did not. Run as the
 # user by choutes-greeter-notify.service whenever the settings of Plasma change: when an accent
 # colour is chosen (not from the wallpaper) and the colours of Plasma do not have it, it is applied

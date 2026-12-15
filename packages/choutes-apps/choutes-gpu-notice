@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project (Drivers): after login, once for every user, a notification when the graphics card
+"""ChoutesOS (Drivers): after login, once for every user, a notification when the graphics card
 was changed (/usr/lib/choutes/gpu-check wrote /var/lib/choutes/gpu-change.json at the start), with
 a button that opens Drivers to check the drivers of the new card. Pack 264."""
 import json
@@ -38,7 +38,7 @@ def main():
         return 0
     names = [n for n in data.get("names", []) if isinstance(n, str)][:2]
     card = " and ".join(names) if names else "a new graphics card"
-    body = (f"Choutes Project found {card} and prepared the computer for it: new startup files, and the "
+    body = (f"ChoutesOS found {card} and prepared the computer for it: new startup files, and the "
             "shader caches of the old card are deleted (games build them again once). Open Drivers to "
             "check the drivers of the new card. If the desktop is still slow, restart once more.")
     try:

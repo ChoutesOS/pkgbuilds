@@ -9,7 +9,7 @@
 # The folders then follow the accent colour (/usr/lib/choutes/accent-folders). All can be
 # changed later in System Settings (Colours & Themes).
 # Pack 264: the choice is noted as done only when the account really has it (before, a first try
-# before the desktop that did not go through was never tried again, so Choutes Project Light
+# before the desktop that did not go through was never tried again, so ChoutesOS Light
 # and the light cursor left the desktop and the login screen dark); the cursor is applied too.
 set -u
 CONF=/var/lib/choutes/setup/appearance.conf
@@ -46,7 +46,7 @@ if [[ "${cursor}" == Choutes-Cursors || "${cursor}" == Choutes-Cursors-Light ]] 
   fi
 fi
 if [[ "${accent}" =~ ^#[0-9A-Fa-f]{6}$ ]]; then
-  # A new account keeps the purple of Choutes Project without an accent of its own.
+  # A new account keeps the purple of ChoutesOS without an accent of its own.
   if (( PREVIEW == 1 )) || [[ "${accent^^}" != "#9660F8" ]]; then
     apply plasma-apply-colorscheme --accent-color "${accent}"
   fi

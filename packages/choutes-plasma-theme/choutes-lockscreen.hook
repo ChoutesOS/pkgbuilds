@@ -8,6 +8,6 @@ Target = choutes-plasma-theme
 Target = choutes-release
 
 [Action]
-Description = Preparing the Choutes Project lock screen...
+Description = Preparing the ChoutesOS lock screen...
 When = PostTransaction
 Exec = /usr/lib/choutes/lockscreen-build

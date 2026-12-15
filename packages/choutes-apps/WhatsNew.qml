@@ -2,7 +2,7 @@
     What's New: shown once, after the login that follows an update installed at a restart
     (/usr/lib/choutes/update-result starts it with --app whatsnew --once). It is not in the
     application menu and cannot be opened by hand. It tells what changed: the new Choutes
-    Project version, the notes of the Choutes Project apps and the desktop, a new kernel and
+    Project version, the notes of the ChoutesOS apps and the desktop, a new kernel and
     whether it is running, and every other package, with the old and the new version. When the
     update failed, it says so, with the reason and where the log is.
     The data comes from backend.whatsNew (JSON, see whats_new() in choutes-apps).
@@ -79,7 +79,7 @@ Window {
                         spacing: 6
                         Text {
                             width: parent.width
-                            text: root.ok ? qsTr("What's new in Choutes Project") : qsTr("The update did not finish")
+                            text: root.ok ? qsTr("What's new in ChoutesOS") : qsTr("The update did not finish")
                             color: "#FFFFFF"
                             font.family: "Inter"
                             font.pixelSize: 26
@@ -89,7 +89,7 @@ Window {
                         Text {
                             width: parent.width
                             text: root.ok
-                                  ? (root.info.release ? qsTr("Your computer now runs Choutes Project %1. Your files and settings are as they were.").arg(root.info.release.new)
+                                  ? (root.info.release ? qsTr("Your computer now runs ChoutesOS %1. Your files and settings are as they were.").arg(root.info.release.new)
                                                        : qsTr("The update was installed at the restart. Your files and settings are as they were."))
                                   : qsTr("Your files and settings are as they were. Software can start the update again.")
                             color: "#F1ECFF"
@@ -250,7 +250,7 @@ Window {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("Every report helps us make Choutes Project better. Please tell us on Discord or GitHub.")
+                            text: qsTr("Every report helps us make ChoutesOS better. Please tell us on Discord or GitHub.")
                             color: theme.c.textMuted
                             font.family: "Inter"
                             font.pixelSize: 13
@@ -278,10 +278,10 @@ Window {
                 }
             }
 
-            // The notes of the Choutes Project packages.
+            // The notes of the ChoutesOS packages.
             Text {
                 visible: root.ok && root.highlights.length > 0
-                text: qsTr("New in Choutes Project")
+                text: qsTr("New in ChoutesOS")
                 color: theme.c.text
                 font.family: "Inter"
                 font.pixelSize: 17

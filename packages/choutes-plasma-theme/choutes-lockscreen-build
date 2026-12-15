@@ -1,10 +1,10 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project lock screen.
+"""ChoutesOS lock screen.
 
 Since Plasma 6 the lock screen is part of the Plasma desktop shell
 (/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen), not of the global
-theme. The Choutes Project lock screen (ChoutesLock.qml) is the screen of the Choutes Project login screen:
+theme. The ChoutesOS lock screen (ChoutesLock.qml) is the screen of the ChoutesOS login screen:
 background, logo, computer name, version, clock, the card with the user picture, and the
 password field. It is laid over Plasma's own lock screen (one Loader added at the end of
 LockScreenUi.qml). The password is still checked by Plasma, and Plasma's own lock screen stays
@@ -15,7 +15,7 @@ update of Plasma the lock screen is made again from the new file (choutes-locksc
 When the file of Plasma is not as expected, Plasma's lock screen is left (or put back) as it is.
 
   lockscreen-build           make it (as root)
-  lockscreen-build --remove  put the files of Plasma back (before Choutes Project Plasma Theme is removed)
+  lockscreen-build --remove  put the files of Plasma back (before ChoutesOS Plasma Theme is removed)
   lockscreen-build --check   only check that it can be made (prints the problems)
 """
 import os
@@ -37,7 +37,7 @@ NEEDED = ("id: lockScreenRoot", "uiVisible", "id: mainBlock", "mainPasswordBox",
           "function onPromptForSecretChanged", "function onFailed", "function onSucceeded",
           "authenticator.respond(")
 LOADER = """
-    // Choutes Project lock screen (made by /usr/lib/choutes/lockscreen-build; Plasma's own file:
+    // ChoutesOS lock screen (made by /usr/lib/choutes/lockscreen-build; Plasma's own file:
     // LockScreenUi.qml.choutes-orig). Plasma's lock screen stays underneath.
     Loader {
         id: choutesLockLoader
@@ -75,7 +75,7 @@ def original(path):
 
 
 def restore_files(lockscreen_too):
-    """Plasma's files back. The clock of Choutes Project 2026.11.07 test images is always removed."""
+    """Plasma's files back. The clock of ChoutesOS 2026.11.07 test images is always removed."""
     for path in list(SHELL.glob("*/Clock.qml" + ORIG)):
         shutil.copy2(path, path.with_name(path.name[: -len(ORIG)]))
         path.unlink()
@@ -143,14 +143,14 @@ def main():
     except OSError as error:
         problems = [f"the lock screen could not be made: {error}"]
     for p in problems:
-        print(f"Choutes Project lock screen: {p}")
+        print(f"ChoutesOS lock screen: {p}")
     if problems:
         if mode != "--check":
             restore_files(lockscreen_too=True)      # Plasma's own lock screen, as shipped
-            print("Choutes Project lock screen: Plasma's own lock screen is used")
+            print("ChoutesOS lock screen: Plasma's own lock screen is used")
         return 1
     if mode != "--check":
-        print("Choutes Project lock screen: ready")
+        print("ChoutesOS lock screen: ready")
     return 0
 
 

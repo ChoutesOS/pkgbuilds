@@ -1,5 +1,5 @@
 [Unit]
-Description=First start of Choutes Project (account of this computer)
+Description=First start of ChoutesOS (account of this computer)
 ConditionPathExists=/var/lib/choutes/first-start
 After=systemd-user-sessions.service plymouth-start.service systemd-logind.service dbus.service choutes-check-system.service
 Before=display-manager.service

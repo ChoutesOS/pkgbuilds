@@ -1,7 +1,7 @@
 /*
-    Choutes Project login screen (SDDM greeter theme, Qt 6).
+    ChoutesOS login screen (SDDM greeter theme, Qt 6).
 
-    - Follows each user's own Plasma settings, copied by Choutes Project into theme.conf.user:
+    - Follows each user's own Plasma settings, copied by ChoutesOS into theme.conf.user:
       light or dark (scheme_USER), accent colour (accent_USER), and 12 or 24 hours (clock_USER).
     - Clock and date, a login card with the user picture, password, Caps Lock and
       wrong-password warnings.
@@ -89,7 +89,7 @@ Rectangle {
         return text !== "" ? text : (now.getHours() < 12 ? "AM" : "PM");
     }
 
-    // --- Colours (Choutes Project Dark or Light, with the accent of the user) --------------------
+    // --- Colours (ChoutesOS Dark or Light, with the accent of the user) --------------------
     readonly property color accentHover: Qt.lighter(accent, 1.12)
     readonly property color accentPressed: Qt.darker(accent, 1.15)
     readonly property color accentText: light ? Qt.darker(accent, 1.3) : Qt.lighter(accent, 1.45)
@@ -173,7 +173,7 @@ Rectangle {
         }
     }
 
-    // --- Background: the Choutes Project contour lines, dark or light; never moves --------------
+    // --- Background: the ChoutesOS contour lines, dark or light; never moves --------------
     readonly property string background: setting("background", "background.jpg")
     readonly property bool ownBackground: background === "background.jpg"
     Image {

@@ -1,5 +1,5 @@
 /*
-    Windows App Support: Windows programs and games on Choutes Project. Open a .exe or .msi as a
+    Windows App Support: Windows programs and games on ChoutesOS. Open a .exe or .msi as a
     program (Wine) or as a game (Faugus Launcher with Proton), open the Windows programs that are
     installed, install parts that many programs need (Visual C++, fonts, .NET), the Wine settings,
     the C: drive, the log, and a fresh start. Says plainly what works and what does not.
@@ -383,7 +383,7 @@ Window {
                             qsTr("Most Windows programs and their installers run with Wine. Microsoft Office 2016 and older versions often work; Microsoft 365 and Adobe Creative Cloud do not (their sign-in and protection need Windows). ONLYOFFICE, LibreOffice, and the web versions of Office are good choices."),
                             qsTr("Games run best with Play a Windows game (Faugus Launcher with Proton, DXVK, and VKD3D) or through Steam."),
                             qsTr("Games with anti-cheat that blocks Linux (for example Valorant) do not run."),
-                            qsTr("When a program stops, Show the log has what Wine said; send it on the Choutes Project Discord server and we help.")
+                            qsTr("When a program stops, Show the log has what Wine said; send it on the ChoutesOS Discord server and we help.")
                         ]
                         Text {
                             required property string modelData

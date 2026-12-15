@@ -1,4 +1,4 @@
-# Choutes Project: the boot menu after a kernel is installed, updated or removed (the Choutes Project
+# ChoutesOS: the boot menu after a kernel is installed, updated or removed (the ChoutesOS
 # kernel first; the menu shown while several kernels are installed). See /usr/lib/choutes/grub-quiet.
 [Trigger]
 Type = Path

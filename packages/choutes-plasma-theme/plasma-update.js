@@ -1,8 +1,8 @@
-// Choutes Project: runs once for every user, when Plasma starts after the update to
+// ChoutesOS: runs once for every user, when Plasma starts after the update to
 // choutes-plasma-theme 0.8.0.
-// 1. A desktop with the Choutes Project Contour wallpaper (black or white) gets the Choutes Project
-//    wallpaper, which follows light and dark: Choutes Project Light shows the white contour lines,
-//    Choutes Project Dark the black ones. Other wallpapers are not changed.
+// 1. A desktop with the ChoutesOS Contour wallpaper (black or white) gets the ChoutesOS
+//    wallpaper, which follows light and dark: ChoutesOS Light shows the white contour lines,
+//    ChoutesOS Dark the black ones. Other wallpapers are not changed.
 // 2. The application menu gets more favourites (added after the ones already there).
 
 var wallpaper = "file:///usr/share/wallpapers/Choutes/";

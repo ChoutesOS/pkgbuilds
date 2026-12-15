@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project: one administrator password for 20 minutes, for Software and Driver
+"""ChoutesOS: one administrator password for 20 minutes, for Software and Driver
 Manager together (also after they are closed and opened again).
 
 Started as root by "system-update session" (pkexec, the password is asked once). It listens on
@@ -136,7 +136,7 @@ def main():
                 send(conn, b"Unknown request.\n\x1eCHOUTES-DONE 0 2\n")
                 return
             if not lock.acquire(blocking=False):
-                send(conn, b"Waiting for another task of Choutes Project to finish...\n")
+                send(conn, b"Waiting for another task of ChoutesOS to finish...\n")
                 lock.acquire()
             try:
                 env = {"PATH": "/usr/bin", "LANG": "C.UTF-8", "PKEXEC_UID": str(uid), "HOME": "/root"}

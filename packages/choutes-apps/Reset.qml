@@ -1,5 +1,5 @@
 /*
-    Reset System: puts the computer back to a fresh Choutes Project with the latest updates.
+    Reset System: puts the computer back to a fresh ChoutesOS with the latest updates.
     Everything is erased: the accounts, every file of /home, the installed apps, and the
     settings. Three warnings, no typing: a tick ("I understand"), then two questions. While it
     prepares, the whole window waits with the stick figure. Then the updates are downloaded (the
@@ -67,7 +67,7 @@ Window {
                         font.weight: Font.Bold
                     }
                     Text {
-                        text: qsTr("Start over with a fresh Choutes Project, as if it was just installed.")
+                        text: qsTr("Start over with a fresh ChoutesOS, as if it was just installed.")
                         color: theme.c.textMuted
                         font.family: "Inter"
                         font.pixelSize: 14
@@ -142,7 +142,7 @@ Window {
                       text: qsTr("So the fresh system is up to date right away. The internet is only needed when there are updates that are not downloaded yet.") },
                     { glyph: "refresh", title: qsTr("2. The computer restarts and resets"),
                       text: qsTr("The start screen shows the progress. It can take from a few minutes to over an hour; keep the power on. If anything goes wrong, nothing is changed and your current system starts again.") },
-                    { glyph: "sparkles", title: qsTr("3. Choutes Project starts like new"),
+                    { glyph: "sparkles", title: qsTr("3. ChoutesOS starts like new"),
                       text: qsTr("You set up an account again, just like the first time.") }
                 ]
                 delegate: Rectangle {
@@ -203,8 +203,8 @@ Window {
                     y: 16
                     width: parent.width - 36
                     text: root.info.reason === "factory"
-                          ? qsTr("This computer was installed before Reset System existed, so it has no factory copy to reset to. To start fresh, install Choutes Project again from the installation medium.")
-                          : qsTr("Reset System needs the disk layout that the Choutes Project installer makes (btrfs). To start fresh on this computer, install Choutes Project again from the installation medium.")
+                          ? qsTr("This computer was installed before Reset System existed, so it has no factory copy to reset to. To start fresh, install ChoutesOS again from the installation medium.")
+                          : qsTr("Reset System needs the disk layout that the ChoutesOS installer makes (btrfs). To start fresh on this computer, install ChoutesOS again from the installation medium.")
                     color: theme.c.warningText
                     font.family: "Inter"
                     font.pixelSize: 13
@@ -355,7 +355,7 @@ Window {
                     width: parent.width
                     text: root.confirmStep === 1
                           ? qsTr("Every account, file, application, and setting on this computer is erased. Copy what you want to keep to a USB drive or the cloud first.")
-                          : qsTr("This cannot be undone. Choutes Project downloads the newest updates, then restarts by itself and sets up a fresh system.")
+                          : qsTr("This cannot be undone. ChoutesOS downloads the newest updates, then restarts by itself and sets up a fresh system.")
                     color: theme.c.textMuted
                     font.family: "Inter"
                     font.pixelSize: 13
@@ -387,7 +387,7 @@ Window {
         }
     }
 
-    // While the reset prepares: the whole window says so, with the Choutes Project stick figure.
+    // While the reset prepares: the whole window says so, with the ChoutesOS stick figure.
     Rectangle {
         anchors.fill: parent
         visible: root.busy || backend.resetArmed
@@ -419,8 +419,8 @@ Window {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: backend.resetArmed ? qsTr("The computer restarts by itself and sets up a fresh Choutes Project.")
-                      : (backend.taskStatus || qsTr("Getting the newest Choutes Project ready…"))
+                text: backend.resetArmed ? qsTr("The computer restarts by itself and sets up a fresh ChoutesOS.")
+                      : (backend.taskStatus || qsTr("Getting the newest ChoutesOS ready…"))
                 color: theme.c.textMuted
                 font.family: "Inter"
                 font.pixelSize: 14

@@ -1,5 +1,5 @@
 /*
-    On/off switch of the Choutes Project applications (Software settings, pack 267).
+    On/off switch of the ChoutesOS applications (Software settings, pack 267).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick

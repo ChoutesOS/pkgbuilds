@@ -1,12 +1,12 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project: installs an update after a restart, before anyone logs in (systemd offline update:
+# ChoutesOS: installs an update after a restart, before anyone logs in (systemd offline update:
 # /system-update points to /var/lib/choutes/offline-update; choutes-offline-update.service of
 # system-update.target). Used for the system updates of Software and the drivers of Drivers:
 # they download and build everything first, while the computer is online; the update is
 # installed at the next start (Restart Now, or whenever the computer is restarted later).
 #
-# The boot splash shows "Updating Choutes Project", the progress, and the last lines of the update. The
+# The boot splash shows "Updating ChoutesOS", the progress, and the last lines of the update. The
 # power button, restart, and shut down are held until it is done. Then the computer restarts by
 # itself into the new kernel, and a notification tells the result after login.
 set -u
@@ -28,7 +28,7 @@ fi
 # The update runs once: the link goes first, so that a failure never starts it again.
 rm -f /system-update
 exec > >(tee -a "${LOG}") 2>&1
-echo "== Choutes Project offline update, $(date '+%Y-%m-%d %H:%M:%S')"
+echo "== ChoutesOS offline update, $(date '+%Y-%m-%d %H:%M:%S')"
 
 have_plymouth() { command -v plymouth >/dev/null 2>&1 && plymouth --ping 2>/dev/null; }
 say() {      # a line on the screen (the boot splash) and in the log
@@ -139,7 +139,7 @@ run_pacman() {   # run_pacman FROM TO ARGUMENTS...
 inhibit=()
 if systemctl -q is-active systemd-logind.service 2>/dev/null; then
   inhibit=(systemd-inhibit --what=shutdown:sleep:idle:handle-power-key:handle-suspend-key:handle-hibernate-key:handle-reboot-key:handle-lid-switch
-           --who="Choutes Project" --why="Installing an update" --mode=block)
+           --who="ChoutesOS" --why="Installing an update" --mode=block)
 fi
 echo "logind: $(systemctl is-active systemd-logind.service 2>/dev/null); holding the power keys: $(( ${#inhibit[@]} > 0 ))"
 
@@ -162,7 +162,7 @@ if [[ -f "${DIR}/remove" ]]; then
   fi
 fi
 
-# 1. The packages of Arch Linux and Choutes Project, downloaded before the restart (with the
+# 1. The packages of Arch Linux and ChoutesOS, downloaded before the restart (with the
 #    new drivers of Drivers).
 if [[ -f "${DIR}/sync" ]]; then
   if [[ "$(cat "${DIR}/kind" 2>/dev/null)" == drivers ]]; then
@@ -173,7 +173,7 @@ if [[ -f "${DIR}/sync" ]]; then
   if [[ "$(head -n 1 "${DIR}/sync")" == all ]]; then
     sync_args="-Su --needed --noconfirm"
     [[ -f "${DIR}/install" ]] && sync_args+=" -- $(grep -E '^[a-z0-9@._+-]+$' "${DIR}/install" | tr '\n' ' ')"
-  else      # while KDE Plasma waits for Choutes Project: only the Choutes Project packages
+  else      # while KDE Plasma waits for ChoutesOS: only the ChoutesOS packages
     sync_args="-S --needed --noconfirm -- $(grep -E '^[a-z0-9@._+-]+$' "${DIR}/sync" | tr '\n' ' ')"
   fi
   if ! "${inhibit[@]}" bash -c "$(declare -f run_pacman say progress have_plymouth); run_pacman 5 70 ${sync_args}"; then
@@ -198,7 +198,7 @@ shopt -s nullglob
 files=()
 for f in "${DIR}"/aur/*.pkg.tar.*; do
   [[ "${f}" == *.sig ]] && continue
-  # XanMod from the AUR is replaced by the Choutes Project kernel in this update.
+  # XanMod from the AUR is replaced by the ChoutesOS kernel in this update.
   [[ -f "${DIR}/kernel" && "$(basename "${f}")" == linux-xanmod* ]] && continue
   files+=("${f}")
 done
@@ -209,10 +209,10 @@ if (( ${#files[@]} > 0 )); then
   fi
 fi
 
-# 3. The Choutes Project kernel for this processor (downloaded before the restart). The other kernels
+# 3. The ChoutesOS kernel for this processor (downloaded before the restart). The other kernels
 #    are removed only when the new one is complete and in the boot menu; otherwise they stay.
 if [[ -f "${DIR}/kernel" && -x /usr/lib/choutes/kernel ]]; then
-  say "Setting up the Choutes Project kernel…"
+  say "Setting up the ChoutesOS kernel…"
   progress 98
   if ! "${inhibit[@]}" /usr/lib/choutes/kernel apply "$(head -n 1 "${DIR}/kernel")" >> "${OFFLINE_LINES}" 2>&1; then
     say "The new kernel was not set up; the current kernel stays."
@@ -220,7 +220,7 @@ if [[ -f "${DIR}/kernel" && -x /usr/lib/choutes/kernel ]]; then
   fi
 fi
 
-# 4. Pack 264: only the chosen Choutes Project kernel stays, with the kernels the user added
+# 4. Pack 264: only the chosen ChoutesOS kernel stays, with the kernels the user added
 #    (the installer of 2026.11.28 left linux-lts or a second kernel). The computer restarts next,
 #    so the kernel that runs now may go too.
 if [[ "$(cat "${DIR}/kind" 2>/dev/null)" != drivers && -x /usr/lib/choutes/kernel ]]; then

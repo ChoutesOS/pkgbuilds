@@ -1,5 +1,5 @@
 /*
-    Line icons of the Choutes Project applications, drawn as vector paths on a 24 x 24 grid, so they
+    Line icons of the ChoutesOS applications, drawn as vector paths on a 24 x 24 grid, so they
     look the same with every icon theme and take the colour of the light or dark theme.
     Some shapes follow Lucide icons (ISC License, Copyright (c) Lucide Contributors).
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -17,7 +17,7 @@ Item {
     width: size
     height: size
 
-    // An unknown name is a mistake in a Choutes Project window; the package check fails on it.
+    // An unknown name is a mistake in a ChoutesOS window; the package check fails on it.
     function check() {
         if (name !== "" && paths[name] === undefined)
             console.warn("ChoutesGlyph: unknown line icon " + name);

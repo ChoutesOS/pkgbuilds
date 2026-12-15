@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The Choutes Project kernels: linux-choutesproject (built for x86-64-v3 processors, Intel Haswell and
+# The ChoutesOS kernels: linux-choutesproject (built for x86-64-v3 processors, Intel Haswell and
 # AMD Zen or newer) and linux-choutesproject-lts (long-term support, every 64-bit processor).
 # One of them is installed; every other kernel (XanMod, linux, linux-lts, linux-zen, ...) is
 # removed only after the new one is in place with its startup files and in the boot menu.
@@ -11,7 +11,7 @@
 #   kernel apply TARGET      install TARGET (from the download if there is one), then remove the
 #                            other kernels and make the boot menu again (also at the restart)
 #   kernel switch TARGET     Kernel Manager: the same, online
-#   kernel tidy              only the chosen Choutes Project kernel stays, with the kernels that the
+#   kernel tidy              only the chosen ChoutesOS kernel stays, with the kernels that the
 #                            user added (pack 264); the kernel that runs now stays too, unless the
 #                            computer restarts next (CHOUTES_KERNEL_RESTART=1, the offline update)
 # Runs as root: system-update kernel ..., the offline update, or choutes-update.
@@ -34,9 +34,9 @@ secure_boot() {
 }
 installed() { pacman -Qq 2>/dev/null | grep -E "${OTHERS}"; }
 ADDED=/var/lib/choutes/kernels-added      # kernels added with Kernel Manager or Software (pack 264)
-# added_by_user NAME KEPT: NAME was added after the Choutes Project kernel KEPT was installed (in a
+# added_by_user NAME KEPT: NAME was added after the ChoutesOS kernel KEPT was installed (in a
 # later run of pacman, /var/log/pacman.log), or with Kernel Manager since pack 264. A kernel that
-# came with the installation (linux-lts of the medium, the second Choutes Project kernel of the
+# came with the installation (linux-lts of the medium, the second ChoutesOS kernel of the
 # installer) was not.
 added_by_user() {
   grep -qsxF -- "$1" "${ADDED}" && return 0
@@ -72,7 +72,7 @@ case "${1:-}" in
     exit 0
     ;;
   plan)
-    # An installation whose switch to the Choutes Project kernel did not finish: the kernel package is
+    # An installation whose switch to the ChoutesOS kernel did not finish: the kernel package is
     # there, linux-lts of the installation medium too, and no switch was recorded (pack 235).
     if [[ ! -s /var/lib/choutes/kernel ]] && pacman -Qq linux-lts >/dev/null 2>&1 && ! secure_boot; then
       if pacman -Qq "${V3}" >/dev/null 2>&1 && supports_v3; then echo choutes; exit 0; fi
@@ -93,7 +93,7 @@ case "${1:-}" in
     ;;
   tidy)
     chosen="$(cat /var/lib/choutes/kernel 2>/dev/null)"
-    [[ "${chosen}" == choutes || "${chosen}" == lts ]] || { echo "tidy: no Choutes Project kernel was chosen yet"; exit 0; }
+    [[ "${chosen}" == choutes || "${chosen}" == lts ]] || { echo "tidy: no ChoutesOS kernel was chosen yet"; exit 0; }
     keep="$(pkg_of "${chosen}")"
     if ! complete_kernel "${keep}"; then
       echo "tidy: ${keep} is not complete; every kernel stays"
@@ -132,13 +132,13 @@ case "${1:-}" in
     done
     if command -v grub-mkconfig >/dev/null 2>&1 && [[ -d /boot/grub ]]; then
       [[ -x /usr/lib/choutes/grub-quiet ]] && /usr/lib/choutes/grub-quiet >/dev/null 2>&1
-      grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || fail "The boot menu could not be made. Do not restart; send this log on the Choutes Project Discord server."
+      grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || fail "The boot menu could not be made. Do not restart; send this log on the ChoutesOS Discord server."
     fi
     echo "Done. Only ${keep} and the kernels you added are installed."
     exit 0
     ;;
   add|remove)
-    # Another kernel next to the Choutes Project kernel (Kernel Manager, pack 220): only the kernels
+    # Another kernel next to the ChoutesOS kernel (Kernel Manager, pack 220): only the kernels
     # of the Arch Linux repositories are added here (AUR kernels are built by Software). A kernel is
     # removed only when it does not run now and another kernel stays.
     name="${2:-}"
@@ -154,7 +154,7 @@ case "${1:-}" in
       pacman -Qq dkms >/dev/null 2>&1 && pkgs+=("${name}-headers")
       echo "Installing ${name}…"
       pacman -S --needed --noconfirm -- "${pkgs[@]}" || fail "${name} could not be installed. Nothing else was changed."
-      [[ -s "/boot/vmlinuz-${name}" && -s "/boot/initramfs-${name}.img" ]] || fail "${name} is not complete (no startup files); the Choutes Project kernel stays the first."
+      [[ -s "/boot/vmlinuz-${name}" && -s "/boot/initramfs-${name}.img" ]] || fail "${name} is not complete (no startup files); the ChoutesOS kernel stays the first."
       install -d -m 755 /var/lib/choutes
       grep -qsxF -- "${name}" "${ADDED}" || echo "${name}" >> "${ADDED}"
     else
@@ -171,7 +171,7 @@ case "${1:-}" in
     fi
     if command -v grub-mkconfig >/dev/null 2>&1 && [[ -d /boot/grub ]]; then
       echo "Making the boot menu…"
-      grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || fail "The boot menu could not be made. Do not restart; send this log on the Choutes Project Discord server."
+      grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || fail "The boot menu could not be made. Do not restart; send this log on the ChoutesOS Discord server."
     fi
     echo "Done."
     exit 0
@@ -181,7 +181,7 @@ esac
 target="${2:-}"
 [[ "${target}" == choutes || "${target}" == lts ]] || fail "Choose choutes or lts."
 if [[ "${target}" == choutes ]] && ! supports_v3; then
-  fail "This processor cannot run the Choutes Project kernel (it needs x86-64-v3). The LTS kernel works on it."
+  fail "This processor cannot run the ChoutesOS kernel (it needs x86-64-v3). The LTS kernel works on it."
 fi
 mapfile -t pkgs < <(wanted "${target}")
 # shellcheck source=/dev/null
@@ -190,7 +190,7 @@ choutes_pacman_token
 
 case "${1:-}" in
   download)
-    echo "Downloading the Choutes Project kernel…"
+    echo "Downloading the ChoutesOS kernel…"
     pacman -Sw --noconfirm -- "${pkgs[@]}" || fail "The kernel could not be downloaded."
     echo "Done. The kernel is downloaded."
     exit 0
@@ -234,9 +234,9 @@ ok=1
 [[ -s "/boot/vmlinuz-${kernel}" ]] || { echo "Missing: /boot/vmlinuz-${kernel}"; ok=0; }
 [[ -s "/boot/initramfs-${kernel}.img" ]] || { echo "Missing: /boot/initramfs-${kernel}.img"; ok=0; }
 grep -qsx "${kernel}" /usr/lib/modules/*/pkgbase || { echo "Missing: the modules of ${kernel}"; ok=0; }
-(( ok )) || fail "The new kernel is not complete, so the other kernels stay. Send this log on the Choutes Project Discord server."
+(( ok )) || fail "The new kernel is not complete, so the other kernels stay. Send this log on the ChoutesOS Discord server."
 
-# Only the other Choutes Project kernel and XanMod; kernels the user added stay (pack 220).
+# Only the other ChoutesOS kernel and XanMod; kernels the user added stay (pack 220).
 # The first switch also removes linux-lts, the kernel of the installation medium (pack 235).
 medium=""; [[ -s /var/lib/choutes/kernel ]] || medium="|linux-lts"
 mapfile -t old < <(installed | grep -vxF -e "${kernel}" -e "${kernel}-headers" \
@@ -254,8 +254,8 @@ fi
 
 if command -v grub-mkconfig >/dev/null 2>&1 && [[ -d /boot/grub ]]; then
   echo "Making the boot menu…"
-  grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || fail "The boot menu could not be made. Do not restart; send this log on the Choutes Project Discord server."
-  grep -q "vmlinuz-${kernel}" /boot/grub/grub.cfg || fail "The boot menu does not have the new kernel. Do not restart; send this log on the Choutes Project Discord server."
+  grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || fail "The boot menu could not be made. Do not restart; send this log on the ChoutesOS Discord server."
+  grep -q "vmlinuz-${kernel}" /boot/grub/grub.cfg || fail "The boot menu does not have the new kernel. Do not restart; send this log on the ChoutesOS Discord server."
 fi
 install -d -m 755 /var/lib/choutes
 echo "${target}" > /var/lib/choutes/kernel

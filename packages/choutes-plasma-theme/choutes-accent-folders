@@ -1,10 +1,10 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project: the folders follow the accent colour.
+"""ChoutesOS: the folders follow the accent colour.
 
 Run as the user: by the watch of kdeglobals (choutes-greeter-notify.service, whenever a
 setting of Plasma changes), and by Welcome and the first start after they set the accent
-colour. It reads the accent colour (System Settings > Colours) and gives the Choutes Project
+colour. It reads the accent colour (System Settings > Colours) and gives the ChoutesOS
 icons the folders of the nearest colour: purple, blue, teal, green, yellow, orange, red, or
 pink (icon themes Choutes-accent-COLOUR and Choutes-Light-accent-COLOUR, made by the
 package choutes-plasma-theme). Icons that the user chose (another icon theme) are never
@@ -19,7 +19,7 @@ from pathlib import Path
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "kdeglobals"
 SYSTEM = Path("/etc/xdg/kdeglobals")
 ICONS = Path("/usr/share/icons")
-# The accent colours of Welcome and their folders; "purple" is the plain Choutes Project icons.
+# The accent colours of Welcome and their folders; "purple" is the plain ChoutesOS icons.
 COLOURS = {"purple": "#9660F8", "blue": "#3D8BFD", "teal": "#14B8A6", "green": "#22C55E",
            "yellow": "#F5A524", "orange": "#F97316", "red": "#EF4444", "pink": "#EC4899"}
 BASES = ("Choutes-Light", "Choutes")      # the light one first: it starts like the dark one

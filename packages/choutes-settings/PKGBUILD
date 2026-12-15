@@ -1,8 +1,8 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=25
-pkgdesc='Choutes Project system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, and update helper'
+pkgrel=26
+pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, and update helper'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -10,7 +10,7 @@ license=('GPL-3.0-or-later')
 conflicts=('choutesos-settings')
 replaces=('choutesos-settings')
 backup=('var/lib/flatpak/overrides/global')
-# imagemagick and chafa: the picture of the Choutes Project logo in fastfetch.
+# imagemagick and chafa: the picture of the ChoutesOS logo in fastfetch.
 depends=('flatpak' 'zram-generator' 'imagemagick' 'chafa' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd')
 install=choutes-settings.install
 source=('60-choutes-xdg.conf'
@@ -80,73 +80,73 @@ source=('60-choutes-xdg.conf'
         'choutes-fastfetch.fish'
         'choutes-kwin-color-depth'
         'choutes-grub-quiet-kernels.hook')
-sha256sums=('f1f1d95de050d16d503db8e6db14fe313fd11d557e1856640cea7464e9a0093c'
+sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '04101f05ea2dbc16120270b8ac1f0b223d62119ffb466c9f54ce87ce6c0d4a71'
-            '547ca5386eba029a913b86003de05085b68a86dd544c436aff1cd43839e6a084'
+            '61b751bff145b9a4ded80ec59f562273597c041c220c45167a7a146edfdce497'
             '21cfbb1e94bc8696a4fcbf40def47b8078d34a844de1cb753dc79c5e798b9a55'
             '4681b0637aa9acee9b4708950d766efd86f312cfa6d445b08eb445af2d269c1f'
-            'c48fa755fb7388a471bed6fa0c8703dd7da3f2bdc9346d1c827c9f49bcab33f7'
+            '6863279a3338735ef08bbf7cda20a6baab132ed17e1793cf973205814f5c6445'
             '47cfd2dae0a985b36588c5d5dc1c6738b92fcbbf84cd25608f54f122ff080844'
-            'ca13a3b828bbf6962120de9f527487d32f70c76e469de29ae2dc09e322dc00e6'
+            'fe8fe3bec6c9137368db172ce18ec9135a66e984ca42cff766875104f704db1d'
             'b38c472958baa716843afcbcdfec2c41d684d16866c96d406691472a504ca01b'
-            'da2359ae06434b2da095c7adeccbbbc79d95c7ba4eff99c193a908d9e1ec3ef5'
+            'd40844e1f4c9df5112364d7f5136b1d42210fe49150840560a62ba76ead0a3da'
             'f1ae107b757378acd7f61ea695542ddc7de491bf098a80ec426b7da59240ca7c'
             '39997cb82fef4d831ca657162110a911fceb3e1f57031c3dc82d791f79bf4c73'
             '3a7ddbf7e979b3b3250fe6e4a5d825814cd530505df9b7a56da631881cf7f2a3'
             '34e61acda74a581aa3160218fffa91b7526ffb724d5efe9a7fa006c176875442'
             'aed96e8728ab0eda3a913c411f17db72ddfcdf0f85391fc605d985b4f01950ee'
-            'c235fe7e2963e84dfe30d1db5382e3414b92e659597fbc396f67ed34b8e1e750'
-            '35c18c1f1d536e6a860876b1fd923c67ece4a8049d75a4992729b69b250c0d50'
-            '51072799f4aec27bf2c06d159297a35360b8bae53087ac3f71d07e53fb74f614'
-            '67e240133d6c4ad538cf261f48b104ede36dbd0633ddd400f2ce8bc35dd3977b'
-            '95a7373ef081e33614deb114ebc6a8d9d49d70c21fa3803689526c98f80c5787'
-            'c9cf20769dc45ff9fbbae5fdb78a758f4d5565c9691ae69a945dfffa5c5b158f'
-            '13262d5a5c5810e4789c127169e692a3c9163d21d4ed16ceed4b8585365f7216'
+            'b91efe0300b2b4e8a30dd4a6120805fea35d014ea72ef8c991dfd5f928ec602c'
+            'ba6e119f96d7a389480868ba2e1ada9be246643a122f18cd5c239f83b0b8ebb2'
+            '1af3a3bcb6861f921379f1ce09d9debd071ac4bfc18f31ca686c1400d40cb259'
+            '4b94ecc2617bdaf60efd8224d59b5672f655931d4f91c67ae9ac424ccac0bff4'
+            'a902561dc652ca48a271c6e4b6342b6b7bc84d057990871af77ce305dd51fbc2'
+            'a9a383394c2520c8ef6c10465a3c7b479ecbf7f239eabe7094f2cb8a9bcf6932'
+            'b72413dae13db3aeee36df44d10501e2808f0253bcbb4854997ed4f349ed459f'
             '7f835d0dc4abe19de1f8e0ca1bbc01f6e5f3bfa902fba00a7c4cd7d0e0189381'
             'd38025a0ec814c40cd74aff886b424ed34f71ea29752a8611cc109c126a3e16a'
-            '3fc24c423a1095c2a8e4706a3e39f32b20a6cd761535f7696fceed49164d88d9'
+            '52f7ba098a79f8d93c53f5a90249fd4a2b09667368ce62aee011aa341bb81db1'
             '10512740e425d40a16d6d3dee52e5b87301b60446649a56c98237be9aeb6bdf7'
             '608449f6635e2e26127f588c6323bfd790581fa15bbe70e03b78dea60039a0ad'
             'e88f7b2adaa9ec01d8cd7a01ebc6e5501058fd1f0b7d38886e098b46e7890a30'
-            'ca1873a797d7484318adfc3155ae6a2750ffc7ba34f16b89ec639d11dfdc5409'
-            '64995bbf5dccf0cdee4859d1820c93fa2a45fc8029c62097cd7ed2b47b051948'
-            '00925ebbbea033293200be6869008951b73ea26b1adce237bbb25582f847145a'
-            'e4ce395df8c3366d1a1d538041067cc058d87c80494608388f2cd2a16a333381'
-            'b65508e5f4c86458ab25a3fda7db59e13faa52cecc567b8d9071928da05beea2'
-            'bf6c881055978d428149043c1fd0e645ae169e90a4ef647c31ee32e55fc154b6'
-            '589a0d5c1d1e1af9f84628f538e5279b2bc3c4f2743d3f0865dfc607264048da'
-            '5d35bbb6f65a9e71a67982e26e600f06c24d1094c953e555bc00ae0defb3d675'
-            '956f5d60d9bbca5b94d309eaed339e8fa56fcb5af74b19af94f863f476e248f3'
+            '3e81959f87e0936545b3be10e37430248b35992e4b5cde5156f2feaf59068543'
+            'c45d392a0de6fdfa2c3ff4b8977f3bef6f751098b2d6baa15c371bdc15634252'
+            'b785376322d6185bb0ee57854c7bfc9a4cf03e24744e9b30f9a71b3581c7c11c'
+            '139ad820baebd4bb051cc594f0b667a738cdb4311675e37bb3e894fd0d1c1520'
+            '0131fc460a9d50d5b9d1b1efeaf1a7acfbf60788331d424236e5370ce2126671'
+            '6cbd5efd21488ebc5e13084915417b53b17f15f1987ee5961e4f122f4cd9d795'
+            'd16131e5caa2b08d0875f38216cb7830c789b69fd44b5be3d0fee6d710dac638'
+            '0a5692006d4f917ce26a520ea0769c3c8f7525f978323ccbdef040a13fc33e3f'
+            '3b7c52ac607904410cba99f6850bb9f3a3206750733dfecaaa20c196765cc996'
             'da6d0592c942609b6693aac583631d60a5f64b5a6562b1cc0c858cbb55aa869f'
             'ea95ffe09ea5ff6b51ddfe3c3feff2611aceb60d498ce054e3fd03249c381a52'
-            '5cd0310ad29045e4a137e40308add3f8f0c2c360081c9567749b137c7e5fbe1e'
-            'ffff4220bf4939da432fcaee74092da6210d4112543d86c854ec6165d743993d'
-            '3f372cdaffd3efce6614e5ace7e80e90882b59de20df6e872c3d30097ee02812'
-            '5b27c8bd2139acf2ebae4a9daa5941c2b626b589407828ab2dd8c8c850d8e555'
+            '0a4bb115ae99e11111017b4e9168d2f877619fd4cfcd0df88f7be1391726c082'
+            '67394a37f302a525aba5df09392d5dd87ba6d484415856811717880895f1f2b3'
+            '1914dbc101b68e7210cda101f4800ddb6c055d7e1836118feb0e0560fa0364dc'
+            'a66010fc089f4cbad9b3fcd5bb010646fd66a68618dc5a6d061f15966cd710ed'
             '99fe40583bcf1591ae6279f63fa3b74b75a13773632bbcd04a0e5278ae920374'
             'bfc0a1dcb2cbbcaefa50a5fb4f0147d999d790632fdc0df58ccb6d93856db4e2'
-            'b2fa4a88b4d1cd4f6a4dc1d42d8224c2fc3177d4aedb168b3d929d12e6b92143'
+            'f6dac112bb5f7f9bbae28ef58a347c77fd9428ed1e5585685aa5050a5677df84'
             'f201f232e288d3d8e1ae9ef1e4af4f4794369f7ae1547ec46c8342804f205b5e'
-            '2f6d26d6cf7d47540c755df82725399c134b16cff1e41206698844a0090f6ba5'
-            'affed5188a56a452377ddddbf17386e4b1f4fd22de85c192e9a05695ee67038b'
-            'c1e5533dadee76f78269a0576b656836439989603338f2a859b7608d9033ef0f'
-            '3477f0cb1b7200b33b5f0f4d57160107e7b40da7ae87adf75d15a66fe7741abb'
-            '615ba10e01ce0ae8e31ea683dcd1b76730651d421a64c13cbe8f984840fcb500'
+            'de0b3929d98f2ad76bd5816c15af9fe182d728baee9530aece1bf1893e04f71d'
+            '4d388408283135cbd144a9568e71a91d43576bf3217d3e86a65f3d2df9f22766'
+            '2f57a3352230ac59b0f2db0bf7ee557be85d52a101f35bc1d0f27a97cd7d0718'
+            'aa422da8c39132f382a03c03a9b6197486c71776915f1174ab53d8c62814a763'
+            '33c93d46e727c1cdd24cf90bae0e07387499236a00c8b932d9380783eb0e0205'
             'f564b92c549109f66550ba2d13a32a45bc1615a6e77514ccafa7c04c9261fb06'
             '822c56e4efafa0d07ece4dcf9766632d95c79aeec9130e82211a6c02f861252a'
-            '1b4c7d32dc65c4d0c4a0dc51fe0338c9fe095f031080b7136a64326a73c94a3c'
+            'e1c09c6dede7625934996355af16ceb4d97a72e515ca499c5ad8a2cda9cc58ca'
             '4c2cf15afe55f117afd1f34d3371445a12f75455bca5e151d374e2020e38efa8'
             'e8113eeb263a26500301b144c29ef16de5a69cadbc4bf7559924430020d3ece7'
             '30681acdea8808209c12d1eafa27b472cdefe15db0f0330db18670aaa8e68793'
             '5d72201b43debb12a89cc2e4b6c6d3bd5fec889da10fa90c083b55d1a9a4961b'
-            '56f8431df1b2f00a600bb81d239bab9246ff31d06d1dcf8d21cc1ea5c408afdb'
-            '5403d95eb41af3e9da433dcca347a1ba1d16fedeb00d6d71072126e0148ebf12'
-            'a4946f6bf15cca17ca9ac18f9fb0ca3226377cde502244875cc8bf1bdf60539f'
-            'b3707e155b5a120dcfe2709bbea6b846bff473b6844ac92c5da2f9a2ecf6bfec'
-            'dcd0f3ce9d559f4d7585507ddf1d740ce4f35a4de3bd074ace9db19e116f6621'
-            '136fda6466078d4046f505f2e019423c1e22ec9235442b75f124f03369151437'
-            'a7a46d12523bc2a40189352ec10d5c50c9f6bf4a17d4ab6f98f6ec2529e64b1e'
-            '472be145c38327a68dda9dd3b7d87d972c0a67d06ca6a670f1c9d40684289065')
+            '5071831738eca4d01275e946e7e31e30f8694185f540d9831af22e3875f18de4'
+            '51371fbca2494a9e890ea6f8d84060b9c49854a7cf06ff6fb6a1066fb783eb6c'
+            '709e19cee44c85354b54b67c074b9509096ebf5ee064fb78a4ce069c819aba0f'
+            'aeafe7647e6a46b64b89db7c47c41d47d551007e93445e8aa573ec58d96c25dd'
+            'ec367b42194e22a6659f6bf2ec52981440316e346b28072bdbf9872c06bafd12'
+            '78ab5b389fa22f89a53cad19efaef15aa453ec6a03b33f59be878be3c782e37c'
+            'd4957512f66af951c35312aae412a9e6564ee2310f398a8f42182f9836d0bfc3'
+            '41d287ac264a6fdf75b4e64cff19e7a0e3252e72bd666a2390697f24042fef31')
 
 package() {
   install -Dm644 org.choutes.helium-newtab.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.helium-newtab.policy"
@@ -204,7 +204,7 @@ package() {
   # "pacman" in a terminal (also with sudo, paru, and yay): system updates and fresh package
   # lists are stopped before anything is downloaded; everything else goes to /usr/bin/pacman.
   install -Dm755 choutes-pacman-command "${pkgdir}/usr/local/bin/pacman"
-  # Choutes Project packages come before the Arch packages in /etc/pacman.conf, so that a Choutes Project
+  # ChoutesOS packages come before the Arch packages in /etc/pacman.conf, so that a ChoutesOS
   # package (plasma-setup) is never replaced by an Arch package with the same name.
   install -Dm755 choutes-repo-priority "${pkgdir}/usr/lib/choutes/repo-priority"
   install -Dm644 choutes-repo-priority.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-repo-priority.hook"
@@ -254,7 +254,7 @@ package() {
     install -d "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants"
     ln -s "../${unit}" "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/${unit}"
   done
-  # Pack 212: the remove guard (the parts of Choutes Project cannot be removed), the choutes
+  # Pack 212: the remove guard (the parts of ChoutesOS cannot be removed), the choutes
   # command, and Fastfetch when a terminal or a text console opens.
   install -Dm755 "${srcdir}/choutes-remove-guard" "${pkgdir}/usr/lib/choutes/remove-guard"
   install -Dm644 "${srcdir}/choutes-guard-remove.hook" "${pkgdir}/usr/share/libalpm/hooks/00-choutes-guard-remove.hook"

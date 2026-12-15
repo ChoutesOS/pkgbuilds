@@ -1,4 +1,4 @@
-// First start of Choutes Project: the account, the administrator password, and the computer
+// First start of ChoutesOS: the account, the administrator password, and the computer
 // name, in the same frame as the installer (sidebar with steps, content, bottom bar).
 import QtQuick
 import QtQuick.Controls
@@ -13,7 +13,7 @@ ApplicationWindow {
     width: 1280
     height: 800
     color: "#1A1922"
-    title: "Choutes Project"
+    title: "ChoutesOS"
     font.family: "Inter"
     font.pixelSize: 14
 
@@ -149,7 +149,7 @@ ApplicationWindow {
         Text {
             x: 22 * win.u
             anchors.bottom: parent.bottom; anchors.bottomMargin: 20 * win.u
-            text: "Choutes Project 5.0"
+            text: "ChoutesOS 5.0"
             color: "#6F6A85"
             font.family: "Inter"; font.pixelSize: 12 * win.u
         }
@@ -186,7 +186,7 @@ ApplicationWindow {
             x: 72 * win.u; y: 56 * win.u
             width: Math.min(560 * win.u, parent.width - 144 * win.u)
             spacing: 0
-            Heading { text: "Welcome to Choutes Project" }
+            Heading { text: "Welcome to ChoutesOS" }
             Lead { text: "Three short steps and this computer is ready: your account, the administrator password, and the name of this computer." }
         }
 

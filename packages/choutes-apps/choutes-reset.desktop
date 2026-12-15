@@ -2,7 +2,7 @@
 Type=Application
 Name=Reset System
 GenericName=Start over with a fresh system
-Comment=Erase everything and put back a fresh, up-to-date Choutes Project
+Comment=Erase everything and put back a fresh, up-to-date ChoutesOS
 Exec=choutes-reset
 Icon=choutes-reset
 Terminal=false

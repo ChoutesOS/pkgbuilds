@@ -1,9 +1,9 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# choutes: the Choutes Project command for the terminal, in place of pacman for everyday work.
+# choutes: the ChoutesOS command for the terminal, in place of pacman for everyday work.
 # Updates go the tested way of Software (the whole system together, with a Btrfs snapshot before
 # and after); applications are installed and removed through the same helper as Software, so the
-# parts of Choutes Project are never removed. Asks for the password when it is needed (pkexec).
+# parts of ChoutesOS are never removed. Asks for the password when it is needed (pkexec).
 set -u
 export LC_ALL="${LC_ALL:-C.UTF-8}"
 HELPER=/usr/lib/choutes/system-update
@@ -13,27 +13,27 @@ bold=$'\e[1m'; purple=$'\e[38;2;150;96;248m'; green=$'\e[32m'; red=$'\e[31m'; di
 
 usage() {
   cat <<TEXT
-${purple}${bold}choutes${plain}: the Choutes Project command
+${purple}${bold}choutes${plain}: the ChoutesOS command
 
   choutes update [-y]          check for updates and install them (system, kernel, Flatpak)
   choutes upgrade [-y]         the same as update
   choutes check                only show which updates are waiting
-  choutes install NAME... [-y] install applications (Arch and Choutes Project repositories,
+  choutes install NAME... [-y] install applications (Arch and ChoutesOS repositories,
                                or a Flathub ID such as org.gimp.GIMP)
-  choutes remove NAME... [-y]  remove applications (never a part of Choutes Project)
+  choutes remove NAME... [-y]  remove applications (never a part of ChoutesOS)
   choutes search WORD          search the repositories and Flathub
   choutes info NAME            details of a package
   choutes list                 the applications installed by you (packages and Flatpak)
   choutes clean [-y]           free space: old package versions, unused Flatpak runtimes, old logs
   choutes kernel               the kernel in use, and Kernel Manager
   choutes desktop on|off       start KDE Plasma at every start, or only the text console
-  choutes version              the version of Choutes Project
+  choutes version              the version of ChoutesOS
   choutes help                 this text
 
   -y, --yes                    no questions (answer yes)
 
-Updates and the parts of Choutes Project are protected: pacman -Syu and removing a part of
-Choutes Project are stopped. Software (application menu) does the same with a window.
+Updates and the parts of ChoutesOS are protected: pacman -Syu and removing a part of
+ChoutesOS are stopped. Software (application menu) does the same with a window.
 TEXT
 }
 
@@ -142,7 +142,7 @@ case "${cmd}" in
     pkgs=()
     for n in "${args[@]}"; do
       if [[ "${n}" == io.missioncenter.MissionCenter ]]; then
-        echo "${n} (Mission Center) is the Task Manager of Choutes Project and stays."
+        echo "${n} (Mission Center) is the Task Manager of ChoutesOS and stays."
         continue
       fi
       if flatpak_id "${n}" && flatpak info "${n}" >/dev/null 2>&1; then
@@ -200,7 +200,7 @@ case "${cmd}" in
     fi
     ;;
   desktop)
-    # The desktop of Choutes Project (KDE Plasma): on at every start, or only the text console.
+    # The desktop of ChoutesOS (KDE Plasma): on at every start, or only the text console.
     want="${args[0]:-status}"
     if [[ "${want}" == status ]]; then
       if systemctl is-enabled --quiet sddm.service 2>/dev/null; then echo "KDE Plasma starts at every start (choutes desktop off: only the text console)."
@@ -222,7 +222,7 @@ case "${cmd}" in
     ;;
   version|--version|-V)
     . /etc/os-release 2>/dev/null
-    echo "${NAME:-Choutes Project} ${VERSION_ID:-}"
+    echo "${NAME:-ChoutesOS} ${VERSION_ID:-}"
     ;;
   help|-h|--help)
     usage

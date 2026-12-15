@@ -1,5 +1,5 @@
 [Unit]
-Description=Checking the system files of Choutes Project
+Description=Checking the system files of ChoutesOS
 ConditionPathExists=/var/lib/choutes/check-system
 After=local-fs.target plymouth-start.service
 Before=display-manager.service choutes-first-start.service choutes-autologin-once.service

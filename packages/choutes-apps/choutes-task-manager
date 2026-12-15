@@ -1,5 +1,5 @@
 #!/bin/sh
-# Choutes Project Task Manager (Ctrl+Shift+Esc): Mission Center, the task manager of Choutes Project
+# ChoutesOS Task Manager (Ctrl+Shift+Esc): Mission Center, the task manager of ChoutesOS
 # (processes, performance of the processor, memory, disks, network, and graphics, and the services).
 # A second start brings the open window to the front. When Mission Center is not installed (for
 # example removed by hand), Software opens on its page.

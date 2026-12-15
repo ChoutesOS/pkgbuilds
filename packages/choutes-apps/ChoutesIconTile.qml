@@ -1,6 +1,6 @@
 /*
-    Rounded square with an icon, used in the headers and cards of the Choutes Project applications.
-    "glyph" names a Choutes Project line icon (ChoutesGlyph.qml); "iconName" an icon of the icon
+    Rounded square with an icon, used in the headers and cards of the ChoutesOS applications.
+    "glyph" names a ChoutesOS line icon (ChoutesGlyph.qml); "iconName" an icon of the icon
     theme, used for application icons. tone: accent, success, warning, danger, or neutral.
     "spinning" turns the icon while something runs; "pulse" lets the tile breathe.
     SPDX-License-Identifier: GPL-3.0-or-later

@@ -1,5 +1,5 @@
 [Unit]
-Description=Watch the clock format, colours, accent colour, and picture of the user for the Choutes Project login and lock screens
+Description=Watch the clock format, colours, accent colour, and picture of the user for the ChoutesOS login and lock screens
 
 [Path]
 TriggerLimitIntervalSec=0

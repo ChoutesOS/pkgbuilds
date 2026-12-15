@@ -1,5 +1,5 @@
 [Unit]
-Description=Watch for changed Plasma settings of the users, new accounts, and the language of the system for the Choutes Project login and lock screens
+Description=Watch for changed Plasma settings of the users, new accounts, and the language of the system for the ChoutesOS login and lock screens
 
 [Path]
 TriggerLimitIntervalSec=0

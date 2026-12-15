@@ -6,7 +6,7 @@
   <vendor_url>https://choutes.com</vendor_url>
   <action id="org.choutes.profile">
     <description>Set up this computer for Gaming, Daily Use, or both</description>
-    <message>Choutes Project needs permission to install or remove applications for your usage profile</message>
+    <message>ChoutesOS needs permission to install or remove applications for your usage profile</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>

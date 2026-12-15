@@ -1,8 +1,8 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project: moves settings and state from the earlier package names to the current ones.
+"""ChoutesOS: moves settings and state from the earlier package names to the current ones.
 
-The packages, folders, themes, and services of Choutes Project were renamed from "choutesos"
+The packages, folders, themes, and services of ChoutesOS were renamed from "choutesos"
 to "choutes". A computer that had the earlier packages gets the renamed ones at an update
 (replaces); this keeps what it had:
 
@@ -16,7 +16,7 @@ to "choutes". A computer that had the earlier packages gets the renamed ones at 
   --user    (/etc/xdg/plasma-workspace/env/00-choutes-rename.sh, before Plasma starts)
             the settings of this user: the global theme, colours, icons, Plasma style, splash,
             sounds, wallpaper, Konsole profile, favourites of the menu, autostart entries,
-            and the folders of Choutes Project in ~/.config, ~/.local, and ~/.cache.
+            and the folders of ChoutesOS in ~/.config, ~/.local, and ~/.cache.
 
 Only files that still name the earlier names are changed; running it again changes nothing.
 """
@@ -146,7 +146,7 @@ def migrate_user(home):
     if not home.is_dir():
         return
     config, share, state, cache = home / ".config", home / ".local/share", home / ".local/state", home / ".cache"
-    # Folders of Choutes Project (markers of the one-time steps, caches, state).
+    # Folders of ChoutesOS (markers of the one-time steps, caches, state).
     for base in (config, share, state, cache):
         move(base / OLD, base / NEW)
     # Settings files: the files of ~/.config itself and the folders where KDE, GTK, and the
@@ -225,18 +225,34 @@ def migrate_system():
     migrate_settings()
 
 
+def still_to_move(home=None):
+    """True while the earlier names may still be in settings: /var/lib/choutesos is still there,
+    or this user still has folders of the earlier names. --system moves the settings of every
+    user together with /var/lib/choutesos. Otherwise nothing is read again, because "ChoutesOS"
+    is the name of the system today and stays as it is in settings."""
+    if (ROOT / "var/lib" / OLD).exists():
+        return True
+    if home is not None:
+        home = Path(home)
+        for base in (".config", ".local/share", ".local/state", ".cache"):
+            if (home / base / OLD).exists():
+                return True
+    return False
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "--user"
     try:
         if mode == "--system":
             migrate_system()
         elif mode == "--settings":
-            migrate_settings()
+            if still_to_move():
+                migrate_settings()
         else:
             # Once for every user: later logins start with the current names already.
             state = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / NEW
             marker = state / "renamed"
-            if not marker.exists():
+            if not marker.exists() and still_to_move(Path.home()):
                 migrate_user(Path.home())
                 state.mkdir(parents=True, exist_ok=True)
                 marker.touch()

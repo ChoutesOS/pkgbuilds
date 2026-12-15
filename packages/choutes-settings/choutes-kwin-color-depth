@@ -1,5 +1,5 @@
 #!/bin/sh
-# Choutes Project (choutes-settings): KDE Plasma uses 8 bits per colour on graphics that run with the
+# ChoutesOS (choutes-settings): KDE Plasma uses 8 bits per colour on graphics that run with the
 # radeon driver (AMD cards older than GCN, and GCN 1.0/1.1 when amdgpu is not used): 10 bits per
 # colour showed a garbled picture on such cards. Other graphics keep the choice of KDE Plasma.
 for d in /sys/class/drm/card*/device/driver; do

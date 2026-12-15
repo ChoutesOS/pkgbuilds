@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project: after login, the result of an update that was installed at a restart
+"""ChoutesOS: after login, the result of an update that was installed at a restart
 (/usr/lib/choutes/offline-update writes /var/lib/choutes/offline-update/result.json), once for
 every user: the window What's New (choutes-apps --app whatsnew --once), with what changed. Only
 when that window cannot be opened, a notification tells the result instead. The time of the
@@ -63,7 +63,7 @@ def main():
     old, new = kernels(data.get("old")), kernels(data.get("new"))
     changed = [name for name in new if old.get(name) != new[name] and not name.endswith("-headers")]
     if data.get("state") == "ok":
-        title = "Choutes Project is up to date"
+        title = "ChoutesOS is up to date"
         if changed:
             name = changed[0]
             base = new[name].split(":")[-1].rsplit("-", 1)[0]       # 7.3.3 of 7.3.3-1

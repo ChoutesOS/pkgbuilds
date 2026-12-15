@@ -1,4 +1,4 @@
-# Choutes Project printing: the services and settings that printing needs, on new and on updated
+# ChoutesOS printing: the services and settings that printing needs, on new and on updated
 # computers. Existing printers and the files of /etc/cups are never changed.
 _choutes_printing() {
   # The print server (started when an application prints) and the discovery of network printers.

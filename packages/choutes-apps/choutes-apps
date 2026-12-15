@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Choutes Project applications: Welcome, Software, Drivers, and Cleaner.
+"""The ChoutesOS applications: Welcome, Software, Drivers, and Cleaner.
 
 One program (/usr/lib/choutes/apps/choutes-apps, package choutes-app-base) runs each of
 them; every application is a package of its own with its window, launcher, and menu entry:
-  choutes-welcome                         Welcome to Choutes Project (package choutes-welcome)
+  choutes-welcome                         Welcome to ChoutesOS (package choutes-welcome)
   choutes-welcome --page NAME             the Welcome window on a page (welcome, drivers, ...)
   choutes-welcome --autostart             at login: the Welcome window while "Show at login" is on
   choutes-store                           Software (package choutes-store): applications
@@ -13,10 +13,10 @@ them; every application is a package of its own with its window, launcher, and m
   choutes-store --app update --install    the same, and installs every update after the check
   choutes-store --background              Software in the background (started at login, see
                                             ~/.config/autostart/choutes-app-store.desktop):
-                                            Choutes Project and Flatpak at every start and every 6 hours,
+                                            ChoutesOS and Flatpak at every start and every 6 hours,
                                             the system packages and the AUR once a week; a
                                             notification tells about waiting updates and about a new
-                                            version of Choutes Project, with "Update Now"
+                                            version of ChoutesOS, with "Update Now"
   choutes-driver-manager                  Drivers (package choutes-driver-manager)
   choutes-apps --selftest DIR               draw every window to DIR without a display and fail on
                                             any QML warning (used when the packages are checked)
@@ -50,11 +50,11 @@ APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Sto
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
 AUR_KEYS = "/usr/lib/choutes/aur-keys"     # gets the signing keys of AUR packages, then runs paru
 UPDATE_HELPER = "/usr/lib/choutes/system-update"
-# Usage profile: Gaming, Daily Use, or Both, for the whole computer (Choutes Project Setup).
+# Usage profile: Gaming, Daily Use, or Both, for the whole computer (ChoutesOS Setup).
 PROFILE_HELPER = "/usr/lib/choutes/profile"
 PROFILE_STATE = Path("/var/lib/choutes/profile")
 SETUP_AUTOSTART = Path("/etc/xdg/autostart/choutes-setup.desktop")
-# Written by the profile helper when Choutes Project Setup is done (the setup is required until then).
+# Written by the profile helper when ChoutesOS Setup is done (the setup is required until then).
 SETUP_DONE = Path("/var/lib/choutes/setup-done")
 PROFILE_GAMING = ["steam", "gamemode", "lib32-gamemode", "mangohud", "lib32-mangohud", "gamescope",
                   "io.github.Faugus.faugus-launcher", "com.vysp3r.ProtonPlus", "org.prismlauncher.PrismLauncher",
@@ -69,7 +69,7 @@ PROFILE_NAMES = {"steam": "Steam", "gamemode": "GameMode", "lib32-gamemode": "Ga
 # drivers, and cleaning. The system update and AUR packages still ask for the password.
 NO_PASSWORD_TASKS = {"install", "remove", "flatpakref", "keyring", "offline-cancel", "offline-arm",
                      "offline-now", "choutes"}
-# Choutes Project packages that are only applications: their updates need no restart.
+# ChoutesOS packages that are only applications: their updates need no restart.
 APP_ONLY_PACKAGES = {"choutes-app-base", "choutes-store", "choutes-driver-manager", "choutes-cleaner",
                      "choutes-welcome"}
 RESET_HELPER = "/usr/lib/choutes/system-reset"       # Reset System (choutes-app-base)
@@ -77,12 +77,12 @@ AUTOLOGIN_HELPER = "/usr/lib/choutes/autologin"      # automatic login (no passw
 RESTORE_HELPER = "/usr/lib/choutes/restore-points"   # Restore Points: list and create (no password)
 RESTORE_CHANGE = "/usr/lib/choutes/restore-points-change"   # restore and delete (password)
 ACCENT_FOLDERS = "/usr/lib/choutes/accent-folders"   # folders in the accent colour (choutes-plasma-theme)
-PLASMA_GATE = "/usr/lib/choutes/plasma-gate"    # KDE Plasma updates wait until Choutes Project releases them
+PLASMA_GATE = "/usr/lib/choutes/plasma-gate"    # KDE Plasma updates wait until ChoutesOS releases them
 STORE_SUDO = "/usr/lib/choutes/store-sudo"      # what paru calls instead of sudo (see RootSession)
 ROOT_IDLE = 20 * 60                               # one password for 20 minutes
 DISCORD = "https://discord.gg/nYdsKv7Fra"
-# The version of Choutes Project (YYYY.MM.DD, the date of the release) comes with this package; a
-# newer version of it in the Choutes Project repository means that a new Choutes Project release is out.
+# The version of ChoutesOS (YYYY.MM.DD, the date of the release) comes with this package; a
+# newer version of it in the ChoutesOS repository means that a new ChoutesOS release is out.
 RELEASE_PACKAGE = "choutes-release"
 RELEASE_VERSION = re.compile(r"^(\d{4}\.\d{2}\.\d{2}|\d+\.\d+)$")
 
@@ -90,13 +90,13 @@ DAY = 24 * 3600
 CHECK_COOLDOWN = 120          # seconds between two checks with Check Now
 STORE_OPEN_RECHECK = 15 * 60  # opening Software checks again only after this
 CHECK_INTERVAL = DAY // 2          # not used by the background check any more (see QUICK_INTERVAL)
-DEFAULT_ACCENT = "#9660F8"         # accent colour of Choutes Project Dark and Light (the logo purple)
+DEFAULT_ACCENT = "#9660F8"         # accent colour of ChoutesOS Dark and Light (the logo purple)
 SNOOZE = 7 * DAY                   # "Remind me in 7 days"
 PAUSE_CHOICES = (7, 14, 21, 30)    # Pause updates: 1, 2, 3 weeks, or 1 month (never longer)
 PAUSE_MAX = 31 * DAY
 # Settings of Software (pack 267), in ~/.local/state/choutes/updates.json ("settings").
 STORE_SETTINGS = {"auto_check": True, "check_hours": 6, "notify": True, "show_aur": True, "show_flatpark": True}
-CHECK_CHOICES = (6, 24, 168)      # how often Choutes Project and the applications are checked
+CHECK_CHOICES = (6, 24, 168)      # how often ChoutesOS and the applications are checked
 # AppImages (pack 267): kept in ~/Applications, with a launcher in the menu of the user.
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share")))
 APPIMAGE_DIR = Path.home() / "Applications"
@@ -124,8 +124,8 @@ DRIVER_PACKAGE = re.compile(r"^(mesa|lib32-mesa|vulkan-.*|lib32-vulkan-.*|linux-
                             r"linux-xanmod.*|broadcom-wl.*|hplip|xf86-video-.*|nvidia.*|lib32-nvidia.*)$")
 # Kernels: their updates are installed after a restart (offline update), never while the old
 # kernel runs.
-# Updates that nobody can leave out or pause (pack 280): the kernels of Choutes Project (with their
-# NVIDIA drivers, which need exactly their kernel), the signing keys, and the version of Choutes Project.
+# Updates that nobody can leave out or pause (pack 280): the kernels of ChoutesOS (with their
+# NVIDIA drivers, which need exactly their kernel), the signing keys, and the version of ChoutesOS.
 REQUIRED_UPDATE = re.compile(r"^(linux-choutesproject(-lts)?(-headers)?|linux-choutesproject(-lts)?-nvidia-.*|choutes-keyring|choutes-release)$")
 
 
@@ -322,7 +322,7 @@ def show_at_login():
     return config.getboolean("General", "ShowAtLogin", fallback=True)
 
 
-# Pack 283: the look of every Choutes Project application (Settings of each application):
+# Pack 283: the look of every ChoutesOS application (Settings of each application):
 # "system" (the colours of the system), "light", or "dark"; [Apps] Theme of choutes-welcomerc.
 def app_theme_pref():
     config = configparser.ConfigParser()
@@ -371,7 +371,7 @@ def set_gpu_notice(on):
             local.unlink(missing_ok=True)       # the entry of the system again
             return
         text = (system.read_text(errors="replace") if system.exists() else
-                "[Desktop Entry]\nType=Application\nName=Choutes Project graphics card notice\n"
+                "[Desktop Entry]\nType=Application\nName=ChoutesOS graphics card notice\n"
                 "Exec=/usr/lib/choutes/gpu-notice\nNoDisplay=true\n")
         text = re.sub(r"(?m)^Hidden=.*\n?", "", text)
         text = text.replace("[Desktop Entry]\n", "[Desktop Entry]\nHidden=true\n", 1)
@@ -385,7 +385,7 @@ _APP_VERSION = []
 
 
 def app_version():
-    """The version of the Choutes Project applications (the package choutes-app-base)."""
+    """The version of the ChoutesOS applications (the package choutes-app-base)."""
     if not _APP_VERSION:
         out = run(["pacman", "-Q", "choutes-app-base"], timeout=10).split()
         _APP_VERSION.append(re.sub(r"-\d+$", "", out[1]) if len(out) == 2 else "")
@@ -603,12 +603,12 @@ def driver_devices():
                               pkgs, have=not missing, recommended=True)]
             watch, version = pkgs, package_version("mesa")
         elif v == "10de":
-            # NVIDIA graphics cards are not supported by Choutes Project: no driver is offered.
+            # NVIDIA graphics cards are not supported by ChoutesOS: no driver is offered.
             # A driver that is already installed stays; nothing is removed here.
             options = [option("none", "No driver offered",
-                              "NVIDIA graphics cards are not supported by Choutes Project.", have=True,
+                              "NVIDIA graphics cards are not supported by ChoutesOS.", have=True,
                               recommended=True)]
-            note = "NVIDIA graphics cards are not supported by Choutes Project."
+            note = "NVIDIA graphics cards are not supported by ChoutesOS."
             watch, version = [], ""
         else:
             pkgs = ["mesa", "lib32-mesa"]
@@ -641,10 +641,10 @@ def driver_devices():
             devices.append({"id": f"net-{dev['vendor']}-{dev['device']}", "category": kind, "title": name,
                             "glyph": "wifi" if kind == "Wi-Fi" else "network",
                             "subtitle": f"Driver in use: {dev['driver']}" if dev["driver"] else "No driver in use",
-                            "note": "" if dev["driver"] else "No driver is available for this device yet. Ask for help on the Choutes Project Discord server.",
+                            "note": "" if dev["driver"] else "No driver is available for this device yet. Ask for help on the ChoutesOS Discord server.",
                             "watch": [], "version": "",
                             "options": [option("kernel", "Open-source driver of the kernel",
-                                               "Included in Choutes Project.", have=bool(dev["driver"]), recommended=True)]})
+                                               "Included in ChoutesOS.", have=bool(dev["driver"]), recommended=True)]})
 
     for dev in [d for d in pci if d["class"] == "0403"]:
         sof = dev["driver"].startswith("sof")
@@ -654,7 +654,7 @@ def driver_devices():
                         "note": "" if dev["driver"] else "No driver is in use for this device.",
                         "watch": pkgs + ["alsa-firmware"], "version": package_version("sof-firmware") if sof else "",
                         "options": [option("kernel", "Open-source sound driver" + (" with Sound Open Firmware" if sof else ""),
-                                           "Included in Choutes Project.", pkgs, have=all(p in have for p in pkgs) and bool(dev["driver"]),
+                                           "Included in ChoutesOS.", pkgs, have=all(p in have for p in pkgs) and bool(dev["driver"]),
                                            recommended=True)]})
 
     for vendor_id in sorted(usb_printers()):
@@ -666,7 +666,7 @@ def driver_devices():
                             "version": package_version(package) if on else "", "options": [
                                 option("vendor", f"{maker} printer driver ({package})", "For printing and scanning.",
                                        [package], have=on, recommended=True, removable=True),
-                                option("generic", "Generic printer driver", "Included in Choutes Project; fewer features.", have=not on),
+                                option("generic", "Generic printer driver", "Included in ChoutesOS; fewer features.", have=not on),
                             ]})
 
     # The kernel and the firmware of all devices: no choice, but updates are shown here too.
@@ -675,8 +675,8 @@ def driver_devices():
                     "subtitle": f"Kernel in use: {os.uname().release}", "note": "",
                     "watch": kernels + [h for h in kernel_headers(have) if h in have] + sorted(p for p in have if p.startswith("linux-firmware")),
                     "version": package_version("linux-firmware"),
-                    "options": [option("kernel", "Kernel and firmware of Choutes Project",
-                                       "The kernel of Choutes Project, with the LTS kernel as a fallback in the boot menu.",
+                    "options": [option("kernel", "Kernel and firmware of ChoutesOS",
+                                       "The kernel of ChoutesOS, with the LTS kernel as a fallback in the boot menu.",
                                        have=True, recommended=True)]})
 
     firmware = missing_firmware()
@@ -687,7 +687,7 @@ def driver_devices():
                         "watch": [], "version": "",
                         "options": [
                             option("install", "Install the missing firmware",
-                                   "Choutes Project looks for the packages that contain these files and installs them.",
+                                   "ChoutesOS looks for the packages that contain these files and installs them.",
                                    firmware=firmware, have=False, recommended=True),
                             option("skip", "Do not install", "The devices may still work without these files.", have=True),
                         ]})
@@ -802,7 +802,7 @@ DRIVER_CATALOG = [
      "detail": "A virtual webcam, for example for OBS Studio in video calls.",
      "keywords": "webcam camera virtual obs v4l2loopback", "packages": ["v4l2loopback-dkms"], "dkms": True},
 ]
-# NVIDIA graphics cards are not supported by Choutes Project.
+# NVIDIA graphics cards are not supported by ChoutesOS.
 DRIVER_CATALOG = [e for e in DRIVER_CATALOG if not e["id"].startswith("nvidia") and e["id"] not in ("prime", "nvk")]
 
 
@@ -1004,7 +1004,7 @@ def system_info():
         pass
     gpus = [short_name(d["name"]) for d in pci_devices() if d["class"] in ("0300", "0302", "0380")]
     cpu = re.sub(r"\s+", " ", re.sub(r"\((R|TM)\)|CPU|Processor|\d+-Core", "", cpu_info()[0])).strip()
-    return {"name": info.get("NAME", "Choutes Project"), "version": version, "kernel": os.uname().release,
+    return {"name": info.get("NAME", "ChoutesOS"), "version": version, "kernel": os.uname().release,
             "plasma": run(["plasmashell", "--version"]).replace("plasmashell", "").strip(),
             "cpu": cpu, "gpu": " + ".join(gpus), "memory": memory}
 
@@ -1052,7 +1052,7 @@ def write_state(state):
 
 
 def pacman_options():
-    """[options] of /etc/pacman.conf, for a configuration with only the Choutes Project repository."""
+    """[options] of /etc/pacman.conf, for a configuration with only the ChoutesOS repository."""
     keep, inside = [], False
     try:
         for line in Path("/etc/pacman.conf").read_text().splitlines():
@@ -1124,7 +1124,7 @@ def update_kind(old, new):
 
 def categorize(name, repo):
     if repo == "choutes":
-        return "Choutes Project", "sparkles"
+        return "ChoutesOS", "sparkles"
     for pattern, label, glyph in CATEGORIES:
         if pattern.match(name):
             return label, glyph
@@ -1132,7 +1132,7 @@ def categorize(name, repo):
 
 
 def choutes_server():
-    """First server of the Choutes Project mirror list, for the release notes of the packages."""
+    """First server of the ChoutesOS mirror list, for the release notes of the packages."""
     try:
         for line in Path("/etc/pacman.d/choutes-mirrorlist").read_text().splitlines():
             match = re.match(r"^\s*Server\s*=\s*(\S+)", line)
@@ -1144,7 +1144,7 @@ def choutes_server():
 
 
 def fetch_notes():
-    """What changed in the Choutes Project packages: {package: {version: text}}, published with the
+    """What changed in the ChoutesOS packages: {package: {version: text}}, published with the
     repository as choutes-notes.json. Empty when it cannot be downloaded."""
     import urllib.request
     server = choutes_server()
@@ -1174,8 +1174,8 @@ def enrich(updates, info, notes):
                 note = versions.get(u["new"]) or versions.get(plain_version(u["new"])) or ""
         u["notes"] = note if isinstance(note, str) else ""
         if u["name"] == RELEASE_PACKAGE and RELEASE_VERSION.match(plain_version(u["new"])):
-            u["kind"] = "New Choutes Project version"
-            u["description"] = f"Choutes Project {plain_version(u['new'])}"
+            u["kind"] = "New ChoutesOS version"
+            u["description"] = f"ChoutesOS {plain_version(u['new'])}"
             u["restart"] = True
     return updates
 
@@ -1183,18 +1183,18 @@ def enrich(updates, info, notes):
 # ---- What's New: the window after an update installed at a restart ------------------------------
 WHATS_NEW_RESULT = Path("/var/lib/choutes/offline-update/result.json")
 WHATS_NEW_LOG = "/var/log/choutes-offline-update.log"
-# The Choutes Project packages by the names people know.
+# The ChoutesOS packages by the names people know.
 FRIENDLY = {
-    "choutes-release": ("Choutes Project", "rocket"), "choutes-store": ("Software", "store"),
+    "choutes-release": ("ChoutesOS", "rocket"), "choutes-store": ("Software", "store"),
     "choutes-driver-manager": ("Drivers", "chip"), "choutes-cleaner": ("Cleaner", "broom"),
-    "choutes-welcome": ("Welcome", "home"), "choutes-app-base": ("Choutes Project apps", "apps"),
+    "choutes-welcome": ("Welcome", "home"), "choutes-app-base": ("ChoutesOS apps", "apps"),
     "choutes-settings": ("System settings", "settings"), "choutes-plasma-theme": ("Desktop look", "image"),
     "choutes-branding": ("Logo and boot screen", "sparkles"), "choutes-wallpapers": ("Wallpapers", "image"),
     "choutes-keyring": ("Signing key", "shield"), "choutes-calamares-config": ("Installer", "download"),
     "plasma-setup": ("First start", "users"),
 }
 SAMPLE_WHATSNEW_RESULT = {
-    "state": "ok", "time": 1794700000, "text": "Choutes Project is up to date.", "detail": "",
+    "state": "ok", "time": 1794700000, "text": "ChoutesOS is up to date.", "detail": "",
     "old": "linux-lts 6.18.63-2,linux-xanmod-linux-bin-x64v2 7.2.15-1",
     "new": "linux-lts 6.18.64-1,linux-xanmod-linux-bin-x64v2 7.2.16-1",
     "changes": [{"name": "choutes-release", "old": "2026.11.14-1", "new": "2026.12.01-1"},
@@ -1209,13 +1209,13 @@ SAMPLE_WHATSNEW_RESULT = {
 }
 SAMPLE_WHATSNEW_NOTES = {"choutes-store": {"5.3.0-1": "Software shows the size of every update and installs them faster."},
                          "choutes-plasma-theme": {"0.14.0-1": "Sharper icons on the panel in the light theme."},
-                         "choutes-release": {"2026.12.01-1": "Choutes Project 2026.12.01."}}
+                         "choutes-release": {"2026.12.01-1": "ChoutesOS 2026.12.01."}}
 
 
 def whats_new(result=None, notes=None, running=None):
     """What the window What's New shows, from the result of the update at the restart
     (/var/lib/choutes/offline-update/result.json, written by /usr/lib/choutes/offline-update) and
-    the notes of the Choutes Project packages ({package: {version: text}}). None without a result."""
+    the notes of the ChoutesOS packages ({package: {version: text}}). None without a result."""
     import datetime
     import platform
     if result is None:
@@ -1287,7 +1287,7 @@ def whats_new(result=None, notes=None, running=None):
 
 
 def state_notes():
-    """The notes of the Choutes Project updates that Software had before the restart."""
+    """The notes of the ChoutesOS updates that Software had before the restart."""
     notes = {}
     for u in read_state().get("updates") or []:
         if isinstance(u, dict) and u.get("notes") and u.get("name") and u.get("new"):
@@ -1296,7 +1296,7 @@ def state_notes():
 
 
 def release_update(updates):
-    """The update of choutes-release to a new Choutes Project version (YYYY.MM.DD), or None."""
+    """The update of choutes-release to a new ChoutesOS version (YYYY.MM.DD), or None."""
     for u in updates:
         if u.get("name") == RELEASE_PACKAGE and RELEASE_VERSION.match(plain_version(u.get("new", ""))):
             return u
@@ -1304,7 +1304,7 @@ def release_update(updates):
 
 
 def current_version():
-    """The Choutes Project version of this computer (YYYY.MM.DD), or "" when it is not known."""
+    """The ChoutesOS version of this computer (YYYY.MM.DD), or "" when it is not known."""
     version = os_release().get("VERSION_ID", "")
     return version if RELEASE_VERSION.match(version) else ""
 
@@ -1389,7 +1389,7 @@ def sync_private_db(conf, db):
 def check_updates(full):
     """Pending updates, read from a private copy of the package databases (like checkupdates).
 
-    full: Arch and Choutes Project; otherwise Choutes Project only. Returns (updates, error)."""
+    full: Arch and ChoutesOS; otherwise ChoutesOS only. Returns (updates, error)."""
     if not shutil.which("fakeroot"):
         return [], "fakeroot is missing"
     db = CACHE_DIR / ("db-all" if full else "db-choutes")
@@ -1425,8 +1425,8 @@ def check_updates(full):
                 updates.append({"name": name, "old": match.group(2), "new": match.group(3),
                                 "repo": "choutes" if name in ours else "arch"})
         if full:
-            # A KDE Plasma version that Choutes Project has not released yet: the system updates wait
-            # for it (they are not shown and not told); the Choutes Project packages are installed.
+            # A KDE Plasma version that ChoutesOS has not released yet: the system updates wait
+            # for it (they are not shown and not told); the ChoutesOS packages are installed.
             gate = plasma_gate(conf, db)
             if gate.get("held"):
                 gate["waiting"] = sum(1 for u in updates if u["repo"] == "arch")
@@ -1536,12 +1536,12 @@ def flathub_release_note(app_id, version):
 
 
 def check_everything():
-    """One check of the whole system: the Choutes Project and Arch packages together (installed
+    """One check of the whole system: the ChoutesOS and Arch packages together (installed
     together by one system update, as pacman -Syyu), then the Flatpak applications."""
     updates, error = check_updates(full=True)
     if error:
         return [], error
-    # Choutes Project first, then the rest by kind
+    # ChoutesOS first, then the rest by kind
     updates.sort(key=lambda u: (u["repo"] != "choutes", u["category"], u["name"]))
     apps, _ = flatpak_updates()
     return updates + apps + aur_updates(), ""
@@ -1564,7 +1564,7 @@ def aur_updates():
 
 
 ARCH_INTERVAL = 7 * DAY             # system packages and the AUR: checked once a week in the background
-QUICK_INTERVAL = 6 * 60 * 60        # Choutes Project and Flatpak: at every start, then every 6 hours
+QUICK_INTERVAL = 6 * 60 * 60        # ChoutesOS and Flatpak: at every start, then every 6 hours
 START_DELAY = 60                    # after login, before the first check (the network comes up)
 RETRY_DELAY = 10 * 60               # after a check that could not reach the repositories
 WAKE_INTERVAL = 15 * 60             # the background Software looks every 15 minutes what is due
@@ -1572,7 +1572,7 @@ AUTOSTART_NAME = "choutes-app-store.desktop"
 AUTOSTART_ENTRY = """[Desktop Entry]
 Type=Application
 Name=Software
-Comment=Checks for updates of Choutes Project and your applications in the background and tells you about them
+Comment=Checks for updates of ChoutesOS and your applications in the background and tells you about them
 Exec=choutes-store --background
 Icon=choutes-store
 Terminal=false
@@ -1940,7 +1940,7 @@ def update_key(u):
 
 def scheduled_check(first):
     """One check of the background Software. first: the first check since login, which always
-    runs. Otherwise Choutes Project and the Flatpak applications are checked every 6 hours; the
+    runs. Otherwise ChoutesOS and the Flatpak applications are checked every 6 hours; the
     system packages and the AUR once a week. Returns (checked, state, updates, new): checked is
     False when nothing was due or the repositories could not be reached; new are the updates
     not shown in a notification before."""
@@ -1982,7 +1982,7 @@ def mark_notified(updates):
 
 
 def notify(title, body, actions, urgency="normal", app="Software", icon="choutes-store", default=""):
-    """A notification of a Choutes Project application with buttons; waits until one is clicked or the
+    """A notification of a ChoutesOS application with buttons; waits until one is clicked or the
     notification is closed. Returns the key of the button ("default" when the notification itself
     was clicked and default is set), or ""."""
     if not shutil.which("notify-send"):
@@ -2006,7 +2006,7 @@ def update_message(updates):
     aur = sum(1 for u in updates if u.get("repo") == "aur")
     parts = []
     if system:
-        parts.append(f"{system} for Choutes Project" if system > 1 else "1 for Choutes Project")
+        parts.append(f"{system} for ChoutesOS" if system > 1 else "1 for ChoutesOS")
     if apps_count:
         parts.append(f"{apps_count} for your applications" if apps_count > 1 else "1 for your applications")
     if aur:
@@ -2019,12 +2019,12 @@ def update_message(updates):
 
 
 def release_message(release, updates):
-    """Title and text of the notification about a new version of Choutes Project."""
+    """Title and text of the notification about a new version of ChoutesOS."""
     new = plain_version(release.get("new", ""))
     mine = current_version()
-    title = f"Choutes Project {new} is available"
-    body = (f"This computer runs Choutes Project {mine}, which is out of date. " if mine
-            else "The Choutes Project on this computer is out of date. ")
+    title = f"ChoutesOS {new} is available"
+    body = (f"This computer runs ChoutesOS {mine}, which is out of date. " if mine
+            else "The ChoutesOS on this computer is out of date. ")
     body += ("Older versions can have bugs and security problems that are already fixed. "
              "Update now to get the fixes and the newest features.")
     others = len(updates) - 1
@@ -2047,7 +2047,7 @@ _SHOWING = threading.Event()      # a notification is on the screen, waiting for
 
 
 def tell(updates):
-    """The notification for one check: a new Choutes Project version first, otherwise the waiting
+    """The notification for one check: a new ChoutesOS version first, otherwise the waiting
     updates. While a notification waits for an answer, no second one is shown (the updates
     are told at the next check). Returns True when a notification was shown."""
     if not updates or _SHOWING.is_set() or update_waiting() or paused_until() or not store_settings()["notify"]:
@@ -2074,15 +2074,15 @@ def tell(updates):
     return True
 
 
-# Parts of newer Choutes Project versions (pack 277). A computer installed with an older image got
+# Parts of newer ChoutesOS versions (pack 277). A computer installed with an older image got
 # them only with a system update made by the Software of the new version: a computer of 2026.11.28
 # updated by its own older Software to 2026.12.05 had no Disk Usage Analyzer. Software in the
 # background adds them after a check, when no system update waits (so never as a partial upgrade),
 # each one once: a part that the user removes later stays removed. The names are the ones of the
 # menu; the packages are the ADDED_PACKAGES of system-update.
 ADDED_PARTS = [("pacman", "baobab", "Disk Usage Analyzer"), ("pacman", "fwupd", ""),
-               ("pacman", "choutes-wallpapers", "Choutes Project wallpapers"),
-               ("pacman", "choutes-cursors", "Choutes Project cursors"),
+               ("pacman", "choutes-wallpapers", "ChoutesOS wallpapers"),
+               ("pacman", "choutes-cursors", "ChoutesOS cursors"),
                ("flatpak", "io.missioncenter.MissionCenter", "Mission Center (Task Manager)")]
 ADDED_RETRY = 6 * 3600
 
@@ -2157,8 +2157,8 @@ def tell_added(names):
     """One notification: what Software added (pack 277)."""
     if not names or not store_settings()["notify"]:
         return
-    body = ("Added to this computer, as in the new version of Choutes Project: " + ", ".join(names) + ".")
-    threading.Thread(target=lambda: notify("New in Choutes Project", body, []), daemon=True).start()
+    body = ("Added to this computer, as in the new version of ChoutesOS: " + ", ".join(names) + ".")
+    threading.Thread(target=lambda: notify("New in ChoutesOS", body, []), daemon=True).start()
 
 
 def background_service():
@@ -2177,7 +2177,7 @@ def background_service():
     while True:
         if own_stamp() != stamp:
             # A new version of Software arrived (pack 280): the background service starts again
-            # with it, so that its new parts (FlatPark, the new parts of Choutes Project) work at once.
+            # with it, so that its new parts (FlatPark, the new parts of ChoutesOS) work at once.
             lock.close()
             os.execv(sys.executable, [sys.executable] + sys.argv)
         if paused_until() or not store_settings()["auto_check"]:
@@ -2188,13 +2188,13 @@ def background_service():
         checked, _state, updates, new = scheduled_check(first)
         if checked:
             # At the first check after login every waiting update is told again; later only
-            # new updates (or a new version of Choutes Project).
+            # new updates (or a new version of ChoutesOS).
             tell(updates if first else new)
             first = False
             try:
                 tell_added(add_missing_parts(updates))
             except Exception as error:      # never a reason to stop the checks
-                log_problem("adding the new parts of Choutes Project", error)
+                log_problem("adding the new parts of ChoutesOS", error)
             time.sleep(WAKE_INTERVAL)
         else:
             time.sleep(RETRY_DELAY if first else WAKE_INTERVAL)
@@ -2384,7 +2384,7 @@ def store_extras():
         icon = STORE_ICONS / extra["icon"]
         out.append(dict(extra, icon=("file://" + str(icon)) if icon.is_file() else ""))
     return out
-# Packages that Software never removes: Choutes Project itself needs them.
+# Packages that Software never removes: ChoutesOS itself needs them.
 PROTECTED_PACKAGES = re.compile(r"^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutesproject.*|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|"
                                 r"grub|mkinitcpio.*|networkmanager.*|pipewire.*|wireplumber|sudo|polkit.*|dolphin|"
                                 r"konsole|systemsettings|flatpak|xdg-desktop-portal.*|mesa|lib32-mesa|nvidia.*|"
@@ -2392,10 +2392,10 @@ PROTECTED_PACKAGES = re.compile(r"^(base|base-devel|linux-firmware.*|linux-api-h
 PACKAGE_NAME = re.compile(r"^[a-z0-9@._+-]+$")
 FLATPAK_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
 # Flatpak applications that Software never removes (pack 264): Mission Center is the Task Manager of
-# Choutes Project (Ctrl+Shift+Esc). The browsers can be removed; another one can be chosen.
+# ChoutesOS (Ctrl+Shift+Esc). The browsers can be removed; another one can be chosen.
 KEPT_FLATPAKS = {"io.missioncenter.MissionCenter"}
 # The packages of the image (the cursor, the browser, the kernel, the desktop, ...): shown in the
-# Software, never removed there. The list comes with the Choutes Project applications.
+# Software, never removed there. The list comes with the ChoutesOS applications.
 SYSTEM_LIST = Path("/usr/share/choutes/system-packages")
 # Names for system packages that have no launcher.
 SYSTEM_NAMES = {
@@ -2442,7 +2442,7 @@ def power_is_desktop():
 
 
 def user_setup():
-    """Once per account, after Choutes Project Setup: the Wastebin on the desktop, the Projects
+    """Once per account, after ChoutesOS Setup: the Wastebin on the desktop, the Projects
     folder with its own icon (also in Places of Dolphin), and on a desktop PC no automatic sleep.
     Nothing that the user already has or changed is replaced."""
     done = STATE_DIR / "user-setup.done"
@@ -2492,7 +2492,7 @@ def user_setup():
 
 
 def kernel_status():
-    """Kernel Manager: the running kernel, what this processor supports, and the Choutes Project
+    """Kernel Manager: the running kernel, what this processor supports, and the ChoutesOS
     kernels (installed and available)."""
     help_text = run(["/usr/lib/ld-linux-x86-64.so.2", "--help"], timeout=5)
     v3 = "x86-64-v3 (supported" in help_text
@@ -2529,7 +2529,7 @@ def kernel_status():
 
 
 # Kernel Manager, other kernels (pack 220): the kernels of the Arch Linux repositories can be added
-# next to the Choutes Project kernel; kernels of the AUR (CachyOS and others) are built by Software.
+# next to the ChoutesOS kernel; kernels of the AUR (CachyOS and others) are built by Software.
 REPO_KERNELS = [
     ("linux", "Arch Linux kernel", "The newest stable kernel of Arch Linux"),
     ("linux-lts", "Arch Linux LTS kernel", "Long-term support kernel of Arch Linux"),
@@ -2594,11 +2594,11 @@ def odrs_reviews(app_id):
                             {"rating": 60, "summary": "Good, a few rough edges", "description": "Startup could be faster.",
                              "user": "Sam", "date": "2026-10-02", "version": "1.1"}], "error": ""}
     base = "https://odrs.gnome.org/1.0/reviews/api"
-    head = {"User-Agent": "Choutes Project-Store", "Content-Type": "application/json"}
+    head = {"User-Agent": "ChoutesOS-Store", "Content-Type": "application/json"}
     ratings, reviews, error = {}, [], ""
     for ident in (app_id, app_id + ".desktop"):
         body = json.dumps({"app_id": ident, "user_hash": "%040x" % random.getrandbits(160), "locale": "en_US",
-                           "distro": "Choutes Project", "version": "unknown", "limit": 8}).encode()
+                           "distro": "ChoutesOS", "version": "unknown", "limit": 8}).encode()
         try:
             with urllib.request.urlopen(urllib.request.Request(f"{base}/fetch", data=body, headers=head), timeout=12) as answer:
                 data = json.loads(answer.read(1024 * 1024).decode("utf-8")) or []
@@ -2952,7 +2952,7 @@ def health_crashes():
     text = (f"{total} time(s) in the last 7 days a program stopped unexpectedly: "
             + ", ".join(name for name, _ in top[:3]) + "."
             + (" Parts of the desktop were among them; an update often fixes this." if desktop else
-               " When it happens again, Copy details and send them on the Choutes Project Discord server."))
+               " When it happens again, Copy details and send them on the ChoutesOS Discord server."))
     return _hc("crashes", "Programs that stopped", "warning", text, "alert",
                {"id": "copy:crashes", "label": "Copy details", "confirm": ""}, details)
 
@@ -3163,8 +3163,8 @@ def health_info():
 
 
 def health_report(info):
-    lines = [f"Choutes Project System Health, {time.strftime('%Y-%m-%d %H:%M')}",
-             f"Choutes Project {current_version() or '?'}, kernel {os.uname().release}", ""]
+    lines = [f"ChoutesOS System Health, {time.strftime('%Y-%m-%d %H:%M')}",
+             f"ChoutesOS {current_version() or '?'}, kernel {os.uname().release}", ""]
     for c in info.get("checks", []):
         lines.append(f"[{c['state']}] {c['title']}: {c['text']}")
         lines += [f"    {d}" for d in c.get("details", [])]
@@ -3547,7 +3547,7 @@ def extra_flatpaks(offline=False):
         info = known.get(extra["ref"]) if isinstance(known.get(extra["ref"]), dict) else {}
         if not offline and time.time() - info.get("read", 0) > EXTRA_MAX_AGE:
             try:
-                request = urllib.request.Request(extra["ref"], headers={"User-Agent": "Choutes Project-Store"})
+                request = urllib.request.Request(extra["ref"], headers={"User-Agent": "ChoutesOS-Store"})
                 with urllib.request.urlopen(request, timeout=8) as answer:
                     fresh = _read_flatpakref(answer.read(256 * 1024).decode("utf-8", "replace"))
                 if fresh:
@@ -3622,7 +3622,7 @@ def appimage_ids():
 def _get_json(url, body=None, timeout=12):
     import urllib.request
     data = json.dumps(body).encode() if body is not None else None
-    request = urllib.request.Request(url, data=data, headers={"User-Agent": "Choutes Project-Store",
+    request = urllib.request.Request(url, data=data, headers={"User-Agent": "ChoutesOS-Store",
                                                                "Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=timeout) as answer:
         return json.loads(answer.read(8 * 1024 * 1024).decode("utf-8"))
@@ -3747,7 +3747,7 @@ def aur_search(term):
         return [], ""
     url = "https://aur.archlinux.org/rpc/v5/search/" + urllib.parse.quote(term) + "?by=name-desc"
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": "Choutes Project-Store"})
+        request = urllib.request.Request(url, headers={"User-Agent": "ChoutesOS-Store"})
         with urllib.request.urlopen(request, timeout=12) as answer:
             data = json.loads(answer.read(4 * 1024 * 1024).decode("utf-8"))
     except (OSError, ValueError):
@@ -3782,7 +3782,7 @@ def aur_info(name):
     import urllib.request
     url = "https://aur.archlinux.org/rpc/v5/info?arg[]=" + urllib.parse.quote(name)
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": "Choutes Project-Store"})
+        request = urllib.request.Request(url, headers={"User-Agent": "ChoutesOS-Store"})
         with urllib.request.urlopen(request, timeout=12) as answer:
             data = json.loads(answer.read(2 * 1024 * 1024).decode("utf-8"))
     except (OSError, ValueError):
@@ -3901,7 +3901,7 @@ def package_sizes(source, ident):
 
 class Store:
     """Software: applications from Flathub and packages from the AUR. Applications that
-    are already installed from the system repositories (with Choutes Project, or later) are named and
+    are already installed from the system repositories (with ChoutesOS, or later) are named and
     drawn from the AppStream list of the system, so that they can be opened and removed; they
     are not offered for installation."""
 
@@ -3964,12 +3964,12 @@ class Store:
             self.entries[key] = {"key": key, "meta": meta, "shop": True, "variants": variants}
             by_name.setdefault(self.norm(extra["name"]), key)
         self.by_name = by_name
-        # The Choutes Project applications: found by their name, opened, never removed.
+        # The ChoutesOS applications: found by their name, opened, never removed.
         for package, info in sorted(state.get("launchers", {}).items()):
             if package in state.get("choutes", set()) and package in state["packages"]:
                 key = "pkg:" + package
                 meta = {"id": package, "name": info["name"], "summary": info["summary"], "icon": info["icon"],
-                        "developer": "Choutes Project", "verified": True, "categories": ["System"], "keywords": "",
+                        "developer": "ChoutesOS", "verified": True, "categories": ["System"], "keywords": "",
                         "description": info["summary"], "screenshots": [], "license": "", "homepage": "https://choutes.com",
                         "version": "", "package": package, "origin": "choutes"}
                 self.entries[key] = {"key": key, "meta": meta, "shop": True,
@@ -4176,7 +4176,7 @@ class Store:
             system = is_system_package(name)
             launcher = self.state.get("launchers", {}).get(name) or {}
             found.append({"key": "aur:" + name, "name": launcher.get("name") or SYSTEM_NAMES.get(name, name),
-                          "summary": launcher.get("summary") or ("Part of Choutes Project" if system
+                          "summary": launcher.get("summary") or ("Part of ChoutesOS" if system
                                                                  else "Application from the AUR" if app
                                                                  else "Package from the AUR"),
                           "icon": launcher.get("icon", ""), "developer": "", "verified": system,
@@ -4191,7 +4191,7 @@ def sample_catalog():
     shot = "file:///usr/share/choutes/setup-background.jpg"
     def app(app_id, name, summary, cats, origin="flathub", package="", verified=True):
         return {"id": app_id, "origin": origin, "name": name, "summary": summary,
-                "description": f"{name} for Choutes Project.\n\n• Fast and modern\n• Works with the Choutes Project themes",
+                "description": f"{name} for ChoutesOS.\n\n• Fast and modern\n• Works with the ChoutesOS themes",
                 "icon": "", "screenshots": [shot], "categories": cats, "keywords": "", "developer": "Example",
                 "license": "GPL-3.0-or-later", "homepage": "https://choutes.com", "version": "1.0",
                 "package": package, "verified": verified}
@@ -4228,10 +4228,10 @@ SAMPLE_STATE = {"flatpak": {"com.spotify.Client"}, "packages": {"steam", "firefo
 # ---------------------------------------------------------------------------------------------
 # Application
 
-# Colours of the Choutes Project applications. The windows follow the colours of the system: the
-# dark palette with Choutes Project Dark (or any dark colour scheme), the light one otherwise.
+# Colours of the ChoutesOS applications. The windows follow the colours of the system: the
+# dark palette with ChoutesOS Dark (or any dark colour scheme), the light one otherwise.
 PALETTES = {
-    # Choutes Project design 2 (2026.11.20): the colours of the installer. Purple-tinted night
+    # ChoutesOS design 2 (2026.11.20): the colours of the installer. Purple-tinted night
     # surfaces, lavender text, cards with soft borders, and the purple of the logo (#9660F8 to
     # #5B18E5) for buttons, selection, and progress; a soft glow behind every window.
     "dark": {
@@ -4311,8 +4311,8 @@ def system_accent():
 
 
 def palette(dark, accent):
-    """Colours of the Choutes Project applications, with the accent colour of the user. With the
-    Choutes Project purple, exactly the colours of PALETTES."""
+    """Colours of the ChoutesOS applications, with the accent colour of the user. With the
+    ChoutesOS purple, exactly the colours of PALETTES."""
     colours = dict(PALETTES["dark" if dark else "light"])
     if not accent or accent.upper() == DEFAULT_ACCENT:
         return colours
@@ -4344,8 +4344,8 @@ SAMPLE_UPDATES = enrich([
     {"name": "plasma-workspace", "old": "6.8.2-1", "new": "6.9.0-1", "repo": "arch"},
     {"name": "steam", "old": "1.0.0.85-1", "new": "1.0.0.85-2", "repo": "arch"},
 ], {
-    "choutes-plasma-theme": {"description": "Choutes Project Dark and Choutes Project Light themes for KDE Plasma", "bytes": 48_000_000},
-    "choutes-welcome": {"description": "Choutes Project desktop tools: Welcome, Drivers, Software Update, and About Choutes Project", "bytes": 120_000},
+    "choutes-plasma-theme": {"description": "ChoutesOS Dark and ChoutesOS Light themes for KDE Plasma", "bytes": 48_000_000},
+    "choutes-welcome": {"description": "ChoutesOS desktop tools: Welcome, Drivers, Software Update, and About ChoutesOS", "bytes": 120_000},
     "mesa": {"description": "Open-source OpenGL drivers", "bytes": 12_400_000},
     "linux-firmware": {"description": "Firmware files for Linux", "bytes": 250_000_000},
     "plasma-workspace": {"description": "KDE Plasma Workspace", "bytes": 9_800_000},
@@ -4365,13 +4365,13 @@ SAMPLE_DEVICES = annotate([
      "recommendedIndex": 0, "needsAction": True, "options": [
          option("nvidia", "NVIDIA driver (open kernel modules)", "The best performance for games on this card.",
                 NVIDIA_PACKAGES, have=False, recommended=True, removable=True),
-         option("nouveau", "Open-source driver (Nouveau, NVK Vulkan)", "Included in Choutes Project.", NOUVEAU_PACKAGES, have=True)]},
+         option("nouveau", "Open-source driver (Nouveau, NVK Vulkan)", "Included in ChoutesOS.", NOUVEAU_PACKAGES, have=True)]},
     {"id": "gpu-10de-1b80", "category": "Graphics", "title": "GeForce GTX 1080", "glyph": "gpu", "note": "",
      "subtitle": "Driver in use: nouveau", "watch": NOUVEAU_PACKAGES, "version": "26.2.1", "current": 1,
      "recommendedIndex": 0, "needsAction": True, "options": [
          option("nvidia580", "NVIDIA 580 legacy driver (AUR)", "Built from the AUR on this computer.",
                 have=False, recommended=True, aur=NVIDIA_LEGACY_AUR),
-         option("nouveau", "Open-source driver (Nouveau, NVK Vulkan)", "Included in Choutes Project.", NOUVEAU_PACKAGES, have=True)]},
+         option("nouveau", "Open-source driver (Nouveau, NVK Vulkan)", "Included in ChoutesOS.", NOUVEAU_PACKAGES, have=True)]},
     {"id": "gpu-1002-73ff", "category": "Graphics", "title": "Radeon RX 6600", "glyph": "gpu", "note": "",
      "subtitle": "Driver in use: amdgpu", "watch": ["mesa", "lib32-mesa"], "version": "26.2.1", "current": 0,
      "recommendedIndex": 0, "needsAction": False, "options": [
@@ -4380,11 +4380,11 @@ SAMPLE_DEVICES = annotate([
     {"id": "system", "category": "System", "title": "Linux kernel and firmware", "glyph": "kernel", "note": "",
      "subtitle": "Kernel in use: 7.2.15-x64v2-xanmod1", "watch": ["linux-firmware"], "version": "20261020",
      "current": 0, "recommendedIndex": 0, "needsAction": False, "options": [
-         option("kernel", "Kernel and firmware of Choutes Project", "XanMod by default.", have=True, recommended=True)]},
+         option("kernel", "Kernel and firmware of ChoutesOS", "XanMod by default.", have=True, recommended=True)]},
     {"id": "net-10ec-8168", "category": "Network", "title": "RTL8111/8168 Gigabit Ethernet", "glyph": "network",
      "note": "No driver is available for this device yet.", "subtitle": "No driver in use", "watch": [], "version": "",
      "current": -1, "recommendedIndex": 0, "needsAction": False, "options": [
-         option("kernel", "Open-source driver of the kernel", "Included in Choutes Project.", have=False, recommended=True)]},
+         option("kernel", "Open-source driver of the kernel", "Included in ChoutesOS.", have=False, recommended=True)]},
 ], SAMPLE_UPDATES)
 
 
@@ -4659,7 +4659,7 @@ SAMPLE_CLEANER = [
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Choutes Project desktop tools")
+    parser = argparse.ArgumentParser(description="ChoutesOS desktop tools")
     parser.add_argument("--app", choices=list(APPS_QML) + ["update"], default="welcome")
     parser.add_argument("--page", choices=PAGES + list(PAGE_ALIASES), default="welcome")
     parser.add_argument("--autostart", action="store_true")
@@ -4719,10 +4719,10 @@ def main():
     def handler(mode, context, message):
         text = f"{context.file or ''}:{context.line}: {message}" if context.file else message
         print(text, file=sys.stderr)
-        # Only warnings about the Choutes Project QML files count as problems.
+        # Only warnings about the ChoutesOS QML files count as problems.
         if str(SHARE) not in (context.file or "") and str(SHARE) not in message:
             return
-        # Images of other packages (the Choutes Project logo from choutes-branding) may be missing
+        # Images of other packages (the ChoutesOS logo from choutes-branding) may be missing
         # on the computer that checks the package; the package depends on them.
         missing = re.search(r"Cannot open: file://(\S+)", message)
         if missing and not missing.group(1).startswith(str(SHARE)) and not Path(missing.group(1)).exists():
@@ -4795,7 +4795,7 @@ def main():
     class RootSession(QObject):
         """Everything that needs root, with one password for 20 minutes.
 
-        The first task starts the Choutes Project root session through pkexec (system-update
+        The first task starts the ChoutesOS root session through pkexec (system-update
         session, /usr/lib/choutes/root-session): the system asks for the password once. The
         session runs as root on a socket that only this user can open, and stays 20 minutes
         after its last task, for Software and Drivers together, also after
@@ -5440,7 +5440,7 @@ def main():
         def switchKernel(self, target):
             if target not in ("choutes", "lts"):
                 return
-            name = "Choutes Project kernel" if target == "choutes" else "Choutes Project LTS kernel"
+            name = "ChoutesOS kernel" if target == "choutes" else "ChoutesOS LTS kernel"
             self._start("kernel", "pkexec", [UPDATE_HELPER, "kernel", "switch", target], restart=True,
                         after=self.refreshKernel, done=f"Done. The {name} is installed. Restart to use it.")
 
@@ -5643,7 +5643,7 @@ def main():
             try:
                 if on:
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text("# Choutes Project Game Center: the performance overlay in every game.\nMANGOHUD=1\n")
+                    path.write_text("# ChoutesOS Game Center: the performance overlay in every game.\nMANGOHUD=1\n")
                 elif path.exists():
                     path.unlink()
             except OSError as error:
@@ -5719,7 +5719,7 @@ def main():
                 else:
                     text = health_report(json.loads(self._healthInfo or "{}"))
                 QGuiApplication.clipboard().setText(text or "Nothing to copy.")
-                self._result = "ok: Copied. Paste it in a message on the Choutes Project Discord server."
+                self._result = "ok: Copied. Paste it in a message on the ChoutesOS Discord server."
                 self.taskChanged.emit()
             elif action == "ntp" and not self._task:
                 self._start("health", "timedatectl", ["set-ntp", "true"], restart=False, after=self.refreshHealth,
@@ -5983,7 +5983,7 @@ def main():
 
         @pyqtSlot()
         def resetLook(self):
-            """Choutes Project Dark with its own purple (no accent colour of the user), and the
+            """ChoutesOS Dark with its own purple (no accent colour of the user), and the
             purple folders."""
             self._schemeChosen, self._accentChosen = "", ""
 
@@ -6419,7 +6419,7 @@ def main():
 
         @pyqtProperty(str, notify=updatesChanged)
         def releaseUpdate(self):
-            """The new Choutes Project version waiting to be installed (YYYY.MM.DD), or ""."""
+            """The new ChoutesOS version waiting to be installed (YYYY.MM.DD), or ""."""
             release = release_update(json.loads(self._updates))
             return plain_version(release["new"]) if release else ""
 
@@ -6770,7 +6770,7 @@ def main():
 
         @pyqtSlot(bool, bool)
         def updateNow(self, system, apps):
-            """system: the Choutes Project system update (Choutes Project and Arch together, pacman -Syyu);
+            """system: the ChoutesOS system update (ChoutesOS and Arch together, pacman -Syyu);
             apps: the Flatpak applications (flatpak update), after the system update."""
             if paused_until():
                 return
@@ -6789,7 +6789,7 @@ def main():
             write_state(state)
 
             def update_apps():
-                done = ("Done. Choutes Project and your applications are up to date." if system
+                done = ("Done. ChoutesOS and your applications are up to date." if system
                         else "Done. Your applications are up to date.")
                 self._start("update", "flatpak", ["update", "-y", "--noninteractive"], restart=False,
                             after=after_all, done=done, status="Updating the applications…")
@@ -6824,7 +6824,7 @@ def main():
             packages = [u for u in items if u.get("repo") in ("choutes", "arch")]
             if (system and packages and not kernels and not self._task
                     and all(u.get("name") in APP_ONLY_PACKAGES for u in packages)):
-                # Only Choutes Project applications: installed now, no restart.
+                # Only ChoutesOS applications: installed now, no restart.
                 self._appUpdate([u["name"] for u in packages], apps, aur and bool(aur_items))
                 return
             if (kernels or system) and not self._task:
@@ -6848,7 +6848,7 @@ def main():
         _afterUpdate = None
 
         def _appUpdate(self, names, apps, aur):
-            """An update of only the Choutes Project applications: installed at once (no restart); the
+            """An update of only the ChoutesOS applications: installed at once (no restart); the
             applications are closed and opened again to use it. Then Flatpak and AUR updates."""
             def next_steps():
                 if not self._result.startswith("ok: "):
@@ -6863,8 +6863,8 @@ def main():
                 else:
                     self._check()
             self._start("update", "pkexec", [UPDATE_HELPER, "choutes", *names], restart=False, after=next_steps,
-                        done="Done. Close the Choutes Project applications and open them again to use the new version.",
-                        status="Updating the Choutes Project applications…")
+                        done="Done. Close the ChoutesOS applications and open them again to use the new version.",
+                        status="Updating the ChoutesOS applications…")
 
         def _offlineUpdate(self, system, apps, aur, task="update", after=None, aur_names=None):
             """A new kernel: everything is downloaded and built now, while the computer is online
@@ -6961,7 +6961,7 @@ def main():
                 return
             aur_restart = any(u.get("restart") for u in json.loads(self._updates) if u.get("repo") == "aur")
             self._start("update", "paru", ["-Sua", *self.PARU], restart=aur_restart, after=self._check,
-                        done="Done. Choutes Project and your applications are up to date.",
+                        done="Done. ChoutesOS and your applications are up to date.",
                         status="Building and installing the AUR updates…")
 
         # Software -------------------------------------------------------------------------
@@ -7040,7 +7040,7 @@ def main():
             self._storeRevision += 1
             self.storeChanged.emit()
             # No Flathub list on this computer yet: download it once, without a question.
-            # Also when only the Choutes Project applications are there: a new installation has no
+            # Also when only the ChoutesOS applications are there: a new installation has no
             # Flathub list yet, and every category stayed empty (pack 232).
             if (self._storeState == "empty" or not self._store.has_flathub()) and not self._autoRefreshed \
                     and self._app == "store" and not os.environ.get("QT_QPA_PLATFORM") == "offscreen":
@@ -7129,7 +7129,7 @@ def main():
 
         @pyqtProperty(bool, notify=updatesChanged)
         def requiredPending(self):
-            """An update that cannot wait (the kernel, the signing keys, the version of Choutes Project)."""
+            """An update that cannot wait (the kernel, the signing keys, the version of ChoutesOS)."""
             return any(REQUIRED_UPDATE.match(u.get("name", "")) for u in json.loads(self._updates)
                        if u.get("repo") in ("choutes", "arch"))
 
@@ -7302,7 +7302,7 @@ def main():
 
         @pyqtSlot(str, str, str)
         def storeInstall(self, source, ident, name):
-            """Installs an application: Flatpak from Flathub, a package of the Arch or Choutes Project
+            """Installs an application: Flatpak from Flathub, a package of the Arch or ChoutesOS
             repositories (administrator password), or an AUR package (built in a terminal).
             While something else runs, the application waits in the queue and is installed next."""
             key = f"{source}:{ident}"
@@ -7594,7 +7594,7 @@ def main():
                     QProcess.startDetached("gio", ["launch", line])
                     return
 
-        # Usage profile (Choutes Project Setup) -----------------------------------------------
+        # Usage profile (ChoutesOS Setup) -----------------------------------------------
         _profileInstalled = None
         _setupOnce = False
 
@@ -7696,8 +7696,8 @@ def main():
 
         @pyqtSlot()
         def copyLog(self):
-            """The whole log of the last task, for a report on the Choutes Project Discord server."""
-            head = [f"Choutes Project {current_version() or 'unknown version'}",
+            """The whole log of the last task, for a report on the ChoutesOS Discord server."""
+            head = [f"ChoutesOS {current_version() or 'unknown version'}",
                     f"Task: {self._lastTask or 'unknown'}",
                     f"Result: {self._result.replace('ok: ', '').replace('error: ', '') or 'unknown'}",
                     time.strftime("Time: %Y-%m-%d %H:%M %Z"), ""]
@@ -7906,9 +7906,9 @@ def main():
             process.start(command[0], command[1:])
 
     app_name = "welcome" if args.autostart else args.app
-    titles = {"welcome": "Welcome to Choutes Project", "drivers": "Drivers", "store": "Software",
+    titles = {"welcome": "Welcome to ChoutesOS", "drivers": "Drivers", "store": "Software",
               "cleaner": "Cleaner", "reset": "Reset System", "whatsnew": "What's New",
-              "setup": "Choutes Project Setup", "kernel": "Kernel Manager", "games": "Game Center",
+              "setup": "ChoutesOS Setup", "kernel": "Kernel Manager", "games": "Game Center",
               "restore": "Restore Points", "health": "System Health", "windows": "Windows App Support"}
     app = QGuiApplication(sys.argv)
     app.setApplicationName(f"choutes-{app_name}")
@@ -7991,7 +7991,7 @@ def main():
 
         # Both palettes have the same colours, and every colour the QML files use exists.
         # The end mark of the root helper is found (Software waited forever when it
-        # was not, Choutes Project 2026.11.07 test images).
+        # was not, ChoutesOS 2026.11.07 test images).
         for line, want in (("\x1eCHOUTES-DONE 1 0", (1, 0, "")), ("\x1eCHOUTES-DONE 12 1\r", (12, 1, "")),
                            ("snapshots\x1eCHOUTES-DONE 3 0", (3, 0, "snapshots")), ("CHOUTES-DONE 1 0", None)):
             if session_done(line) != want:
@@ -8149,7 +8149,7 @@ def main():
                         check_scroll(window, f"{mode}/store-{view}.png")
                     window.setProperty("showEverything", False)
                     backend._task, backend._status = "update", "Installing mesa (3/5)…"
-                    backend._log = "\n".join(["Installing the Choutes Project system update…",
+                    backend._log = "\n".join(["Installing the ChoutesOS system update…",
                                               ":: Synchronizing package databases...", "(3/5) upgrading mesa"])
                     # Pack 276b: the rings on the icons of the updates.
                     backend._updMark(True, True, True)
@@ -8162,7 +8162,7 @@ def main():
                     window.setProperty("showLog", True)
                     draw(window, f"{mode}/store-updating.png")
                     backend._task, backend._status = "", ""
-                    backend._result = "ok: Done. Choutes Project and your applications are up to date."
+                    backend._result = "ok: Done. ChoutesOS and your applications are up to date."
                     backend._restart = True
                     backend.taskChanged.emit()
                     backend.useState({"updates": [], "checked_at": time.time()})
@@ -8235,7 +8235,7 @@ def main():
 
     profile_pending = (not SETUP_DONE.exists() and SETUP_AUTOSTART.exists() and not session_user)
     if app_name == "welcome" and args.autostart and profile_pending:
-        # Choutes Project Setup comes first; Welcome opens at a later login.
+        # ChoutesOS Setup comes first; Welcome opens at a later login.
         return 0
     if app_name == "whatsnew" and args.once and not args.after_setup and profile_pending:
         # The setup opens What's New when it is finished or skipped.

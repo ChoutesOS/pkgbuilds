@@ -1,5 +1,5 @@
 /*
-    Name of a button of the Choutes Project login screen, shown above the button while the pointer
+    Name of a button of the ChoutesOS login screen, shown above the button while the pointer
     is on it.
     SPDX-License-Identifier: GPL-3.0-or-later
 */

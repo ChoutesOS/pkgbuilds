@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Choutes Project: the last page of the first start (Plasma Setup) shows the stick figure as a still
+"""ChoutesOS: the last page of the first start (Plasma Setup) shows the stick figure as a still
 picture (the "party" scene of /usr/share/choutes/apps/mascot) instead of the moving one. Run by
 choutes-plasma-setup-mascot.hook after every install or update of plasma-setup and of this package;
 changes nothing when the page is not as expected."""
@@ -23,7 +23,7 @@ def main():
     pad = match.group(1)
     layout = [l for l in match.group(2).splitlines() if l.strip().startswith("Layout.") and "preferredWidth" not in l]
     if not any("preferredHeight" in l for l in layout):
-        print("Choutes Project: the last page of Plasma Setup has changed; it is left as it is")
+        print("ChoutesOS: the last page of Plasma Setup has changed; it is left as it is")
         return 0
     lines = [f"{pad}Image {{", *layout,
              f"{pad}    Layout.preferredWidth: Layout.preferredHeight",
@@ -36,13 +36,13 @@ def main():
              f"{pad}}}"]
     new = text[:match.start()] + "\n".join(lines) + "\n" + text[match.end():]
     if new.count("{") != new.count("}"):
-        print("Choutes Project: the last page of Plasma Setup could not be changed")
+        print("ChoutesOS: the last page of Plasma Setup could not be changed")
         return 0
     tmp = PAGE.with_name(PAGE.name + ".choutes-tmp")
     tmp.write_text(new, encoding="utf-8")
     tmp.chmod(0o644)
     tmp.replace(PAGE)
-    print("Choutes Project: the stick figure on the last page of Plasma Setup is a still picture")
+    print("ChoutesOS: the stick figure on the last page of Plasma Setup is a still picture")
     return 0
 
 

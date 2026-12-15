@@ -1,5 +1,5 @@
 /*
-    Progress ring of the Choutes Project applications (Software, pack 267). value 0..1 fills the ring
+    Progress ring of the ChoutesOS applications (Software, pack 267). value 0..1 fills the ring
     clockwise from the top; with value < 0 a short arc turns while the work runs and its length is
     not known yet.
     SPDX-License-Identifier: GPL-3.0-or-later

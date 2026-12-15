@@ -1,6 +1,6 @@
 /*
-    Kernel Manager: the Choutes Project kernel (built for newer processors, x86-64-v3) or the
-    Choutes Project LTS kernel (long-term support, every 64-bit processor). One kernel is
+    Kernel Manager: the ChoutesOS kernel (built for newer processors, x86-64-v3) or the
+    ChoutesOS LTS kernel (long-term support, every 64-bit processor). One kernel is
     installed; switching installs the other, checks it, and removes the one before. A processor
     without x86-64-v3 can only use the LTS kernel.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -116,7 +116,7 @@ Window {
                         }
                         Text {
                             visible: root.loaded
-                            text: root.info.v3 ? qsTr("This processor supports both Choutes Project kernels.")
+                            text: root.info.v3 ? qsTr("This processor supports both ChoutesOS kernels.")
                                                : qsTr("This processor supports the LTS kernel (the other one needs a newer processor).")
                             color: "#DCE8FF"
                             font.family: "Inter"
@@ -150,10 +150,10 @@ Window {
             // The two kernels.
             Repeater {
                 model: [
-                    { id: "choutes", pkg: "linux-choutesproject", name: qsTr("Choutes Project kernel"),
+                    { id: "choutes", pkg: "linux-choutesproject", name: qsTr("ChoutesOS kernel"),
                       text: qsTr("The fastest choice for games and everyday use: built for newer processors (Intel 4th generation, AMD Ryzen, and newer), with a quick response of the desktop."),
                       glyph: "rocket", needsV3: true },
-                    { id: "lts", pkg: "linux-choutesproject-lts", name: qsTr("Choutes Project LTS kernel"),
+                    { id: "lts", pkg: "linux-choutesproject-lts", name: qsTr("ChoutesOS LTS kernel"),
                       text: qsTr("Long-term support: changes less often and works on every 64-bit processor. The safe choice for older computers and when something does not work with the other one."),
                       glyph: "shield", needsV3: false }
                 ]
@@ -363,7 +363,7 @@ Window {
                     }
                     Text {
                         width: parent.width
-                        text: qsTr("Add a kernel next to the Choutes Project kernel and choose it in the boot menu. Kernels of the AUR, such as CachyOS, are built on this computer by Software.")
+                        text: qsTr("Add a kernel next to the ChoutesOS kernel and choose it in the boot menu. Kernels of the AUR, such as CachyOS, are built on this computer by Software.")
                         color: theme.c.textMuted
                         font.family: "Inter"
                         font.pixelSize: 12
@@ -564,7 +564,7 @@ Window {
                     Text {
                         visible: (root.info.installed || []).length > 1
                         width: parent.width
-                        text: qsTr("XanMod is removed when you switch to a Choutes Project kernel; the kernels you added stay.")
+                        text: qsTr("XanMod is removed when you switch to a ChoutesOS kernel; the kernels you added stay.")
                         color: theme.c.textFaint
                         font.family: "Inter"
                         font.pixelSize: 12

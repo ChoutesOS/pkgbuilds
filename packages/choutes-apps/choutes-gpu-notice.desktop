@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Choutes Project graphics card notice
+Name=ChoutesOS graphics card notice
 Comment=Tells once, after login, that a new graphics card was found and prepared
 Exec=/usr/lib/choutes/gpu-notice
 Icon=choutes-drivers

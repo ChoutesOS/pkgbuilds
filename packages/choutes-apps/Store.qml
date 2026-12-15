@@ -1,7 +1,7 @@
 /*
     Software: applications from Flathub and packages from the AUR, with their
     official icons, screenshots, and developers; install, open, and remove them; and the
-    updates of the whole system (one Choutes Project system update, the Flatpak applications, and the
+    updates of the whole system (one ChoutesOS system update, the Flatpak applications, and the
     AUR packages). A restart is asked for only when an update changes the system (kernel,
     drivers, desktop). Follows the colours and the accent colour of the system.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -264,7 +264,7 @@ Window {
     }
     function sourceName(source) {
         return source === "flatpak" ? qsTr("Flathub") : source === "flatpakref" ? qsTr("Flatpak") : source === "flatpark" ? qsTr("FlatPark")
-             : source === "choutes" ? qsTr("Choutes Project")
+             : source === "choutes" ? qsTr("ChoutesOS")
              : source === "aur" ? qsTr("AUR") : source === "winboat" ? qsTr("AppImage") : qsTr("System");
     }
     function totalBytes(list) {
@@ -273,7 +273,7 @@ Window {
         return n;
     }
 
-    // An application icon of the catalogue, or a Choutes Project tile when it has none.
+    // An application icon of the catalogue, or a ChoutesOS tile when it has none.
     component AppIcon: Item {
         id: appIcon
         property string source
@@ -353,7 +353,7 @@ Window {
             anchors.centerIn: parent
             text: sourceLabel.source === "flatpak" ? qsTr("Flathub") : sourceLabel.source === "flatpakref" ? qsTr("Flatpak")
                 : sourceLabel.source === "flatpark" ? qsTr("FlatPark")
-                : sourceLabel.source === "choutes" ? qsTr("Choutes Project")
+                : sourceLabel.source === "choutes" ? qsTr("ChoutesOS")
                 : sourceLabel.source === "aur" ? qsTr("AUR") : sourceLabel.source === "winboat" ? qsTr("AppImage") : qsTr("System")
             color: sourceLabel.source === "aur" ? theme.c.warningText : sourceLabel.flat ? theme.c.accentText : theme.c.textMuted
             font.family: "Inter"
@@ -1138,7 +1138,7 @@ Window {
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         text: backend.requiredPending
-                              ? qsTr("Not now: the new kernel (or the keys of Choutes Project) must be installed first.")
+                              ? qsTr("Not now: the new kernel (or the keys of ChoutesOS) must be installed first.")
                               : qsTr("Updates come back on %1").arg(backend.pausePreview(pauseBox.choice))
                         color: theme.c.textMuted
                         font.family: "Inter"
@@ -1262,7 +1262,7 @@ Window {
     readonly property var navItems: [
         { view: "home", category: "", title: qsTr("Home"), glyph: "home", c1: "#B98CFF", c2: "#5B18E5" },
         { view: "category", category: "games", title: qsTr("Games"), glyph: "gamepad", c1: "#FF7A6B", c2: "#C8245E",
-          line: qsTr("Game launchers, emulators, and games that run well on Choutes Project.") },
+          line: qsTr("Game launchers, emulators, and games that run well on ChoutesOS.") },
         { view: "category", category: "create", title: qsTr("Create"), glyph: "bolt", c1: "#FFB15C", c2: "#D9531E",
           line: qsTr("Draw, edit photos and videos, record, and make music.") },
         { view: "category", category: "work", title: qsTr("Work"), glyph: "layers", c1: "#5ED2FF", c2: "#2361D6",
@@ -1866,7 +1866,7 @@ Window {
                             }
                             Text {
                                 width: parent.width
-                                text: qsTr("For Choutes Project and your applications. The other system packages and the AUR are checked once a week.")
+                                text: qsTr("For ChoutesOS and your applications. The other system packages and the AUR are checked once a week.")
                                 color: theme.c.textMuted
                                 font.family: "Inter"
                                 font.pixelSize: 12
@@ -1884,7 +1884,7 @@ Window {
                     }
                     SettingRow {
                         title: qsTr("Tell me about updates")
-                        text: qsTr("A notification when updates are ready, and when a new version of Choutes Project is out.")
+                        text: qsTr("A notification when updates are ready, and when a new version of ChoutesOS is out.")
                         checked: !!settingsPage.prefs.notify
                         onToggled: (value) => backend.setStoreSetting("notify", value ? "true" : "false")
                     }
@@ -1927,7 +1927,7 @@ Window {
                             width: parent.width
                             spacing: 6
                             Text {
-                                text: qsTr("Choutes Project %1").arg(backend.currentVersion)
+                                text: qsTr("ChoutesOS %1").arg(backend.currentVersion)
                                 color: theme.c.text
                                 font.family: "Inter"
                                 font.pixelSize: 13
@@ -1935,7 +1935,7 @@ Window {
                             }
                             Text {
                                 width: parent.width
-                                text: qsTr("Software installs applications from Flathub, the AUR, and AppImages, and keeps Choutes Project up to date. It sends nothing about your computer anywhere.")
+                                text: qsTr("Software installs applications from Flathub, the AUR, and AppImages, and keeps ChoutesOS up to date. It sends nothing about your computer anywhere.")
                                 color: theme.c.textMuted
                                 font.family: "Inter"
                                 font.pixelSize: 12
@@ -2411,7 +2411,7 @@ Window {
                 }
                 Text {
                     width: parent.width
-                    text: qsTr("Choutes Project does not check AppImages: add only the ones you trust. They are updated by their developers, not by Software. You can also open an AppImage file with Software.")
+                    text: qsTr("ChoutesOS does not check AppImages: add only the ones you trust. They are updated by their developers, not by Software. You can also open an AppImage file with Software.")
                     color: theme.c.textFaint
                     font.family: "Inter"
                     font.pixelSize: 12
@@ -3214,7 +3214,7 @@ Window {
                         }
                         Text {
                             width: parent.width - 26
-                            text: qsTr("This is a system package of Choutes Project. It is part of the system, so it cannot be removed. It is kept up to date with the system updates.")
+                            text: qsTr("This is a system package of ChoutesOS. It is part of the system, so it cannot be removed. It is kept up to date with the system updates.")
                             color: theme.c.warningText
                             font.family: "Inter"
                             font.pixelSize: 12
@@ -3596,7 +3596,7 @@ Window {
                 visible: root.view === "updates"
                 spacing: 16
 
-                // A new version of Choutes Project: this one is out of date.
+                // A new version of ChoutesOS: this one is out of date.
                 Rectangle {
                     width: parent.width
                     visible: backend.releaseUpdate !== "" && !root.done
@@ -3623,7 +3623,7 @@ Window {
                             spacing: 4
                             Text {
                                 width: parent.width
-                                text: qsTr("Choutes Project %1 is available").arg(backend.releaseUpdate)
+                                text: qsTr("ChoutesOS %1 is available").arg(backend.releaseUpdate)
                                 color: theme.c.text
                                 font.family: "Inter"
                                 font.pixelSize: 17
@@ -3632,8 +3632,8 @@ Window {
                             }
                             Text {
                                 width: parent.width
-                                text: (backend.currentVersion !== "" ? qsTr("This computer runs Choutes Project %1, which is out of date. ").arg(backend.currentVersion)
-                                                                    : qsTr("The Choutes Project on this computer is out of date. "))
+                                text: (backend.currentVersion !== "" ? qsTr("This computer runs ChoutesOS %1, which is out of date. ").arg(backend.currentVersion)
+                                                                    : qsTr("The ChoutesOS on this computer is out of date. "))
                                       + qsTr("Older versions can have bugs and security problems that are already fixed. Update All installs the new version.")
                                 color: theme.c.warningText
                                 font.family: "Inter"
@@ -3878,7 +3878,7 @@ Window {
                             Text {
                                 width: parent.width
                                 visible: !root.done && backend.hasLog
-                                text: qsTr("Copy the log and send it on the Choutes Project Discord server, and we will help.")
+                                text: qsTr("Copy the log and send it on the ChoutesOS Discord server, and we will help.")
                                 color: theme.c.warningText
                                 font.family: "Inter"
                                 font.pixelSize: 12
@@ -3896,7 +3896,7 @@ Window {
                                 }
                                 ChoutesButton {
                                     compact: true
-                                    label: qsTr("Choutes Project Discord")
+                                    label: qsTr("ChoutesOS Discord")
                                     glyph: "users"
                                     onActivated: backend.openUrl("https://discord.gg/nYdsKv7Fra")
                                 }
@@ -3922,8 +3922,8 @@ Window {
                 }
 
                 UpdateGroup {
-                    title: qsTr("Choutes Project system update")
-                    subtitle: qsTr("%n package(s) of Choutes Project and the system, installed together", "", root.systemUpdates.length)
+                    title: qsTr("ChoutesOS system update")
+                    subtitle: qsTr("%n package(s) of ChoutesOS and the system, installed together", "", root.systemUpdates.length)
                               + (root.totalBytes(root.systemUpdates) > 0 ? "  ·  " + backend.sizeText(root.totalBytes(root.systemUpdates)) : "")
                     glyph: "sparkles"
                     items: root.systemUpdates
@@ -3952,7 +3952,7 @@ Window {
                     }
                     Text {
                         width: parent.width - 26
-                        text: qsTr("Choutes Project and its system packages are always updated together, the safe way. On Btrfs, a snapshot is saved before and after the update, so it can be undone with Btrfs Assistant. The system update is downloaded first and installed while the computer restarts, with the progress on the screen: choose Restart Now, or Restart Later and it is installed at the next start. Applications are updated at once.")
+                        text: qsTr("ChoutesOS and its system packages are always updated together, the safe way. On Btrfs, a snapshot is saved before and after the update, so it can be undone with Btrfs Assistant. The system update is downloaded first and installed while the computer restarts, with the progress on the screen: choose Restart Now, or Restart Later and it is installed at the next start. Applications are updated at once.")
                         color: theme.c.textFaint
                         font.family: "Inter"
                         font.pixelSize: 12
@@ -4551,7 +4551,7 @@ Window {
                 Text {
                     width: parent.width
                     visible: !!root.appImagePending
-                    text: qsTr("Software copies it to your Applications folder and puts it in your menu. An AppImage comes straight from its developers: Choutes Project does not check it, so add it only when you trust where it comes from. It is updated by its developers, not by Software.")
+                    text: qsTr("Software copies it to your Applications folder and puts it in your menu. An AppImage comes straight from its developers: ChoutesOS does not check it, so add it only when you trust where it comes from. It is updated by its developers, not by Software.")
                     color: theme.c.textMuted
                     font.family: "Inter"
                     font.pixelSize: 13

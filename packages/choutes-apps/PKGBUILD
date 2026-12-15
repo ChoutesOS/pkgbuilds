@@ -1,15 +1,15 @@
 # Maintainer: Choutes Project <admin@choutes.com>
-# The Choutes Project applications, each a package of its own:
+# The ChoutesOS applications, each a package of its own:
 #   choutes-store           Software: applications, games, and the updates of the system
 #   choutes-driver-manager  Driver Manager: graphics, Wi-Fi, printer, and processor drivers
-#   choutes-cleaner         Choutes Project Cleaner: frees space, also by itself once a week
-#   choutes-welcome         Welcome to Choutes Project: the first steps, with links to the others
+#   choutes-cleaner         ChoutesOS Cleaner: frees space, also by itself once a week
+#   choutes-welcome         Welcome to ChoutesOS: the first steps, with links to the others
 #   choutes-app-base        the program, the shared window parts, and the helpers they use
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
 pkgver=5.4.9
-pkgrel=1
+pkgrel=2
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -117,40 +117,40 @@ source=('choutes-apps'
         'choutes-gpu-notice'
         'choutes-gpu-notice.desktop'
         'ChoutesSettingsButton.qml')
-sha256sums=('aa8ebaa3baf869c260e45f7914dc314d32b5467cbf693eab5b729a15290771ef'
-            '2b8a06c9edb59832364c30245270b2430a7d86a783039a0b7c4978ad36e7a782'
-            'f6b607c83069f84f4f455cd6f4acfe2d8d935be656c9cff52eaa50764f8fe1da'
-            '9c1418a0a27952d68a3a44ab55152731842fbe0f7ce412967cb2a7a16ebc2cd8'
-            '5a65cd9c59e21f2ecbe419f57aaf580014f06bbed52b4a5a193522246e626306'
-            'fdcd7ff1b871a54f6f975fded7eeb9dcef390472ff2ae8cb701a65d41e1a9d24'
-            '1473a7f46849dcb2e36db87dac43cc8cd61d97d38bf02106d2cc468d8bd2cfa5'
-            'b7092c33d35b93b38ebf85a5d95a354d1caebb63794b07e52b90cefae83dc2cb'
-            '15caf3db71e99f1380da11c30d73036ecdcebdbf0bbcd1e3bcbc03b501d9ce93'
-            'eecad1d72dcf8ee818a594cd3e3afad5ab04d641fd105281762e8770192465e7'
-            'd5c0a14e3808f065184aae766b9dd8eb9cd63ba4fb6afe6c498e459e4d7e8c4d'
-            'a643dbdb7a53529db5a8aea4065fe867f668f3f98e1d9a22735d2de7e05ffbe3'
-            'a1b24abfa53edf8e6371a138971ad405b28faf96ca6de7db7c93d50bd51d9f05'
+sha256sums=('d905e08bf16b412817b533423f72ec2243358242763ae15be28b60769ab2313f'
+            '94c696535a36d0993b708cf01d138ba618255ec5eb016d36099e5e9ef82c9963'
+            '329a888b0cf46f1aea57f26324f3ced3d83d3604651840ab40c63b13523c9526'
+            '80b384ac0ba61594efda35ade86304d3cb382580196d7c64f416e9ecc24fe4cc'
+            'c6885a35dfd87f9f0cf5dffb32de05a07e0c7a8f3dd8ee1ff889c99d2f587eaa'
+            'b281b44a5d50020ba1c88a06a8d3f52bcb39ad9fa889a2237db4b29cd1eb29cb'
+            '4282559b30e30b286f83e6b79b5be0db5d324014cabad0ec93bb8d3c9e7cc253'
+            '72ea8a58ec78f22a19b218b1c7b379da9cf354aee09eb74bc9b6f9288ebbfab2'
+            'ff39c73a979906ddaacd14ff537e38677399d76ac124efc0ffe39d9706356253'
+            '3da92c0c3bc3356b935eb23d75540f57e16543c79961fdb69f01efd4937f034b'
+            '9923a4afcf3042d606000a9ba490ac09935d21bb990c9f27cac4815617cb1163'
+            'a36e1a4b01dd06bc2e13d480b9769910fb13db88393b8ead7ed4c9bb1159b9a6'
+            '0415281c9aa2f5bc804f8ec01818ebba5d2f43d09bf0ab2916e8a248c9ec8575'
             '439466697a4bf7aeec6fd64e6f85f3afa1f83ce488cbec2d7fe7cf7100269435'
             '128d4288072a86f003679224ed5c863a5d85280960b1dd6c2335a981d14e6a35'
-            '592d35ef11298ffe615bfbae836a1410d71af4caae36f61689bc92cb11e6001e'
+            '8395a34ca935263cbf9d3ed8cbe73ba3eafbbb81763c3a4c84cce4b585378d90'
             '71cbd753958b6f1a31c8234bf747b8e328bc8e612e734fa6dcfea7076509d7c6'
             'bbe287fb4ee7d279eecd82a754ff46935b20ef8a14c4f324100d838cf6fbf458'
             'd5823b7ddf160db10cd7812153f013f8b6c158981d7bd15d5debac300396f576'
             'afe93ea8a0dfbd1905350480bb3c80b6ba6770b3d846ded0ab0b62c0c9a37be6'
-            'e93ed4643cdf0c1459f7c4a9a4fb0abec7c1e3abaeb4f8c9df3d4a0a7a1b7940'
-            '9d15cb3ebe94615a8751b72c1193fd86c132907dfd8c1aaa1947da9df20c0d35'
-            '991f09fb40f198fb953e8713d44d51a008a166acc82605879e60c8c85b8fb1ca'
-            '40319ba23dfe7fe3710734ffdd5de620ba96c92f8a049e14942aefc049c7f746'
+            '18ce9d8a275bff3362c41cd68158472228ed4eec9f84edebe476328c4af93f57'
+            '057845d9c36f3d48d0aaae096ff4c0c628aac9c987589cbf980c48ce2fdd0bdb'
+            '21286e2a58794105a1e8d1d7d228fc30b7a6a3b2fb9fe4424bd7472e378c654a'
+            'b3e905e982b82e79a179a16c462a27d915f413ccb2eecf3c781889bc59516314'
             '22f9f8f66dda26127f18465a2eff147158464d35e7bd8e5e260d0642d3e88624'
-            'cb6814051ddc670387e91cfff1d9e335478a0d88b018bfff71fa7eda9cece3ac'
-            '0aaac52f6c59b2bc0aa9e98f932b16bebc094e43f7621cc6d450faa9a853f034'
-            '995e083d7fe8112cfdec07c17375d6f82a4b8d1f2d76556fa3093e439be6dcd4'
+            'f9d5b7b2ffd673a5655a9f7de7d8e0efa77b5048bd5c5653498fb6e3bb97e6e1'
+            '861cdd4e519630f61fcc56e26acd2e166ae7c0d3d88a6da25d5905f7a23f9ca4'
+            'd65a2a54a55813a30e15586ac16687256f1ea23bef691f98a0e49caa11b4349a'
             '379ef85328962d955a53e461d9bf30b6e7cc0de19155654d34868a6cffc4abc0'
-            '510a67ce09a7bb943f3998e209b269b19af7ed9bbf901710e98ab5d523a66b7a'
-            '19492e2b3354dc9957df6c663abbd778c3f6e16dd1c99f4438fd056be9c95866'
+            '09d13a77ca39324bf58e5e36af358aabf13b1cac9a98b52f7245c83cfb598bdb'
+            '27b9ec796731f0a488f7f58c42710386c1e954be14178b09e527a5b9d8a6f8e9'
             'd2069ab4a24c6dcefb9d863cec6b267213db51be521868cd7e8b244072842b34'
-            '73aaed2a69c27585d2f8aa62db5457d172b53289182a414568eceb4343adbb46'
-            '425be6c89c85bbaa4cededf59b4b8513de3c4aed553df89fae51af0da9e45c26'
+            '6125a9863c52836d8fa4d9a16f1bd8e0ed3cc1c02fcd23104e7cc7b122ab773b'
+            'ba9a727b3bba02fa8d7cfc9997605d7f8b8681cda7f9f1abef8d3b8f76d7cdc0'
             'f5e8daa6c7828cc3c44b87ed62860a3959b9bbd020ca08d1ff884a3a2d650c9d'
             'facf63c1d02208f3646853bf0cd7fcb62394be05b1a4c3bbe16e6d0f10f96dd4'
             'cc9e2452bfbfd293d903972992855dfb14a8c0e026a10a61f42fa8f807e0d437'
@@ -160,36 +160,36 @@ sha256sums=('aa8ebaa3baf869c260e45f7914dc314d32b5467cbf693eab5b729a15290771ef'
             '784292e21c98b3292ef11983110ebb15c9a85458a226d5b339af5eb6e69f980c'
             'c862251e06252b4484861e64ba78af92c4fcef9512e817fe55d52d12d53af220'
             '724c2e66653d69b2ae0ddbe15474b8d83bfeab46d7d29cabaa7527a47323a1b0'
-            'cd3320c2ff0f03e5119904ebb3e475411201c89e82c02a7e30a537bdf1469b40'
-            'c28886c90584e9efb0d6d0616ac1a3cb484eccec55a98144893382cf56c8e772'
-            '2a7644f9601866caa89a980424ea24159aaa2ea8dafb029376d47af89be6a834'
-            '294cbad3f72c6e5a00c0080b7e1ee849d2f6b7233bf08b1f4f66e42deb454e04'
-            'b04401f26b0e7307146db724b946cf9bd256c57c96d98d2412ba343cb8f9b3b1'
-            '3722e7a3f8af9ad20957930a57f17bfe3bf9fac6d09a6a0254ea068bed10263e'
-            'd76593254c894a05d2328804f62bc97b400c829f0996d40777350448d2b8c07a'
-            '5021b14b081e1fa34f7d91f95167a68439ebee28a6e7706cd82f410fa7f751b5'
-            'f5338cd488065ce7d859f972789817ad5f53a3625e1053c522972a5b40e9e405'
-            '8f8edab5d47ddd9991cdd79cb7cb5018f1372a69fbcd0646571b055bb19ea6c1'
+            'e852c2bc3bca5e6582a0f646e2c728a97babb589b0ea94deb5ffb9a8db0342a4'
+            '9d3b00f6911e5209a8d9e0c8a4c748d22e5fefb78e5f8022bb1db9af3d2817a4'
+            '29ca7df431d86072220215ec031d78281c060f9d215ea8e06acb8544a2359a24'
+            'be32e3bfdcf66012a358d69e53dc2e2cc46afc2ee90e7d95934700216dac5a41'
+            '41273f9e2e3d52f3a0ce66dc1e53fba5f651a0f07b8b0ab730180eba181b4dd7'
+            'f3e9907afd6af509f4468673c8c8a8d00d69b4b942878f7d176d184b2065b391'
+            '06b4122db53e9c710662a2a4b362d4f67341f7cb7f5a371c8b9847d60658d7ce'
+            '14d788bc3a3118d32736aa2f4f90194fa7f3d8c51cad95de313b36d0e2c68c9c'
+            '1d6fa0bce2035dfe73fa62954e65ad42adc481c185526e46803f754cb6f85859'
+            'c8ceeee07c93d5032ec0a7772e71a71f6ac7d80165f90ea88a9ab764a1977505'
             '97878b37950d91785fb93d98ccc0efd6384f86c69b01605444c34a01d2d22300'
             '1b8abec1bde47d7ebf5d44b30296c32e7546d188a1187d702648d2eed0f523c8'
             '4e2d6fc2384bb395bf9838e3afc36a699e5b597d2059ea45eab379f0822b2066'
-            'b7d8752ce1bbfa13c80d26514164443ebf53d71dd71a68eba53127015a88be35'
-            '01785762feabd1f37a829930e1d2c038dd86473e17ee6acdfc89ab4b766e2e97'
-            'e08abdf31523f4e20fb0802a68435bfa3f2434c23e8fa3d35b99a507c232baef'
-            'fa420647cc224568299cb5bd22e286d2754a7a33604cf945f500855c1fde3ddd'
+            '6bdc6dbb822abb21bbf33adebb46fa3fb7e2b59512ad5cf7f20984ba2f900531'
+            'f3faacd78b2f4d1d31ffab98bbad64222ca548e3b044946f81e27628ba3b0e62'
+            'cf2df1dea80fb6491bff10f346268b41bccc41c1fa66c3b46739316aa58065a2'
+            '2ecc3b1f891252ee4e3be8bc74c5bdc86fb8210879035463d4c1a64a1d456471'
             'bb07ec33bb3ce0f93467efb8bb2cd517e89139c193dbf642f04bdd2826810bcd'
-            'b328bc951c4216afd146d249b5350eb647713d96d5da99c08fab005bbf3aaa91'
-            '061012186ac1f0d91619ea0e8228e0294cd0b0c6be20417786bd47b00ad8d57d'
+            '96fcc42481428f1d50f474a3f5ab2f1f03ba829d7e0f78e8ec300528e3dd4246'
+            '3f28afd9e9fef157554897f56033efe6d02ba6634ce98b875f0c2a82f51ae840'
             '949b5bc9177a3c1329faf26f1b88a71a58b9c82445fefd19e1f7de33b0a9eb10'
-            'b9dd2eadec1c732872a83358e313142eee3de5a498afde6a51e4dc3906c25f89'
-            '3601f22c50d2d7db7f0f56ea71e02fd002e86c9c1e51d4a2063c7de865c0e6c0'
+            '72ca90622c7b3ecef0aa462b0db27acd3a656e4ef26e88027f8e09562a433d45'
+            'f1393205b8fd17ba05309f9b1cab9e33bba81df7f094345bf3bfa1f43ce12906'
             '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
             'bd814e646a843c05b7b6e19f0b66c2e78c20b7b0a92bf933568a659db897e7f3'
             'b8ec166b091616888e4b7f9e16271a5275d17a2f018b5cf7afa95dc4a169c5be'
             '8a2c9737917e98bc19ed68be60bce7050379da5cc849e0638f2cb3ec49b1081d'
-            'f4506c74b3aa2769f09617b51b86462603b6ccddcf663528d94ab438775f1c66'
-            '5dbf4f30b2ebb416ad3572fa9786f644a468a8a55c7a2a90cac8ae80681c8830'
-            'afcf039ca1f4fc603587da4fc8fa9429c561be337f208b4d26233494325a0d42'
+            '4c5122cc6db1068fa14689e5454f90ea9becbad9944b0107c46442123cf23fe7'
+            '0506e52e52615c497399a5c9a1e083e20eb92ea76a0a7d28d6c7447f92be24fc'
+            '06abd6fa8062b84e36791f1b36707abb86d9dbe56c7fb4fd33e210caa78f2dad'
             '4f91c7d95fe4763bff8dcbcb5eadf38959a6f6641dda685f519b4bec50fbe564'
             'b40c102e2f365d4bf7bbbe85ee7e18572d702aa5f0c4cccfe069c482f6263f1e'
             'e8103a5eddf324b6ac6d41bb3ff1600de28662419a8b3071a885d0188b270e4c'
@@ -197,9 +197,9 @@ sha256sums=('aa8ebaa3baf869c260e45f7914dc314d32b5467cbf693eab5b729a15290771ef'
             '24560414badcfd2acf7fc2da9b06422aed61e4eb86f9e9a15b0dd1f8e8e83405'
             '94433996818a1aa4352609d8a4ff9a7932cb8564576df362e1cb88c319f8c443'
             '281c5651cbc005ef5dee55adf5336524d861f6fd3d10704ac189bc20a734fd58'
-            '692051a1405331fad5c23b1d995eb28a86c579d88bb0c30347519a5d410cfafa'
-            'fbedfaca6c3db517a198fc0b1d6108baf0774f5c211d45d314fd1fc552e1f388'
-            'ba61e8e7928db7dd46ba514bd1205ed29c8f383576d8a77261f38b62807b0ad7'
+            '05b4b284de35acd567304935c69916977757b5acaea99c975208dccd5d2bc8e6'
+            'fe16d00730592da02e0fc3f1fe167f51d00074fe0f019aba1d5e517e390caf64'
+            '1a4ff1e2ede6c27816d68fa8ebb2a3972eb10b0dbbf09d031f4a8e64cff7ba12'
             '17ccc36fbb5c9db83f24aee42fd0b94bb6a218ae5c12cf351bc50f3ac393e4cd'
             '276fcf89e4ed2ffd6293f6d311d7c04e7f0a172612cdf6a9d348ad9be868f365'
             '5edf68164d9aeb5e2d3e663813492703d9d7071998af481ee71d741a6423b25b'
@@ -213,14 +213,14 @@ sha256sums=('aa8ebaa3baf869c260e45f7914dc314d32b5467cbf693eab5b729a15290771ef'
             '47bb6b8d9e6698d66c850823941402f97f78367d77642ffb6925984ef92b9b3b'
             'ca410a5412dba52782711f79d5e900a52bb5f91dbadd9887def86123dc2d4f1d'
             '6e456fc965b3124b86b638dc977737c0d3ae1ca870b29d939a365a0ed8d0b17f'
-            'b84d5093b5e0dbe2bf485df0c60d6d489163116c107c3bb7c5f4b78797f59840'
+            'ed5fcd04e351709daba17aa090ac05882ee3c64d2aa7efdd2d404cc107e85444'
             'ce229f993b04685ee6879e8e0cce45422eb2483ac0d537347bba5818a782f37c'
-            '4c83436a848ec4b4b390116c2fce3f45925981388c712d15e3d6f8cd986b6e56'
-            '99a4ffc52c268f7877413ac8b7a9936c7e14ba3002a8f425420743f0b320cd1d'
-            'e8de093f3e3cad7c05f503e6e9691e5ff85311a85c0e39c1b0416de15ca9680c'
-            '9b6ee14ea0776500ac7d3de9df5a8fa6111e02aeeb9f786d4e40a24e4fe71c35'
-            'd64b08c854bc11005e7be66df4816f84eb86b692e45853ae717d3e0966bb4363'
-            '80a511a2117fdfaaa9babc673550782b2673712023bcd9d300f18542eba38c2b')
+            '48a2ace7b1496ff0aa43d6fbf5d50fc08c94fed15add9d51469a43a307eaab16'
+            'c557626541ef7a4614daf349e1279fb3a63ff9d0f71edfd10ff7fae3faaa74de'
+            '0a55fdac165cafba85eb6611be3c2aebeb0eb4f5f9fe976caaa1ceb39f749717'
+            'e92551e29513b11b832bcfe71a2d1f44314b47aaaf87d7101bc0997fe7084522'
+            '2cb25ce8488576da01bdba1a3244c465c361086846fdc3acec765153736b4c81'
+            '95ab16125f37b8b680fe405f17679150299002ed3243da4912cf85892788303a')
 
 _share=usr/share/choutes/apps
 
@@ -279,7 +279,7 @@ package_choutes-app-base() {
   # Earlier name of this package; computers that have it get this one instead.
   conflicts=('choutesos-app-base')
   replaces=('choutesos-app-base')
-  pkgdesc='Shared parts of the Choutes Project applications: the program, window parts, and system helpers'
+  pkgdesc='Shared parts of the ChoutesOS applications: the program, window parts, and system helpers'
   depends=('choutes-branding'
            'fakeroot'
            'glib2'
@@ -310,10 +310,10 @@ package_choutes-app-base() {
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
   done
   # The one password for 20 minutes, shared by Software and Driver Manager: a root
-  # session behind a socket of the user, and the key of the Choutes Project pacman guard.
+  # session behind a socket of the user, and the key of the ChoutesOS pacman guard.
   install -Dm755 choutes-root-session "${pkgdir}/usr/lib/choutes/root-session"
   install -Dm644 choutes-pacman-token.sh "${pkgdir}/usr/lib/choutes/pacman-token.sh"
-  # KDE Plasma updates wait until Choutes Project releases them (choutes-plasma.json next to the
+  # KDE Plasma updates wait until ChoutesOS releases them (choutes-plasma.json next to the
   # package repository); used by Software and Driver Manager.
   install -Dm755 choutes-plasma-gate "${pkgdir}/usr/lib/choutes/plasma-gate"
   # paru runs through this: it gets the signing keys of AUR packages first (keyserver.ubuntu.com,
@@ -322,7 +322,7 @@ package_choutes-app-base() {
   # The packages of the image: Software shows them, never removes them.
   install -Dm644 choutes-system-packages "${pkgdir}/usr/share/choutes/system-packages"
   install -Dm644 org.choutes.tools.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.tools.policy"
-  # Reset System: back to a fresh, up-to-date Choutes Project (the factory copy @factory that
+  # Reset System: back to a fresh, up-to-date ChoutesOS (the factory copy @factory that
   # the installer keeps). The reset itself runs at the start (choutes-offline-update.service
   # hands it over); the old system is deleted after the fresh one has started.
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-reset"
@@ -344,7 +344,7 @@ package_choutes-store() {
   # Earlier name of this package; computers that have it get this one instead.
   conflicts=('choutesos-store')
   replaces=('choutesos-store')
-  pkgdesc='Software: applications and games from Flathub and the AUR, and the updates of Choutes Project'
+  pkgdesc='Software: applications and games from Flathub and the AUR, and the updates of ChoutesOS'
   # fuse2 starts AppImages, squashfs-tools reads their name and icon (pack 267).
   depends=("choutes-app-base=${pkgver}-${pkgrel}" 'archlinux-appstream-data' 'flatpak' 'fuse2' 'squashfs-tools')
   optdepends=('paru: applications from the AUR'
@@ -424,7 +424,7 @@ package_choutes-welcome() {
   # Earlier name of this package; computers that have it get this one instead.
   conflicts=('choutesos-welcome' 'choutesos-about')
   replaces=('choutesos-welcome' 'choutesos-about')
-  pkgdesc='Welcome to Choutes Project: the first steps after the installation'
+  pkgdesc='Welcome to ChoutesOS: the first steps after the installation'
   # Welcome opens the other applications.
   depends=("choutes-app-base=${pkgver}-${pkgrel}" "choutes-store=${pkgver}-${pkgrel}"
            "choutes-driver-manager=${pkgver}-${pkgrel}" "choutes-cleaner=${pkgver}-${pkgrel}")
@@ -433,7 +433,7 @@ package_choutes-welcome() {
   install -Dm644 choutes-welcome.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-welcome.svg"
   # Opens at each login until "Show this window at login" is turned off. At the first login of
   # every user it also adds Software to the autostart of that user (System Settings >
-  # Autostart), which runs it in the background: it checks for updates of Choutes Project and the
+  # Autostart), which runs it in the background: it checks for updates of ChoutesOS and the
   # applications at every start and tells about them with a notification.
   install -Dm644 choutes-welcome-autostart.desktop "${pkgdir}/etc/xdg/autostart/choutes-welcome.desktop"
 }

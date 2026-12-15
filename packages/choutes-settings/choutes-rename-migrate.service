@@ -1,7 +1,7 @@
-# Choutes Project: at the first start after the update to the renamed packages, the state and
+# ChoutesOS: at the first start after the update to the renamed packages, the state and
 # the services of the earlier names (/var/lib/choutesos) move to the current ones.
 [Unit]
-Description=Choutes Project: move state to the current names
+Description=ChoutesOS: move state to the current names
 DefaultDependencies=no
 ConditionPathExists=/var/lib/choutesos
 RequiresMountsFor=/var/lib /home

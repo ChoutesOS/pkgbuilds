@@ -1,4 +1,4 @@
-# Choutes Project applications: after an update, the default applications of this version are
+# ChoutesOS applications: after an update, the default applications of this version are
 # installed at once (choutes-default-apps.service of choutes-settings: Showtime replaces Haruna),
 # not only a few minutes after the next start.
 post_upgrade() {

@@ -1,5 +1,5 @@
 [Unit]
-Description=Choutes Project performance mode (everyday, gaming, or automatic)
+Description=ChoutesOS performance mode (everyday, gaming, or automatic)
 PartOf=graphical-session.target
 After=graphical-session.target
 

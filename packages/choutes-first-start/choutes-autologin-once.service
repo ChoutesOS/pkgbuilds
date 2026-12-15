@@ -1,5 +1,5 @@
 [Unit]
-Description=Automatic login of the first start of Choutes Project
+Description=Automatic login of the first start of ChoutesOS
 ConditionPathExists=/var/lib/choutes/autologin-once
 ConditionPathExists=!/var/lib/choutes/first-start
 ConditionPathExists=!/var/lib/choutes/check-system

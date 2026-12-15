@@ -2,22 +2,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Installs updates and applications for Software. Runs as root through pkexec
 # (polkit action org.choutes.system-update):
-#   system-update all                  the Choutes Project system update: Choutes Project and Arch together
+#   system-update all                  the ChoutesOS system update: ChoutesOS and Arch together
 #                                      (pacman -Syyu; the only mode Software Update uses)
-#   system-update choutes PACKAGE... only these Choutes Project packages, with what they need
-#   system-update arch PACKAGE...      Arch updates; these Choutes Project packages wait
-#   system-update install PACKAGE      install an application from the Arch or Choutes Project
+#   system-update choutes PACKAGE... only these ChoutesOS packages, with what they need
+#   system-update arch PACKAGE...      Arch updates; these ChoutesOS packages wait
+#   system-update install PACKAGE      install an application from the Arch or ChoutesOS
 #                                      repositories (with the updates it needs)
-#   system-update remove PACKAGE       remove an application (never a part of Choutes Project)
+#   system-update remove PACKAGE       remove an application (never a part of ChoutesOS)
 #   system-update winboat              what WinBoat needs (Software, pack 267): Docker, Docker Compose,
 #                                      and FreeRDP, Docker turned on, and the account in the docker group
 #   system-update pacman ARGUMENTS...  what paru asks for while it builds AUR packages in the
 #                                      Software: install the packages it built (-U),
 #                                      their dependencies (-S without -y/-u), mark (-D), or
 #                                      remove what was only needed to build (-R)
-#   system-update cli                  choutes-update in a terminal: "all", then the Choutes Project kernel
+#   system-update cli                  choutes-update in a terminal: "all", then the ChoutesOS kernel
 #   system-update kernel status|plan|switch TARGET
-#                                      the Choutes Project kernels (Kernel Manager; /usr/lib/choutes/kernel)
+#                                      the ChoutesOS kernels (Kernel Manager; /usr/lib/choutes/kernel)
 #   system-update offline-prepare system|none
 #                                      a system update, part 1: fresh package lists and the
 #                                      downloads (system: the system update, as "all"; none: only
@@ -39,11 +39,11 @@
 #                                      and Drivers (root-session: a socket of this
 #                                      user that runs this helper and driver-install, until
 #                                      20 minutes after the last task)
-# KDE Plasma updates wait until Choutes Project releases them (/usr/lib/choutes/plasma-gate): while
+# KDE Plasma updates wait until ChoutesOS releases them (/usr/lib/choutes/plasma-gate): while
 # Arch has a newer Plasma than the released one, the system updates wait (at most 14 days) and
-# only the Choutes Project packages are installed.
+# only the ChoutesOS packages are installed.
 # Btrfs snapshots are taken before and after by snap-pac, as for every update.
-# pacman runs with the key of the Choutes Project pacman guard (/usr/lib/choutes/pacman-guard),
+# pacman runs with the key of the ChoutesOS pacman guard (/usr/lib/choutes/pacman-guard),
 # so that the updates of Software are allowed.
 set -u
 export LC_ALL=C.UTF-8
@@ -54,7 +54,7 @@ name_ok() { [[ "$1" =~ ^[a-z0-9@._+-]+$ ]]; }
 sync_name_ok() { [[ "$1" =~ ^((core|extra|multilib|choutes)/)?[a-z0-9@._+-]+$ ]]; }
 
 # The Plasma gate, after fresh package lists: gate_state is "held" while a KDE Plasma version
-# waits for Choutes Project (gate_version, gate_until), otherwise "free".
+# waits for ChoutesOS (gate_version, gate_until), otherwise "free".
 gate_state=free; gate_version=""; gate_until=""
 plasma_gate() {
   gate_state=free; gate_version=""; gate_until=""
@@ -176,7 +176,7 @@ pacman_keyring() {
 # System packages of newer images, for computers installed with an older one: installed right
 # after a full system update (never alone, so never as a partial upgrade), and with the updates
 # that are installed at a restart (offline-prepare). fwupd: the Firmware Security page of Info
-# Center and firmware updates. Pack 264: Disk Usage Analyzer (baobab), and the Choutes Project
+# Center and firmware updates. Pack 264: Disk Usage Analyzer (baobab), and the ChoutesOS
 # wallpapers and cursors, which some computers updated from 2026.11.21 did not have.
 ADDED_PACKAGES=(fwupd baobab choutes-wallpapers choutes-cursors)
 missing_added() {   # the packages of ADDED_PACKAGES that are not installed, one per line
@@ -225,7 +225,7 @@ refresh_lists() {
 }
 
 gate_text() {
-  echo "KDE Plasma ${gate_version} is being tested for Choutes Project. The system updates wait until it is released (by ${gate_until} at the latest)."
+  echo "KDE Plasma ${gate_version} is being tested for ChoutesOS. The system updates wait until it is released (by ${gate_until} at the latest)."
 }
 
 (( EUID == 0 )) || fail "This helper must run as root."
@@ -315,7 +315,7 @@ case "${mode}" in
         for p in "${files[@]}"; do
           name_ok "${p}" || fail "Not a package name: ${p}"
           [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutesproject.*|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|sudo|polkit.*|mesa|lib32-mesa|nvidia.*|paru.*|steam)$ ]] \
-            && fail "${p} is a part of Choutes Project and is not removed."
+            && fail "${p} is a part of ChoutesOS and is not removed."
         done
         pacman -R "${args[@]}" -- "${files[@]}" ;;
       *) fail "Not allowed for AUR packages." ;;
@@ -326,7 +326,7 @@ esac
 
 case "${mode}" in
   kernel)
-    # The Choutes Project kernels (Kernel Manager): /usr/lib/choutes/kernel status|plan|switch TARGET.
+    # The ChoutesOS kernels (Kernel Manager): /usr/lib/choutes/kernel status|plan|switch TARGET.
     case "${1:-}" in
       status|plan|switch|available|add|remove) ;;
       *) fail "Not allowed: kernel ${1:-}" ;;
@@ -409,7 +409,7 @@ case "${mode}" in
         gate_text
         pacman -S --needed --noconfirm -- "$1" || fail "${1} needs newer system packages. Try again after the next system update."
       else
-        pacman -Su --needed --noconfirm -- "$1" || fail "${1} could not be installed. Send a screenshot on the Choutes Project Discord server, and we will help."
+        pacman -Su --needed --noconfirm -- "$1" || fail "${1} could not be installed. Send a screenshot on the ChoutesOS Discord server, and we will help."
       fi
     fi
     echo "Done. ${1} is installed."
@@ -424,9 +424,9 @@ case "${mode}" in
         steam|gamescope|mangohud|lib32-mangohud|gamemode|lib32-gamemode) ;;
         *)
           grep -qxF -- "${p}" /usr/share/choutes/system-packages 2>/dev/null \
-            && fail "${p} is a part of Choutes Project and cannot be removed here."
+            && fail "${p} is a part of ChoutesOS and cannot be removed here."
           [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutesproject.*|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|pipewire.*|wireplumber|sudo|polkit.*|dolphin|konsole|systemsettings|flatpak|xdg-desktop-portal.*|mesa|lib32-mesa|nvidia.*|calamares.*|kio.*|breeze.*|qt6-.*|kf6-.*|python.*|paru.*|cups.*|ghostscript|lib32-libcups|wine.*)$ ]] \
-            && fail "${p} is a part of Choutes Project and cannot be removed here."
+            && fail "${p} is a part of ChoutesOS and cannot be removed here."
           # Pack 264: other kernels (linux-cachyos, linux-zen, ...) are the user's own and can be
           # removed, but never the kernel that runs now, and never the last one (remove-guard).
           if [[ "$(cat "/usr/lib/modules/$(uname -r)/pkgbase" 2>/dev/null)" == "${p}" ]]; then
@@ -461,7 +461,7 @@ case "${mode}" in
         gate_text
         pacman -S --needed --noconfirm -- "${wanted[@]}" || fail "Docker could not be installed. Try again after the next system update."
       else
-        pacman -Su --needed --noconfirm -- "${wanted[@]}" || fail "Docker could not be installed. Send a screenshot on the Choutes Project Discord server."
+        pacman -Su --needed --noconfirm -- "${wanted[@]}" || fail "Docker could not be installed. Send a screenshot on the ChoutesOS Discord server."
       fi
     fi
     systemctl enable --now docker.socket >/dev/null 2>&1 || systemctl enable --now docker.service >/dev/null 2>&1 \
@@ -478,7 +478,7 @@ esac
 # Before the package lists: a keyring that pacman can also use before login.
 pacman_keyring || true
 echo "Connecting to the package repositories…"
-# -Syy: fresh package lists from every repository (Choutes Project and Arch), as pacman -Syyu.
+# -Syy: fresh package lists from every repository (ChoutesOS and Arch), as pacman -Syyu.
 refresh_lists
 # New signing keys first, so that the updates can be verified.
 pacman -S --needed --noconfirm archlinux-keyring choutes-keyring >/dev/null 2>&1 || true
@@ -489,7 +489,7 @@ case "${mode}" in
     # The update is installed before login: without a classic keyring pacman cannot read the
     # package lists there, so the computer would restart for nothing.
     { keyring_classic && ! keyring_in_memory; } \
-      || fail "The keyring of pacman cannot be used before login, so the update cannot be installed at a restart. Send the log on the Choutes Project Discord server."
+      || fail "The keyring of pacman cannot be used before login, so the update cannot be installed at a restart. Send the log on the ChoutesOS Discord server."
     rm -rf "${OFFLINE}"
     install -d -m 755 "${OFFLINE}" "${OFFLINE}/aur"
     if [[ "${1:-}" == drivers ]]; then
@@ -528,25 +528,25 @@ case "${mode}" in
         mapfile -t ours < <(comm -12 <(pacman -Qu 2>/dev/null | awk '{print $1}' | sort -u) \
                                      <(pacman -Slq choutes 2>/dev/null | sort -u))
         if (( ${#ours[@]} > 0 )); then
-          echo "Downloading the Choutes Project updates…"
+          echo "Downloading the ChoutesOS updates…"
           pacman -Sw --noconfirm -- "${ours[@]}" || { rm -rf "${OFFLINE}"; fail "The update could not be downloaded. Check the internet connection and try again."; }
           printf '%s\n' "${ours[@]}" > "${OFFLINE}/sync"
         fi
       else
-        echo "Downloading the Choutes Project system update…"
+        echo "Downloading the ChoutesOS system update…"
         mapfile -t added < <(missing_added)
         pacman -Suw --noconfirm -- "${added[@]}" || { rm -rf "${OFFLINE}"; fail "The update could not be downloaded. Check the internet connection and try again."; }
         echo all > "${OFFLINE}/sync"
-        # New parts of Choutes Project come with the update (pack 264).
+        # New parts of ChoutesOS come with the update (pack 264).
         (( ${#added[@]} > 0 )) && printf '%s\n' "${added[@]}" > "${OFFLINE}/install"
       fi
-      # The Choutes Project kernel for this processor, once (it replaces XanMod and the others).
+      # The ChoutesOS kernel for this processor, once (it replaces XanMod and the others).
       ktarget="$(/usr/lib/choutes/kernel plan 2>/dev/null)"
       if [[ "${ktarget}" == choutes || "${ktarget}" == lts ]]; then
         if /usr/lib/choutes/kernel download "${ktarget}"; then
           echo "${ktarget}" > "${OFFLINE}/kernel"
         else
-          echo "The Choutes Project kernel follows with the next update."
+          echo "The ChoutesOS kernel follows with the next update."
         fi
       fi
     fi
@@ -561,34 +561,34 @@ case "${mode}" in
       mapfile -t ours < <(comm -12 <(pacman -Qu 2>/dev/null | awk '{print $1}' | sort -u) \
                                    <(pacman -Slq choutes 2>/dev/null | sort -u))
       if (( ${#ours[@]} > 0 )); then
-        echo "Installing the Choutes Project updates…"
-        pacman -S --needed --noconfirm -- "${ours[@]}" || fail "The update failed. Send a screenshot on the Choutes Project Discord server, and we will help."
+        echo "Installing the ChoutesOS updates…"
+        pacman -S --needed --noconfirm -- "${ours[@]}" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
       fi
-      done_text="Done. The Choutes Project packages are up to date; the system updates follow with KDE Plasma ${gate_version}."
+      done_text="Done. The ChoutesOS packages are up to date; the system updates follow with KDE Plasma ${gate_version}."
     else
-      echo "Installing the Choutes Project system update…"
-      pacman -Su --noconfirm || fail "The update failed. Send a screenshot on the Choutes Project Discord server, and we will help."
+      echo "Installing the ChoutesOS system update…"
+      pacman -Su --noconfirm || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
       added_packages
-      # Pack 264: only the chosen Choutes Project kernel stays (and the kernels the user added).
+      # Pack 264: only the chosen ChoutesOS kernel stays (and the kernels the user added).
       [[ -x /usr/lib/choutes/kernel ]] && /usr/lib/choutes/kernel tidy || true
       done_text="Done. Your system is up to date."
     fi
     ;;
   choutes)
-    (( $# > 0 )) || fail "No Choutes Project package was chosen."
+    (( $# > 0 )) || fail "No ChoutesOS package was chosen."
     for p in "$@"; do
-      pacman -Sl choutes 2>/dev/null | awk '{print $2}' | grep -qx -- "${p}" || fail "Not a Choutes Project package: ${p}"
+      pacman -Sl choutes 2>/dev/null | awk '{print $2}' | grep -qx -- "${p}" || fail "Not a ChoutesOS package: ${p}"
     done
-    echo "Installing the Choutes Project updates…"
-    pacman -S --needed --noconfirm -- "$@" || fail "The update failed. Send a screenshot on the Choutes Project Discord server, and we will help."
-    done_text="Done. The Choutes Project updates are installed."
+    echo "Installing the ChoutesOS updates…"
+    pacman -S --needed --noconfirm -- "$@" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
+    done_text="Done. The ChoutesOS updates are installed."
     ;;
   arch)
     [[ "${gate_state}" == held ]] && fail "$(gate_text)"
     ignore=()
     for p in "$@"; do ignore+=(--ignore "${p}"); done
     echo "Installing the Arch updates…"
-    pacman -Su --noconfirm "${ignore[@]}" || fail "The update failed. Send a screenshot on the Choutes Project Discord server, and we will help."
+    pacman -Su --noconfirm "${ignore[@]}" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
     done_text="Done. The Arch updates are installed."
     ;;
   *)
@@ -598,9 +598,9 @@ esac
 if [[ "${mode}" == cli ]]; then
   ktarget="$(/usr/lib/choutes/kernel plan 2>/dev/null)"
   if [[ "${ktarget}" == choutes || "${ktarget}" == lts ]]; then
-    echo "Installing the Choutes Project kernel for this processor…"
+    echo "Installing the ChoutesOS kernel for this processor…"
     ONLINE=1 /usr/lib/choutes/kernel switch "${ktarget}" || fail "The kernel was not changed; the system update is installed."
-    done_text="Done. Your system is up to date, with the Choutes Project kernel. Restart the computer."
+    done_text="Done. Your system is up to date, with the ChoutesOS kernel. Restart the computer."
   fi
 fi
 echo "${done_text}"

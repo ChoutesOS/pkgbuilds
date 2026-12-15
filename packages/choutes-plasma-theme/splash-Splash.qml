@@ -1,9 +1,9 @@
 /*
-    Choutes Project login splash, shown while Plasma starts, the same as the boot splash: the
-    horizontal Choutes Project logo with a soft purple light that breathes, a gentle sheen of light
+    ChoutesOS login splash, shown while Plasma starts, the same as the boot splash: the
+    horizontal ChoutesOS logo with a soft purple light that breathes, a gentle sheen of light
     that glides across the logo every few seconds, and a thin rounded progress bar that fills
     with each step of the start, with a glowing end and a faint shine running along it.
-    Nothing turns. Choutes Project Light uses the light variant. Sizes follow the screen size, so
+    Nothing turns. ChoutesOS Light uses the light variant. Sizes follow the screen size, so
     it looks the same on every resolution.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -11,7 +11,7 @@ import QtQuick
 
 Rectangle {
     id: root
-    // Choutes Project Light: true (set when the package is built)
+    // ChoutesOS Light: true (set when the package is built)
     readonly property bool light: false
 
     // Set by ksplashqml: 1 to 6 while the session starts.

@@ -483,7 +483,7 @@ Window {
                     spacing: 4
                     SectionHead {
                         title: qsTr("Start with the desktop")
-                        text: qsTr("Fewer programs here make the desktop ready sooner. Choutes Project and KDE parts are not shown.")
+                        text: qsTr("Fewer programs here make the desktop ready sooner. ChoutesOS and KDE parts are not shown.")
                     }
                     Repeater {
                         model: root.info.autostart || []

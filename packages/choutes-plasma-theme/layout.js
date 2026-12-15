@@ -1,12 +1,12 @@
-// Choutes Project default desktop: the Choutes Project wallpaper (white contour lines with Choutes Project
-// Light, black ones with Choutes Project Dark) and one floating bottom panel.
+// ChoutesOS default desktop: the ChoutesOS wallpaper (white contour lines with ChoutesOS
+// Light, black ones with ChoutesOS Dark) and one floating bottom panel.
 
 var wallpaper = "file:///usr/share/wallpapers/Choutes/";
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktopsArray.length; i++) {
     var desktop = desktopsArray[i];
     // Random wallpapers (pack 220): every wallpaper of the system, a new one every 30 minutes,
-    // in random order; the Choutes Project wallpaper is the first one shown.
+    // in random order; the ChoutesOS wallpaper is the first one shown.
     desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     desktop.writeConfig("Image", wallpaper);
     desktop.wallpaperPlugin = "org.kde.slideshow";
@@ -27,7 +27,7 @@ var screenHeight = 1080;
 try {
     screenHeight = screenGeometry(panel.screen).height;
 } catch (error) {
-    print("Choutes Project: " + error);
+    print("ChoutesOS: " + error);
 }
 panel.height = screenHeight <= 800 ? 40 : screenHeight <= 1080 ? 42 : screenHeight <= 1440 ? 44 : 48;
 
@@ -43,10 +43,10 @@ try {
         }
     }
 } catch (error) {
-    print("Choutes Project: " + error);
+    print("ChoutesOS: " + error);
 }
 
-// The purple Choutes Project logo on the menu button, and the favourites of the menu.
+// The purple ChoutesOS logo on the menu button, and the favourites of the menu.
 var launcher = panel.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
 launcher.writeConfig("icon", "choutes-menu");
