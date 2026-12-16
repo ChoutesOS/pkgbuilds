@@ -77,4 +77,7 @@ booted unsigned && fail "an unsigned kernel started with Secure Boot on" || pass
 cp "$VARS" "$W/vars-off.fd"
 boot off "$(esp off "$W/grubx64.signed.efi" "$W/vmlinuz.signed")" "$CODE" "$W/vars-off.fd"
 booted off && pass "with Secure Boot off the same files start as before" || fail "did not start with Secure Boot off (logs/off.log)"
-for n in ok nomok unsigned off; do echo "== $n"; grep -aE "CHOUTES|shim|Verification|Security|denied|error|SBAT|bad shim" "$W/logs/$n.log" | head -20; done
+for n in ok nomok unsigned off; do
+  echo "== $n"; sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$W/logs/$n.log" | tr -cd '[:print:]\n' | tr -s ' ' | grep -av '^ *$' \
+    | grep -avE '^[─│┌┐└┘ ]*$' | head -60
+done
