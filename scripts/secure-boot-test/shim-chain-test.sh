@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Secure Boot test of the ChoutesOS boot chain in OVMF with Microsoft's keys, as on a real PC:
+# shim (signed by Microsoft) -> GRUB (signed with a Machine Owner Key) -> Choutes Kernel (signed with
+# the same key). The test key is made here for the test and thrown away; nothing real is used.
+#   1. MOK enrolled, everything signed: the kernel must start with Secure Boot on
+#   2. MOK not enrolled: shim must refuse GRUB
+#   3. MOK enrolled, kernel not signed: GRUB must refuse the kernel
+#   4. Secure Boot off (no keys): everything starts as before
+set -uo pipefail
+W="$(mkdir -p "${1:?work dir}" && cd "$1" && pwd)"; R="$W/results.txt"; : > "$R"; mkdir -p "$W/logs"
+CODE_SB=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd; VARS_MS=/usr/share/OVMF/OVMF_VARS_4M.ms.fd
+CODE=/usr/share/OVMF/OVMF_CODE_4M.fd; VARS=/usr/share/OVMF/OVMF_VARS_4M.fd
+ACCEL=tcg; [ -w /dev/kvm ] && ACCEL=kvm
+pass() { echo "PASS  $*" | tee -a "$R"; }; fail() { echo "FAIL  $*" | tee -a "$R"; }
+
+# The test Machine Owner Key (thrown away with the runner).
+openssl req -new -x509 -newkey rsa:2048 -sha256 -days 2 -nodes -subj "/CN=ChoutesOS test MOK/" \
+  -addext "extendedKeyUsage=codeSigning,1.3.6.1.4.1.2312.16.1.2" -keyout "$W/mok.key" -out "$W/mok.pem" 2>/dev/null
+openssl x509 -in "$W/mok.pem" -outform DER -out "$W/mok.der"
+sbsign --key "$W/mok.key" --cert "$W/mok.pem" --output "$W/grubx64.signed.efi" "$W/grubx64.efi" >/dev/null
+sbsign --key "$W/mok.key" --cert "$W/mok.pem" --output "$W/vmlinuz.signed" "$W/vmlinuz" >/dev/null
+
+esp() {  # name grub kernel
+  local d="$W/esp-$1"; rm -rf "$d"; mkdir -p "$d/EFI/BOOT" "$d/boot/grub/fonts"
+  cp "$W/shim/shimx64.efi" "$d/EFI/BOOT/BOOTX64.EFI"; cp "$W/shim/mmx64.efi" "$d/EFI/BOOT/mmx64.efi"
+  cp "$2" "$d/EFI/BOOT/grubx64.efi"; cp "$3" "$d/boot/vmlinuz"; cp "$W/initramfs.img" "$d/boot/initramfs.img"
+  cp "$W/unicode.pf2" "$d/boot/grub/fonts/unicode.pf2"
+  cat > "$d/boot/grub/grub.cfg" <<'CFG'
+# Like grub-mkconfig makes it: modules, font, graphical terminal, then the kernel.
+insmod part_gpt
+insmod part_msdos
+insmod fat
+insmod gzio
+insmod all_video
+insmod gfxterm
+insmod png
+insmod search_fs_uuid
+if loadfont $prefix/fonts/unicode.pf2 ; then echo "CHOUTES-GRUB: font loaded"; fi
+set timeout=0
+serial --unit=0 --speed=115200
+terminal_output console serial
+terminal_input console serial
+echo "CHOUTES-GRUB: started"
+menuentry "ChoutesOS" {
+  linux /boot/vmlinuz console=ttyS0 panic=-1 loglevel=7
+  initrd /boot/initramfs.img
+}
+CFG
+  echo "$d"
+}
+boot() {  # name esp code vars timeout
+  timeout "${5:-600}" qemu-system-x86_64 -accel "$ACCEL" -machine q35,smm=on -cpu max -m 2048 -nographic -no-reboot \
+    -global driver=cfi.pflash01,property=secure,value=on \
+    -drive if=pflash,format=raw,unit=0,readonly=on,file="$3" -drive if=pflash,format=raw,unit=1,file="$4" \
+    -drive format=raw,file=fat:rw:"$2" > "$W/logs/$1.log" 2>&1
+}
+booted() { grep -q "CHOUTES-TEST: booted" "$W/logs/$1.log"; }
+
+# 1. Microsoft keys + MOK enrolled
+cp "$VARS_MS" "$W/vars-mok.fd"
+virt-fw-vars --inplace "$W/vars-mok.fd" --add-mok 605dab50-e046-4300-abb6-3dd810dd8b23 "$W/mok.pem" \
+  > "$W/logs/virt-fw-vars.log" 2>&1 || { cat "$W/logs/virt-fw-vars.log"; fail "could not enroll the test MOK into the variable store"; }
+boot ok "$(esp ok "$W/grubx64.signed.efi" "$W/vmlinuz.signed")" "$CODE_SB" "$W/vars-mok.fd"
+if booted ok && grep -q "CHOUTES-TEST: secureboot=1" "$W/logs/ok.log"; then pass "shim -> GRUB -> kernel, all signed with the MOK, starts with Secure Boot on"
+else fail "signed chain did not start with Secure Boot on (logs/ok.log)"; fi
+grep -q "CHOUTES-GRUB: font loaded" "$W/logs/ok.log" && pass "GRUB loads its font with Secure Boot on" || echo "NOTE  font not reported loaded" | tee -a "$R"
+grep -E "CHOUTES-TEST: (lockdown|secureboot)" "$W/logs/ok.log" | tee -a "$R"
+# 2. MOK not enrolled
+cp "$VARS_MS" "$W/vars-nomok.fd"
+boot nomok "$(esp nomok "$W/grubx64.signed.efi" "$W/vmlinuz.signed")" "$CODE_SB" "$W/vars-nomok.fd" 240
+booted nomok && fail "GRUB started although its key is not enrolled" || pass "shim refuses GRUB when the MOK is not enrolled"
+# 3. kernel not signed
+cp "$W/vars-mok.fd" "$W/vars-unsigned.fd"
+boot unsigned "$(esp unsigned "$W/grubx64.signed.efi" "$W/vmlinuz")" "$CODE_SB" "$W/vars-unsigned.fd" 240
+booted unsigned && fail "an unsigned kernel started with Secure Boot on" || pass "GRUB refuses a kernel that is not signed"
+# 4. Secure Boot off
+cp "$VARS" "$W/vars-off.fd"
+boot off "$(esp off "$W/grubx64.signed.efi" "$W/vmlinuz.signed")" "$CODE" "$W/vars-off.fd"
+booted off && pass "with Secure Boot off the same files start as before" || fail "did not start with Secure Boot off (logs/off.log)"
+for n in ok nomok unsigned off; do echo "== $n"; grep -aE "CHOUTES|shim|Verification|Security|denied|error|SBAT|bad shim" "$W/logs/$n.log" | head -20; done
