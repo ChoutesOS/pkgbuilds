@@ -708,7 +708,7 @@ def driver_devices():
                     "watch": kernels + [h for h in kernel_headers(have) if h in have] + sorted(p for p in have if p.startswith("linux-firmware")),
                     "version": package_version("linux-firmware"),
                     "options": [option("kernel", "Kernel and firmware of ChoutesOS",
-                                       "The Choutes Kernel, with NVIDIA drivers and Secure Boot support, and the LTS kernel as a fallback in the boot menu.",
+                                       "The Choutes Kernel, with NVIDIA drivers and Secure Boot support: the one kernel of ChoutesOS.",
                                        have=True, recommended=True)]})
 
     firmware = missing_firmware()
@@ -1205,6 +1205,11 @@ def enrich(updates, info, notes):
             if isinstance(versions, dict):
                 note = versions.get(u["new"]) or versions.get(plain_version(u["new"])) or ""
         u["notes"] = note if isinstance(note, str) else ""
+        if u["name"] == "linux-choutes" and not u["old"]:
+            u["kind"] = "New kernel"
+            u["restart"] = True
+            u["notes"] = u["notes"] or ("The Choutes Kernel, with NVIDIA drivers and Secure Boot support. "
+                                        "It replaces every other kernel of this computer.")
         if u["name"] == RELEASE_PACKAGE and RELEASE_VERSION.match(plain_version(u["new"])):
             u["kind"] = "New ChoutesOS version"
             u["description"] = f"ChoutesOS {plain_version(u['new'])}"
@@ -1472,6 +1477,7 @@ def check_updates(full):
                     HOLD_FILE.unlink()
                 except OSError:
                     pass
+        updates += kernel_switch(conf, db)
         info = package_info([u["name"] for u in updates], conf, db) if updates else {}
     except (OSError, subprocess.SubprocessError) as error:
         return [], str(error)
@@ -1483,13 +1489,41 @@ def check_updates(full):
 
 
 def still_pending(updates):
-    """Updates whose old version is still installed."""
+    """Updates whose old version is still installed (or, for the Choutes Kernel, not installed yet)."""
     versions = {}
     for line in run(["pacman", "-Q"], timeout=20).splitlines():
         parts = line.split()
         if len(parts) == 2:
             versions[parts[0]] = parts[1]
-    return [u for u in updates if u.get("repo") == "flatpak" or versions.get(u["name"]) == u["old"]]
+    return [u for u in updates if u.get("repo") == "flatpak" or versions.get(u["name"]) == u["old"]
+            or (u.get("old") == "" and u["name"] not in versions)]
+
+
+def secure_boot_waits():
+    """Secure Boot is on but not set up in Drivers: a new kernel would not start, so it waits."""
+    try:
+        on = Path("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c").read_bytes()[4:5] == b"\x01"
+    except OSError:
+        return False
+    if not on:
+        return False
+    try:
+        return not any(line.startswith("FINGERPRINT=") and line.strip() != "FINGERPRINT="
+                       for line in Path("/var/lib/choutes-secureboot/choutes-setup").read_text().splitlines())
+    except OSError:
+        return True
+
+
+def kernel_switch(conf, db):
+    """The Choutes Kernel, when this computer does not have it yet: shown as an update, so that
+    the system update installs it (/usr/lib/choutes/kernel plan) even when nothing else is new."""
+    if run(["pacman", "-Qq", "linux-choutes"], timeout=20).strip() or secure_boot_waits():
+        return []
+    info = run(["pacman", "-Si", "--config", conf, "--dbpath", str(db), "choutes/linux-choutes"], timeout=30)
+    match = re.search(r"^Version\s*:\s*(\S+)", info, re.M)
+    if not match:
+        return []
+    return [{"name": "linux-choutes", "old": "", "new": match.group(1), "repo": "choutes"}]
 
 
 SIZE_UNITS = {"B": 1, "kB": 1000, "KB": 1000, "MB": 1000 ** 2, "GB": 1000 ** 3}
