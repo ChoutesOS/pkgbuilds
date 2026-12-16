@@ -97,9 +97,13 @@ elif [[ -f "${GPU}" ]] && [[ -d /sys/bus/pci/devices ]] && ls /sys/bus/pci/devic
 fi
 
 # The boot screen needs "splash" (and "quiet") on the kernel command line: GRUB and, with systemd-boot,
-# /etc/kernel/cmdline (its images are made again below).
+# /etc/kernel/cmdline (its images are made again below). Also "plymouth.use-legacy-input": Plymouth
+# then reads the keys from the console, as before Plymouth 24. With its own keyboard reading, Plymouth
+# passes on only keys that type a character, so the arrow keys never reached the recovery screens.
+LEGACY=plymouth.use-legacy-input
 grubdef=/etc/default/grub
-if [[ -f "${grubdef}" ]] && ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*[\"' ]splash[\"' ]" "${grubdef}"; then
+if [[ -f "${grubdef}" ]] && { ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*[\"' ]splash[\"' ]" "${grubdef}" \
+     || ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*[\"' ]${LEGACY}[\"' ]" "${grubdef}"; }; then
   cp -f "${grubdef}" "${grubdef}.choutes-backup"
   # The first line of its own (not the lines that add to it, as grub-quiet does) gets "quiet splash".
   if python3 - "${grubdef}" <<'PY'
@@ -114,13 +118,15 @@ for i, line in enumerate(lines):
             words.insert(0, "quiet")
         if "splash" not in words:
             words.append("splash")
+        if "plymouth.use-legacy-input" not in words:
+            words.append("plymouth.use-legacy-input")
         lines[i] = "GRUB_CMDLINE_LINUX_DEFAULT='" + " ".join(words) + "'"
         open(path, "w").write("\n".join(lines))
         sys.exit(0)
 sys.exit(1)
 PY
   then
-    echo "boot-setup: quiet splash on the kernel command line"
+    echo "boot-setup: quiet splash ${LEGACY} on the kernel command line"
     if command -v grub-mkconfig >/dev/null 2>&1 && [[ -f /boot/grub/grub.cfg ]] && ! systemd-detect-virt --chroot --quiet 2>/dev/null; then
       grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || echo "boot-setup: the boot menu could not be made"
     fi
@@ -130,6 +136,11 @@ if [[ -f /etc/kernel/cmdline ]] && ! grep -qw splash /etc/kernel/cmdline; then
   sed -i '1 s/$/ splash/' /etc/kernel/cmdline
   grep -qw quiet /etc/kernel/cmdline || sed -i '1 s/$/ quiet/' /etc/kernel/cmdline
   echo "boot-setup: splash on the kernel command line of systemd-boot"
+  changed=1
+fi
+if [[ -f /etc/kernel/cmdline ]] && ! grep -qw -- "${LEGACY}" /etc/kernel/cmdline; then
+  sed -i "1 s/\$/ ${LEGACY}/" /etc/kernel/cmdline
+  echo "boot-setup: ${LEGACY} on the kernel command line of systemd-boot"
   changed=1
 fi
 

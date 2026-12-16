@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.2.0
-pkgrel=3
+pkgrel=4
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -47,7 +47,7 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '8effdc10cbf54dae359df6042daf7db0425ed8c4456c4bc730d71e354f5ecd45'
             '1118fcd4ef887361393aee5a1a770c5560b46bc7847ed0d7b62ac90ea0e0f2c1'
             '74c77ecee637f6357245dfea7368b31c88b51c0b2afd2e7b1ed419e67411a6d8'
-            'aae61b8c2b00a0a6ea88d5823bdc9296429baf6b3d212be42c9fbea41d6d9de6'
+            '33a69202d6051fca8c7478ede319d8b92403010a9c5b60b84317ff8108d9d764'
             '0296a23f2d7c4f79be6ad84cb48dcf52e9847ebd29fc373f54ac28c967df41b9'
             '0f9a583c6ad84238aedaaa93ec424b963e36eb06e83f1b81151a167a83718d97'
             'ec66969f7d37ec02e1de1fe548b9a4ac4cd073cf426031b74ab5cccf6a6525ee'
@@ -78,6 +78,10 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
 # screen ("running late hook [choutes-recovery]" and nothing more), as on 9 and 10 December (5.1.0-3
 # to 5.1.0-5). Also: a screen that began with a countdown never waits for ever
 # (recovery-no-endless-wait.patch), and the boot hook adds the small tools that busybox lacks.
+# 5.2.0-4: the arrow keys work on the recovery screens. Plymouth 24 reads the keyboard itself and passes
+# on only keys that type a character (Enter and 1 2 3 worked, the arrow keys did not); choutes-boot-setup
+# adds plymouth.use-legacy-input, so Plymouth reads the keys from the console again, and the themes keep
+# the recovery screens when the Escape of an arrow key comes.
 prepare() {
   # The two archives of the maintainer: the dark theme, the light theme, and the same recovery files.
   local dark="${srcdir}/choutesos-plymouth-v12.1-dark" light="${srcdir}/choutesos-plymouth-v12.1-light"
@@ -122,6 +126,24 @@ prepare() {
   # The name of the system is ChoutesOS (the v10 files still say Choutes Project).
   grep -rlZ 'Choutes Project' "${r}" | xargs -0 -r sed -i 's/Choutes Project/ChoutesOS/g'
   ! grep -rq 'Choutes Project' "${r}" || { echo "the recovery files still say Choutes Project" >&2; return 1; }
+  # 5.2.0-4: with plymouth.use-legacy-input (choutes-boot-setup) an arrow key comes from the console as
+  # Escape [ A or B. On the recovery screens, Escape does not switch Plymouth to its text view.
+  local t
+  for t in choutesos choutesos-light; do
+    local sc="${srcdir}/plymouth-v12/${t}/${t}.script"
+    grep -qx 'Plymouth.SetDisplayMessageFunction (rc_message);' "${sc}" || { echo "${t}.script changed" >&2; return 1; }
+    ! grep -q 'SetValidateInputFunction' "${sc}" || { echo "${t}.script already checks the keys" >&2; return 1; }
+    sed -i '/^Plymouth.SetDisplayMessageFunction (rc_message);$/a\
+\
+# Pada skrin pemulihan, Escape (permulaan setiap kekunci anak panah dari konsol) tidak menukar ke paparan teks.\
+fun rc_validate_input (entry, add)\
+  {\
+    if (rc.on == 1) { return 0; }\
+    return 1;\
+  }\
+Plymouth.SetValidateInputFunction (rc_validate_input);' "${sc}"
+    grep -qx 'Plymouth.SetValidateInputFunction (rc_validate_input);' "${sc}" || { echo "the change of ${t}.script failed" >&2; return 1; }
+  done
   sh -n "${r}/lib/lib.sh" && sh -n "${r}/bin/choutes-recovery-ctl"
 }
 
