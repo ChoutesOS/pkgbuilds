@@ -13,5 +13,10 @@ configfile $prefix/grub.cfg
 CFG
 args=(--out "$W/grubx64.efi" --early-cfg "$W/early.cfg"); [[ -n "$SB" ]] && args+=(--sbat "$SB")
 "$W/choutes-grub-image" "${args[@]}"
+# Every module that the scripts of grub-mkconfig may load, for the boot menu of the test: with
+# Secure Boot on, none may print "prohibited by secure boot policy".
+grep -ohE '(^|[[:space:];])insmod[[:space:]]+[A-Za-z0-9_]+' /etc/grub.d/* /usr/share/grub/grub-mkconfig_lib \
+  | awk '{print $NF}' | sort -u | while read -r m; do [[ -e /usr/lib/grub/x86_64-efi/$m.mod ]] && echo "$m"; done > "$W/insmods.txt"
+echo "modules that grub-mkconfig may load: $(tr '\n' ' ' < "$W/insmods.txt")"
 cp /usr/share/grub/unicode.pf2 "$W/unicode.pf2"
 chmod -R a+rw "$W"

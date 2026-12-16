@@ -47,7 +47,43 @@ want=(all_video boot btrfs cat chain configfile cryptodisk echo efi_gop efifwset
       true video xfs xzio zstd shim_lock bli
       gcry_crc gcry_md5 gcry_rijndael gcry_rsa gcry_serpent gcry_sha1 gcry_sha256 gcry_sha512 gcry_twofish
       gcry_whirlpool argon2)
+want+=(efi_uga video_bochs video_cirrus video_fb videoinfo play cpuid eval datetime)
+# Every module that the boot menu itself loads, and that any script of grub-mkconfig may write
+# into it: with Secure Boot on, "insmod" of a module that is not inside this file stops with
+# "shim_lock_verifier_init: prohibited by secure boot policy" on the screen at every start.
+# A module that is already inside is found in memory, so the boot menu loads nothing from the disk.
+scan=(${CHOUTES_GRUB_SCAN:-/boot/grub/grub.cfg /boot/grub/custom.cfg /etc/grub.d/* /etc/default/grub /usr/share/grub/grub-mkconfig_lib})
+for f in "${scan[@]}"; do
+  [[ -f "$f" && -r "$f" ]] || continue
+  while read -r m; do want+=("$m"); done < <(
+    { grep -ohE '(^|[[:space:];])insmod[[:space:]]+[A-Za-z0-9_]+' "$f" | awk '{print $NF}'
+      sed -n 's/^GRUB_PRELOAD_MODULES=//p' "$f" | tr -d "\"'" | tr ' ' '\n'; } 2>/dev/null)
+done
+# The disk of /boot: its partition table, file system and RAID, LVM or encryption layers.
+if command -v grub-probe >/dev/null 2>&1 && [[ -z "${CHOUTES_GRUB_SCAN:-}" ]]; then
+  for t in partmap fs abstraction; do
+    for m in $(grub-probe --target="$t" /boot/grub 2>/dev/null); do
+      [[ "$t" == partmap ]] && m="part_$m"
+      want+=("$m")
+    done
+  done
+fi
 mods=()
-for m in "${want[@]}"; do [[ -e "$dir/$m.mod" ]] && mods+=("$m"); done
-grub-mkimage -O x86_64-efi -d "$dir" -c "$early" -p "" --sbat "$sbat" -o "$out" "${mods[@]}"
+declare -A seen=()
+for m in "${want[@]}"; do
+  [[ "$m" =~ ^[A-Za-z0-9_]+$ && -z "${seen[$m]:-}" ]] || continue
+  seen[$m]=1
+  [[ -e "$dir/$m.mod" ]] && mods+=("$m")
+done
+# The font of the boot menu inside GRUB: with Secure Boot on, GRUB loads no font from the disk
+# ("loadfont unicode" of grub-mkconfig ends with "prohibited by secure boot policy" and the menu
+# falls back to text). A bare font name is looked for in (memdisk)/fonts first.
+memdisk=()
+font="${CHOUTES_GRUB_FONT:-/usr/share/grub/unicode.pf2}"
+if [[ -s "$font" && -e "$dir/memdisk.mod" && -e "$dir/tar.mod" ]]; then
+  mkdir -p "$tmp/md/fonts"; cp "$font" "$tmp/md/fonts/unicode.pf2"
+  tar -C "$tmp/md" -cf "$tmp/memdisk.tar" fonts
+  memdisk=(-m "$tmp/memdisk.tar"); mods+=(memdisk tar)
+fi
+grub-mkimage -O x86_64-efi -d "$dir" -c "$early" -p "" --sbat "$sbat" "${memdisk[@]}" -o "$out" "${mods[@]}"
 echo "choutes-grub-image: $out (${#mods[@]} modules)"
