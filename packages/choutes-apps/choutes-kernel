@@ -1,10 +1,10 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The ChoutesOS kernel: linux-choutes, the Choutes Kernel (one kernel for every x86-64 processor,
-# with NVIDIA drivers built for it and Secure Boot support). Every computer moves to it once. The
-# earlier ChoutesOS kernels (linux-choutesproject, linux-choutesproject-lts) and XanMod are removed
-# only after linux-choutes is in place with its startup files, its NVIDIA driver and its boot menu
-# entry. linux-lts stays as a second kernel in the boot menu, and so do the kernels the user added.
+# with NVIDIA drivers built for it and Secure Boot support). ChoutesOS has one kernel: every computer
+# moves to it once, and every other kernel (linux, linux-lts, linux-zen, the earlier ChoutesOS
+# kernels and any other) is removed, with its headers and NVIDIA modules, only after linux-choutes
+# is in place with its startup files, its NVIDIA driver and its boot menu entry.
 #   kernel status            what is installed (key=value lines)
 #   kernel plan              the kernel the update installs: choutes, or none (linux-choutes is
 #                            already there, or Secure Boot is on)
@@ -12,8 +12,8 @@
 #   kernel apply TARGET      install linux-choutes (from the download if there is one), then remove
 #                            the earlier kernels and make the boot menu again (also at the restart)
 #   kernel switch TARGET     the same, online (choutes-update in a terminal)
-#   kernel tidy              the earlier ChoutesOS kernels and XanMod go once linux-choutes is
-#                            complete; the kernel that runs now stays, unless the computer restarts
+#   kernel tidy              every other kernel goes once linux-choutes is complete; the
+#                            kernel that runs now stays, unless the computer restarts
 #                            next (CHOUTES_KERNEL_RESTART=1, the offline update)
 # TARGET is "choutes" ("lts", from an update prepared before the Choutes Kernel, means the same).
 # Runs as root: system-update kernel ..., the offline update, or choutes-update.
@@ -24,8 +24,8 @@ fail() { echo "$*"; exit 1; }
 
 K=linux-choutes
 OTHERS='^(linux|linux-lts|linux-zen|linux-hardened|linux-rt|linux-rt-lts|linux-xanmod.*|linux-cachyos.*|linux-choutesproject|linux-choutesproject-lts|linux-choutes)(-headers)?$'
-# The kernels that linux-choutes replaces, with their headers and NVIDIA module packages.
-EARLIER='^(linux-choutesproject|linux-choutesproject-lts|linux-xanmod.*)(-headers)?$|^linux-choutesproject(-lts)?-nvidia-.*-tkg$'
+# Every kernel but linux-choutes, with its headers and NVIDIA module packages: all of them go.
+EARLIER='^(linux|linux-lts|linux-zen|linux-hardened|linux-rt|linux-rt-lts|linux-xanmod.*|linux-cachyos.*|linux-choutesproject|linux-choutesproject-lts)(-headers)?$|^linux-choutesproject(-lts)?-nvidia-.*-tkg$'
 
 secure_boot() {
   local f
@@ -38,20 +38,6 @@ secure_boot() {
 # is installed (95-choutes-secure-boot.hook), so linux-choutes starts like the kernel before it.
 sb_ready() { [[ -x /usr/lib/choutes/secure-boot ]] && /usr/lib/choutes/secure-boot ready; }
 installed() { pacman -Qq 2>/dev/null | grep -E "${OTHERS}"; }
-ADDED=/var/lib/choutes/kernels-added      # kernels added by the user earlier (pack 264)
-# added_by_user NAME: NAME was added after linux-choutes was installed (in a later run of pacman,
-# /var/log/pacman.log), or was recorded as added by the user.
-added_by_user() {
-  grep -qsxF -- "$1" "${ADDED}" && return 0
-  awk -v c="$1" -v k="${K}" '
-    / \[PACMAN\] Running / { run++ }
-    / \[ALPM\] installed / {
-      name = $0; sub(/^.* \[ALPM\] installed /, "", name); sub(/ \(.*$/, "", name)
-      if (name == k && !kr) kr = run
-      if (name == c) cr = run
-    }
-    END { exit !(kr && cr > kr) }' /var/log/pacman.log 2>/dev/null
-}
 release_of() {   # release_of PACKAGE: the module directory (uname -r) of an installed kernel
   local f
   for f in /usr/lib/modules/*/pkgbase; do
@@ -110,6 +96,15 @@ case "${1:-}" in
       echo "tidy: the NVIDIA driver is not ready for ${K}; every kernel stays"
       exit 0
     fi
+    # DKMS drivers (NVIDIA, Wi-Fi) build for linux-choutes only with its headers.
+    if pacman -Qq dkms >/dev/null 2>&1 && ! pacman -Qq "${K}-headers" >/dev/null 2>&1 \
+       && pacman -Qq 2>/dev/null | grep -qE "${EARLIER}"; then
+      # shellcheck source=/dev/null
+      . /usr/lib/choutes/pacman-token.sh
+      choutes_pacman_token
+      pacman -S --needed --noconfirm -- "${K}-headers" >/dev/null 2>&1 \
+        || { echo "tidy: ${K}-headers could not be installed; every kernel stays"; exit 0; }
+    fi
     running="$(cat "/usr/lib/modules/$(uname -r)/pkgbase" 2>/dev/null)"
     gone=()
     while read -r k; do
@@ -118,10 +113,6 @@ case "${1:-}" in
         *-nvidia-*) gone+=("${k}"); continue ;;     # modules of an earlier kernel that goes too
         *-headers) continue ;;
       esac
-      if [[ "${k}" == linux-xanmod* ]] && added_by_user "${k}"; then
-        echo "tidy: ${k} was added by you; it stays"
-        continue
-      fi
       if [[ "${k}" == "${running}" && -z "${CHOUTES_KERNEL_RESTART:-}" ]]; then
         echo "tidy: ${k} runs now; it is removed with the next update after a restart"
         continue
@@ -141,19 +132,22 @@ case "${1:-}" in
       keep+=("${g}")
     done
     gone=("${keep[@]}")
-    (( ${#gone[@]} > 0 )) || { echo "tidy: only ${K}, linux-lts and the kernels you added are installed"; exit 0; }
+    if (( ${#gone[@]} == 0 )); then
+      pacman -Qq 2>/dev/null | grep -qE "${EARLIER}" && echo "tidy: the other kernels go after a restart" || echo "tidy: only ${K} is installed"
+      exit 0
+    fi
     pgrep -x pacman >/dev/null && { echo "tidy: another installation runs; next time"; exit 0; }
     # shellcheck source=/dev/null
     . /usr/lib/choutes/pacman-token.sh
     choutes_pacman_token
-    echo "Removing the earlier kernels: ${gone[*]}…"
-    pacman -Rdd --noconfirm -- "${gone[@]}" || fail "The earlier kernels could not be removed; ${K} stays the first in the boot menu."
+    echo "Removing the other kernels: ${gone[*]}…"
+    pacman -Rdd --noconfirm -- "${gone[@]}" || fail "The other kernels could not be removed; ${K} stays the first in the boot menu."
     for o in "${gone[@]}"; do
       [[ "${o}" == *-headers || "${o}" == *-nvidia-* ]] && continue
       rm -f "/boot/vmlinuz-${o}" "/boot/initramfs-${o}.img" "/boot/initramfs-${o}-fallback.img" "/etc/mkinitcpio.d/${o}.preset"
     done
     make_menu || fail "The boot menu could not be made. Do not restart; send this log on the ChoutesOS Discord server."
-    echo "Done. Only ${K}, linux-lts and the kernels you added are installed."
+    echo "Done. Only ${K} is installed."
     exit 0
     ;;
 esac
@@ -233,12 +227,12 @@ if secure_boot; then
 fi
 (( ok )) || undo "${K} is not complete."
 
-# The earlier ChoutesOS kernels and XanMod, with their headers and NVIDIA modules. linux-lts and the
-# kernels the user added stay.
+# Every other kernel, with its headers and NVIDIA modules (the kernel that runs now included: the
+# computer restarts into linux-choutes).
 mapfile -t old < <(pacman -Qq 2>/dev/null | grep -E "${EARLIER}")
 if (( ${#old[@]} > 0 )); then
-  echo "Removing the earlier kernels: ${old[*]}…"
-  pacman -Rdd --noconfirm -- "${old[@]}" || echo "The earlier kernels could not be removed; ${K} is still the first in the boot menu."
+  echo "Removing the other kernels: ${old[*]}…"
+  pacman -Rdd --noconfirm -- "${old[@]}" || echo "The other kernels could not be removed; ${K} is still the first in the boot menu."
   # Their startup files, when a package left them behind.
   for o in "${old[@]}"; do
     [[ "${o}" == *-headers || "${o}" == *-nvidia-* ]] && continue
