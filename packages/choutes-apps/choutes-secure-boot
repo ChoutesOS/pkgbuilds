@@ -1,0 +1,320 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Secure Boot for ChoutesOS, for the Drivers app. With Secure Boot on, the firmware starts only
+# files signed by Microsoft. ChoutesOS then starts like Fedora and Ubuntu do:
+#   firmware -> shim (signed by Microsoft) -> GRUB -> kernel,
+# where GRUB and every kernel in /boot are signed with this computer's own Machine Owner Key (MOK).
+# The key is made here, stays on this computer (root only, /var/lib/choutes-secureboot/mok) and
+# is enrolled in shim by the user at the next restart (MokManager asks for a one-time code).
+#   secure-boot status     key=value lines (runs as any user)
+#   secure-boot ready      exit 0 when this computer is set up (kernels are signed after updates)
+#   secure-boot prepare    as root (pkexec, org.choutes.secure-boot): make the key, build and sign
+#                          GRUB, sign the kernels, put shim on the EFI partition with its own boot
+#                          entry, and ask shim to enroll the key; prints code=NNNNNNNN
+#   secure-boot enroll     as root: ask again for the enrollment (new code), when it was missed
+#   secure-boot refresh    as root (pacman hook): sign new kernels, rebuild GRUB after its updates
+#   secure-boot undo       as root: put the earlier boot files back (only with Secure Boot off)
+# Nothing changes Microsoft's or the firmware's keys, and the earlier GRUB stays on the EFI
+# partition with its own boot entry.
+set -u
+export LC_ALL=C.UTF-8
+STATE="${CHOUTES_SB_STATE:-/var/lib/choutes-secureboot}"
+MOKDIR="$STATE/mok"
+SETUP="$STATE/choutes-setup"            # readable by everyone: what prepare did
+SHIMDIR="${CHOUTES_SB_SHIMDIR:-/usr/share/shim-signed}"
+DIRNAME=ChoutesOS                       # EFI/ChoutesOS on the EFI partition
+LABEL=ChoutesOS
+GUID=8be4df61-93ca-11d2-aa0d-00e098032b8c
+SYSEFI="${CHOUTES_SB_SYSEFI:-/sys/firmware/efi}"   # another folder only in the automatic tests
+
+exec 3>&1                               # key=value answers go here, also from inside $(...)
+fail() { echo "$*" >&3; exit 1; }
+say() { echo "$*" >&2; }
+need_root() { (( EUID == 0 )) || fail "This must run as the administrator."; }
+efibyte() {  # $1 variable name: its value byte (0/1), or empty
+  local f="$SYSEFI/efivars/$1-$GUID"
+  [[ -r "$f" ]] && od -An -t u1 -j 4 -N 1 "$f" 2>/dev/null | tr -d ' '
+}
+setup_get() { [[ -r "$SETUP" ]] && sed -n "s/^$1=//p" "$SETUP" | head -n 1; }
+fingerprint() { openssl x509 -inform DER -in "$1" -noout -fingerprint -sha1 2>/dev/null | sed 's/.*=//; s/://g' | tr 'A-F' 'a-f'; }
+listed_fps() {  # SHA1 fingerprints that mokutil lists with $1 (--list-enrolled or --list-new)
+  mokutil "$1" 2>/dev/null | sed -n 's/.*SHA1 Fingerprint: *//p' | tr -d ': ' | tr 'A-F' 'a-f'
+}
+esp_path() {
+  local p
+  p="$(bootctl --print-esp-path 2>/dev/null)"
+  [[ -n "$p" && -d "$p/EFI" ]] && { echo "$p"; return 0; }
+  for p in /boot/efi /efi /boot; do
+    [[ "$(findmnt -n -o FSTYPE --target "$p" 2>/dev/null)" == vfat && -d "$p/EFI" ]] && { echo "$p"; return 0; }
+  done
+  return 1
+}
+kernels() {  # the kernels in /boot that GRUB starts
+  local f
+  for f in /boot/vmlinuz-*; do
+    [[ -f "$f" && "$f" != *.choutes-backup && "$f" != *.signed ]] && echo "$f"
+  done
+}
+signed_ok() { sbverify --cert "$MOKDIR/MOK.pem" "$1" >/dev/null 2>&1; }
+
+sign_efi() {  # $1 file: sign it with this computer's key, in place
+  local f="$1" t="$1.choutes-new"
+  signed_ok "$f" && return 0
+  cp -f -- "$f" "$t" || return 1
+  # A signature from someone else is taken off first (one signature, this computer's).
+  if sbverify --list "$t" 2>/dev/null | grep -q '^signature'; then sbattach --remove "$t" >/dev/null 2>&1 || true; fi
+  if sbsign --key "$MOKDIR/MOK.priv" --cert "$MOKDIR/MOK.pem" --output "$t.s" "$t" >/dev/null 2>&1 \
+     && sbverify --cert "$MOKDIR/MOK.pem" "$t.s" >/dev/null 2>&1; then
+    mv -f -- "$t.s" "$f"; rm -f -- "$t"; sync -f "$f" 2>/dev/null || true
+    say "Signed for Secure Boot: $f"; return 0
+  fi
+  rm -f -- "$t" "$t.s"; return 1
+}
+
+# shim refuses a boot file signed by a key whose extended key usage names kernel modules only
+# (1.3.6.1.4.1.2312.16.1.2, "module signing"), so this key is for code signing alone.
+modsign_only_key() { openssl x509 -inform DER -in "$MOKDIR/MOK.der" -noout -text 2>/dev/null | grep -q '1\.3\.6\.1\.4\.1\.2312\.16\.1\.2'; }
+
+make_key() {
+  install -d -m 700 "$STATE" "$MOKDIR"
+  chmod 755 "$STATE"
+  # An earlier key with the module-signing usage (choutes-secureboot mok-setup) cannot sign
+  # GRUB for shim: it is kept aside and a new one is made.
+  if [[ -s "$MOKDIR/MOK.der" ]] && modsign_only_key; then
+    local old; old="$STATE/mok.modsign-$(date +%Y%m%d%H%M%S)"
+    mv "$MOKDIR" "$old"; install -d -m 700 "$MOKDIR"
+    say "The earlier key (for kernel modules only) is kept in $old; a new key is made."
+  fi
+  if [[ ! -s "$MOKDIR/MOK.priv" || ! -s "$MOKDIR/MOK.der" ]]; then
+    say "Making this computer's Secure Boot key…"
+    ( umask 077
+      openssl req -new -x509 -newkey rsa:2048 -sha256 -days 36500 -nodes -utf8 \
+        -subj "/CN=ChoutesOS MOK $(cat /etc/hostname 2>/dev/null || hostname)/" \
+        -addext "extendedKeyUsage=codeSigning" \
+        -keyout "$MOKDIR/MOK.priv" -outform DER -out "$MOKDIR/MOK.der" >/dev/null 2>&1 ) \
+      || fail "The Secure Boot key could not be made."
+  fi
+  [[ -s "$MOKDIR/MOK.pem" ]] || openssl x509 -inform DER -in "$MOKDIR/MOK.der" -out "$MOKDIR/MOK.pem"
+  chmod 600 "$MOKDIR/MOK.priv"
+  # DKMS drivers (NVIDIA and others) are signed with the same key (choutes-kernel-tools).
+  if [[ -r /usr/share/choutes-kernel/dkms/choutes-mok.conf ]]; then
+    install -Dm644 /usr/share/choutes-kernel/dkms/choutes-mok.conf /etc/dkms/framework.conf.d/choutes-mok.conf
+  fi
+}
+
+build_grub() {  # $1 output file: GRUB for shim, signed
+  local out="$1" tmp uuid rel abst
+  abst="$(grub-probe --target=abstraction /boot/grub 2>/dev/null)"
+  [[ " $abst " == *" cryptodisk "* || " $abst " == *" luks"* ]] \
+    && fail "The /boot folder is on an encrypted disk. The Secure Boot setup does not handle that yet."
+  uuid="$(grub-probe --target=fs_uuid /boot/grub 2>/dev/null)" || true
+  rel="$(grub-mkrelpath /boot/grub 2>/dev/null)" || true
+  [[ -n "$uuid" && -n "$rel" ]] || fail "GRUB could not find the disk of /boot/grub."
+  [[ -s /boot/grub/grub.cfg ]] || fail "The boot menu /boot/grub/grub.cfg is missing."
+  tmp="$(mktemp -d)"
+  printf 'search --no-floppy --fs-uuid --set=root %s\nset prefix=($root)%s\nconfigfile $prefix/grub.cfg\n' \
+    "$uuid" "$rel" > "$tmp/early.cfg"
+  if ! "${CHOUTES_SB_GRUB_IMAGE:-/usr/lib/choutes/grub-image}" --out "$tmp/grubx64.efi" --early-cfg "$tmp/early.cfg" >/dev/null 2>"$tmp/err"; then
+    cat "$tmp/err" >&2; rm -rf "$tmp"; fail "GRUB for Secure Boot could not be made."
+  fi
+  sbsign --key "$MOKDIR/MOK.priv" --cert "$MOKDIR/MOK.pem" --output "$out" "$tmp/grubx64.efi" >/dev/null 2>&1 \
+    || { rm -rf "$tmp"; fail "GRUB could not be signed."; }
+  rm -rf "$tmp"
+}
+
+is_grub() { [[ -f "$1" ]] && grep -aq "GNU GRUB" "$1" && ! grep -aq "UEFI SHIM" "$1"; }
+is_shim() { [[ -f "$1" ]] && cmp -s "$1" "$SHIMDIR/shimx64.efi"; }
+put() {  # $1 source $2 destination (on the EFI partition, FAT: written whole, then renamed)
+  cp -f -- "$1" "$2.choutes-new" && sync -f "$2.choutes-new" 2>/dev/null; mv -f -- "$2.choutes-new" "$2"
+}
+
+install_boot() {  # $1 ESP, $2 signed GRUB
+  local esp="$1" grub="$2" d fb
+  d="$esp/EFI/$DIRNAME"; install -d "$d"
+  put "$SHIMDIR/shimx64.efi" "$d/shimx64.efi" && put "$SHIMDIR/mmx64.efi" "$d/mmx64.efi" && put "$grub" "$d/grubx64.efi" \
+    || fail "The boot files could not be written to the EFI partition."
+  # The fallback file that firmware starts when it has no boot entry. It changes only when GRUB of
+  # ChoutesOS is there (installEFIFallback of the installer), never Windows' or another system's.
+  fb="$esp/EFI/BOOT"
+  for c in "$fb/BOOTX64.EFI" "$fb/bootx64.efi"; do
+    [[ -f "$c" ]] || continue
+    if is_grub "$c"; then
+      [[ -e "$fb/BOOTX64.EFI.choutes-backup" ]] || cp -f -- "$c" "$fb/BOOTX64.EFI.choutes-backup"
+      put "$SHIMDIR/shimx64.efi" "$c"; put "$SHIMDIR/mmx64.efi" "$fb/mmx64.efi"; put "$grub" "$fb/grubx64.efi"
+      echo yes; return 0
+    elif is_shim "$c"; then
+      put "$SHIMDIR/mmx64.efi" "$fb/mmx64.efi"; put "$grub" "$fb/grubx64.efi"; echo yes; return 0
+    fi
+  done
+  echo no
+}
+
+boot_entry() {  # $1 ESP: a boot entry for shim, first in the boot order; prints the old order
+  local esp="$1" src disk part num order old
+  old="$(efibootmgr 2>/dev/null | sed -n 's/^BootOrder: //p')"
+  num="$(efibootmgr -v 2>/dev/null | grep -i "\\\\EFI\\\\$DIRNAME\\\\shimx64.efi" | head -n 1 | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')"
+  if [[ -z "$num" ]]; then
+    src="$(findmnt -n -o SOURCE --target "$esp")"; src="$(readlink -f "$src")"
+    disk="/dev/$(lsblk -no PKNAME "$src" 2>/dev/null | head -n 1)"
+    part="$(lsblk -no PARTN "$src" 2>/dev/null | head -n 1 | tr -d ' ')"
+    [[ "$disk" != /dev/ && -n "$part" ]] || fail "The disk of the EFI partition was not found."
+    efibootmgr --create --disk "$disk" --part "$part" --label "$LABEL" --loader "\\EFI\\$DIRNAME\\shimx64.efi" >/dev/null 2>&1 \
+      || fail "The boot entry could not be made (efibootmgr)."
+    num="$(efibootmgr -v 2>/dev/null | grep -i "\\\\EFI\\\\$DIRNAME\\\\shimx64.efi" | head -n 1 | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')"
+    [[ -n "$num" ]] || fail "The boot entry was not kept by the firmware."
+  fi
+  order="$(efibootmgr 2>/dev/null | sed -n 's/^BootOrder: //p')"
+  order="$num$(tr ',' '\n' <<< "$order" | grep -iv "^$num$" | sed 's/^/,/' | tr -d '\n')"
+  efibootmgr --bootorder "$order" >/dev/null 2>&1 || say "The boot order could not be changed; ChoutesOS starts from its other entry."
+  echo "$old"
+}
+
+ask_enroll() {  # prints the one-time code that MokManager asks for at the next restart
+  local code h
+  if listed_fps --list-enrolled | grep -qx "$(fingerprint "$MOKDIR/MOK.der")"; then echo ""; return 0; fi
+  mokutil --revoke-import >/dev/null 2>&1 || true
+  code="$(od -An -N8 -tu1 /dev/urandom | awk '{for(i=1;i<=NF;i++) printf "%d", $i%10}')"
+  h="$(mktemp)"
+  mokutil --generate-hash="$code" > "$h" 2>/dev/null && [[ -s "$h" ]] || { rm -f "$h"; fail "The enrollment could not be prepared (mokutil)."; }
+  mokutil --import "$MOKDIR/MOK.der" --hash-file "$h" >/dev/null 2>&1 || { rm -f "$h"; fail "shim did not take the enrollment request (mokutil --import)."; }
+  rm -f "$h"
+  mokutil --timeout -1 >/dev/null 2>&1 || true     # MokManager waits for the user, no 10 seconds
+  echo "$code"
+}
+
+cmd_status() {
+  local sb sm esp fp prepared=no key=none unsigned=0 k blocker=""
+  if [[ ! -d $SYSEFI ]]; then echo "uefi=no"; echo "blocker=bios"; return 0; fi
+  echo "uefi=yes"
+  [[ "$(cat $SYSEFI/fw_platform_size 2>/dev/null)" == 32 ]] && blocker=efi32
+  sb="$(efibyte SecureBoot)"; sm="$(efibyte SetupMode)"
+  echo "secureboot=$([[ "$sb" == 1 ]] && echo on || echo off)"
+  echo "setupmode=$([[ "$sm" == 1 ]] && echo yes || echo no)"
+  fp="$(setup_get FINGERPRINT)"
+  if [[ -n "$fp" ]]; then
+    esp="$(setup_get ESP)"
+    [[ -f "$esp/EFI/$DIRNAME/shimx64.efi" && -f "$esp/EFI/$DIRNAME/grubx64.efi" ]] && prepared=yes
+    if listed_fps --list-enrolled | grep -qx "$fp"; then key=enrolled
+    elif listed_fps --list-new | grep -qx "$fp"; then key=pending
+    else key=not_enrolled; fi
+    unsigned="$(setup_get UNSIGNED)"
+  fi
+  command -v grub-probe >/dev/null 2>&1 && [[ -d /usr/lib/grub/x86_64-efi ]] || blocker="${blocker:-no_grub}"
+  [[ -z "$blocker" ]] && [[ " $(grub-probe --target=abstraction /boot/grub 2>/dev/null) " == *" cryptodisk "* ]] && blocker=encrypted_boot
+  echo "prepared=$prepared"
+  echo "key=$key"
+  echo "unsigned_kernels=${unsigned:-0}"
+  echo "booted_shim=$([[ -n "$(ls $SYSEFI/efivars/MokListRT-605dab50-e046-4300-abb6-3dd810dd8b23 2>/dev/null)" ]] && echo yes || echo no)"
+  echo "blocker=$blocker"
+}
+
+write_setup() {  # key=value pairs; keeps the others
+  local tmp k v; tmp="$(mktemp)"
+  [[ -r "$SETUP" ]] && cp "$SETUP" "$tmp"
+  while (( $# )); do
+    k="${1%%=*}"; v="${1#*=}"; shift
+    sed -i "/^$k=/d" "$tmp"; echo "$k=$v" >> "$tmp"
+  done
+  install -m 644 "$tmp" "$SETUP"; rm -f "$tmp"
+}
+
+sign_kernels() {  # signs every kernel in /boot; records how many could not be signed
+  local k bad=0
+  while read -r k; do sign_efi "$k" || { say "Could not sign $k"; bad=$((bad + 1)); }; done < <(kernels)
+  write_setup "UNSIGNED=$bad"
+  return "$bad"
+}
+
+conf_mode() {  # choutes-secureboot (choutes-kernel-tools) signs linux-choutes the same way
+  local c=/etc/choutes-secureboot.conf uki=""
+  [[ -r "$c" ]] && uki="$(sed -n 's/^UKI_OUT=//p' "$c" | head -n 1)"
+  printf 'MODE=shim\nSIGN_ON_UPGRADE=yes\nUKI_OUT=%s\n' "$uki" > "$c"
+}
+
+cmd_prepare() {
+  need_root
+  local esp grub fb old code prev
+  [[ -d $SYSEFI ]] || fail "This computer starts in legacy BIOS mode, which has no Secure Boot."
+  [[ "$(cat $SYSEFI/fw_platform_size 2>/dev/null)" != 32 ]] || fail "This computer has 32-bit UEFI, which shim does not support."
+  for c in sbsign sbverify sbattach mokutil efibootmgr grub-probe grub-mkimage openssl; do
+    command -v "$c" >/dev/null 2>&1 || fail "A program is missing: $c. Install the latest updates in Software first."
+  done
+  [[ -s "$SHIMDIR/shimx64.efi" && -s "$SHIMDIR/mmx64.efi" ]] || fail "shim is missing. Install the latest updates in Software first."
+  esp="$(esp_path)" || fail "The EFI partition was not found."
+  pgrep -x pacman >/dev/null && fail "An installation or update is running. Wait until it ends, then try again."
+  make_key
+  grub="$(mktemp)"; build_grub "$grub"
+  fb="$(install_boot "$esp" "$grub")" || exit 1; rm -f "$grub"
+  sign_kernels || fail "Some kernels in /boot could not be signed."
+  # Firmware that keeps no new boot entry still starts the fallback file, which is shim now.
+  old="$(boot_entry "$esp")" || { [[ "$fb" == yes ]] || exit 1; old=""; }
+  conf_mode
+  prev="$(setup_get OLD_BOOTORDER)"
+  write_setup "ESP=$esp" "DIR=EFI/$DIRNAME" "FALLBACK=$fb" "FINGERPRINT=$(fingerprint "$MOKDIR/MOK.der")" \
+    "OLD_BOOTORDER=${prev:-$old}"
+  code="$(ask_enroll)" || exit 1
+  echo "prepared=yes"
+  echo "code=$code"
+}
+
+cmd_enroll() {
+  need_root
+  [[ -s "$MOKDIR/MOK.der" && -r "$SETUP" ]] || fail "Secure Boot is not set up yet."
+  local code; code="$(ask_enroll)" || exit 1
+  echo "code=$code"
+}
+
+cmd_refresh() {  # pacman hook: quiet when this computer is not set up
+  [[ -r "$SETUP" && -s "$MOKDIR/MOK.priv" ]] || exit 0
+  need_root
+  local esp grub d
+  esp="$(setup_get ESP)"; d="$esp/EFI/$DIRNAME"
+  sign_kernels || say "Some kernels in /boot are not signed; with Secure Boot on they will not start."
+  [[ -d "$d" ]] || exit 0
+  if [[ -s "$SHIMDIR/shimx64.efi" ]]; then
+    cmp -s "$SHIMDIR/shimx64.efi" "$d/shimx64.efi" || put "$SHIMDIR/shimx64.efi" "$d/shimx64.efi"
+    cmp -s "$SHIMDIR/mmx64.efi" "$d/mmx64.efi" || put "$SHIMDIR/mmx64.efi" "$d/mmx64.efi"
+  fi
+  grub="$(mktemp)"
+  if ( build_grub "$grub" ) >/dev/null; then
+    cmp -s "$grub" "$d/grubx64.efi" || put "$grub" "$d/grubx64.efi"
+    if [[ "$(setup_get FALLBACK)" == yes && -f "$esp/EFI/BOOT/grubx64.efi" ]]; then
+      cmp -s "$grub" "$esp/EFI/BOOT/grubx64.efi" || put "$grub" "$esp/EFI/BOOT/grubx64.efi"
+      is_shim "$esp/EFI/BOOT/BOOTX64.EFI" || put "$SHIMDIR/shimx64.efi" "$esp/EFI/BOOT/BOOTX64.EFI"
+    fi
+  else
+    say "GRUB for Secure Boot could not be made again; the earlier one stays."
+  fi
+  rm -f "$grub"
+  exit 0
+}
+
+cmd_undo() {
+  need_root
+  [[ -r "$SETUP" ]] || fail "Secure Boot was not set up here."
+  [[ "$(efibyte SecureBoot)" == 1 ]] && fail "Turn Secure Boot off in the firmware settings first; the earlier GRUB is not signed."
+  local esp num old
+  esp="$(setup_get ESP)"; old="$(setup_get OLD_BOOTORDER)"
+  num="$(efibootmgr -v 2>/dev/null | grep -i "\\\\EFI\\\\$DIRNAME\\\\shimx64.efi" | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')"
+  for n in $num; do efibootmgr --bootnum "$n" --delete-bootnum >/dev/null 2>&1 || true; done
+  [[ -n "$old" ]] && efibootmgr --bootorder "$old" >/dev/null 2>&1 || true
+  if [[ -f "$esp/EFI/BOOT/BOOTX64.EFI.choutes-backup" ]]; then
+    put "$esp/EFI/BOOT/BOOTX64.EFI.choutes-backup" "$esp/EFI/BOOT/BOOTX64.EFI"
+    rm -f "$esp/EFI/BOOT/BOOTX64.EFI.choutes-backup" "$esp/EFI/BOOT/grubx64.efi" "$esp/EFI/BOOT/mmx64.efi"
+  fi
+  rm -rf -- "${esp:?}/EFI/$DIRNAME"
+  mokutil --revoke-import >/dev/null 2>&1 || true
+  rm -f "$SETUP"
+  [[ "$(sed -n 's/^MODE=//p' /etc/choutes-secureboot.conf 2>/dev/null)" == shim ]] && sed -i 's/^SIGN_ON_UPGRADE=.*/SIGN_ON_UPGRADE=no/' /etc/choutes-secureboot.conf
+  echo "undone=yes"
+}
+
+case "${1:-status}" in
+  status) cmd_status ;;
+  ready) [[ -n "$(setup_get FINGERPRINT)" ]] ;;
+  prepare) cmd_prepare ;;
+  enroll) cmd_enroll ;;
+  refresh) cmd_refresh ;;
+  undo) cmd_undo ;;
+  *) fail "Usage: secure-boot status|ready|prepare|enroll|refresh|undo" ;;
+esac

@@ -274,7 +274,8 @@
         "5.4.7-1": "Updated together with Software 5.4.7.",
         "5.4.8-1": "Settings in every Choutes Project application.",
         "5.4.9-1": "Updated together with Software 5.4.9.",
-        "5.5.0-1": "Drivers offers the NVIDIA driver built for the Choutes Kernel."
+        "5.5.0-1": "Drivers offers the NVIDIA driver built for the Choutes Kernel.",
+        "5.5.1-1": "Drivers can set up Secure Boot: Set Up Secure Boot makes this computer's own signing key, signs GRUB and the kernels with it, and adds shim, signed by Microsoft. After one restart to enroll the key with a code, turn Secure Boot on in the firmware settings. New kernels are signed after every update."
     },
     "choutes-about": {
         "3.0.0-1": "About Choutes Project is now a package of its own.",
@@ -419,7 +420,8 @@
         "5.2.0-38": "Ratings and reviews in Software open correctly. The stick figure has a new look.",
         "5.2.0-39": "Software has a new look: places on the left, the search in the middle, a large picture of the pick of the moment, and wide tiles. The Drivers headline is no longer cut off.",
         "5.2.0-40": "Software has a new look: places on the left, the search in the middle, a large picture of the pick of the moment, wide tiles, and a large card for every application with its rating.",
-        "5.2.0-41": "Software: the places on the left can be hidden with the menu button."
+        "5.2.0-41": "Software: the places on the left can be hidden with the menu button.",
+        "5.5.1-1": "Drivers can set up Secure Boot. With Secure Boot set up, the computer moves to the Choutes Kernel too."
     },
     "choutes-printing-off": {
         "1.0.0-1": "The Gaming profile without printing and scanning."
@@ -432,5 +434,8 @@
     },
     "linux-choutes-headers": {
         "7.3.8-2": "Headers of the Choutes Kernel, so that DKMS drivers are built for it."
+    },
+    "shim-signed": {
+        "16.1+7-1": "shim, signed by Microsoft (as Fedora ships it). With Secure Boot on, it starts GRUB and the kernels that this computer signed."
     }
 }

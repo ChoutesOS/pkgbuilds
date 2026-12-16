@@ -48,6 +48,7 @@ APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Sto
             "setup": "Setup.qml", "games": "GameCenter.qml",
             "restore": "RestorePoints.qml", "health": "SystemHealth.qml", "windows": "WindowsApps.qml"}   # About is part of Settings since 5.0
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
+SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot setup of Drivers (password)
 AUR_KEYS = "/usr/lib/choutes/aur-keys"     # gets the signing keys of AUR packages, then runs paru
 UPDATE_HELPER = "/usr/lib/choutes/system-update"
 # Usage profile: Gaming, Daily Use, or Both, for the whole computer (ChoutesOS Setup).
@@ -5386,6 +5387,66 @@ def main():
             self.extraChanged.emit()
             self._background("reviews", lambda: odrs_reviews(app_id))
 
+        # Secure Boot (Drivers): shim signed by Microsoft starts GRUB and the kernels signed with
+        # this computer's own key; the key is enrolled at the next restart with a one-time code.
+        _secureBootInfo = "{}"
+        _sbCode = ""
+        _sbSample = None      # the package check (--selftest) shows a state without the helper
+
+        @pyqtProperty(str, notify=extraChanged)
+        def secureBootInfo(self):
+            return self._secureBootInfo
+
+        def _sbStatus(self):
+            if self._sbSample is not None:
+                return dict(self._sbSample)
+            info = {}
+            if os.access(SECURE_BOOT_HELPER, os.X_OK):
+                out = run([SECURE_BOOT_HELPER, "status"], timeout=30)
+                for line in (out or "").splitlines():
+                    key, sep, value = line.partition("=")
+                    if sep and re.fullmatch(r"[a-z_]+", key):
+                        info[key] = value.strip()
+            else:
+                info["missing"] = "yes"
+            if self._sbCode and info.get("key") == "pending":
+                info["code"] = self._sbCode
+            return info
+
+        @pyqtSlot()
+        def refreshSecureBoot(self):
+            self._background("secureBoot", self._sbStatus)
+
+        def _sbFinished(self):
+            for line in reversed(self._fullLog[-50:]):
+                found = re.fullmatch(r"code=(\d{8})", line.strip())
+                if found:
+                    self._sbCode = found.group(1)
+                    break
+            self.refreshSecureBoot()
+
+        @pyqtSlot()
+        def setupSecureBoot(self):
+            self._start("secureboot", "pkexec", [SECURE_BOOT_HELPER, "prepare"], restart=False, after=self._sbFinished,
+                        done="Done. Restart the computer and enroll the key with the code shown above.",
+                        status="Setting up Secure Boot…")
+
+        @pyqtSlot()
+        def newSecureBootCode(self):
+            self._start("secureboot", "pkexec", [SECURE_BOOT_HELPER, "enroll"], restart=False, after=self._sbFinished,
+                        done="Done. Restart the computer and enroll the key with the new code.",
+                        status="Asking for a new code…")
+
+        @pyqtSlot()
+        def undoSecureBoot(self):
+            self._start("secureboot", "pkexec", [SECURE_BOOT_HELPER, "undo"], restart=False, after=self.refreshSecureBoot,
+                        done="Done. The earlier boot files are back.", status="Putting the earlier boot files back…")
+
+        @pyqtSlot()
+        def firmwareSettings(self):
+            """Restart into the firmware settings, where Secure Boot is turned on."""
+            QProcess.startDetached("systemctl", ["reboot", "--firmware-setup"])
+
         # Windows App Support ------------------------------------------------------------------
         _windowsInfo = "{}"
 
@@ -7764,7 +7825,7 @@ def main():
             quiet = bool(argv) and (argv[0] in (DRIVER_HELPER, PROFILE_HELPER)
                                     or (argv[0] == UPDATE_HELPER and len(argv) > 1 and argv[1] in NO_PASSWORD_TASKS))
             # Helpers with polkit actions of their own never go through the shared root session.
-            direct = bool(argv) and argv[0] in (AUTOLOGIN_HELPER, RESTORE_HELPER, RESTORE_CHANGE)
+            direct = bool(argv) and argv[0] in (AUTOLOGIN_HELPER, RESTORE_HELPER, RESTORE_CHANGE, SECURE_BOOT_HELPER)
             if program == "pkexec" and not direct and not (quiet and self._root._connect() is None):
                 # Root tasks that need the password share it for 20 minutes (RootSession).
                 tool = {DRIVER_HELPER: "driver", RESET_HELPER: "reset"}.get(argv[0] if argv else "", "update")
@@ -7914,6 +7975,10 @@ def main():
             backends.append(backend)    # kept alive as long as its window
             if name == "drivers":
                 backend._setDevices(json.dumps(annotate(driver_devices(), [])), "done")
+                # Secure Boot, step 2 of 3: the code for MokManager and the restart.
+                backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
+                                     "blocker": "", "code": "40718263"}
+                backend._extraLoaded("secureBoot", json.dumps(backend._sbSample))
             if name == "cleaner":
                 backend._cleanerLoaded("ready", json.dumps(SAMPLE_CLEANER), "")
             if name == "setup":
