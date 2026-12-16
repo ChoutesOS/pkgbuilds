@@ -227,7 +227,7 @@
         "5.4.9-1": "Software tells you that a big update, version 27, is coming in 2027, maybe in just a few months.",
         "5.5.0-1": "Software tells about the new Choutes Kernel, which supports NVIDIA and Secure Boot, until the computer runs it.",
         "5.5.2-1": "ChoutesOS has one kernel, the Choutes Kernel. After the update, every other kernel (for example linux-lts) is removed once the computer has started with the Choutes Kernel.",
-        "5.5.3-1": "Software shows the Choutes Kernel as an update when this computer does not have it yet, so the next system update installs it even when nothing else is new."
+        "5.5.3-1": "Software shows the Choutes Kernel as an update when this computer does not have it yet. Drivers shows step 2 of the Secure Boot setup with the code after Set Up."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -277,7 +277,8 @@
         "5.4.8-1": "Settings in every Choutes Project application.",
         "5.4.9-1": "Updated together with Software 5.4.9.",
         "5.5.0-1": "Drivers offers the NVIDIA driver built for the Choutes Kernel.",
-        "5.5.1-1": "Drivers can set up Secure Boot: Set Up Secure Boot makes this computer's own signing key, signs GRUB and the kernels with it, and adds shim, signed by Microsoft. After one restart to enroll the key with a code, turn Secure Boot on in the firmware settings. New kernels are signed after every update."
+        "5.5.1-1": "Drivers can set up Secure Boot: Set Up Secure Boot makes this computer's own signing key, signs GRUB and the kernels with it, and adds shim, signed by Microsoft. After one restart to enroll the key with a code, turn Secure Boot on in the firmware settings. New kernels are signed after every update.",
+        "5.5.3-1": "After Set Up Secure Boot, Drivers shows step 2 with the code for the blue MokManager screen."
     },
     "choutes-about": {
         "3.0.0-1": "About Choutes Project is now a package of its own.",
@@ -425,7 +426,7 @@
         "5.2.0-41": "Software: the places on the left can be hidden with the menu button.",
         "5.5.1-1": "Drivers can set up Secure Boot. With Secure Boot set up, the computer moves to the Choutes Kernel too.",
         "5.5.2-1": "ChoutesOS has one kernel, the Choutes Kernel. After the update, every other kernel (for example linux-lts) is removed once the computer has started with the Choutes Kernel.",
-        "5.5.3-1": "Software shows the Choutes Kernel as an update when this computer does not have it yet, so the next system update installs it even when nothing else is new."
+        "5.5.3-1": "Software shows the Choutes Kernel as an update when this computer does not have it yet. Drivers shows step 2 of the Secure Boot setup with the code after Set Up."
     },
     "choutes-printing-off": {
         "1.0.0-1": "The Gaming profile without printing and scanning."
