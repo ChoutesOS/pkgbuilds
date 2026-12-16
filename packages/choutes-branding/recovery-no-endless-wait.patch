@@ -1,0 +1,19 @@
+diff -ru a/lib/lib.sh b/lib/lib.sh
+--- a/lib/lib.sh	2026-12-15 09:34:52.477093447 +0000
++++ b/lib/lib.sh	2026-12-15 09:35:46.343362126 +0000
+@@ -165,9 +165,15 @@
+ # apabila tamat; sebarang kekunci membatalkan countdown.
+ cr_choose() {
+     cs=$1; cn=$2; cc=${3:-0}; csel=${4:-0}; cr_key_pending=0
++    # ChoutesOS: a screen that began with a countdown never waits for ever. If a key stopped the
++    # countdown and then no key comes for CR_IDLE_LIMIT seconds (120), card 0 is chosen, as at the
++    # end of the countdown, so the computer always goes on starting.
++    cidle=0; ccap=0; [ "$cc" -gt 0 ] && ccap=${CR_IDLE_LIMIT:-120}
+     cr_choose_draw
+     while :; do
+         cr_key_step
++        if [ "$CR_ACT" = tick ]; then cidle=$((cidle + 1)); else cidle=0; fi
++        if [ "$ccap" -gt 0 ] && [ "$cidle" -ge "$ccap" ]; then CR_CHOICE=0; return 0; fi
+         case $CR_ACT in
+             tick)
+                 if [ "$cc" -gt 0 ]; then
