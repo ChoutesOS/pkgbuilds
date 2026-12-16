@@ -61,6 +61,8 @@ jobs:
           mount -t securityfs s /sys/kernel/security 2>/dev/null; mount -t efivarfs e /sys/firmware/efi/efivars 2>/dev/null
           echo "CHOUTES-TEST: booted"
           sb=$(od -An -t u1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | tr -d ' ')
+          [ -z "$sb" ] && dmesg | grep -q "Secure boot enabled" && sb=1
+          dmesg | grep -iE "secure ?boot|lockdown" | head -5
           echo "CHOUTES-TEST: secureboot=${sb:-none}"
           echo "CHOUTES-TEST: lockdown=$(cat /sys/kernel/security/lockdown 2>/dev/null)"
           poweroff -f
