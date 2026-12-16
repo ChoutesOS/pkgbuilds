@@ -15,7 +15,7 @@ pass() { echo "PASS  $*" | tee -a "$R"; }; fail() { echo "FAIL  $*" | tee -a "$R
 
 # The test Machine Owner Key (thrown away with the runner).
 openssl req -new -x509 -newkey rsa:2048 -sha256 -days 2 -nodes -subj "/CN=ChoutesOS test MOK/" \
-  -addext "extendedKeyUsage=codeSigning,1.3.6.1.4.1.2312.16.1.2" -keyout "$W/mok.key" -out "$W/mok.pem" 2>/dev/null
+  -addext "extendedKeyUsage=codeSigning" -keyout "$W/mok.key" -out "$W/mok.pem" 2>/dev/null
 openssl x509 -in "$W/mok.pem" -outform DER -out "$W/mok.der"
 sbsign --key "$W/mok.key" --cert "$W/mok.pem" --output "$W/grubx64.signed.efi" "$W/grubx64.efi" >/dev/null
 sbsign --key "$W/mok.key" --cert "$W/mok.pem" --output "$W/vmlinuz.signed" "$W/vmlinuz" >/dev/null

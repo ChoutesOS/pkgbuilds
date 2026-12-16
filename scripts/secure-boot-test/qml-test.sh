@@ -4,8 +4,8 @@
 # and prints the end of the Drivers page (with the Secure Boot card) as base64 PNG.
 #   qml-test.sh /src   (the repository)
 set -euo pipefail
-pacman -Sy --noconfirm --needed base-devel python-pyqt6 qt6-declarative qt6-svg qt6-5compat ttf-dejavu inter-font \
-  ttf-jetbrains-mono >/dev/null 2>&1 || pacman -Sy --noconfirm --needed base-devel python-pyqt6 qt6-declarative qt6-svg ttf-dejavu >/dev/null
+pacman -Sy --noconfirm --needed base-devel python-pyqt6 qt6-declarative qt6-svg qt6-5compat kirigami ttf-dejavu inter-font \
+  ttf-jetbrains-mono >/dev/null 2>&1 || pacman -Sy --noconfirm --needed base-devel python-pyqt6 qt6-declarative qt6-svg kirigami ttf-dejavu >/dev/null
 useradd -m b 2>/dev/null || true
 cp -r /src/packages/choutes-apps /home/b/apps; chown -R b /home/b/apps
 su b -c 'cd /home/b/apps && makepkg -d --nocheck >/tmp/makepkg.log 2>&1' || { tail -40 /tmp/makepkg.log; exit 1; }
