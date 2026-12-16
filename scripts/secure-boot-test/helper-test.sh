@@ -23,7 +23,7 @@ insmod part_gpt
 insmod fat
 insmod all_video
 insmod gfxterm
-if loadfont $prefix/fonts/unicode.pf2 ; then echo "CHOUTES-GRUB: font loaded"; fi
+if loadfont unicode ; then echo "CHOUTES-GRUB: font loaded"; fi
 set timeout=0
 serial --unit=0 --speed=115200
 terminal_output console serial

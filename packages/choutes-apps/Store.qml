@@ -3800,7 +3800,7 @@ Window {
                             }
                             Text {
                                 width: parent.width
-                                text: qsTr("ChoutesOS now has one kernel for every computer, tuned for games and the desktop. It comes with NVIDIA drivers built for it, and it works with Secure Boot. The next system update moves this computer to it, then a restart starts it. To use Secure Boot, open Drivers and choose Set Up Secure Boot, then turn it on in the firmware settings.")
+                                text: qsTr("ChoutesOS now has one kernel for every computer, tuned for games and the desktop. It comes with NVIDIA drivers built for it, and it works with Secure Boot. The next system update moves this computer to it, then a restart starts it. To use Secure Boot, choose Set Up Secure Boot below, then turn it on in the firmware settings.")
                                 color: theme.c.accentText
                                 font.family: "Inter"
                                 font.pixelSize: 13
@@ -3808,6 +3808,12 @@ Window {
                             }
                         }
                     }
+                }
+
+                // Secure Boot: set up here, in Software (SecureBootCard.qml).
+                SecureBootCard {
+                    width: parent.width
+                    busy: backend.task !== ""
                 }
 
                 // Pause updates: 1, 2, or 3 weeks, or 1 month, never longer (new card, pack 267).
