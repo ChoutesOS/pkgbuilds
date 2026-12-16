@@ -7,7 +7,7 @@ on:
     branches: [secure-boot]
     paths: ["scripts/secure-boot-test/**", "packages/choutes-apps/choutes-grub-image",
             "packages/choutes-apps/grub-sbat.csv", "packages/shim-signed/**", ".github/workflows/secure-boot-test.yml",
-            "packages/choutes-apps/choutes-secure-boot", "packages/choutes-apps/DriverManager.qml", "packages/choutes-apps/choutes-apps",
+            "packages/choutes-apps/choutes-secure-boot", "packages/choutes-apps/DriverManager.qml", "packages/choutes-apps/SecureBootCard.qml", "packages/choutes-apps/Store.qml", "packages/choutes-apps/choutes-apps",
             "packages/choutes-apps/PKGBUILD"]
   workflow_dispatch:
 

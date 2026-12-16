@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Secure Boot for ChoutesOS, for the Drivers app. With Secure Boot on, the firmware starts only
+# Secure Boot for ChoutesOS, for the Software app. With Secure Boot on, the firmware starts only
 # files signed by Microsoft. ChoutesOS then starts like Fedora and Ubuntu do:
 #   firmware -> shim (signed by Microsoft) -> GRUB -> kernel,
 # where GRUB and every kernel in /boot are signed with this computer's own Machine Owner Key (MOK).
@@ -194,9 +194,10 @@ cmd_status() {
   if [[ -n "$fp" ]]; then
     esp="$(setup_get ESP)"
     if [[ -f "$esp/EFI/$DIRNAME/shimx64.efi" && -f "$esp/EFI/$DIRNAME/grubx64.efi" ]]; then prepared=yes
-    # The EFI partition is readable by the administrator only (vfat with fmask/dmask 0077), so
-    # Drivers cannot look into it: the setup record is written only after shim and GRUB are there.
-    elif (( EUID != 0 )) && ! ls "$esp/EFI/$DIRNAME" >/dev/null 2>&1 && [[ -n "$(setup_get ESP)" ]]; then prepared=yes
+    # The EFI partition is often readable by the administrator only (vfat with fmask/dmask 0077),
+    # so Software cannot look into it: there the setup record counts, because prepare writes it
+    # only after shim and GRUB were copied and checked.
+    elif [[ -n "$esp" ]] && (( EUID != 0 )) && ! ls "$esp/EFI" >/dev/null 2>&1; then prepared=yes
     fi
     if listed_fps --list-enrolled | grep -qx "$fp"; then key=enrolled
     elif listed_fps --list-new | grep -qx "$fp"; then key=pending
