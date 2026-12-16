@@ -34,6 +34,9 @@ secure_boot() {
   done
   return 1
 }
+# Secure Boot set up in Drivers: every kernel in /boot is signed with this computer's key after it
+# is installed (95-choutes-secure-boot.hook), so linux-choutes starts like the kernel before it.
+sb_ready() { [[ -x /usr/lib/choutes/secure-boot ]] && /usr/lib/choutes/secure-boot ready; }
 installed() { pacman -Qq 2>/dev/null | grep -E "${OTHERS}"; }
 ADDED=/var/lib/choutes/kernels-added      # kernels added by the user earlier (pack 264)
 # added_by_user NAME: NAME was added after linux-choutes was installed (in a later run of pacman,
@@ -92,8 +95,8 @@ case "${1:-}" in
   plan)
     if pacman -Qq "${K}" >/dev/null 2>&1; then echo none; exit 0; fi
     # Secure Boot on: a kernel that this computer has not signed would not start. The kernel stays
-    # until Secure Boot is set up for the Choutes Kernel (choutes-secureboot) or turned off.
-    if secure_boot; then echo none; exit 0; fi
+    # until Secure Boot is set up in Drivers (which signs every kernel) or turned off.
+    if secure_boot && ! sb_ready; then echo none; exit 0; fi
     pacman -Si "${K}" >/dev/null 2>&1 || { echo none; exit 0; }
     echo choutes
     exit 0
@@ -176,8 +179,8 @@ case "${1:-}" in
     ;;
 esac
 
-if secure_boot; then
-  fail "Secure Boot is on: the kernel stays as it is, so that the computer keeps starting. Set up Secure Boot for the Choutes Kernel (choutes-secureboot) or turn it off in the firmware settings first."
+if secure_boot && ! sb_ready; then
+  fail "Secure Boot is on: the kernel stays as it is, so that the computer keeps starting. Set up Secure Boot in Drivers, or turn it off in the firmware settings, first."
 fi
 pgrep -x pacman >/dev/null && fail "Another installation or update is running. Wait until it ends, then try again."
 had=0; pacman -Qq "${K}" >/dev/null 2>&1 && had=1
@@ -222,6 +225,12 @@ ok=1
 [[ -s "/boot/initramfs-${K}.img" ]] || { echo "Missing: /boot/initramfs-${K}.img"; ok=0; }
 release_of "${K}" >/dev/null || { echo "Missing: the modules of ${K}"; ok=0; }
 if nvidia_in_use && ! nvidia_ready; then echo "Missing: the NVIDIA driver for ${K}"; ok=0; fi
+# With Secure Boot on, the new kernel must be signed for this computer, or it would not start.
+if secure_boot; then
+  /usr/lib/choutes/secure-boot refresh >/dev/null 2>&1 || true
+  sbverify --cert /var/lib/choutes-secureboot/mok/MOK.pem "/boot/vmlinuz-${K}" >/dev/null 2>&1 \
+    || { echo "Not signed for Secure Boot: /boot/vmlinuz-${K}"; ok=0; }
+fi
 (( ok )) || undo "${K} is not complete."
 
 # The earlier ChoutesOS kernels and XanMod, with their headers and NVIDIA modules. linux-lts and the
