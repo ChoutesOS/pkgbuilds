@@ -48,11 +48,17 @@ echo "BootOrder: 0001,0000"; echo "Boot0000* UEFI Misc"; echo "Boot0001* Choutes
 stub mokutil 'case "$*" in --generate-hash=*) echo "\$6\$fake\$hash" ;; --list-new) [ -e '"$S"'/imported ] && openssl x509 -inform DER -in /var/lib/choutes-secureboot/mok/MOK.der -noout -fingerprint -sha1 | sed "s/.*=/SHA1 Fingerprint: /" ;; --import*) touch '"$S"'/imported ;; esac; exit 0'
 export PATH="$S/bin:$PATH" CHOUTES_SB_SYSEFI="$S/sysefi" CHOUTES_SB_SHIMDIR="$W/shim"
 mkdir -p /usr/share/choutes-kernel  # (no DKMS file here)
+# A key made earlier by choutes-secureboot mok-setup, with the module-signing usage that shim refuses.
+install -d -m 700 /var/lib/choutes-secureboot/mok
+( cd /var/lib/choutes-secureboot/mok && openssl req -new -x509 -newkey rsa:2048 -sha256 -days 2 -nodes -subj "/CN=old/" \
+    -addext "extendedKeyUsage=codeSigning,1.3.6.1.4.1.2312.16.1.2" -keyout MOK.priv -outform DER -out MOK.der 2>/dev/null )
 out="$(/usr/lib/choutes/secure-boot prepare 2>"$W/helper-prepare.err")"; rc=$?
 echo "$out"; cat "$W/helper-prepare.err"
 (( rc == 0 )) && grep -q '^prepared=yes' <<< "$out" && pass "prepare ends with prepared=yes" || fail "prepare failed (rc $rc)"
 grep -Eq '^code=[0-9]{8}$' <<< "$out" && pass "prepare gives an 8-digit code for MokManager" || fail "no code"
 M=/var/lib/choutes-secureboot/mok
+! openssl x509 -inform DER -in $M/MOK.der -noout -text | grep -q 2312.16.1.2 && ls -d /var/lib/choutes-secureboot/mok.modsign-* >/dev/null 2>&1 \
+  && pass "an earlier module-signing key is kept aside and a code-signing key is made" || fail "the earlier key was used"
 [[ "$(stat -c %a $M/MOK.priv)" == 600 && "$(stat -c %a $M)" == 700 ]] && pass "the private key is root-only" || fail "private key permissions"
 sbverify --cert $M/MOK.pem "$ESP/EFI/ChoutesOS/grubx64.efi" >/dev/null 2>&1 && pass "GRUB on the EFI partition is signed with the key" || fail "GRUB not signed"
 cmp -s "$ESP/EFI/ChoutesOS/shimx64.efi" "$W/shim/shimx64.efi" && pass "shim is the file signed by Microsoft, unchanged" || fail "shim differs"
