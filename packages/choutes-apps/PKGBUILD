@@ -117,12 +117,13 @@ source=('choutes-apps'
         'choutes-secure-boot'
         'choutes-secure-boot.hook'
         'choutes-grub-image'
-        'org.choutes.secure-boot.policy')
-sha256sums=('ae21818909f92b7ab83dd523dc3ffb0ef83dda60b0bc1031d6b03edf8b7c160e'
+        'org.choutes.secure-boot.policy'
+        'SecureBootCard.qml')
+sha256sums=('870cd68a8300003f22682a6297dea708cff5ba6811b5905a9b3a23dfbfecf92b'
             '310e5270d0270d6d819a7c49682385adfc17468fce8c09aabfbae10906ef36ca'
             '2571aa8a9e06587d8275a0043b517d7662302fae9cb069b7b7fd55dc804b897f'
-            '3183d6ce2822833519d9ec3815a070f92e7ace49784aa34fda2a62ab8fce5284'
-            'd07c63e6df88c700c0cec7884976dc8fac2c575a7e77220c9abb138fa1f683d3'
+            '80b384ac0ba61594efda35ade86304d3cb382580196d7c64f416e9ecc24fe4cc'
+            '83e0fb9fae9daf0e8605c95a3920c6343c0c7a340a8ca0d28c0e695be12edde5'
             'b281b44a5d50020ba1c88a06a8d3f52bcb39ad9fa889a2237db4b29cd1eb29cb'
             '4282559b30e30b286f83e6b79b5be0db5d324014cabad0ec93bb8d3c9e7cc253'
             '72ea8a58ec78f22a19b218b1c7b379da9cf354aee09eb74bc9b6f9288ebbfab2'
@@ -182,7 +183,7 @@ sha256sums=('ae21818909f92b7ab83dd523dc3ffb0ef83dda60b0bc1031d6b03edf8b7c160e'
             '3f28afd9e9fef157554897f56033efe6d02ba6634ce98b875f0c2a82f51ae840'
             '949b5bc9177a3c1329faf26f1b88a71a58b9c82445fefd19e1f7de33b0a9eb10'
             '72ca90622c7b3ecef0aa462b0db27acd3a656e4ef26e88027f8e09562a433d45'
-            '83e1b642a13418f101009545a8c23466867f17ce9b389b8280916b99bd83153e'
+            '5eec46e93a921a9cfb87f4b415d29c3eeab35941e29a3c389d41e2f53e0fe587'
             '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
             'bd814e646a843c05b7b6e19f0b66c2e78c20b7b0a92bf933568a659db897e7f3'
             'b8ec166b091616888e4b7f9e16271a5275d17a2f018b5cf7afa95dc4a169c5be'
@@ -219,10 +220,11 @@ sha256sums=('ae21818909f92b7ab83dd523dc3ffb0ef83dda60b0bc1031d6b03edf8b7c160e'
             'e92551e29513b11b832bcfe71a2d1f44314b47aaaf87d7101bc0997fe7084522'
             '2cb25ce8488576da01bdba1a3244c465c361086846fdc3acec765153736b4c81'
             '95ab16125f37b8b680fe405f17679150299002ed3243da4912cf85892788303a'
-            '1c09e81f98f3735dd5121dddef9c9f4d6bee43f5d10b1883d5194126b1119b46'
-            '012a8b0aab24b6df52c5980ec8ee21bec195d2681d01f6bc3803f9b3cc66f1b9'
+            '03d7d9bf2a596e815174a3968f7835e8e78c77efebd139c6c7e3882aaaeb6a27'
+            '4d9ff1a1fc86148fdbd4d4cfb8f6b8ef608de48e9dce2e9f20ab3d0685c1a4da'
             '19408420b2f37c09c49aea1502931dafc25f98a9ed727341851c09b5c2cd3261'
-            '84020556af5b4d30f1f6bc0339430f814bb22a10c36b78d923d978fc8a715210')
+            '84020556af5b4d30f1f6bc0339430f814bb22a10c36b78d923d978fc8a715210'
+            '0310369837ff585976f2325479c3874099155c74d91faf59246b1a0535a3bb37')
 
 _share=usr/share/choutes/apps
 
@@ -344,11 +346,21 @@ package_choutes-store() {
   replaces=('choutesos-store')
   pkgdesc='Software: applications and games from Flathub and the AUR, and the updates of ChoutesOS'
   # fuse2 starts AppImages, squashfs-tools reads their name and icon (pack 267).
-  depends=("choutes-app-base=${pkgver}-${pkgrel}" 'archlinux-appstream-data' 'flatpak' 'fuse2' 'squashfs-tools')
+  # shim, mokutil, sbsigntools and efibootmgr: the Secure Boot setup (nothing changes until it is used).
+  depends=("choutes-app-base=${pkgver}-${pkgrel}" 'archlinux-appstream-data' 'flatpak' 'fuse2' 'squashfs-tools'
+           'shim-signed' 'mokutil' 'sbsigntools' 'efibootmgr')
   optdepends=('paru: applications from the AUR'
               'plymouth: the progress of updates installed at a restart')
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-store"
   install -Dm644 Store.qml "${pkgdir}/${_share}/Store.qml"
+  # Secure Boot (Software > Updates): shim signed by Microsoft, GRUB and the kernels signed with
+  # this computer's own key; the pacman hook signs new kernels after updates. Until 5.5.2 these
+  # were part of Driver Manager; both packages update together, so the files move in one step.
+  install -Dm644 SecureBootCard.qml "${pkgdir}/${_share}/SecureBootCard.qml"
+  install -Dm755 choutes-secure-boot "${pkgdir}/usr/lib/choutes/secure-boot"
+  install -Dm755 choutes-grub-image "${pkgdir}/usr/lib/choutes/grub-image"
+  install -Dm644 choutes-secure-boot.hook "${pkgdir}/usr/share/libalpm/hooks/95-choutes-secure-boot.hook"
+  install -Dm644 org.choutes.secure-boot.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.secure-boot.policy"
   # The icons of WinBoat and EasySSH, from the projects themselves (pack 270).
   install -Dm644 store-winboat.svg "${pkgdir}/${_share}/store/winboat.svg"
   install -Dm644 store-easyssh.svg "${pkgdir}/${_share}/store/easyssh.svg"
@@ -377,8 +389,7 @@ package_choutes-driver-manager() {
   conflicts=('choutesos-driver-manager')
   replaces=('choutesos-driver-manager')
   pkgdesc='Driver Manager: finds and installs the drivers for graphics, Wi-Fi, printers, and processors'
-  # shim, mokutil, sbsigntools and efibootmgr: the Secure Boot setup (nothing changes until it is used).
-  depends=("choutes-app-base=${pkgver}-${pkgrel}" 'shim-signed' 'mokutil' 'sbsigntools' 'efibootmgr')
+  depends=("choutes-app-base=${pkgver}-${pkgrel}")
   optdepends=('kinfocenter: detailed hardware information'
               'konsole: terminal in which Driver Manager builds the NVIDIA 580 legacy driver'
               'paru: the NVIDIA 580 legacy driver from the AUR')
@@ -388,12 +399,6 @@ package_choutes-driver-manager() {
   install -Dm644 choutes-drivers.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-drivers.svg"
   # Driver Manager installs as root through pkexec with this helper only.
   install -Dm755 choutes-driver-install "${pkgdir}/usr/lib/choutes/driver-install"
-  # Secure Boot (Drivers > Secure Boot): shim signed by Microsoft, GRUB and the kernels signed with
-  # this computer's own key; the pacman hook signs new kernels after updates.
-  install -Dm755 choutes-secure-boot "${pkgdir}/usr/lib/choutes/secure-boot"
-  install -Dm755 choutes-grub-image "${pkgdir}/usr/lib/choutes/grub-image"
-  install -Dm644 choutes-secure-boot.hook "${pkgdir}/usr/share/libalpm/hooks/95-choutes-secure-boot.hook"
-  install -Dm644 org.choutes.secure-boot.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.secure-boot.policy"
   # Pack 264: a graphics card that was changed is noticed at the start (gpu-check) and prepared for
   # (boot images, boot menu, shader caches); a notification after login opens Drivers.
   install -Dm755 choutes-gpu-check "${pkgdir}/usr/lib/choutes/gpu-check"

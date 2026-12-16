@@ -48,7 +48,7 @@ APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Sto
             "setup": "Setup.qml", "games": "GameCenter.qml",
             "restore": "RestorePoints.qml", "health": "SystemHealth.qml", "windows": "WindowsApps.qml"}   # About is part of Settings since 5.0
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
-SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot setup of Drivers (password)
+SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot setup of Software (password)
 AUR_KEYS = "/usr/lib/choutes/aur-keys"     # gets the signing keys of AUR packages, then runs paru
 UPDATE_HELPER = "/usr/lib/choutes/system-update"
 # Usage profile: Gaming, Daily Use, or Both, for the whole computer (ChoutesOS Setup).
@@ -1500,7 +1500,7 @@ def still_pending(updates):
 
 
 def secure_boot_waits():
-    """Secure Boot is on but not set up in Drivers: a new kernel would not start, so it waits."""
+    """Secure Boot is on but not set up in Software: a new kernel would not start, so it waits."""
     try:
         on = Path("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c").read_bytes()[4:5] == b"\x01"
     except OSError:
@@ -5421,7 +5421,7 @@ def main():
             self.extraChanged.emit()
             self._background("reviews", lambda: odrs_reviews(app_id))
 
-        # Secure Boot (Drivers): shim signed by Microsoft starts GRUB and the kernels signed with
+        # Secure Boot (Software): shim signed by Microsoft starts GRUB and the kernels signed with
         # this computer's own key; the key is enrolled at the next restart with a one-time code.
         _secureBootInfo = "{}"
         _sbCode = ""
@@ -8009,10 +8009,6 @@ def main():
             backends.append(backend)    # kept alive as long as its window
             if name == "drivers":
                 backend._setDevices(json.dumps(annotate(driver_devices(), [])), "done")
-                # Secure Boot, step 2 of 3: the code for MokManager and the restart.
-                backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
-                                     "blocker": "", "code": "40718263"}
-                backend._extraLoaded("secureBoot", json.dumps(backend._sbSample))
             if name == "cleaner":
                 backend._cleanerLoaded("ready", json.dumps(SAMPLE_CLEANER), "")
             if name == "setup":
@@ -8031,6 +8027,10 @@ def main():
             if name == "whatsnew":
                 backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, SAMPLE_WHATSNEW_NOTES, "7.2.16-x64v2-xanmod1"))
             if name == "store":
+                # Secure Boot, step 2 of 3: the code for MokManager and the restart.
+                backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
+                                     "blocker": "", "code": "40718263"}
+                backend._extraLoaded("secureBoot", json.dumps(backend._sbSample))
                 backend._appImageSample = [{"id": "krita", "name": "Krita", "summary": "Digital painting",
                                             "icon": "", "path": str(Path.home() / "Applications/krita-5.2.AppImage"),
                                             "size": 312_000_000}]
