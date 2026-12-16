@@ -225,7 +225,8 @@
         "5.4.7-1": "An application on Flathub and FlatPark shows both on its page: you choose. Closing Software during an installation or an update no longer stops it. Check Now has no waiting time. ZapTide replaces ZapZap.",
         "5.4.8-1": "Settings in every Choutes Project application.",
         "5.4.9-1": "Software tells you that a big update, version 27, is coming in 2027, maybe in just a few months.",
-        "5.5.0-1": "Software tells about the new Choutes Kernel, which supports NVIDIA and Secure Boot, until the computer runs it."
+        "5.5.0-1": "Software tells about the new Choutes Kernel, which supports NVIDIA and Secure Boot, until the computer runs it.",
+        "5.5.2-1": "ChoutesOS has one kernel, the Choutes Kernel. After the update, every other kernel (for example linux-lts) is removed once the computer has started with the Choutes Kernel."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -421,7 +422,8 @@
         "5.2.0-39": "Software has a new look: places on the left, the search in the middle, a large picture of the pick of the moment, and wide tiles. The Drivers headline is no longer cut off.",
         "5.2.0-40": "Software has a new look: places on the left, the search in the middle, a large picture of the pick of the moment, wide tiles, and a large card for every application with its rating.",
         "5.2.0-41": "Software: the places on the left can be hidden with the menu button.",
-        "5.5.1-1": "Drivers can set up Secure Boot. With Secure Boot set up, the computer moves to the Choutes Kernel too."
+        "5.5.1-1": "Drivers can set up Secure Boot. With Secure Boot set up, the computer moves to the Choutes Kernel too.",
+        "5.5.2-1": "ChoutesOS has one kernel, the Choutes Kernel. After the update, every other kernel (for example linux-lts) is removed once the computer has started with the Choutes Kernel."
     },
     "choutes-printing-off": {
         "1.0.0-1": "The Gaming profile without printing and scanning."

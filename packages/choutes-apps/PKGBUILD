@@ -8,7 +8,7 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.5.1
+pkgver=5.5.2
 pkgrel=1
 arch=('any')
 url='https://choutes.com'
@@ -140,7 +140,7 @@ sha256sums=('adf1481e6914d55235531106eeaa3f5a75433e893870507b278c637577df8c02'
             'afe93ea8a0dfbd1905350480bb3c80b6ba6770b3d846ded0ab0b62c0c9a37be6'
             '18ce9d8a275bff3362c41cd68158472228ed4eec9f84edebe476328c4af93f57'
             '1464410ebc65a48f347cc6fa62fe7f6c66544a0be7e6dcbc0621fe8f4e52dbda'
-            '3a4905f77cd428ebbbf60cf17f0e2b0f48cf4bb1c5ee5fca4251290be58bbca1'
+            'e5305aaab9fd8c46462018eb54fa6bef54d1767a6144231b792428bd01b08652'
             'b3e905e982b82e79a179a16c462a27d915f413ccb2eecf3c781889bc59516314'
             '22f9f8f66dda26127f18465a2eff147158464d35e7bd8e5e260d0642d3e88624'
             'f9d5b7b2ffd673a5655a9f7de7d8e0efa77b5048bd5c5653498fb6e3bb97e6e1'
@@ -161,7 +161,7 @@ sha256sums=('adf1481e6914d55235531106eeaa3f5a75433e893870507b278c637577df8c02'
             '784292e21c98b3292ef11983110ebb15c9a85458a226d5b339af5eb6e69f980c'
             'c862251e06252b4484861e64ba78af92c4fcef9512e817fe55d52d12d53af220'
             '724c2e66653d69b2ae0ddbe15474b8d83bfeab46d7d29cabaa7527a47323a1b0'
-            'c4fb8bc73cbb0a4ae76f186f1cf43d8f32ab97ad1c0dcd15051be8a3d4c913de'
+            '41a4712686faf468372605531e658587bd02a29138fd8849d974fc276b761baf'
             '9d3b00f6911e5209a8d9e0c8a4c748d22e5fefb78e5f8022bb1db9af3d2817a4'
             '29ca7df431d86072220215ec031d78281c060f9d215ea8e06acb8544a2359a24'
             'be32e3bfdcf66012a358d69e53dc2e2cc46afc2ee90e7d95934700216dac5a41'
@@ -182,7 +182,7 @@ sha256sums=('adf1481e6914d55235531106eeaa3f5a75433e893870507b278c637577df8c02'
             '3f28afd9e9fef157554897f56033efe6d02ba6634ce98b875f0c2a82f51ae840'
             '949b5bc9177a3c1329faf26f1b88a71a58b9c82445fefd19e1f7de33b0a9eb10'
             '72ca90622c7b3ecef0aa462b0db27acd3a656e4ef26e88027f8e09562a433d45'
-            '60077bea0ed9d8f4c33170d393fbfaf66ac2a7d47ad411cc61dad610138e6e69'
+            '83e1b642a13418f101009545a8c23466867f17ce9b389b8280916b99bd83153e'
             '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
             'bd814e646a843c05b7b6e19f0b66c2e78c20b7b0a92bf933568a659db897e7f3'
             'b8ec166b091616888e4b7f9e16271a5275d17a2f018b5cf7afa95dc4a169c5be'
