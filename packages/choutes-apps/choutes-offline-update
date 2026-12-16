@@ -220,9 +220,8 @@ if [[ -f "${DIR}/kernel" && -x /usr/lib/choutes/kernel ]]; then
   fi
 fi
 
-# 4. Pack 264: only the Choutes Kernel stays, with the LTS kernel and the kernels the user added
-#    (the installer of 2026.11.28 left linux-lts or a second kernel). The computer restarts next,
-#    so the kernel that runs now may go too.
+# 4. Only the Choutes Kernel stays: every other kernel goes (the installer of 2026.11.28 left
+#    linux-lts or a second kernel). The computer restarts next, so the kernel that runs now goes too.
 if [[ "$(cat "${DIR}/kind" 2>/dev/null)" != drivers && -x /usr/lib/choutes/kernel ]]; then
   if ! CHOUTES_KERNEL_RESTART=1 "${inhibit[@]}" /usr/lib/choutes/kernel tidy >> "${OFFLINE_LINES}" 2>&1; then
     say "The other kernels stay for now."
