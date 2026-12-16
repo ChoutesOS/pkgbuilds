@@ -1,0 +1,31 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+# shim signed by Microsoft, as Fedora ships it. With Secure Boot on, the firmware starts shim
+# (it trusts Microsoft's key), and shim starts GRUB and the kernels signed with this computer's
+# own Machine Owner Key. The file is used exactly as Fedora built and Microsoft signed it.
+pkgname=shim-signed
+_ver=16.1
+_rel=7
+pkgver=${_ver}+${_rel}
+pkgrel=1
+pkgdesc='shim boot loader signed by Microsoft (from Fedora), for Secure Boot on ChoutesOS'
+arch=('x86_64')
+url='https://github.com/rhboot/shim'
+license=('BSD-2-Clause')
+options=('!strip' '!debug')
+makedepends=('libarchive')
+source=("https://kojipkgs.fedoraproject.org/packages/shim/${_ver}/${_rel}/x86_64/shim-x64-${_ver}-${_rel}.x86_64.rpm")
+noextract=("shim-x64-${_ver}-${_rel}.x86_64.rpm")
+sha256sums=('0a119f3488e5da27ca55c1864ee8e131afa5ecf27689385ba09b805eb00dd608')
+
+prepare() {
+  rm -rf rpm && mkdir rpm
+  bsdtar -xf "shim-x64-${_ver}-${_rel}.x86_64.rpm" -C rpm
+}
+
+package() {
+  local d
+  d="$(dirname "$(find rpm -path '*/EFI/fedora/shimx64.efi' | head -n 1)")"
+  [[ -f "${d}/shimx64.efi" && -f "${d}/mmx64.efi" ]] || { echo "shim files not found in the RPM" >&2; return 1; }
+  install -Dm644 "${d}/shimx64.efi" "${pkgdir}/usr/share/shim-signed/shimx64.efi"
+  install -Dm644 "${d}/mmx64.efi" "${pkgdir}/usr/share/shim-signed/mmx64.efi"
+}

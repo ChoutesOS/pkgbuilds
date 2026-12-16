@@ -77,7 +77,24 @@ booted unsigned && fail "an unsigned kernel started with Secure Boot on" || pass
 cp "$VARS" "$W/vars-off.fd"
 boot off "$(esp off "$W/grubx64.signed.efi" "$W/vmlinuz.signed")" "$CODE" "$W/vars-off.fd"
 booted off && pass "with Secure Boot off the same files start as before" || fail "did not start with Secure Boot off (logs/off.log)"
-for n in ok nomok unsigned off; do
+# 5. What the Secure Boot setup of the Drivers app made (helper-test.sh): one FAT disk with the
+# EFI partition and /boot, no boot entry, so the firmware starts EFI/BOOT/BOOTX64.EFI (shim).
+names="ok nomok unsigned off"
+if [ -d "$W/helper-esp" ]; then
+  img="$W/helper-disk.img"; rm -f "$img"
+  mkfs.vfat -C -i 1234ABCD "$img" 262144 >/dev/null && mcopy -s -i "$img" "$W"/helper-esp/* ::/
+  cp "$VARS_MS" "$W/vars-helper.fd"
+  virt-fw-vars --inplace "$W/vars-helper.fd" --add-mok 605dab50-e046-4300-abb6-3dd810dd8b23 "$W/helper-mok.pem" >/dev/null 2>&1
+  timeout 600 qemu-system-x86_64 -accel "$ACCEL" -machine q35,smm=on -cpu max -m 2048 -nographic -no-reboot \
+    -global driver=cfi.pflash01,property=secure,value=on \
+    -drive if=pflash,format=raw,unit=0,readonly=on,file="$CODE_SB" -drive if=pflash,format=raw,unit=1,file="$W/vars-helper.fd" \
+    -drive format=raw,file="$img" > "$W/logs/helper.log" 2>&1
+  if grep -q "started from the Secure Boot setup" "$W/logs/helper.log" && booted helper && grep -q "CHOUTES-TEST: secureboot=1" "$W/logs/helper.log"; then
+    pass "the files of the Secure Boot setup start the kernel with Secure Boot on"
+  else fail "the files of the Secure Boot setup did not start with Secure Boot on (logs/helper.log)"; fi
+  names="$names helper"
+fi
+for n in $names; do
   echo "== $n"; sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$W/logs/$n.log" | tr -cd '[:print:]\n' | tr -s ' ' | grep -av '^ *$' \
     | grep -avE '^[─│┌┐└┘ ]*$' | head -60
 done
