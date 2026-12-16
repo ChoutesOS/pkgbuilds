@@ -540,7 +540,7 @@ case "${mode}" in
         # New parts of ChoutesOS come with the update (pack 264).
         (( ${#added[@]} > 0 )) && printf '%s\n' "${added[@]}" > "${OFFLINE}/install"
       fi
-      # The Choutes Kernel, once (it replaces XanMod and the earlier ChoutesOS kernels).
+      # The Choutes Kernel, once (it replaces every other kernel).
       ktarget="$(/usr/lib/choutes/kernel plan 2>/dev/null)"
       if [[ "${ktarget}" == choutes || "${ktarget}" == lts ]]; then
         if /usr/lib/choutes/kernel download "${ktarget}"; then
