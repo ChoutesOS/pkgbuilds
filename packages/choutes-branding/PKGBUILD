@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.2.0
-pkgrel=2
+pkgrel=3
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -16,6 +16,10 @@ backup=('etc/choutes-recovery.conf')
 source=("${pkgname}-assets-${_assetver}.tar.gz"
         'choutesos-plymouth-v12.1-dark.tar.xz'
         'choutesos-plymouth-v12.1-light.tar.xz'
+        'choutes-project-plymouth-v10-recovery-dark.tar.xz'
+        'choutes-project-plymouth-v10-recovery-light.tar.xz'
+        'recovery-keys.patch'
+        'recovery-no-endless-wait.patch'
         'choutes-boot-splash'
         'choutes-boot-setup'
         'choutes-boot-setup.hook'
@@ -38,6 +42,10 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
 sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '5ca936dd41da573ed8a051913bcb22db6f86323f25da33a7a3feed6a871814e8'
             '9a38774fa1b6d76590d850c8fa33a1d82a858a8bd54fa8f0f28ec969f93dfb80'
+            '1d1e75ebbe517831971c6af09d0634f318a74f46d2bcf1f015534a7546c3567e'
+            'a3febb344a8245f81ef862c5621f1cb3182f40d1bf504af6bfbe711f4a7837c5'
+            '8effdc10cbf54dae359df6042daf7db0425ed8c4456c4bc730d71e354f5ecd45'
+            '1118fcd4ef887361393aee5a1a770c5560b46bc7847ed0d7b62ac90ea0e0f2c1'
             '74c77ecee637f6357245dfea7368b31c88b51c0b2afd2e7b1ed419e67411a6d8'
             'aae61b8c2b00a0a6ea88d5823bdc9296429baf6b3d212be42c9fbea41d6d9de6'
             '0296a23f2d7c4f79be6ad84cb48dcf52e9847ebd29fc373f54ac28c967df41b9'
@@ -64,14 +72,21 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
 #     installer updates the new system from the installation medium, whose battery does not matter);
 #   - going back to a restore point also checks the kernel modules when the boot images live on the
 #     EFI partition (systemd-boot), as it already does with a separate /boot.
-# The recovery screens of v12.1 read the keyboard themselves (arrow keys, Enter, 1 2 3), so the
-# change of pack 281 for the keys is not needed any more.
+# 5.2.0-3: the recovery screens are again the ones of 5.1.0-8 (v10, with the keys of pack 281:
+# plymouth watch-keystroke), drawn by the v12.1 theme (the same CR- messages). The recovery screens
+# of v12.1 read the keyboard themselves; after an unexpected stop they kept the computer at the boot
+# screen ("running late hook [choutes-recovery]" and nothing more), as on 9 and 10 December (5.1.0-3
+# to 5.1.0-5). Also: a screen that began with a countdown never waits for ever
+# (recovery-no-endless-wait.patch), and the boot hook adds the small tools that busybox lacks.
 prepare() {
   # The two archives of the maintainer: the dark theme, the light theme, and the same recovery files.
   local dark="${srcdir}/choutesos-plymouth-v12.1-dark" light="${srcdir}/choutesos-plymouth-v12.1-light"
   diff -r "${dark}/recovery" "${light}/recovery" >/dev/null || { echo "the recovery files of the two archives differ" >&2; return 1; }
+  local odark="${srcdir}/choutes-project-plymouth-v8-recovery-only" olight="${srcdir}/choutes-project-plymouth-v8-recovery-light-only"
+  diff -r "${odark}/recovery" "${olight}/recovery" >/dev/null || { echo "the recovery files of the v10 archives differ" >&2; return 1; }
   rm -rf "${srcdir}/plymouth-v12"; mkdir -p "${srcdir}/plymouth-v12"
-  cp -a "${dark}/choutesos" "${light}/choutesos-light" "${dark}/recovery" "${srcdir}/plymouth-v12/"
+  # The themes of v12.1, the recovery files of v10 (5.1.0-8).
+  cp -a "${dark}/choutesos" "${light}/choutesos-light" "${odark}/recovery" "${srcdir}/plymouth-v12/"
   local r="${srcdir}/plymouth-v12/recovery"
   [[ -d "${srcdir}/plymouth-v12/choutesos" && -d "${srcdir}/plymouth-v12/choutesos-light" && -d "${r}" ]] \
     || { echo "the boot screen v12.1 is not complete" >&2; return 1; }
@@ -83,9 +98,30 @@ prepare() {
   grep -qxF "${old}" "${r}/lib/lib.sh" || { echo "lib.sh changed" >&2; return 1; }
   sed -i "s#^    if grep -qE '^\[^\#\]\*\[\[:space:\]\]/boot\[\[:space:\]\]' \"\$CR_ROOT/etc/fstab\" 2>/dev/null; then#    if grep -qE '^[^\#]*[[:space:]]/boot[[:space:]]' \"\$CR_ROOT/etc/fstab\" 2>/dev/null || grep -qsx systemd-boot \"\$CR_ROOT/etc/choutes/bootloader\"; then#" "${r}/lib/lib.sh"
   grep -q 'grep -qsx systemd-boot "$CR_ROOT/etc/choutes/bootloader"; then' "${r}/lib/lib.sh" || { echo "lib.sh change failed" >&2; return 1; }
-  # The keyboard of the recovery screens (v12.1): read from the keyboard itself, Plymouth as the fallback.
-  grep -q '^cr_ev_decode()' "${r}/lib/lib.sh" && grep -q 'add_binary od' "${r}/initcpio/install/choutes-recovery" \
-    || { echo "the keyboard of the recovery screens is not the one of v12.1" >&2; return 1; }
+  # Pack 281: the recovery screens hear every key (plymouth watch-keystroke gives one key and stops).
+  patch -d "${r}" -p1 --forward --no-backup-if-mismatch < "${srcdir}/recovery-keys.patch" \
+    || { echo "recovery-keys.patch does not apply" >&2; return 1; }
+  grep -q 'cr_watch_loop' "${r}/lib/lib.sh" || { echo "the change of the recovery keys failed" >&2; return 1; }
+  ! grep -q 'cr_ev_decode' "${r}/lib/lib.sh" || { echo "the recovery screens still read the keyboard themselves" >&2; return 1; }
+  # No screen with a countdown waits for ever.
+  patch -d "${r}" -p1 --forward --no-backup-if-mismatch < "${srcdir}/recovery-no-endless-wait.patch" \
+    || { echo "recovery-no-endless-wait.patch does not apply" >&2; return 1; }
+  grep -q 'CR_IDLE_LIMIT' "${r}/lib/lib.sh" || { echo "the change of the waiting failed" >&2; return 1; }
+  # The busybox of mkinitcpio may lack date, tr and more: the boot hook adds the ones it lacks.
+  local hk="${r}/initcpio/install/choutes-recovery"
+  grep -qx '    add_binary cp' "${hk}" || { echo "the boot hook changed" >&2; return 1; }
+  sed -i '/^    add_binary cp$/a\
+    if /usr/lib/initcpio/busybox --list >/dev/null 2>\&1; then\
+        for _t in date tr cut head tail wc; do\
+            /usr/lib/initcpio/busybox --list | grep -qx "$_t" \&\& continue\
+            _p="$(type -P "$_t")" \&\& add_binary "$_p"\
+        done\
+    fi\
+    unset _t _p' "${hk}"
+  bash -n "${hk}" && grep -q 'busybox --list' "${hk}" || { echo "the boot hook change failed" >&2; return 1; }
+  # The name of the system is ChoutesOS (the v10 files still say Choutes Project).
+  grep -rlZ 'Choutes Project' "${r}" | xargs -0 -r sed -i 's/Choutes Project/ChoutesOS/g'
+  ! grep -rq 'Choutes Project' "${r}" || { echo "the recovery files still say Choutes Project" >&2; return 1; }
   sh -n "${r}/lib/lib.sh" && sh -n "${r}/bin/choutes-recovery-ctl"
 }
 
