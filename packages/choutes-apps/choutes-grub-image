@@ -1,0 +1,53 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds the GRUB that shim starts with Secure Boot on: one EFI file with every module that
+# ChoutesOS needs inside it (with Secure Boot on GRUB loads no module from the disk), the SBAT
+# section that shim checks, and GRUB's own check that a kernel is signed for this computer (shim_lock).
+#   choutes-grub-image --out FILE --early-cfg FILE [--sbat FILE]
+# The file is not signed here; the caller signs it with the computer's Machine Owner Key.
+set -euo pipefail
+out="" early="" sbat=""
+while (( $# )); do
+  case "$1" in
+    --out) out="$2"; shift 2 ;;
+    --early-cfg) early="$2"; shift 2 ;;
+    --sbat) sbat="$2"; shift 2 ;;
+    *) echo "choutes-grub-image: unknown option $1" >&2; exit 2 ;;
+  esac
+done
+[[ -n "$out" && -r "$early" ]] || { echo "usage: choutes-grub-image --out FILE --early-cfg FILE [--sbat FILE]" >&2; exit 2; }
+dir=/usr/lib/grub/x86_64-efi
+[[ -d "$dir" ]] || { echo "choutes-grub-image: GRUB for UEFI is not installed ($dir)" >&2; exit 1; }
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+if [[ -z "$sbat" ]]; then
+  # The SBAT generation tells shim which GRUB security fixes this GRUB has. Arch Linux's sbat.csv
+  # can be older than the GRUB code itself; grub-mkimage knows the generation of its own source
+  # ("build-time Global SBAT level") and warns when the file is lower. Use the higher one, because
+  # newer shims refuse a GRUB with an old generation.
+  src=/usr/share/grub/sbat.csv
+  [[ -r "$src" ]] || { echo "choutes-grub-image: GRUB has no SBAT file ($src)" >&2; exit 1; }
+  gen="$(awk -F, '$1=="grub"{print $2}' "$src")"
+  build="$(grub-mkimage -O x86_64-efi -d /usr/lib/grub/x86_64-efi -p "" --sbat "$src" -o "$tmp/probe.efi" normal 2>&1 \
+           | sed -n 's/.*build-time Global SBAT level \([0-9]\+\).*/\1/p' | head -n 1)"
+  [[ "$build" =~ ^[0-9]+$ ]] && (( build > gen )) && gen="$build"
+  ver="$(pacman -Q grub 2>/dev/null | awk '{print $2}')"; ver="${ver:-unknown}"
+  printf '%s\n' 'sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md' \
+    "grub,${gen},Free Software Foundation,grub,${ver},https://www.gnu.org/software/grub/" \
+    "grub.arch,1,Arch Linux,grub,${ver},https://archlinux.org/packages/core/x86_64/grub/" \
+    "grub.choutes,1,ChoutesOS,grub,${ver},https://choutes.com" > "$tmp/sbat.csv"
+  sbat="$tmp/sbat.csv"
+fi
+[[ -r "$sbat" ]] || { echo "choutes-grub-image: no SBAT file for GRUB" >&2; exit 1; }
+# What grub-mkconfig, the ChoutesOS theme, os-prober entries and encrypted or RAID disks may load.
+want=(all_video boot btrfs cat chain configfile cryptodisk echo efi_gop efifwsetup ext2 exfat f2fs fat
+      font gettext gfxmenu gfxterm gfxterm_background gfxterm_menu gzio halt help hfsplus iso9660 jpeg
+      keystatus linux loadenv loopback ls lsefi luks luks2 lvm lzopio mdraid09 mdraid1x minicmd normal
+      ntfs part_apple part_gpt part_msdos password_pbkdf2 pbkdf2 png probe raid5rec raid6rec read reboot
+      regexp search search_fs_file search_fs_uuid search_label serial sleep smbios squash4 test tga tpm
+      true video xfs xzio zstd shim_lock bli
+      gcry_crc gcry_md5 gcry_rijndael gcry_rsa gcry_serpent gcry_sha1 gcry_sha256 gcry_sha512 gcry_twofish
+      gcry_whirlpool argon2)
+mods=()
+for m in "${want[@]}"; do [[ -e "$dir/$m.mod" ]] && mods+=("$m"); done
+grub-mkimage -O x86_64-efi -d "$dir" -c "$early" -p "" --sbat "$sbat" -o "$out" "${mods[@]}"
+echo "choutes-grub-image: $out (${#mods[@]} modules)"
