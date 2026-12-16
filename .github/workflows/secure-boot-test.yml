@@ -6,7 +6,9 @@ on:
   push:
     branches: [secure-boot]
     paths: ["scripts/secure-boot-test/**", "packages/choutes-apps/choutes-grub-image",
-            "packages/choutes-apps/grub-sbat.csv", "packages/shim-signed/**", ".github/workflows/secure-boot-test.yml"]
+            "packages/choutes-apps/grub-sbat.csv", "packages/shim-signed/**", ".github/workflows/secure-boot-test.yml",
+            "packages/choutes-apps/choutes-secure-boot", "packages/choutes-apps/DriverManager.qml", "packages/choutes-apps/choutes-apps",
+            "packages/choutes-apps/PKGBUILD"]
   workflow_dispatch:
 
 permissions:
@@ -90,3 +92,11 @@ jobs:
             /tmp/sb/discover.txt
             /tmp/sb/logs/
           retention-days: 14
+
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build choutes-apps and check every window (Drivers with the Secure Boot card)
+        run: docker run --rm -v "$PWD:/src:ro" archlinux:latest bash /src/scripts/secure-boot-test/qml-test.sh /src

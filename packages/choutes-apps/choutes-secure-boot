@@ -28,7 +28,7 @@ GUID=8be4df61-93ca-11d2-aa0d-00e098032b8c
 SYSEFI="${CHOUTES_SB_SYSEFI:-/sys/firmware/efi}"   # another folder only in the automatic tests
 
 exec 3>&1                               # key=value answers go here, also from inside $(...)
-fail() { echo "error=$*" >&3; exit 1; }
+fail() { echo "$*" >&3; exit 1; }
 say() { echo "$*" >&2; }
 need_root() { (( EUID == 0 )) || fail "This must run as the administrator."; }
 efibyte() {  # $1 variable name: its value byte (0/1), or empty
@@ -146,7 +146,7 @@ boot_entry() {  # $1 ESP: a boot entry for shim, first in the boot order; prints
     src="$(findmnt -n -o SOURCE --target "$esp")"; src="$(readlink -f "$src")"
     disk="/dev/$(lsblk -no PKNAME "$src" 2>/dev/null | head -n 1)"
     part="$(lsblk -no PARTN "$src" 2>/dev/null | head -n 1 | tr -d ' ')"
-    [[ -b "$disk" && -n "$part" ]] || fail "The disk of the EFI partition was not found."
+    [[ "$disk" != /dev/ && -n "$part" ]] || fail "The disk of the EFI partition was not found."
     efibootmgr --create --disk "$disk" --part "$part" --label "$LABEL" --loader "\\EFI\\$DIRNAME\\shimx64.efi" >/dev/null 2>&1 \
       || fail "The boot entry could not be made (efibootmgr)."
     num="$(efibootmgr -v 2>/dev/null | grep -i "\\\\EFI\\\\$DIRNAME\\\\shimx64.efi" | head -n 1 | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')"
