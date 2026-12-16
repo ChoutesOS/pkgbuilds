@@ -131,7 +131,13 @@ for p in "${built[@]}"; do
     [[ -n "${dep}" ]] || continue
     dn="${dep%%=*}"; dv="${dep#*=}"
     have="$(awk -v want="${dn}" 'FNR==1{sec=""} /^%[A-Z0-9]+%$/{sec=$0; next} sec=="%NAME%" && $0==want {print FILENAME}' "${ddir}"/*/desc | head -1)"
-    [[ -n "${have}" ]] || die "$(basename "${p}") needs ${dn}, which the repository does not have"
+    if [[ -z "${have}" ]]; then
+      # No package of that name: a package that provides it at exactly that version also meets it.
+      prov="$(awk -v want="${dep}" 'FNR==1{sec=""} /^%[A-Z0-9]+%$/{sec=$0; next} sec=="%NAME%" && $0!="" {name=$0} sec=="%PROVIDES%" && $0==want {print name}' "${ddir}"/*/desc | head -1)"
+      [[ -n "${prov}" ]] || die "$(basename "${p}") needs ${dep}, which no package of the repository has or provides"
+      echo "ok    $(basename "${p}") needs ${dep}: provided by ${prov}"
+      continue
+    fi
     hv="$(awk '/^%VERSION%/{getline; print; exit}' "${have}")"
     [[ "${hv%-*}" == "${dv}" || "${hv}" == "${dv}" ]] || die "$(basename "${p}") needs ${dep}, the repository has ${dn} ${hv}"
     echo "ok    $(basename "${p}") needs ${dep}: ${dn} ${hv}"
