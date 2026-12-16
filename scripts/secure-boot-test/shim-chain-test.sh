@@ -35,7 +35,7 @@ insmod all_video
 insmod gfxterm
 insmod png
 insmod search_fs_uuid
-if loadfont $prefix/fonts/unicode.pf2 ; then echo "CHOUTES-GRUB: font loaded"; fi
+if loadfont unicode ; then echo "CHOUTES-GRUB: font loaded"; fi
 set timeout=0
 serial --unit=0 --speed=115200
 terminal_output console serial
@@ -73,7 +73,7 @@ else fail "signed chain did not start with Secure Boot on (logs/ok.log)"; fi
 grep -q "prohibited by secure boot policy" "$W/logs/ok.log" \
   && fail "GRUB printed \"prohibited by secure boot policy\" (a module of the boot menu is not inside GRUB)" \
   || pass "the boot menu loads every module of grub-mkconfig without a Secure Boot error"
-grep -q "CHOUTES-GRUB: font loaded" "$W/logs/ok.log" && pass "GRUB loads its font with Secure Boot on" || echo "NOTE  GRUB loads no font from the disk with Secure Boot on (text menu)" | tee -a "$R"
+grep -q "CHOUTES-GRUB: font loaded" "$W/logs/ok.log" && pass "GRUB loads its font (loadfont unicode, as grub-mkconfig writes it) with Secure Boot on" || fail "GRUB loads no font with Secure Boot on (logs/ok.log)"
 grep -E "CHOUTES-TEST: (lockdown|secureboot)" "$W/logs/ok.log" | tee -a "$R"
 # 2. MOK not enrolled
 cp "$VARS_MS" "$W/vars-nomok.fd"
@@ -102,6 +102,9 @@ if [ -d "$W/helper-esp" ]; then
   if grep -q "started from the Secure Boot setup" "$W/logs/helper.log" && booted helper && grep -q "CHOUTES-TEST: secureboot=1" "$W/logs/helper.log"; then
     pass "the files of the Secure Boot setup start the kernel with Secure Boot on"
   else fail "the files of the Secure Boot setup did not start with Secure Boot on (logs/helper.log)"; fi
+  grep -q "prohibited by secure boot policy" "$W/logs/helper.log" \
+    && fail "the GRUB of the Secure Boot setup printed \"prohibited by secure boot policy\" (logs/helper.log)" \
+    || pass "the GRUB of the Secure Boot setup starts without a Secure Boot error"
   names="$names helper"
 fi
 for n in $names; do
