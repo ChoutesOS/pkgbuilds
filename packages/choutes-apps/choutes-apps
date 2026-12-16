@@ -5443,7 +5443,7 @@ def main():
                         info[key] = value.strip()
             else:
                 info["missing"] = "yes"
-            if self._sbCode and info.get("key") == "pending":
+            if self._sbCode and info.get("key") in ("pending", "not_enrolled"):
                 info["code"] = self._sbCode
             return info
 

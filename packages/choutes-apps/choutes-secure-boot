@@ -193,7 +193,11 @@ cmd_status() {
   fp="$(setup_get FINGERPRINT)"
   if [[ -n "$fp" ]]; then
     esp="$(setup_get ESP)"
-    [[ -f "$esp/EFI/$DIRNAME/shimx64.efi" && -f "$esp/EFI/$DIRNAME/grubx64.efi" ]] && prepared=yes
+    if [[ -f "$esp/EFI/$DIRNAME/shimx64.efi" && -f "$esp/EFI/$DIRNAME/grubx64.efi" ]]; then prepared=yes
+    # The EFI partition is readable by the administrator only (vfat with fmask/dmask 0077), so
+    # Drivers cannot look into it: the setup record is written only after shim and GRUB are there.
+    elif (( EUID != 0 )) && ! ls "$esp/EFI/$DIRNAME" >/dev/null 2>&1 && [[ -n "$(setup_get ESP)" ]]; then prepared=yes
+    fi
     if listed_fps --list-enrolled | grep -qx "$fp"; then key=enrolled
     elif listed_fps --list-new | grep -qx "$fp"; then key=pending
     else key=not_enrolled; fi
