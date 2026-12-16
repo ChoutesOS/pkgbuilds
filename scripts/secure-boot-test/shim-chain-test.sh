@@ -63,7 +63,7 @@ virt-fw-vars --inplace "$W/vars-mok.fd" --add-mok 605dab50-e046-4300-abb6-3dd810
 boot ok "$(esp ok "$W/grubx64.signed.efi" "$W/vmlinuz.signed")" "$CODE_SB" "$W/vars-mok.fd"
 if booted ok && grep -q "CHOUTES-TEST: secureboot=1" "$W/logs/ok.log"; then pass "shim -> GRUB -> kernel, all signed with the MOK, starts with Secure Boot on"
 else fail "signed chain did not start with Secure Boot on (logs/ok.log)"; fi
-grep -q "CHOUTES-GRUB: font loaded" "$W/logs/ok.log" && pass "GRUB loads its font with Secure Boot on" || echo "NOTE  font not reported loaded" | tee -a "$R"
+grep -q "CHOUTES-GRUB: font loaded" "$W/logs/ok.log" && pass "GRUB loads its font with Secure Boot on" || echo "NOTE  GRUB loads no font from the disk with Secure Boot on (text menu)" | tee -a "$R"
 grep -E "CHOUTES-TEST: (lockdown|secureboot)" "$W/logs/ok.log" | tee -a "$R"
 # 2. MOK not enrolled
 cp "$VARS_MS" "$W/vars-nomok.fd"
