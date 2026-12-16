@@ -40,12 +40,19 @@ set timeout=0
 serial --unit=0 --speed=115200
 terminal_output console serial
 terminal_input console serial
+CHOUTES-INSMODS
 echo "CHOUTES-GRUB: started"
 menuentry "ChoutesOS" {
   linux /boot/vmlinuz console=ttyS0 panic=-1 loglevel=7
   initrd /boot/initramfs.img
 }
 CFG
+  # The modules that grub-mkconfig may load (build-grub-arch.sh), as on a real computer.
+  if [[ -s "$W/insmods.txt" ]]; then
+    sed -i "s/^CHOUTES-INSMODS$/$(sed 's/^/insmod /' "$W/insmods.txt" | tr '\n' ';' | sed 's/;$//; s/;/\\n/g')/" "$d/boot/grub/grub.cfg"
+  else
+    sed -i '/^CHOUTES-INSMODS$/d' "$d/boot/grub/grub.cfg"
+  fi
   echo "$d"
 }
 boot() {  # name esp code vars timeout
@@ -63,6 +70,9 @@ virt-fw-vars --inplace "$W/vars-mok.fd" --add-mok 605dab50-e046-4300-abb6-3dd810
 boot ok "$(esp ok "$W/grubx64.signed.efi" "$W/vmlinuz.signed")" "$CODE_SB" "$W/vars-mok.fd"
 if booted ok && grep -q "CHOUTES-TEST: secureboot=1" "$W/logs/ok.log"; then pass "shim -> GRUB -> kernel, all signed with the MOK, starts with Secure Boot on"
 else fail "signed chain did not start with Secure Boot on (logs/ok.log)"; fi
+grep -q "prohibited by secure boot policy" "$W/logs/ok.log" \
+  && fail "GRUB printed \"prohibited by secure boot policy\" (a module of the boot menu is not inside GRUB)" \
+  || pass "the boot menu loads every module of grub-mkconfig without a Secure Boot error"
 grep -q "CHOUTES-GRUB: font loaded" "$W/logs/ok.log" && pass "GRUB loads its font with Secure Boot on" || echo "NOTE  GRUB loads no font from the disk with Secure Boot on (text menu)" | tee -a "$R"
 grep -E "CHOUTES-TEST: (lockdown|secureboot)" "$W/logs/ok.log" | tee -a "$R"
 # 2. MOK not enrolled
