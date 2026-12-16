@@ -96,5 +96,6 @@ if [ -d "$W/helper-esp" ]; then
 fi
 for n in $names; do
   echo "== $n"; sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$W/logs/$n.log" | tr -cd '[:print:]\n' | tr -s ' ' | grep -av '^ *$' \
-    | grep -avE '^[─│┌┐└┘ ]*$' | head -60
+    | grep -avE '^[─│┌┐└┘ ]*$' | head -60 || true
 done
+! grep -q '^FAIL' "$R"
