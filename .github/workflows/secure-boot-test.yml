@@ -25,7 +25,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q ovmf qemu-system-x86 sbsigntool busybox-static cpio libarchive-tools python3-venv
+          sudo apt-get install -y -q ovmf qemu-system-x86 sbsigntool busybox-static cpio libarchive-tools python3-venv dosfstools mtools
           python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q virt-firmware
           echo /tmp/venv/bin >> "$GITHUB_PATH"
           sudo chmod 666 /dev/kvm || true
@@ -69,6 +69,13 @@ jobs:
           INIT
           sed -i 's/^          //' ir/init; chmod +x ir/init
           (cd ir && find . | cpio -o -H newc --quiet) > initramfs.img
+      - name: Secure Boot setup of the Drivers app (in Arch Linux)
+        run: |
+          W=/tmp/sb
+          cp packages/choutes-apps/choutes-secure-boot packages/choutes-apps/choutes-grub-image scripts/secure-boot-test/helper-test.sh $W/
+          docker run --rm -v $W:/tmp/sb archlinux:latest bash /tmp/sb/helper-test.sh /tmp/sb
+          cat $W/helper-results.txt
+          ! grep -q '^FAIL' $W/helper-results.txt
       - name: Boot tests
         run: |
           scripts/secure-boot-test/shim-chain-test.sh /tmp/sb
