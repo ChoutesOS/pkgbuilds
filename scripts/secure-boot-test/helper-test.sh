@@ -55,7 +55,9 @@ install -d -m 700 /var/lib/choutes-secureboot/mok
 out="$(/usr/lib/choutes/secure-boot prepare 2>"$W/helper-prepare.err")"; rc=$?
 echo "$out"; cat "$W/helper-prepare.err"
 (( rc == 0 )) && grep -q '^prepared=yes' <<< "$out" && pass "prepare ends with prepared=yes" || fail "prepare failed (rc $rc)"
-grep -Eq '^code=[0-9]{8}$' <<< "$out" && pass "prepare gives an 8-digit code for MokManager" || fail "no code"
+grep -qx 'enroll=requested' <<< "$out" && ! grep -q '^code=' <<< "$out" && pass "prepare asks for the enrollment and prints no code" || fail "enroll line"
+grep -qx 'mokutil --generate-hash=choutesproject' "$S/calls" && ! grep -q 'generate-hash=[0-9]' "$S/calls" \
+  && pass "the enrollment takes the fixed password choutesproject" || fail "the enrollment password is not choutesproject"
 M=/var/lib/choutes-secureboot/mok
 ! openssl x509 -inform DER -in $M/MOK.der -noout -text | grep -q 2312.16.1.2 && ls -d /var/lib/choutes-secureboot/mok.modsign-* >/dev/null 2>&1 \
   && pass "an earlier module-signing key is kept aside and a code-signing key is made" || fail "the earlier key was used"
@@ -72,11 +74,19 @@ grep -q -- "mokutil --import /var/lib/choutes-secureboot/mok/MOK.der --hash-file
 grep -q '^MODE=shim' /etc/choutes-secureboot.conf && pass "choutes-secureboot signs with the same key after kernel updates" || fail "conf"
 st="$(/usr/lib/choutes/secure-boot status)"; echo "$st"
 grep -q '^prepared=yes' <<< "$st" && grep -q '^key=pending' <<< "$st" && pass "status: prepared, key waits for the restart" || fail "status"
+grep -qx 'enroll_password=fixed' <<< "$st" && pass "status: the waiting request takes the ChoutesOS password" || fail "status enroll_password"
 /usr/lib/choutes/secure-boot ready && pass "ready says yes" || fail "ready"
 # A new kernel after an update is signed by the pacman hook.
 cp "$W/vmlinuz" /boot/vmlinuz-linux-lts
 /usr/lib/choutes/secure-boot refresh 2>&1 | tail -3
 sbverify --cert $M/MOK.pem /boot/vmlinuz-linux-lts >/dev/null 2>&1 && pass "refresh signs a new kernel" || fail "refresh"
+# A request from before 5.5.4 (one-time code, no ENROLL_PASSWORD) is asked again with the password.
+sed -i '/^ENROLL_PASSWORD=/d' /var/lib/choutes-secureboot/choutes-setup; : > "$S/calls"
+/usr/lib/choutes/secure-boot refresh 2>&1 | tail -2
+grep -qx 'mokutil --generate-hash=choutesproject' "$S/calls" && grep -q '^ENROLL_PASSWORD=fixed$' /var/lib/choutes-secureboot/choutes-setup \
+  && pass "refresh asks again with the password when an old one-time code waits" || fail "old request not asked again"
+: > "$S/calls"; /usr/lib/choutes/secure-boot refresh >/dev/null 2>&1
+! grep -q 'generate-hash' "$S/calls" && pass "refresh leaves a request with the password as it is" || fail "refresh asked again needlessly"
 # A second prepare keeps the key and the old boot order.
 fp1="$(openssl x509 -inform DER -in $M/MOK.der -noout -fingerprint -sha1)"
 /usr/lib/choutes/secure-boot prepare >/dev/null 2>&1
