@@ -5,13 +5,15 @@
 #   firmware -> shim (signed by Microsoft) -> GRUB -> kernel,
 # where GRUB and every kernel in /boot are signed with this computer's own Machine Owner Key (MOK).
 # The key is made here, stays on this computer (root only, /var/lib/choutes-secureboot/mok) and
-# is enrolled in shim by the user at the next restart (MokManager asks for a one-time code).
+# is enrolled in shim by the user at the next restart. MokManager asks for the password of ChoutesOS,
+# which is the same on every computer and published at https://help.choutes.com/secure-boot.html
+# (like Bazzite's "universalblue"): it only confirms that a person at the computer wants this key.
 #   secure-boot status     key=value lines (runs as any user)
 #   secure-boot ready      exit 0 when this computer is set up (kernels are signed after updates)
 #   secure-boot prepare    as root (pkexec, org.choutes.secure-boot): make the key, build and sign
 #                          GRUB, sign the kernels, put shim on the EFI partition with its own boot
-#                          entry, and ask shim to enroll the key; prints code=NNNNNNNN
-#   secure-boot enroll     as root: ask again for the enrollment (new code), when it was missed
+#                          entry, and ask shim to enroll the key; prints enroll=requested
+#   secure-boot enroll     as root: ask again for the enrollment, when it was missed
 #   secure-boot refresh    as root (pacman hook): sign new kernels, rebuild GRUB after its updates
 #   secure-boot undo       as root: put the earlier boot files back (only with Secure Boot off)
 # Nothing changes Microsoft's or the firmware's keys, and the earlier GRUB stays on the EFI
@@ -26,6 +28,7 @@ DIRNAME=ChoutesOS                       # EFI/ChoutesOS on the EFI partition
 LABEL=ChoutesOS
 GUID=8be4df61-93ca-11d2-aa0d-00e098032b8c
 SYSEFI="${CHOUTES_SB_SYSEFI:-/sys/firmware/efi}"   # another folder only in the automatic tests
+MOK_PASSWORD=choutesproject             # the password MokManager asks for (help.choutes.com/secure-boot.html)
 
 exec 3>&1                               # key=value answers go here, also from inside $(...)
 fail() { echo "$*" >&3; exit 1; }
@@ -169,17 +172,17 @@ boot_entry() {  # $1 ESP: a boot entry for shim, first in the boot order; prints
   echo "$old"
 }
 
-ask_enroll() {  # prints the one-time code that MokManager asks for at the next restart
-  local code h
-  if listed_fps --list-enrolled | grep -qx "$(fingerprint "$MOKDIR/MOK.der")"; then echo ""; return 0; fi
+ask_enroll() {  # asks shim to enroll the key at the next restart: prints requested, or enrolled
+  local h
+  if listed_fps --list-enrolled | grep -qx "$(fingerprint "$MOKDIR/MOK.der")"; then echo "enrolled"; return 0; fi
   mokutil --revoke-import >/dev/null 2>&1 || true
-  code="$(od -An -N8 -tu1 /dev/urandom | awk '{for(i=1;i<=NF;i++) printf "%d", $i%10}')"
   h="$(mktemp)"
-  mokutil --generate-hash="$code" > "$h" 2>/dev/null && [[ -s "$h" ]] || { rm -f "$h"; fail "The enrollment could not be prepared (mokutil)."; }
+  mokutil --generate-hash="$MOK_PASSWORD" > "$h" 2>/dev/null && [[ -s "$h" ]] || { rm -f "$h"; fail "The enrollment could not be prepared (mokutil)."; }
   mokutil --import "$MOKDIR/MOK.der" --hash-file "$h" >/dev/null 2>&1 || { rm -f "$h"; fail "shim did not take the enrollment request (mokutil --import)."; }
   rm -f "$h"
   mokutil --timeout -1 >/dev/null 2>&1 || true     # MokManager waits for the user, no 10 seconds
-  echo "$code"
+  write_setup "ENROLL_PASSWORD=fixed"
+  echo "requested"
 }
 
 cmd_status() {
@@ -209,6 +212,8 @@ cmd_status() {
   echo "prepared=$prepared"
   echo "key=$key"
   echo "unsigned_kernels=${unsigned:-0}"
+  # fixed: the request waiting in shim takes the ChoutesOS password; empty: an earlier one-time code
+  echo "enroll_password=$(setup_get ENROLL_PASSWORD)"
   echo "booted_shim=$([[ -n "$(ls $SYSEFI/efivars/MokListRT-605dab50-e046-4300-abb6-3dd810dd8b23 2>/dev/null)" ]] && echo yes || echo no)"
   echo "blocker=$blocker"
 }
@@ -238,7 +243,7 @@ conf_mode() {  # choutes-secureboot (choutes-kernel-tools) signs linux-choutes t
 
 cmd_prepare() {
   need_root
-  local esp grub fb old code prev
+  local esp grub fb old enroll prev
   [[ -d $SYSEFI ]] || fail "This computer starts in legacy BIOS mode, which has no Secure Boot."
   [[ "$(cat $SYSEFI/fw_platform_size 2>/dev/null)" != 32 ]] || fail "This computer has 32-bit UEFI, which shim does not support."
   for c in sbsign sbverify sbattach mokutil efibootmgr grub-probe grub-mkimage openssl; do
@@ -257,16 +262,16 @@ cmd_prepare() {
   prev="$(setup_get OLD_BOOTORDER)"
   write_setup "ESP=$esp" "DIR=EFI/$DIRNAME" "FALLBACK=$fb" "FINGERPRINT=$(fingerprint "$MOKDIR/MOK.der")" \
     "OLD_BOOTORDER=${prev:-$old}"
-  code="$(ask_enroll)" || exit 1
+  enroll="$(ask_enroll)" || exit 1
   echo "prepared=yes"
-  echo "code=$code"
+  echo "enroll=$enroll"
 }
 
 cmd_enroll() {
   need_root
   [[ -s "$MOKDIR/MOK.der" && -r "$SETUP" ]] || fail "Secure Boot is not set up yet."
-  local code; code="$(ask_enroll)" || exit 1
-  echo "code=$code"
+  local enroll; enroll="$(ask_enroll)" || exit 1
+  echo "enroll=$enroll"
 }
 
 cmd_refresh() {  # pacman hook: quiet when this computer is not set up
@@ -275,6 +280,12 @@ cmd_refresh() {  # pacman hook: quiet when this computer is not set up
   local esp grub d
   esp="$(setup_get ESP)"; d="$esp/EFI/$DIRNAME"
   sign_kernels || say "Some kernels in /boot are not signed; with Secure Boot on they will not start."
+  # A request from before 5.5.4 waits with a one-time code that Software no longer shows: ask again
+  # with the ChoutesOS password, so that the next restart takes the password from the website.
+  if [[ "$(setup_get ENROLL_PASSWORD)" != fixed ]] && listed_fps --list-new | grep -qx "$(setup_get FINGERPRINT)"; then
+    ( ask_enroll ) >/dev/null 3>&1 && say "The key now waits for the ChoutesOS password at the next restart." \
+      || say "The key enrollment could not be asked again; use Ask Again in Software."
+  fi
   [[ -d "$d" ]] || exit 0
   if [[ -s "$SHIMDIR/shimx64.efi" ]]; then
     cmp -s "$SHIMDIR/shimx64.efi" "$d/shimx64.efi" || put "$SHIMDIR/shimx64.efi" "$d/shimx64.efi"
