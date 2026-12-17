@@ -11,8 +11,10 @@ mkdir -p -m 700 "${XDG_RUNTIME_DIR}"
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
 export KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
 export QT_QUICK_BACKEND=software KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
+# No graphics card: KWin draws with QPainter, the applications in software.
+export KWIN_COMPOSE=Q LIBGL_ALWAYS_SOFTWARE=1
 
-kwin_wayland --virtual --width 1600 --height 900 --xwayland --no-lockscreen --socket wayland-9 \
+gdb -q -batch -ex run -ex bt --args kwin_wayland --virtual --width 1600 --height 900 --xwayland --no-lockscreen --socket wayland-9 \
   > "${out}/kwin.log" 2>&1 &
 sleep 8
 export WAYLAND_DISPLAY=wayland-9 QT_QPA_PLATFORM=wayland
