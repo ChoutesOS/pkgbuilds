@@ -1,7 +1,8 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.19.0
-pkgrel=2
+pkgver=0.20.0
+pkgrel=1
+_plasmoids=1.0.0
 _assets=0.7.0
 _extras=0.11.0
 pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Konsole profile'
@@ -44,6 +45,9 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         '20-choutes-sessions.conf'
         'splash-Splash.qml'
         'layout.js'
+        'taskbar-islands.js'
+        'plasma-update-0.20.0.js'
+        "${pkgname}-plasmoids-${_plasmoids}.tar.gz"
         'plasma-update.js'
         'plasma-update-0.8.1.js'
         'plasma-update-0.9.0.js'
@@ -90,7 +94,10 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'c11ec85107d7d964b8d503e91b12860caf11b590193a583b9bc6cea3c9d187a2'
             '88e05043900aad1b83390bc8b8ea0215526afec0c9a5d72308e07f598a7684b1'
             '4132a13161458b590c4223e0b7996da9ce54c72ed25af2d30a8cc4ab392d0024'
-            '3ba6c63a85e2bf2f4857399328a6842184622fed725798f77040750fe3e7e519'
+            '0857a9dc7c8b3b2f43b2a8fb6afd3ac8b819f9143d35153fe788849015c67d57'
+            'a755b52094b95bdb4b6b1be6921536ee396f142f945468cbe422333bee915917'
+            '525b5a9cfb87368c4ebab041e4d9fff5cbe493edf3ea10bbe37e29fe4735bfc2'
+            '22b9bcd7500c2d0b6c834e62adb823232b738929291049c1978a3bb6759f0fae'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
             'f5537389a9cdc77bdb2dd5c8faf7aa00cfaf2fd5bf46eb3f56f2a6f80cc348ba'
@@ -151,7 +158,29 @@ for path in sys.argv[1:]:
 PY
   grep -qx 'Image=file:///usr/share/sddm/themes/choutes/background.jpg' "${pkgdir}/etc/xdg/kscreenlockerrc" \
     || { echo "the lock screen has not the background of the login screen" >&2; return 1; }
-  install -m644 "${srcdir}/layout.js" "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
+  # Version 0.20.0: the taskbar of three islands (taskbar-islands.js), for new users (the
+  # layout) and for existing ones (an update script that Plasma runs once for every user).
+  cat "${srcdir}/taskbar-islands.js" "${srcdir}/layout.js" \
+    > "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
+  chmod 644 "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
+  install -d "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates"
+  cat "${srcdir}/taskbar-islands.js" "${srcdir}/plasma-update-0.20.0.js" \
+    > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.20.0.js"
+  chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.20.0.js"
+  # The widgets of the taskbar: the ChoutesOS menu (Kickoff of KDE Plasma 6.8.2 without its
+  # search bar) and the ChoutesOS search box.
+  local plasmoid
+  for plasmoid in org.choutes.menu org.choutes.search; do
+    install -d "${pkgdir}/usr/share/plasma/plasmoids/${plasmoid}"
+    cp -a "${srcdir}/plasmoids/${plasmoid}/." "${pkgdir}/usr/share/plasma/plasmoids/${plasmoid}/"
+    [[ -f "${pkgdir}/usr/share/plasma/plasmoids/${plasmoid}/contents/ui/main.qml" ]] \
+      || { echo "the widget ${plasmoid} is incomplete" >&2; return 1; }
+  done
+  grep -q 'org.choutes.menu' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    || { echo "the panel layout has not the ChoutesOS menu" >&2; return 1; }
+  grep -q 'id: searchField' "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.menu/contents/ui/Header.qml" \
+    && grep -q 'readOnly: true' "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.menu/contents/ui/Header.qml" \
+    || { echo "the ChoutesOS menu still has its search bar" >&2; return 1; }
   # Plasma runs this once for every user after the update: desktops with the ChoutesOS Contour
   # wallpaper get the wallpaper that follows light and dark, and the menu more favourites.
   install -Dm644 "${srcdir}/plasma-update.js" \
