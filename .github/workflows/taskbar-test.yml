@@ -30,7 +30,7 @@ jobs:
           pacman -Syu --noconfirm --needed base-devel git python gtk-update-icon-cache \
             plasma-desktop plasma-workspace kwin xorg-xwayland spectacle dolphin konsole systemsettings \
             breeze papirus-icon-theme inter-font ttf-jetbrains-mono noto-fonts sddm ocean-sound-theme \
-            kirigami-addons kactivitymanagerd kglobalacceld qt6-tools xdotool dbus mesa
+            kirigami-addons kactivitymanagerd kglobalacceld qt6-tools xdotool dbus mesa imagemagick
       - uses: actions/checkout@v4
       - name: Build choutes-plasma-theme
         run: |

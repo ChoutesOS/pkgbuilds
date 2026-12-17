@@ -103,3 +103,17 @@ shot 07-desktop-again
 grep -n -i 'org\.choutes\|qml.*error\|TypeError\|ReferenceError' "${out}/plasmashell.log" > "${out}/qml-problems.txt" || true
 echo "--- QML problems of the ChoutesOS widgets:"
 cat "${out}/qml-problems.txt"
+for log in "${out}"/*.log "${out}"/*.txt; do
+  echo "===== $(basename "${log}")"
+  tail -n 80 "${log}"
+done
+# The screenshots in the log as well (JPEG, base64), for machines that cannot download the
+# artifact of the run.
+for image in "${out}"/*.png; do
+  [[ -f "${image}" ]] || continue
+  magick "${image}" -resize 1280x -quality 82 "${image%.png}.jpg"
+  echo "===== IMAGE $(basename "${image%.png}.jpg")"
+  base64 -w 0 "${image%.png}.jpg"
+  echo
+  echo "===== END IMAGE"
+done
