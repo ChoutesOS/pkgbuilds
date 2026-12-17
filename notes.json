@@ -227,7 +227,8 @@
         "5.4.9-1": "Software tells you that a big update, version 27, is coming in 2027, maybe in just a few months.",
         "5.5.0-1": "Software tells about the new Choutes Kernel, which supports NVIDIA and Secure Boot, until the computer runs it.",
         "5.5.2-1": "ChoutesOS has one kernel, the Choutes Kernel. After the update, every other kernel (for example linux-lts) is removed once the computer has started with the Choutes Kernel.",
-        "5.5.3-1": "Secure Boot is now set up in Software, on the Updates page: Set Up Secure Boot, then the code for the blue MokManager screen at the restart, then turn it on in the firmware settings. With Secure Boot on, the start no longer shows the message \"prohibited by secure boot policy\". Software also shows the Choutes Kernel as an update when this computer does not have it yet."
+        "5.5.3-1": "Secure Boot is now set up in Software, on the Updates page: Set Up Secure Boot, then the code for the blue MokManager screen at the restart, then turn it on in the firmware settings. With Secure Boot on, the start no longer shows the message \"prohibited by secure boot policy\". Software also shows the Choutes Kernel as an update when this computer does not have it yet.",
+        "5.5.4-1": "Secure Boot no longer uses a one-time code. At the restart after Set Up Secure Boot, the blue MokManager screen asks for the ChoutesOS password, which stays the same and is on the Secure Boot page of the Help Center (help.choutes.com). The new Secure Boot Guide button in Software opens it. A key enrollment that was still waiting with an old code now waits for the ChoutesOS password."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -426,7 +427,8 @@
         "5.2.0-41": "Software: the places on the left can be hidden with the menu button.",
         "5.5.1-1": "Drivers can set up Secure Boot. With Secure Boot set up, the computer moves to the Choutes Kernel too.",
         "5.5.2-1": "ChoutesOS has one kernel, the Choutes Kernel. After the update, every other kernel (for example linux-lts) is removed once the computer has started with the Choutes Kernel.",
-        "5.5.3-1": "Secure Boot is now set up in Software, on the Updates page: Set Up Secure Boot, then the code for the blue MokManager screen at the restart, then turn it on in the firmware settings. With Secure Boot on, the start no longer shows the message \"prohibited by secure boot policy\". Software also shows the Choutes Kernel as an update when this computer does not have it yet."
+        "5.5.3-1": "Secure Boot is now set up in Software, on the Updates page: Set Up Secure Boot, then the code for the blue MokManager screen at the restart, then turn it on in the firmware settings. With Secure Boot on, the start no longer shows the message \"prohibited by secure boot policy\". Software also shows the Choutes Kernel as an update when this computer does not have it yet.",
+        "5.5.4-1": "Secure Boot no longer uses a one-time code. At the restart after Set Up Secure Boot, the blue MokManager screen asks for the ChoutesOS password, which stays the same and is on the Secure Boot page of the Help Center (help.choutes.com). The new Secure Boot Guide button in Software opens it. A key enrollment that was still waiting with an old code now waits for the ChoutesOS password."
     },
     "choutes-printing-off": {
         "1.0.0-1": "The Gaming profile without printing and scanning."

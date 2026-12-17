@@ -49,6 +49,7 @@ APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Sto
             "restore": "RestorePoints.qml", "health": "SystemHealth.qml", "windows": "WindowsApps.qml"}   # About is part of Settings since 5.0
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
 SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot setup of Software (password)
+SECURE_BOOT_GUIDE = "https://help.choutes.com/secure-boot.html"   # the MokManager steps and password
 AUR_KEYS = "/usr/lib/choutes/aur-keys"     # gets the signing keys of AUR packages, then runs paru
 UPDATE_HELPER = "/usr/lib/choutes/system-update"
 # Usage profile: Gaming, Daily Use, or Both, for the whole computer (ChoutesOS Setup).
@@ -5422,9 +5423,9 @@ def main():
             self._background("reviews", lambda: odrs_reviews(app_id))
 
         # Secure Boot (Software): shim signed by Microsoft starts GRUB and the kernels signed with
-        # this computer's own key; the key is enrolled at the next restart with a one-time code.
+        # this computer's own key; the key is enrolled at the next restart with the ChoutesOS
+        # password, which is on the Secure Boot page of the Help Center (SECURE_BOOT_GUIDE).
         _secureBootInfo = "{}"
-        _sbCode = ""
         _sbSample = None      # the package check (--selftest) shows a state without the helper
 
         @pyqtProperty(str, notify=extraChanged)
@@ -5443,33 +5444,27 @@ def main():
                         info[key] = value.strip()
             else:
                 info["missing"] = "yes"
-            if self._sbCode and info.get("key") in ("pending", "not_enrolled"):
-                info["code"] = self._sbCode
             return info
 
         @pyqtSlot()
         def refreshSecureBoot(self):
             self._background("secureBoot", self._sbStatus)
 
-        def _sbFinished(self):
-            for line in reversed(self._fullLog[-50:]):
-                found = re.fullmatch(r"code=(\d{8})", line.strip())
-                if found:
-                    self._sbCode = found.group(1)
-                    break
-            self.refreshSecureBoot()
-
         @pyqtSlot()
         def setupSecureBoot(self):
-            self._start("secureboot", "pkexec", [SECURE_BOOT_HELPER, "prepare"], restart=False, after=self._sbFinished,
-                        done="Done. Restart the computer and enroll the key with the code shown above.",
+            self._start("secureboot", "pkexec", [SECURE_BOOT_HELPER, "prepare"], restart=False, after=self.refreshSecureBoot,
+                        done="Done. Restart the computer and enroll the key with the password from the Secure Boot guide.",
                         status="Setting up Secure Boot…")
 
         @pyqtSlot()
-        def newSecureBootCode(self):
-            self._start("secureboot", "pkexec", [SECURE_BOOT_HELPER, "enroll"], restart=False, after=self._sbFinished,
-                        done="Done. Restart the computer and enroll the key with the new code.",
-                        status="Asking for a new code…")
+        def enrollSecureBootAgain(self):
+            self._start("secureboot", "pkexec", [SECURE_BOOT_HELPER, "enroll"], restart=False, after=self.refreshSecureBoot,
+                        done="Done. Restart the computer and enroll the key with the password from the Secure Boot guide.",
+                        status="Asking for the key enrollment again…")
+
+        @pyqtSlot()
+        def openSecureBootGuide(self):
+            self.openUrl(SECURE_BOOT_GUIDE)
 
         @pyqtSlot()
         def undoSecureBoot(self):
@@ -8027,9 +8022,9 @@ def main():
             if name == "whatsnew":
                 backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, SAMPLE_WHATSNEW_NOTES, "7.2.16-x64v2-xanmod1"))
             if name == "store":
-                # Secure Boot, step 2 of 3: the code for MokManager and the restart.
+                # Secure Boot, step 2 of 3: the restart, and the guide with the password for MokManager.
                 backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
-                                     "blocker": "", "code": "40718263"}
+                                     "blocker": "", "enroll_password": "fixed"}
                 backend._extraLoaded("secureBoot", json.dumps(backend._sbSample))
                 backend._appImageSample = [{"id": "krita", "name": "Krita", "summary": "Digital painting",
                                             "icon": "", "path": str(Path.home() / "Applications/krita-5.2.AppImage"),
