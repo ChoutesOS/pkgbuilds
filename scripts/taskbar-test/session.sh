@@ -14,6 +14,8 @@ export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
 export KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
 # No graphics card: KWin draws with QPainter, the applications in software.
 export QT_QUICK_BACKEND=software KWIN_COMPOSE=Q LIBGL_ALWAYS_SOFTWARE=1
+# Qt writes its messages to the journal unless told otherwise; there is no journal here.
+export QT_FORCE_STDERR_LOGGING=1
 
 Xvfb :99 -screen 0 "${W}x${H}x24" -nolisten tcp > "${out}/xvfb.log" 2>&1 &
 sleep 3
@@ -24,6 +26,9 @@ sleep 8
 # KWin's window fills the virtual screen and gets the keyboard.
 kwin_window="$(x xdotool search --class kwin 2>/dev/null | tail -n 1)"
 echo "KWin window: ${kwin_window:-none}"
+echo "--- windows on the X screen:"; x xdotool search --name "." getwindowname %@ 2>&1 | head -20
+echo "--- runtime directory:"; ls -la "${XDG_RUNTIME_DIR}"
+echo "--- processes:"; ps -eo pid,stat,cmd | grep -E "kwin|Xvfb|Xwayland" | grep -v grep
 [[ -n "${kwin_window}" ]] && { x xdotool windowmove "${kwin_window}" 0 0; x xdotool windowfocus "${kwin_window}"; }
 export WAYLAND_DISPLAY=wayland-9 QT_QPA_PLATFORM=wayland
 unset DISPLAY
@@ -35,6 +40,11 @@ kded6 > "${out}/kded6.log" 2>&1 &
 sleep 3
 plasmashell --no-respawn > "${out}/plasmashell.log" 2>&1 &
 sleep 40
+echo "--- plasmashell, its first lines:"; head -40 "${out}/plasmashell.log"
+if ! pgrep -x plasmashell > /dev/null; then
+  echo "--- plasmashell stopped; once more under gdb:"
+  timeout 60 gdb -batch -ex run -ex bt --args plasmashell --no-respawn 2>&1 | grep -v "^\[New Thread\|^\[Thread" | tail -60
+fi
 
 shot() {
   x import -window root "${out}/$1.png" || echo "screenshot $1 failed"
