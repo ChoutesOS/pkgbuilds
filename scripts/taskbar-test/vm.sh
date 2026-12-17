@@ -36,7 +36,7 @@ start_vm() {
   qemu-system-x86_64 ${accel} -machine q35 -m 6144 -smp 4 \
     -drive "file=${work}/arch.qcow2,if=virtio" -drive "file=${work}/seed.iso,if=virtio,format=raw" \
     -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2222-:22 \
-    -vga none -device "virtio-vga,xres=${W},yres=${H}" -device qemu-xhci -device usb-tablet,id=tablet0 -device usb-mouse,id=mouse0 \
+    -vga none -device "virtio-vga,xres=${W},yres=${H}" -device qemu-xhci -device usb-tablet \
     -display none -qmp unix:/tmp/qmp.sock,server=on,wait=off \
     -serial "file:${out}/serial-$1.log" -daemonize
 }
@@ -117,7 +117,10 @@ shot 06-window-maximized
 # The pointer at the bottom edge brings back only the island above it.
 for spot in "centre $((W / 2))" "left 120" "right $((W - 120))"; do
   set -- ${spot}
-  q push "$2"; sleep 3
+  # KWin pushes the pointer back from the edge once; a mouse then pushes again. The tablet does
+  # the same with a few moves onto the edge.
+  for step in 1 2 3 4 5 6; do q move $(($2 + step % 2)) $((H - 1)); sleep 0.4; done
+  sleep 3
   shot "07-pointer-bottom-$1"
   q move "$2" $((H / 3)); sleep 4
 done
