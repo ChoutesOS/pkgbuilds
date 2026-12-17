@@ -1,0 +1,68 @@
+--- a/lib/lib.sh
++++ b/lib/lib.sh
+@@ -86,7 +86,13 @@
+ 
+ # ---- papan kekunci: "plymouth watch-keystroke" menghantar setiap kekunci ke key-forward -------------------
+ # key-forward menulis satu token setiap baris (1 2 3 j k h [ A B ENTER) ke FIFO (jika read -t ada) atau fail keybuf.
+-CR_KEYS="$(printf '\r\n123jkh[AB')"
++# Plymouth 24: kekunci anak panah dari konsol datang sekali gus (ESC [ A / ESC [ B), jadi senarai kekunci ada
++# urutan penuh itu (juga dua berturut-turut, untuk tekanan laju). Enter tidak pernah datang sebagai kekunci:
++# Plymouth menghantar baris yang ditaip setakat ini kepada pemerhati yang kekuncinya ada LF, jadi Enter ada
++# pemerhati sendiri (CR_ENTER_KEYS).
++CR_KEYS="$(printf '123jkh[AB\033[A\033[A\033[A\033[A\033[B\033[B\033[B\033[B\033[A')"
++CR_ENTER_KEYS='
++'
+ 
+ cr_keys_start() {
+     mkdir -p "$CR_RUN"
+@@ -99,7 +105,8 @@
+         [ -f "$CR_RUN/keybuf" ] || : > "$CR_RUN/keybuf"; echo file > "$CR_RUN/mode"
+     fi
+     : > "$CR_RUN/watching"
+-    for _w in 1 2 3 4; do cr_watch_loop & done
++    for _w in 1 2 3; do cr_watch_loop & done
++    for _w in 1 2; do cr_enter_loop & done
+     return 0
+ }
+ 
+@@ -113,9 +120,19 @@
+     done
+ }
+ 
++# Pemerhati Enter: Plymouth memberi baris yang ditaip setakat ini, bukan kekunci, jadi ia sentiasa ENTER.
++cr_enter_loop() {
++    while [ -f "$CR_RUN/watching" ]; do
++        plymouth watch-keystroke --keys="$CR_ENTER_KEYS" >/dev/null 2>&1 || { [ -f "$CR_RUN/watching" ] && sleep 1; continue; }
++        [ -f "$CR_RUN/watching" ] || break
++        printf '\n' | "$CR_LIB/key-forward"
++    done
++}
++
+ cr_keys_stop() {
+     rm -f "$CR_RUN/watching"
+-    for _w in 1 2 3 4; do plymouth ignore-keystroke --keys="$CR_KEYS" 2>/dev/null; done
++    for _w in 1 2 3; do plymouth ignore-keystroke --keys="$CR_KEYS" 2>/dev/null; done
++    for _w in 1 2; do plymouth ignore-keystroke --keys="$CR_ENTER_KEYS" 2>/dev/null; done
+     exec 9<&- 2>/dev/null
+     return 0
+ }
+--- a/lib/key-forward
++++ b/lib/key-forward
+@@ -1,13 +1,15 @@
+ #!/bin/sh
+ # Dipanggil oleh plymouthd (watch-keystroke) dengan satu kekunci pada stdin. Tulis token ke FIFO / fail.
+ RUN=/run/choutes-recovery
+-ch=$(dd bs=1 count=1 2>/dev/null; echo x); ch=${ch%x}     # "x" menyelamatkan LF daripada $(...)
++ch=$(cat; echo x); ch=${ch%x}     # "x" menyelamatkan LF daripada $(...); anak panah dari konsol = ESC [ A / ESC [ B
+ LF='
+ '
+ CR=$(printf '\r')
+ case $ch in
+     "$LF"|"$CR"|"") tok=ENTER ;;
+-    *) tok=$ch ;;
++    *"[A"*) tok=A ;;
++    *"[B"*) tok=B ;;
++    *) tok=${ch%"${ch#?}"} ;;
+ esac
+ mode=$(cat "$RUN/mode" 2>/dev/null)
+ if [ "$mode" = fifo ]; then echo "$tok" > "$RUN/keys"; else echo "$tok" >> "$RUN/keybuf"; fi
