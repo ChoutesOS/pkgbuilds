@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.2.0
-pkgrel=4
+pkgrel=5
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -20,6 +20,7 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
         'choutes-project-plymouth-v10-recovery-light.tar.xz'
         'recovery-keys.patch'
         'recovery-no-endless-wait.patch'
+        'recovery-arrow-keys.patch'
         'choutes-boot-splash'
         'choutes-boot-setup'
         'choutes-boot-setup.hook'
@@ -46,6 +47,7 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             'a3febb344a8245f81ef862c5621f1cb3182f40d1bf504af6bfbe711f4a7837c5'
             '8effdc10cbf54dae359df6042daf7db0425ed8c4456c4bc730d71e354f5ecd45'
             '1118fcd4ef887361393aee5a1a770c5560b46bc7847ed0d7b62ac90ea0e0f2c1'
+            '61392ebc5505c95980cc0f1bea34326742c757549d75c507da4ac4070906d2e0'
             '74c77ecee637f6357245dfea7368b31c88b51c0b2afd2e7b1ed419e67411a6d8'
             '33a69202d6051fca8c7478ede319d8b92403010a9c5b60b84317ff8108d9d764'
             '0296a23f2d7c4f79be6ad84cb48dcf52e9847ebd29fc373f54ac28c967df41b9'
@@ -82,6 +84,10 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
 # on only keys that type a character (Enter and 1 2 3 worked, the arrow keys did not); choutes-boot-setup
 # adds plymouth.use-legacy-input, so Plymouth reads the keys from the console again, and the themes keep
 # the recovery screens when the Escape of an arrow key comes.
+# 5.2.0-5: 5.2.0-4 was not enough (the arrow keys still did nothing on a laptop): Plymouth gives an arrow
+# key from the console as one whole Escape sequence, which was not in the keys of the recovery screens,
+# and gives Enter as the line typed so far. recovery-arrow-keys.patch: the keys list has the sequences,
+# key-forward reads the whole key, and Enter has watchers of its own.
 prepare() {
   # The two archives of the maintainer: the dark theme, the light theme, and the same recovery files.
   local dark="${srcdir}/choutesos-plymouth-v12.1-dark" light="${srcdir}/choutesos-plymouth-v12.1-light"
@@ -111,6 +117,11 @@ prepare() {
   patch -d "${r}" -p1 --forward --no-backup-if-mismatch < "${srcdir}/recovery-no-endless-wait.patch" \
     || { echo "recovery-no-endless-wait.patch does not apply" >&2; return 1; }
   grep -q 'CR_IDLE_LIMIT' "${r}/lib/lib.sh" || { echo "the change of the waiting failed" >&2; return 1; }
+  # 5.2.0-5: the arrow keys come from the console whole (Escape [ A or B), and Enter comes as the line
+  # typed so far, to a watcher whose keys have a line feed.
+  patch -d "${r}" -p1 --forward --no-backup-if-mismatch < "${srcdir}/recovery-arrow-keys.patch" \
+    || { echo "recovery-arrow-keys.patch does not apply" >&2; return 1; }
+  grep -q 'cr_enter_loop' "${r}/lib/lib.sh" || { echo "the change of the arrow keys failed" >&2; return 1; }
   # The busybox of mkinitcpio may lack date, tr and more: the boot hook adds the ones it lacks.
   local hk="${r}/initcpio/install/choutes-recovery"
   grep -qx '    add_binary cp' "${hk}" || { echo "the boot hook changed" >&2; return 1; }
