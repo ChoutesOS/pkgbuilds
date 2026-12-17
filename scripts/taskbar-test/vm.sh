@@ -65,7 +65,8 @@ echo "=== Plasma and the package"
 vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su --noconfirm --needed \
   plasma-desktop plasma-workspace kwin sddm dolphin konsole systemsettings breeze papirus-icon-theme \
   inter-font ttf-jetbrains-mono noto-fonts mesa xorg-server kactivitymanagerd kglobalacceld qt6-tools \
-  kirigami-addons ocean-sound-theme xdg-desktop-portal-kde > /tmp/pacman.log 2>&1; echo "pacman: $?"; tail -3 /tmp/pacman.log'
+  kirigami-addons ocean-sound-theme xdg-desktop-portal-kde plasma-nm networkmanager plasma-pa pipewire-pulse \
+  wireplumber > /tmp/pacman.log 2>&1; echo "pacman: $?"; tail -3 /tmp/pacman.log'
 scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "${work}/key" -P 2222 \
   "${package}" "${here}/panels.js" tester@127.0.0.1:
 vm 'sudo pacman -Udd --noconfirm ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
@@ -73,7 +74,7 @@ vm 'sudo pacman -Udd --noconfirm ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
   mkdir -p ~/.config
   printf "[KDE]\nLookAndFeelPackage=org.choutes.desktop\n" > ~/.config/kdeglobals
   printf "[Daemon]\nAutolock=false\nLockOnResume=false\n" > ~/.config/kscreenlockerrc
-  sudo systemctl enable sddm 2> /dev/null; sudo systemctl set-default graphical.target 2> /dev/null
+  sudo systemctl enable sddm NetworkManager 2> /dev/null; sudo systemctl set-default graphical.target 2> /dev/null
   ls /usr/share/plasma/plasmoids | grep choutes'
 vm 'sudo poweroff' || true
 sleep 15
