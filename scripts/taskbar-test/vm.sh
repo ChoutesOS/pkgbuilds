@@ -117,7 +117,10 @@ shot 06-window-maximized
 # The pointer at the bottom edge brings back only the island above it.
 for spot in "centre $((W / 2))" "left 120" "right $((W - 120))"; do
   set -- ${spot}
-  q move "$2" $((H - 1)); sleep 1; q move "$2" $((H - 1)); sleep 3
+  # KWin pushes the pointer back from the edge once; a mouse then pushes again. The tablet does
+  # the same with a few moves onto the edge.
+  for step in 1 2 3 4 5 6; do q move $(($2 + step % 2)) $((H - 1)); sleep 0.4; done
+  sleep 3
   shot "07-pointer-bottom-$1"
   q move "$2" $((H / 3)); sleep 4
 done
