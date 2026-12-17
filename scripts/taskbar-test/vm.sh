@@ -67,8 +67,8 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   inter-font ttf-jetbrains-mono noto-fonts mesa xorg-server kactivitymanagerd kglobalacceld qt6-tools \
   kirigami-addons ocean-sound-theme xdg-desktop-portal-kde > /tmp/pacman.log 2>&1; echo "pacman: $?"; tail -3 /tmp/pacman.log'
 scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "${work}/key" -P 2222 \
-  "${package}" "${here}/panels.js" tester@127.0.0.1:/tmp/
-vm 'sudo pacman -Udd --noconfirm /tmp/choutes-plasma-theme-*.pkg.tar.zst | tail -2
+  "${package}" "${here}/panels.js" tester@127.0.0.1:
+vm 'sudo pacman -Udd --noconfirm ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
   printf "[Autologin]\nUser=tester\nSession=plasma\n" | sudo tee /etc/sddm.conf.d/99-taskbar-test.conf > /dev/null
   mkdir -p ~/.config
   printf "[KDE]\nLookAndFeelPackage=org.choutes.desktop\n" > ~/.config/kdeglobals
@@ -88,7 +88,7 @@ sleep 30
 q move $((W / 2)) $((H / 3)); sleep 2
 shot 01-desktop
 echo "--- panels:"
-vs 'qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat /tmp/panels.js)"' | tee "${out}/panels.txt"
+vs 'qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat ~/panels.js)"' | tee "${out}/panels.txt"
 
 # The menu, with the Meta key as a user opens it.
 q keys meta_l; sleep 4
@@ -108,7 +108,8 @@ shot 05b-search-click
 q keys esc; sleep 2
 
 # A maximized window: the islands get out of its way.
-vs 'nohup dolphin > /dev/null 2>&1 &'
+# Dolphin opened from the search, as a user opens it.
+q keys meta_l+s; sleep 3; q type dolphin; sleep 3; q keys ret
 sleep 8
 q keys meta_l+pgup; sleep 4
 q move $((W / 2)) $((H / 3)); sleep 3
@@ -120,7 +121,7 @@ for spot in "centre $((W / 2))" "left 120" "right $((W - 120))"; do
   shot "07-pointer-bottom-$1"
   q move "$2" $((H / 3)); sleep 4
 done
-vs 'pkill dolphin'
+q keys alt+f4
 sleep 4
 shot 10-desktop-again
 
