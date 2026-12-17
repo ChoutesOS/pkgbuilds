@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.2.0
-pkgrel=5
+pkgrel=6
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -21,6 +21,7 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
         'recovery-keys.patch'
         'recovery-no-endless-wait.patch'
         'recovery-arrow-keys.patch'
+        'recovery-arrows-only.patch'
         'choutes-boot-splash'
         'choutes-boot-setup'
         'choutes-boot-setup.hook'
@@ -48,6 +49,7 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '8effdc10cbf54dae359df6042daf7db0425ed8c4456c4bc730d71e354f5ecd45'
             '1118fcd4ef887361393aee5a1a770c5560b46bc7847ed0d7b62ac90ea0e0f2c1'
             '61392ebc5505c95980cc0f1bea34326742c757549d75c507da4ac4070906d2e0'
+            '289ef1a84ef189d56cf025f8d560354016acdaa476d3cc62e4bf4dab63093d24'
             '74c77ecee637f6357245dfea7368b31c88b51c0b2afd2e7b1ed419e67411a6d8'
             '33a69202d6051fca8c7478ede319d8b92403010a9c5b60b84317ff8108d9d764'
             '0296a23f2d7c4f79be6ad84cb48dcf52e9847ebd29fc373f54ac28c967df41b9'
@@ -88,6 +90,8 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
 # key from the console as one whole Escape sequence, which was not in the keys of the recovery screens,
 # and gives Enter as the line typed so far. recovery-arrow-keys.patch: the keys list has the sequences,
 # key-forward reads the whole key, and Enter has watchers of its own.
+# 5.2.0-6: recovery-arrows-only.patch: only the up and down arrow keys and Enter choose on the recovery
+# screens; the number keys (1 2 3) and the letters j k h do nothing any more.
 prepare() {
   # The two archives of the maintainer: the dark theme, the light theme, and the same recovery files.
   local dark="${srcdir}/choutesos-plymouth-v12.1-dark" light="${srcdir}/choutesos-plymouth-v12.1-light"
@@ -122,6 +126,10 @@ prepare() {
   patch -d "${r}" -p1 --forward --no-backup-if-mismatch < "${srcdir}/recovery-arrow-keys.patch" \
     || { echo "recovery-arrow-keys.patch does not apply" >&2; return 1; }
   grep -q 'cr_enter_loop' "${r}/lib/lib.sh" || { echo "the change of the arrow keys failed" >&2; return 1; }
+  # 5.2.0-6: the arrow keys and Enter only, no number or letter keys.
+  patch -d "${r}" -p1 --forward --no-backup-if-mismatch < "${srcdir}/recovery-arrows-only.patch" \
+    || { echo "recovery-arrows-only.patch does not apply" >&2; return 1; }
+  grep -q "CR_KEYS=\"\$(printf '\[AB" "${r}/lib/lib.sh" || { echo "the change to arrow keys only failed" >&2; return 1; }
   # The busybox of mkinitcpio may lack date, tr and more: the boot hook adds the ones it lacks.
   local hk="${r}/initcpio/install/choutes-recovery"
   grep -qx '    add_binary cp' "${hk}" || { echo "the boot hook changed" >&2; return 1; }
