@@ -45,6 +45,8 @@ jobs:
       - name: Plasma session and screenshots
         run: |
           useradd -m tester
+          # The container has no CAP_SYS_NICE: a copy of KWin without its file capability.
+          cp /usr/bin/kwin_wayland /usr/local/bin/kwin_wayland
           mkdir -p /tmp/shots && chown tester: /tmp/shots
           runuser -u tester -- timeout 600 dbus-run-session -- bash scripts/taskbar-test/session.sh /tmp/shots || true
           ls -l /tmp/shots
