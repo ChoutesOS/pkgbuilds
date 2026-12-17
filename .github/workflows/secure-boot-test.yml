@@ -4,7 +4,7 @@ name: Secure Boot test
 
 on:
   push:
-    branches: [secure-boot]
+    branches: [secure-boot, secure-boot-password]
     paths: ["scripts/secure-boot-test/**", "packages/choutes-apps/choutes-grub-image",
             "packages/choutes-apps/grub-sbat.csv", "packages/shim-signed/**", ".github/workflows/secure-boot-test.yml",
             "packages/choutes-apps/choutes-secure-boot", "packages/choutes-apps/DriverManager.qml", "packages/choutes-apps/SecureBootCard.qml", "packages/choutes-apps/Store.qml", "packages/choutes-apps/choutes-apps",
@@ -27,7 +27,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q ovmf qemu-system-x86 sbsigntool busybox-static cpio libarchive-tools python3-venv dosfstools mtools
+          sudo apt-get install -y -q ovmf qemu-system-x86 sbsigntool busybox-static cpio libarchive-tools python3-venv dosfstools mtools mokutil
           python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q virt-firmware
           echo /tmp/venv/bin >> "$GITHUB_PATH"
           sudo chmod 666 /dev/kvm || true
@@ -81,6 +81,10 @@ jobs:
         run: |
           scripts/secure-boot-test/shim-chain-test.sh /tmp/sb
           ! grep -q '^FAIL' /tmp/sb/results.txt
+      - name: Key enrollment in MokManager with the ChoutesOS password
+        run: |
+          cp packages/choutes-apps/choutes-secure-boot /tmp/sb/
+          scripts/secure-boot-test/mokmanager-test.sh /tmp/sb
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -90,6 +94,8 @@ jobs:
             /tmp/sb/results.txt
             /tmp/sb/discover.txt
             /tmp/sb/logs/
+            /tmp/sb/mokmanager-results.txt
+            /tmp/sb/mok-e2e/logs/
           retention-days: 14
 
   apps:
