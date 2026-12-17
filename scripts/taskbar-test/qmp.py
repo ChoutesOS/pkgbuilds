@@ -49,15 +49,15 @@ def main():
                   {"type": "abs", "data": {"axis": "y", "value": y * 32767 // (HEIGHT - 1)}}]
         command(stream, "input-send-event", events=events)
     elif action == "push":
-        # The tablet cannot go past the last row, so KWin sees no push. The PS/2 mouse of the VM
+        # The tablet cannot go past the last row, so KWin sees no push. The USB mouse of the VM
         # moves relatively: it pushes down onto the edge, as a hand on a mouse does.
         x = int(rest[0])
         events = [{"type": "abs", "data": {"axis": "x", "value": x * 32767 // (WIDTH - 1)}},
                   {"type": "abs", "data": {"axis": "y", "value": (HEIGHT - 40) * 32767 // (HEIGHT - 1)}}]
-        command(stream, "input-send-event", events=events)
+        command(stream, "input-send-event", device="tablet0", events=events)
         time.sleep(0.3)
         for _ in range(12):
-            command(stream, "input-send-event", events=[{"type": "rel", "data": {"axis": "y", "value": 15}}])
+            command(stream, "input-send-event", device="mouse0", events=[{"type": "rel", "data": {"axis": "y", "value": 15}}])
             time.sleep(0.15)
     elif action == "click":
         for down in (True, False):

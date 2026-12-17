@@ -36,7 +36,7 @@ start_vm() {
   qemu-system-x86_64 ${accel} -machine q35 -m 6144 -smp 4 \
     -drive "file=${work}/arch.qcow2,if=virtio" -drive "file=${work}/seed.iso,if=virtio,format=raw" \
     -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2222-:22 \
-    -vga none -device "virtio-vga,xres=${W},yres=${H}" -device qemu-xhci -device usb-tablet \
+    -vga none -device "virtio-vga,xres=${W},yres=${H}" -device qemu-xhci -device usb-tablet,id=tablet0 -device usb-mouse,id=mouse0 \
     -display none -qmp unix:/tmp/qmp.sock,server=on,wait=off \
     -serial "file:${out}/serial-$1.log" -daemonize
 }
