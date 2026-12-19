@@ -42,13 +42,22 @@
 # KDE Plasma updates wait until ChoutesOS releases them (/usr/lib/choutes/plasma-gate): while
 # Arch has a newer Plasma than the released one, the system updates wait (at most 14 days) and
 # only the ChoutesOS packages are installed.
-# Btrfs snapshots are taken before and after by snap-pac, as for every update.
+# Restore Points (5.5.6): one restore point for the whole update or installation (restore_point),
+# and only the newest automatic one stays. pacman then runs with SNAP_PAC_SKIP=y, so snap-pac does
+# not add a pair of snapshots for each run of pacman. Without a restore point, snap-pac makes them.
 # pacman runs with the key of the ChoutesOS pacman guard (/usr/lib/choutes/pacman-guard),
 # so that the updates of Software are allowed.
 set -u
 export LC_ALL=C.UTF-8
 
 fail() { echo "$*"; exit 1; }
+restore_point() {
+  [[ "${SNAP_PAC_SKIP:-}" == y ]] && return 0
+  if [[ -x /usr/lib/choutes/restore-points-auto ]] && /usr/lib/choutes/restore-points-auto; then
+    export SNAP_PAC_SKIP=y
+  fi
+  return 0
+}
 name_ok() { [[ "$1" =~ ^[a-z0-9@._+-]+$ ]]; }
 # paru names the repository of a dependency (extra/llhttp): allowed for -S and -D.
 sync_name_ok() { [[ "$1" =~ ^((core|extra|multilib|choutes)/)?[a-z0-9@._+-]+$ ]]; }
@@ -299,10 +308,12 @@ case "${mode}" in
           exit 0
         fi
         choutes_pacman_token
+        restore_point
         pacman -U "${args[@]}" -- "${files[@]}" ;;
       S)
         for p in "${files[@]}"; do sync_name_ok "${p}" || fail "Not a package name: ${p}"; done
         choutes_pacman_token
+        restore_point
         pacman -S "${args[@]}" -- "${files[@]}" ;;
       D)
         for i in "${!files[@]}"; do
@@ -317,6 +328,7 @@ case "${mode}" in
           [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutes(-headers)?|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|sudo|polkit.*|mesa|lib32-mesa|nvidia.*|paru.*|steam)$ ]] \
             && fail "${p} is a part of ChoutesOS and is not removed."
         done
+        restore_point
         pacman -R "${args[@]}" -- "${files[@]}" ;;
       *) fail "Not allowed for AUR packages." ;;
     esac
@@ -331,7 +343,7 @@ case "${mode}" in
       status|plan|switch) ;;
       *) fail "Not allowed: kernel ${1:-}" ;;
     esac
-    [[ "${1}" == switch ]] && export ONLINE=1
+    [[ "${1}" == switch ]] && { export ONLINE=1; restore_point; }
     exec /usr/lib/choutes/kernel "$@"
     ;;
   flatpakref)
@@ -394,6 +406,9 @@ for p in "$@"; do name_ok "${p}" || fail "Not a package name: ${p}"; done
 choutes_pacman_token
 
 pacman_lock
+# One restore point for this update or installation (offline-prepare too: the update after the
+# restart uses the same point when it comes within an hour).
+restore_point
 
 # Applications of Software: no new package lists first (that would be a partial update);
 # when the package lists are too old to download the package, the whole system is updated with it.
