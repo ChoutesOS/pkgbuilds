@@ -1,31 +1,42 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-wallpapers
-pkgver=5.1.0
-pkgrel=7
-pkgdesc='ChoutesOS wallpapers (3840x2160 and 1920x1080), each in a light and a dark version, with the default wallpaper that follows light and dark, and three wallpapers of the KDE community'
+pkgver=5.2.0
+pkgrel=1
+pkgdesc='ChoutesOS wallpapers (none for now: the wallpapers are taken out for a while, the desktop has the plain ChoutesOS colour)'
 arch=('any')
 url='https://choutes.com'
 license=('custom:Choutes-Project-Artwork' 'CC-BY-SA-4.0')
 # Earlier name of this package; computers that have it get this one instead.
 conflicts=('choutesos-wallpapers')
 replaces=('choutesos-wallpapers')
-_kde=https://raw.githubusercontent.com/KDE/plasma-workspace-wallpapers/373a32358b4ebee2a1defc6b75348e2b53cf2cfa
-source=("${pkgname}-assets-${pkgver}.tar.gz"
-        "kde-Mountain-light.png::${_kde}/Mountain/contents/images/5120x2880.png"
-        "kde-Mountain-dark.png::${_kde}/Mountain/contents/images_dark/5120x2880.png"
-        "kde-Flow-light.jpg::${_kde}/Flow/contents/images/5120x2880.jpg"
-        "kde-Flow-dark.jpg::${_kde}/Flow/contents/images_dark/5120x2880.jpg"
-        "kde-Nuvole-light.png::${_kde}/Nuvole/contents/images/5120x2880.png"
-        "kde-Nuvole-dark.png::${_kde}/Nuvole/contents/images_dark/5120x2880.png"
-        'choutes-wallpapers-wordmark-choutesos.tar.gz')
-sha256sums=('2e5b6966441af147aa7b5f091b1e3974678c563e355a3bb182c79f0b06e23e56'
-            'a80e07be9ac8c6e366eccdb68b16fb62dbee673a798e5d7721c791fbf3b146c3'
-            '06ab7eb4a0a8dbf44c3e16be2d6f20de12d7a175c3e2dc2d7f7c365434770425'
-            'b2f1fbe9ebf772fed224de83ee4159cc3735c633a88cc42f8f45d49ccd12efc3'
-            'ea051e4eff00309d2f4ae50db82d7b5f526f87f32167d50f124ecc67989f8c30'
-            '33a3249941dba959e7e768fd9ca4c6c81964a8304b688dab3abbafcf6f58b32a'
-            '9450138065af5037305914b8510fe095613ac51afbd6ba2414d0d149b4bb9eac'
-            '9bd3170c22298dbc7ecd1cd63b986cb7131d231d14dae8ff2eb2ecdc7b84650c')
+# 5.2.0 (19 Dec 2026): the wallpapers are taken out for a while (Wafiq: the places of the
+# wallpapers were not the same on every computer). The package installs no picture; the desktop
+# gets the plain ChoutesOS colour (choutes-plasma-theme). Everything that builds the wallpapers
+# stays below: set _ship_wallpapers=1, raise pkgver, and they come back as before.
+_ship_wallpapers=0
+if (( _ship_wallpapers )); then
+  _kde=https://raw.githubusercontent.com/KDE/plasma-workspace-wallpapers/373a32358b4ebee2a1defc6b75348e2b53cf2cfa
+  source=("${pkgname}-assets-${pkgver}.tar.gz"
+          "kde-Mountain-light.png::${_kde}/Mountain/contents/images/5120x2880.png"
+          "kde-Mountain-dark.png::${_kde}/Mountain/contents/images_dark/5120x2880.png"
+          "kde-Flow-light.jpg::${_kde}/Flow/contents/images/5120x2880.jpg"
+          "kde-Flow-dark.jpg::${_kde}/Flow/contents/images_dark/5120x2880.jpg"
+          "kde-Nuvole-light.png::${_kde}/Nuvole/contents/images/5120x2880.png"
+          "kde-Nuvole-dark.png::${_kde}/Nuvole/contents/images_dark/5120x2880.png"
+          'choutes-wallpapers-wordmark-choutesos.tar.gz')
+  sha256sums=('2e5b6966441af147aa7b5f091b1e3974678c563e355a3bb182c79f0b06e23e56'
+              'a80e07be9ac8c6e366eccdb68b16fb62dbee673a798e5d7721c791fbf3b146c3'
+              '06ab7eb4a0a8dbf44c3e16be2d6f20de12d7a175c3e2dc2d7f7c365434770425'
+              'b2f1fbe9ebf772fed224de83ee4159cc3735c633a88cc42f8f45d49ccd12efc3'
+              'ea051e4eff00309d2f4ae50db82d7b5f526f87f32167d50f124ecc67989f8c30'
+              '33a3249941dba959e7e768fd9ca4c6c81964a8304b688dab3abbafcf6f58b32a'
+              '9450138065af5037305914b8510fe095613ac51afbd6ba2414d0d149b4bb9eac'
+              '9bd3170c22298dbc7ecd1cd63b986cb7131d231d14dae8ff2eb2ecdc7b84650c')
+
+else
+  source=()
+  sha256sums=()
+fi
 
 # Design (file name part) and its name in the wallpaper list.
 _designs=('01-minimal:Minimal' '02-cahaya:Glow' '03-aurora:Aurora' '04-gelombang:Waves' '05-grid:Grid'
@@ -56,6 +67,13 @@ _install_pair() {   # _install_pair DIR DESIGN: light pictures in images, dark o
 }
 
 package() {
+  if (( ! _ship_wallpapers )); then
+    install -Dm644 /dev/stdin "${pkgdir}/usr/share/doc/${pkgname}/README" <<'EOF'
+The ChoutesOS wallpapers are taken out for a while (19 December 2026).
+The desktop has the plain ChoutesOS colour. Your own wallpapers are not changed.
+EOF
+    return 0
+  fi
   cp -f "${srcdir}"/choutes-wordmark-choutesos/wallpapers/*.jpg "${srcdir}/assets/wallpapers/" && cp -f "${srcdir}"/choutes-wordmark-choutesos/wallpapers-1920x1080/*.jpg "${srcdir}/assets/wallpapers-1920x1080/"  # Wordmark with the ChoutesOS logo of the press kit
   cd "${srcdir}/assets"
   local item design name id count=0
