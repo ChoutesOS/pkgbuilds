@@ -5,4 +5,11 @@ post_upgrade() {
   if [ -d /run/systemd/system ]; then
     systemctl start --no-block choutes-default-apps.service >/dev/null 2>&1 || true
   fi
+  # 5.5.6: one restore point per update. The automatic points that piled up before (a pair of
+  # snap-pac for each run of pacman) are deleted once: only the newest one stays (the point before
+  # this update). Points the user made stay. Not in a chroot (Reset System, the installer).
+  if [ "$(vercmp "$2" 5.5.6-1)" -lt 0 ] && [ -x /usr/lib/choutes/restore-points-auto ] \
+     && [ "$(stat -c %d:%i /)" = "$(stat -c %d:%i /proc/1/root/. 2>/dev/null)" ]; then
+    /usr/lib/choutes/restore-points-auto prune 2>/dev/null || true
+  fi
 }
