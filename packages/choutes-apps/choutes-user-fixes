@@ -22,7 +22,7 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
      terminal opens (a few lines at the end of ~/.bashrc and ~/.zshrc, once).
   9. (Pack 215) The window decoration is Breeze (the KDE decoration): accounts with the old
      ChoutesOS design go back to Breeze; GTK applications get the Breeze buttons again.
-  10. (Pack 264) No KDE Plasma splash screen after login (the boot screen is the only one); the
+  10. (Pack 264) The
      wallpapers of the desktop and the lock screen that point to pictures that are no longer there
      (computers updated from 2026.11.21) become the ChoutesOS wallpaper again.
   0. Horizon was removed (pack 169): an account on Horizon goes back to Classic (first step).
@@ -226,17 +226,6 @@ def horizon_off():
     kwrite("kdeglobals", "KDE", "DefaultLightLookAndFeel", "org.choutes.light.desktop")
     kwrite("kwinrc", "Plugins", "magiclampEnabled", "false")
     kwrite("kwinrc", "Plugins", "squashEnabled", "true")
-
-
-def no_splash():
-    """Pack 264: no KDE Plasma splash screen after login (the maintainer's choice). Accounts that set
-    a splash themselves (or got the ChoutesOS splash from keep_look) have it turned off."""
-    path = CONFIG / "ksplashrc"
-    if own_value(path, "KSplash", "Engine") == "none" and own_value(path, "KSplash", "Theme") == "None":
-        return
-    kwrite("ksplashrc", "KSplash", "Engine", "none")
-    kwrite("ksplashrc", "KSplash", "Theme", "None")
-    log("splash screen off")
 
 
 WALLPAPER = "file:///usr/share/wallpapers/Choutes/"
@@ -496,7 +485,7 @@ def main():
     except OSError:
         pass
     for step in (horizon_off, projects, decoration, favourites, keep_look, discord_activity, gtk_buttons, fastfetch_shell,
-                 no_splash, wallpapers):
+                 wallpapers):
         try:
             step()
         except Exception as error:      # never stops the login

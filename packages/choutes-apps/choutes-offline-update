@@ -151,6 +151,14 @@ if grep -qs '^[[:space:]]*use-keyboxd' "${g}/common.conf" || [[ ! -s "${g}/pubri
   finish failed "The package signing keys need a repair. Open Software and start the update again; it repairs them first."
 fi
 
+# One restore point for the whole update (5.5.6): the one made before the restart when it is less
+# than an hour old, otherwise a new one; the older automatic points are deleted. pacman then
+# runs with SNAP_PAC_SKIP=y (no pair of snapper snapshots for each run of pacman).
+if [[ -x /usr/lib/choutes/restore-points-auto ]]; then
+  say "Making a restore point…"
+  /usr/lib/choutes/restore-points-auto >> "${LOG}" 2>&1 && export SNAP_PAC_SKIP=y
+fi
+
 # 0. Drivers that are replaced (for example the NVIDIA driver by another one).
 if [[ -f "${DIR}/remove" ]]; then
   remove="$(grep -E '^[a-z0-9@._+-]+$' "${DIR}/remove" | tr '\n' ' ')"
