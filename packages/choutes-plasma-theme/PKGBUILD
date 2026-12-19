@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.19.0
-pkgrel=2
+pkgver=0.19.1
+pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
 pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Konsole profile'
@@ -49,6 +49,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'plasma-update-0.9.0.js'
         'plasma-update-0.10.0.js'
         'plasma-update-0.19.0.js'
+        'plasma-update-wallpapers-off.js'
         'choutes-accent-sync'
         'choutes-lockscreen-build'
         'lockscreen-ChoutesLock.qml'
@@ -90,12 +91,13 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'c11ec85107d7d964b8d503e91b12860caf11b590193a583b9bc6cea3c9d187a2'
             '88e05043900aad1b83390bc8b8ea0215526afec0c9a5d72308e07f598a7684b1'
             '4132a13161458b590c4223e0b7996da9ce54c72ed25af2d30a8cc4ab392d0024'
-            '3ba6c63a85e2bf2f4857399328a6842184622fed725798f77040750fe3e7e519'
+            'ce566a9f599e70696e8b1afcea1adcdffc8a0fdf4c6da1e9a2867e853489c176'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
             'f5537389a9cdc77bdb2dd5c8faf7aa00cfaf2fd5bf46eb3f56f2a6f80cc348ba'
             'ce4e223aac6b199c4c4ffa98551cc4eae34cba3a1e2ac3d1d5b23d74d4a73233'
             '980d1a90825347be94137bf7d51a8c41598ebda98cc152ea208d1371c7bb2274'
+            '4f33f79956fd85f0a96b41c441540bebdb1d0cc07bd3bd721ec0c2a704fe5f17'
             '09d2d18a6278bf99c84832b6678553121f8a82c047ef3d27e915c3a2ea399acc'
             'f14207e516950d1aca39263e83290ca3d50755e88131fbad4fe099b03aff9147'
             '45d1f63e35f0ffa52b65723ff2e579a67492c9b1da1b617ba2fe149ceff70184'
@@ -130,7 +132,10 @@ package() {
   # a dark colour scheme, so the wallpaper changes together with ChoutesOS Light and Dark.
   local defaults="${lnf_dark}/contents/defaults"
   sed -i '/^\[Wallpaper\]/,/^$/d' "${defaults}"
-  printf '\n[Wallpaper]\nImage=Choutes\n' >> "${defaults}"
+  # 0.19.1 (19 Dec 2026): the ChoutesOS wallpapers are taken out for a while, so the global
+  # themes set no wallpaper; new desktops get the plain ChoutesOS colour (layout.js), and desktops
+  # that showed a ChoutesOS wallpaper get it too (choutes-wallpapers-off.js). To bring the
+  # wallpaper back: printf '\n[Wallpaper]\nImage=Choutes\n' >> "${defaults}"
   sed -i 's|^Image=file:///usr/share/wallpapers/Choutes-Contour-Black/.*|Image=file:///usr/share/wallpapers/Choutes/|' \
     "${defaults}" "${pkgdir}/etc/xdg/kscreenlockerrc"
   # The lock screen has the background of the ChoutesOS login screen (the contour lines with
@@ -171,6 +176,10 @@ PY
   # updated from 2026.11.14 and 2026.11.21 kept old ones).
   install -Dm644 "${srcdir}/plasma-update-0.19.0.js" \
     "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.0.js"
+  # 0.19.1: desktops with a ChoutesOS wallpaper get the plain ChoutesOS colour (the
+  # wallpapers are taken out for a while).
+  install -Dm644 "${srcdir}/plasma-update-wallpapers-off.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-wallpapers-off.js"
   grep -q 'konsole' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
     && { echo "Konsole is still pinned or a favourite" >&2; return 1; }
 
@@ -400,7 +409,13 @@ EOF
 
   # Fail the build when a part of the new design is missing.
   grep -qx 'library=org.kde.breeze' "${dark}/contents/defaults" || { echo "the window decoration is not Breeze" >&2; return 1; }
-  grep -qx 'Image=Choutes' "${dark}/contents/defaults" || { echo "the wallpaper is not set" >&2; return 1; }
+  grep -q '^\[Wallpaper\]' "${dark}/contents/defaults" "${light}/contents/defaults" \
+    && { echo "a global theme still sets a wallpaper" >&2; return 1; }
+  grep -q 'org.kde.color' "${dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    || { echo "new desktops do not get the plain ChoutesOS colour" >&2; return 1; }
+  if grep -rlE 'usr/share/wallpapers/Choutes|backgrounds/choutes' "${pkgdir}/usr/share/plasma/look-and-feel" "${pkgdir}/etc/xdg"; then
+    echo "something still points to a ChoutesOS wallpaper" >&2; return 1
+  fi
   [[ -f "${dark}/contents/splash/images/logo.png" && -f "${light}/contents/splash/images/logo-light.png" ]] \
     || { echo "the login splash has no logo" >&2; return 1; }
   local sound
