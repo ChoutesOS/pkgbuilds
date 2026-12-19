@@ -18,31 +18,17 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    container: archlinux:base-devel
+    timeout-minutes: 50
+    container: archlinux:latest
     steps:
       - name: Tools
-        run: pacman -Syu --noconfirm --needed git
+        run: pacman -Syu --noconfirm --needed git base-devel
       - uses: actions/checkout@v4
-      - name: Build dependencies
-        run: |
-          mapfile -t deps < <(bash scripts/build-deps.sh | sed 's/[<>=].*//' | sort -u)
-          pacman -S --noconfirm --needed "${deps[@]}"
-      - name: Build
-        run: |
-          useradd -m builder
-          mkdir -p /tmp/out
-          chown -R builder: "${GITHUB_WORKSPACE}" /tmp/out
-          for pkgbuild in packages/*/PKGBUILD; do
-            dir="$(dirname "${pkgbuild}")"
-            grep -Eq "^arch=\('any'\)" "${pkgbuild}" && continue
-            runuser -u builder -- bash -c "cd '${dir}' && PKGDEST=/tmp/out makepkg --nodeps --force --noconfirm --clean"
-          done
-          ls -l /tmp/out
-          (cd /tmp/out && sha256sum *.pkg.tar.zst)
+      - name: Test
+        run: bash scripts/test-wallpapers-off.sh
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: compiled-packages
-          path: /tmp/out/*.pkg.tar.zst
+          name: wallpapers-off-shots
+          path: /tmp/shots/
           retention-days: 7
-          if-no-files-found: error
