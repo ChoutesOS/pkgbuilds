@@ -106,6 +106,33 @@ if [ -d "$W/helper-esp" ]; then
     && fail "the GRUB of the Secure Boot setup printed \"prohibited by secure boot policy\" (logs/helper.log)" \
     || pass "the GRUB of the Secure Boot setup starts without a Secure Boot error"
   names="$names helper"
+  # 6. The installer's folder (EFI/Choutes-Project) that the setup converted, started as its boot
+  # entry starts it: shim from that folder, then the signed GRUB beside it, with Secure Boot on.
+  # 7. A firmware that still starts that folder's grubx64.efi itself, with Secure Boot off: the
+  # computer must start as before (never unbootable with Secure Boot off).
+  if [ -f "$W/helper-esp/EFI/Choutes-Project/shimx64.efi" ]; then
+    one() {  # name loader-file grub-file vars code
+      local d="$W/esp-$1" img="$W/$1-disk.img"; rm -rf "$d" "$img"; cp -r "$W/helper-esp" "$d"
+      rm -rf "$d/EFI/BOOT"; mkdir -p "$d/EFI/BOOT"; cp "$2" "$d/EFI/BOOT/BOOTX64.EFI"
+      [ -n "$3" ] && cp "$3" "$d/EFI/BOOT/grubx64.efi"
+      cp "$W/helper-esp/EFI/Choutes-Project/mmx64.efi" "$d/EFI/BOOT/mmx64.efi"
+      mkfs.vfat -C -i 1234ABCD "$img" 262144 >/dev/null && mcopy -s -i "$img" "$d"/* ::/
+      timeout 600 qemu-system-x86_64 -accel "$ACCEL" -machine q35,smm=on -cpu max -m 2048 -nographic -no-reboot \
+        -global driver=cfi.pflash01,property=secure,value=on \
+        -drive if=pflash,format=raw,unit=0,readonly=on,file="$5" -drive if=pflash,format=raw,unit=1,file="$4" \
+        -drive format=raw,file="$img" > "$W/logs/$1.log" 2>&1
+    }
+    cp "$W/vars-helper.fd" "$W/vars-installer.fd"
+    one installer "$W/helper-esp/EFI/Choutes-Project/shimx64.efi" "$W/helper-esp/EFI/Choutes-Project/grubx64.efi" "$W/vars-installer.fd" "$CODE_SB"
+    booted installer && grep -q "CHOUTES-TEST: secureboot=1" "$W/logs/installer.log" \
+      && pass "the installer's folder after the setup (shim, then its GRUB) starts with Secure Boot on" \
+      || fail "the installer's folder after the setup did not start with Secure Boot on (logs/installer.log)"
+    cp "$VARS" "$W/vars-grubonly.fd"
+    one grubonly "$W/helper-esp/EFI/Choutes-Project/grubx64.efi" "" "$W/vars-grubonly.fd" "$CODE"
+    booted grubonly && pass "with Secure Boot off, the setup's GRUB started without shim still starts the computer" \
+      || fail "the setup's GRUB started without shim did not start with Secure Boot off (logs/grubonly.log)"
+    names="$names installer grubonly"
+  fi
 fi
 for n in $names; do
   echo "== $n"; sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$W/logs/$n.log" | tr -cd '[:print:]\n' | tr -s ' ' | grep -av '^ *$' \
