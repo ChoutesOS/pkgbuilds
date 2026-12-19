@@ -19,6 +19,8 @@ Rectangle {
     readonly property bool pending: sb.key === "pending"
     // the request waiting in shim takes the ChoutesOS password (not an earlier one-time code)
     readonly property bool waiting: pending && sb.enroll_password === "fixed"
+    // the computer restarted but the key still waits: the firmware started ChoutesOS without shim
+    readonly property bool skipped: waiting && sb.skipped === "yes"
     // on: working; own: on with keys set up outside Software; blocked; enroll; turnOn; setup
     readonly property string stage: !known ? "" : sb.uefi !== "yes" ? "bios"
         : (isOn && prepared && enrolled) ? "on"
@@ -88,7 +90,9 @@ Rectangle {
                         : sbCard.stage === "setup"
                           ? qsTr("Some games and programs need Secure Boot. Set Up makes this computer's own signing key, signs GRUB and the kernels with it, and adds shim (signed by Microsoft) to start them. Your files and the current boot menu stay.")
                         : sbCard.stage === "enroll"
-                          ? (sbCard.waiting
+                          ? (sbCard.skipped
+                             ? qsTr("The computer started without the blue screen, so the firmware skipped shim. Choose Fix Startup, then restart. If the blue screen still does not appear, open the boot menu while the computer starts (F11 on MSI, F12 or F8 on many others) and choose ChoutesOS.")
+                             : sbCard.waiting
                              ? qsTr("Restart the computer. A blue screen (MokManager) appears: choose Enroll MOK, then Continue, then Yes, type the ChoutesOS password, and choose Reboot. The password and every step are in the Secure Boot guide.")
                              : qsTr("The key still has to be enrolled. Choose Ask Again, then restart and type the ChoutesOS password in MokManager. The password and every step are in the Secure Boot guide."))
                           : qsTr("The key is enrolled. Restart into the firmware settings, turn Secure Boot on (often under Security or Boot), save, and exit.")
@@ -108,8 +112,16 @@ Rectangle {
                 onActivated: backend.setupSecureBoot()
             }
             ChoutesButton {
-                visible: sbCard.stage === "enroll" && sbCard.waiting
+                visible: sbCard.stage === "enroll" && sbCard.skipped
                 primary: true
+                label: qsTr("Fix Startup")
+                glyph: "refresh"
+                active: !sbCard.busy
+                onActivated: backend.enrollSecureBootAgain()
+            }
+            ChoutesButton {
+                visible: sbCard.stage === "enroll" && sbCard.waiting
+                primary: !sbCard.skipped
                 label: qsTr("Restart Now")
                 glyph: "power"
                 active: !sbCard.busy
