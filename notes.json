@@ -72,7 +72,8 @@
         "2026.11.28-2": "Choutes Project 2026.11.28. Updates come from the Choutes Project mirror repo.choutes.com first; GitHub and the Arch Linux Archive stay as the fallback.",
         "2026.12.05-1": "Choutes Project 2026.12.05: the new boot screen in Dark and Light with recovery screens, new login and lock screens, no KDE splash screen, the accent colour everywhere, only the kernel you chose stays installed, Disk Usage Analyzer, Mission Center kept as the Task Manager, and help links to the Help Center (help.choutes.com).",
         "2026.12.05-2": "The package mirror has a new address: packages.choutes.com. The earlier address, repo.choutes.com, closes on 14 December 2026; this update moves the computer to the new one. The backup server is now github.com/ChoutesOS.",
-        "2026.12.19-1": "ChoutesOS 2026.12.19, with Software 5.5.5."
+        "2026.12.19-1": "ChoutesOS 2026.12.19, with Software 5.5.5.",
+        "2026.12.20-1": "ChoutesOS 2026.12.20: Secure Boot works on more computers, Restore Points keeps only the newest automatic point, the computer name is ChoutesOS, new ChoutesOS wallpapers, and new login, lock, welcome and shutdown screens."
     },
     "choutes-plasma-theme": {
         "0.7.0-9": "New Choutes Project login screen: a large clock, a login card with your picture, the password field with a Caps Lock warning, user and session choice, and Sleep, Restart, and Shut Down, on the Choutes Project contour lines. It replaces the Breeze login screen.",
