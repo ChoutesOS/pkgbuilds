@@ -11,7 +11,18 @@ Through restore-points-change (polkit action org.choutes.restore-points.change, 
   delete NUMBER                  delete a restore point
   cancel                         no restore at the next start
 At the start (offline-update, system-update.target):
-  run                            the restore itself"""
+  run                            the restore itself
+Through restore-points-auto (Software, Drivers, the offline update; no polkit action):
+  auto                           one restore point before an update or an installation (5.5.7).
+                                 One update runs pacman several times; before, snap-pac made a
+                                 pair of snapshots for each run, so one update left 3 to 5 points
+                                 and they piled up. Now the helpers make one point for the whole
+                                 update (an update that goes on within an hour uses the same one)
+                                 and run pacman with SNAP_PAC_SKIP=y. The automatic points before
+                                 it are deleted: only the newest one stays. Points the user made,
+                                 points before a usage profile, and the undo point of a restore
+                                 always stay.
+  prune                          only the newest automatic point stays (the update to 5.5.7)"""
 import json
 import os
 import re
@@ -22,6 +33,9 @@ from pathlib import Path
 
 STATE = Path("/var/lib/choutes/restore-points")
 ARMED = STATE / "armed"
+AUTO = STATE / "auto"               # NUMBER TIME: the automatic point of the update that runs now
+AUTO_TEXT = "Before an update or an installation"
+AUTO_REUSE = 3600                   # seconds: the same update (paru, the restart) uses the same point
 OFFLINE = Path("/var/lib/choutes/offline-update")
 LOG = Path("/var/log/choutes-restore-points.log")
 
@@ -48,10 +62,12 @@ def points():
             if n == 0:
                 continue
             user = r.get("userdata") or {}
+            mark = user.get("choutes") if isinstance(user, dict) else None
             found.append({"number": n, "date": str(r.get("date", "")), "description": str(r.get("description", "")),
                           "kind": str(r.get("type", "single")), "pre": int(r.get("pre-number") or 0),
-                          "user": isinstance(user, dict) and user.get("choutes") == "user",
-                          "cleanup": str(r.get("cleanup", ""))})
+                          "user": mark == "user", "auto": mark == "auto",
+                          "cleanup": str(r.get("cleanup", "")),
+                          "active": bool(r.get("active")), "default": bool(r.get("default"))})
         return found
     out = snapper("--csvout", "list", "--columns", "number,type,pre-number,date,cleanup,description,userdata", timeout=60)
     if out.returncode != 0:
@@ -62,8 +78,108 @@ def points():
         if len(cells) < 7 or not cells[0].isdigit() or cells[0] == "0":
             continue
         found.append({"number": int(cells[0]), "kind": cells[1], "pre": int(cells[2] or 0), "date": cells[3],
-                      "cleanup": cells[4], "description": cells[5], "user": "choutes=user" in cells[6]})
+                      "cleanup": cells[4], "description": cells[5], "user": "choutes=user" in cells[6],
+                      "auto": "choutes=auto" in cells[6], "active": False, "default": False})
     return found
+
+
+def boot_menu():
+    """The restore points in the boot menu (grub-btrfs): made again after points are deleted, so the
+    menu never lists a point that is gone. The same as grub-btrfsd does: only when grub.cfg has the
+    menu of grub-btrfs."""
+    script = Path("/etc/grub.d/41_snapshots-btrfs")
+    try:
+        if not os.access(script, os.X_OK) or "snapshots-btrfs" not in Path("/boot/grub/grub.cfg").read_text(errors="replace"):
+            return
+        subprocess.run([str(script)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def root_snapshot():
+    """The number of the restore point the computer started from (grub-btrfs), or 0."""
+    try:
+        options = subprocess.run(["findmnt", "-no", "OPTIONS", "/"], capture_output=True, text=True,
+                                 timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return 0
+    found = re.search(r"subvol=[^,]*snapshots/(\d+)/snapshot", options)
+    return int(found.group(1)) if found else 0
+
+
+def automatic(p):
+    """A point made by itself for an update or an installation: a pair of snap-pac, or a point of
+    auto (5.5.7). Never a point the user made, the undo point of a restore, a usage profile point,
+    or a point of the timeline."""
+    if p["user"]:
+        return False
+    return p["auto"] or p["kind"] in ("pre", "post")
+
+
+def prune(keep):
+    """Deletes every automatic point except the ones in keep (with their "after" halves)."""
+    found = points()
+    armed = 0
+    try:
+        armed = int(ARMED.read_text().split()[0])
+    except (OSError, ValueError, IndexError):
+        pass
+    booted = root_snapshot()
+    keep = set(keep)
+    keep |= {p["number"] for p in found if p["kind"] == "post" and p["pre"] in keep}
+    gone = [p["number"] for p in found
+            if automatic(p) and p["number"] not in keep and p["number"] not in (armed, booted)
+            and not p["active"] and not p["default"]]
+    # A pre point that stays keeps its "after" half, and the reverse.
+    pres = {p["number"]: p["pre"] for p in found if p["kind"] == "post"}
+    gone = [n for n in gone if not (n in pres and pres[n] in (armed, booted))]
+    if not gone:
+        return 0
+    out = snapper("delete", *[str(n) for n in sorted(gone)], timeout=1800)
+    if out.returncode != 0:
+        # One by one, so that one point that cannot go does not keep the others.
+        for n in sorted(gone):
+            snapper("delete", str(n), timeout=600)
+    boot_menu()
+    left = {p["number"] for p in points()}
+    deleted = len([n for n in gone if n not in left])
+    print(f"Older automatic restore points deleted: {deleted}.")
+    return deleted
+
+
+def auto_point():
+    """One restore point for the update or installation that starts now (see the top)."""
+    now = int(time.time())
+    found = {p["number"]: p for p in points()}
+    try:
+        number, since = (int(x) for x in AUTO.read_text().split()[:2])
+    except (OSError, ValueError):
+        number, since = 0, 0
+    if number in found and found[number]["auto"] and 0 <= now - since < AUTO_REUSE:
+        AUTO.write_text(f"{number} {now}\n")
+        print(f"Restore point {number} (made {(now - since) // 60} minutes ago) is used for this update too.")
+        return 0
+    out = snapper("create", "-t", "single", "-c", "number", "-d", AUTO_TEXT, "--userdata", "choutes=auto",
+                  "--print-number", timeout=300)
+    text = out.stdout.strip().splitlines()
+    if out.returncode != 0 or not text or not text[-1].strip().isdigit():
+        print("The restore point could not be made: " + (out.stderr.strip()[:200] or "snapper failed"))
+        return 1
+    number = int(text[-1].strip())
+    STATE.mkdir(parents=True, exist_ok=True)
+    AUTO.write_text(f"{number} {now}\n")
+    print(f"Restore point {number} made.")
+    try:
+        prune({number})
+    except Exception as error:          # never stops the update
+        print(f"The older automatic restore points stay for now: {error}")
+    return 0
+
+
+def newest_automatic():
+    """The newest automatic point (a pre point or a point of auto), or 0."""
+    numbers = [p["number"] for p in points() if automatic(p) and p["kind"] != "post"]
+    return max(numbers, default=0)
 
 
 def plymouth(*args):
@@ -144,6 +260,18 @@ def main():
         fail("Restore points need snapper, which is not installed.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     change = os.environ.get("CHOUTES_RP_CHANGE") == "1"
+    if cmd in ("auto", "prune"):
+        # Only through restore-points-auto (root: Software, Drivers, the offline update);
+        # pkexec of the list action clears this variable.
+        if os.environ.get("CHOUTES_RP_AUTO") != "1":
+            fail("This runs by itself before an update.")
+        if snapper("get-config", timeout=60).returncode != 0:
+            fail("There is no snapper configuration root (not Btrfs).")
+        if cmd == "auto":
+            return auto_point()
+        newest = newest_automatic()
+        prune({newest} if newest else set())
+        return 0
     if cmd == "list":
         armed = 0
         try:
@@ -180,9 +308,12 @@ def main():
         if not any(p["number"] == number for p in points()):
             fail("That restore point does not exist any more.")
         if cmd == "delete":
-            out = snapper("delete", str(number))
+            # A point of an update has an "after" half (hidden): it goes with it.
+            pair = [str(p["number"]) for p in points() if p["kind"] == "post" and p["pre"] == number]
+            out = snapper("delete", str(number), *pair)
             if out.returncode != 0:
                 fail("The restore point could not be deleted: " + out.stderr.strip()[:200])
+            boot_menu()
             print("Done. The restore point is deleted.")
             return 0
         if os.path.exists("/system-update"):
