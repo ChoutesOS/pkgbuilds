@@ -2,7 +2,7 @@
     Restore Points: the snapshots of the system in plain words. Make one before a big change,
     and go back to one when something stopped working (at the next start, before anyone logs in;
     a restore point of now is made first, so it can be undone). Home folders do not change.
-    Updates make one restore point by themselves; only the newest of those stays (5.5.6).
+    Updates make one restore point by themselves; only the newest of those stays (5.5.7).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick

@@ -42,7 +42,7 @@
 # KDE Plasma updates wait until ChoutesOS releases them (/usr/lib/choutes/plasma-gate): while
 # Arch has a newer Plasma than the released one, the system updates wait (at most 14 days) and
 # only the ChoutesOS packages are installed.
-# Restore Points (5.5.6): one restore point for the whole update or installation (restore_point),
+# Restore Points (5.5.7): one restore point for the whole update or installation (restore_point),
 # and only the newest automatic one stays. pacman then runs with SNAP_PAC_SKIP=y, so snap-pac does
 # not add a pair of snapshots for each run of pacman. Without a restore point, snap-pac makes them.
 # pacman runs with the key of the ChoutesOS pacman guard (/usr/lib/choutes/pacman-guard),

@@ -93,7 +93,7 @@ if [[ "${action}" == prepare ]]; then
   exec env CHOUTES_INHIBITED=1 /usr/lib/choutes/system-update offline-arm
 fi
 
-# One restore point for these changes (5.5.6); only the newest automatic point stays.
+# One restore point for these changes (5.5.7); only the newest automatic point stays.
 if [[ -x /usr/lib/choutes/restore-points-auto ]] && /usr/lib/choutes/restore-points-auto; then
   export SNAP_PAC_SKIP=y
 fi
