@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/share/wallpapers/*
+
+[Action]
+Description = Keeping only the ChoutesOS wallpapers...
+When = PostTransaction
+Exec = /usr/lib/choutes/stock-wallpapers

@@ -1,20 +1,13 @@
-// ChoutesOS default desktop: the ChoutesOS wallpaper (white contour lines with ChoutesOS
-// Light, black ones with ChoutesOS Dark) and one floating bottom panel.
+// ChoutesOS default desktop: the ChoutesOS wallpaper Choutes Night (choutes-wallpapers 5.2.0,
+// the same on every computer) and one floating bottom panel.
 
-var wallpaper = "file:///usr/share/wallpapers/Choutes/";
+var wallpaper = "file:///usr/share/wallpapers/Choutes-Night/";
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktopsArray.length; i++) {
     var desktop = desktopsArray[i];
-    // Random wallpapers (pack 220): every wallpaper of the system, a new one every 30 minutes,
-    // in random order; the ChoutesOS wallpaper is the first one shown.
+    desktop.wallpaperPlugin = "org.kde.image";
     desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     desktop.writeConfig("Image", wallpaper);
-    desktop.wallpaperPlugin = "org.kde.slideshow";
-    desktop.currentConfigGroup = ["Wallpaper", "org.kde.slideshow", "General"];
-    desktop.writeConfig("Image", wallpaper);
-    desktop.writeConfig("SlidePaths", "/usr/share/wallpapers/");
-    desktop.writeConfig("SlideInterval", 1800);
-    desktop.writeConfig("SlideshowMode", 0);
 }
 
 var panel = new Panel;
