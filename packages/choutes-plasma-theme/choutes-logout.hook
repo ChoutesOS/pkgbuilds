@@ -1,0 +1,12 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = plasma-workspace
+Target = plasma-desktop
+Target = choutes-plasma-theme
+
+[Action]
+Description = Preparing the ChoutesOS sign out screens...
+When = PostTransaction
+Exec = /usr/lib/choutes/logout-build

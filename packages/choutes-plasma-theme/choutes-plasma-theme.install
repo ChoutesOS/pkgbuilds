@@ -4,6 +4,8 @@ post_install() {
   /usr/lib/choutes/greeter-sync || true
   # The ChoutesOS lock screen (also made again by choutes-lockscreen.hook after updates).
   /usr/lib/choutes/lockscreen-build || true
+  # The ChoutesOS sign out, restart and shut down screens (also made again by choutes-logout.hook).
+  /usr/lib/choutes/logout-build || true
 }
 
 post_upgrade() {
