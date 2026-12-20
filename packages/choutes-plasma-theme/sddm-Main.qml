@@ -93,15 +93,15 @@ Rectangle {
     readonly property color textFaint: light ? "#77728C" : "#9B95B0"
     readonly property color danger: light ? "#C42B3C" : "#FF8A99"
     readonly property color warning: light ? "#9A6200" : "#F6CC77"
-    readonly property color card: light ? "#B3FFFFFF" : "#B3110F1B"
+    readonly property color card: light ? "#B3FFFFFF" : "#C0110E1F"
     readonly property color surface: light ? "#99FFFFFF" : "#120F0D1A"
     readonly property color surfaceHover: light ? "#E6FFFFFF" : "#26FFFFFF"
     readonly property color surfacePressed: light ? "#FFFFFFFF" : "#38FFFFFF"
     readonly property color line: light ? "#261E1B2A" : "#24FFFFFF"
     readonly property color lineStrong: light ? "#401E1B2A" : "#45FFFFFF"
     readonly property color popup: light ? "#F7FFFFFF" : "#F2161320"
-    readonly property color field: light ? "#CCFFFFFF" : "#CC1B1926"
-    readonly property color fieldFocus: light ? "#FFFFFFFF" : "#E61E1C2A"
+    readonly property color field: light ? "#CCFFFFFF" : "#F222202D"
+    readonly property color fieldFocus: light ? "#FFFFFFFF" : "#F2262331"
     Behavior on color { ColorAnimation { duration: 250 } }
 
     // Every size: u pixels for each pixel of a 1920x1080 design; larger with "Larger text".
@@ -207,8 +207,8 @@ Rectangle {
         Image {
             id: brand
             x: root.side
-            y: Math.round(52 * root.fit)
-            height: Math.round(54 * root.fit)
+            y: Math.round(60 * root.fit)
+            height: Math.round(40 * root.fit)
             fillMode: Image.PreserveAspectFit
             sourceSize.height: height * 2
             source: {
@@ -327,8 +327,8 @@ Rectangle {
                     visible: root.otherUser
                     radius: root.px(10)
                     color: typedName.activeFocus ? root.fieldFocus : root.field
-                    border.width: typedName.activeFocus ? 2 : 1
-                    border.color: typedName.activeFocus ? root.accent : root.line
+                    border.width: 1
+                    border.color: typedName.activeFocus ? root.lineStrong : root.line
                     Behavior on border.color { ColorAnimation { duration: 160 } }
                     TextInput {
                         id: typedName
@@ -370,8 +370,8 @@ Rectangle {
                         height: parent.height
                         radius: root.px(10)
                         color: password.activeFocus ? root.fieldFocus : root.field
-                        border.width: password.activeFocus || root.failed ? 2 : 1
-                        border.color: root.failed ? root.danger : password.activeFocus ? root.accent : root.line
+                        border.width: root.failed ? 2 : 1
+                        border.color: root.failed ? root.danger : password.activeFocus ? root.lineStrong : root.line
                         Behavior on border.color { ColorAnimation { duration: 160 } }
                         Behavior on color { ColorAnimation { duration: 160 } }
 
@@ -542,7 +542,7 @@ Rectangle {
                     text: root.clockText(clock.now)
                     color: root.text
                     font.family: "Inter"
-                    font.pixelSize: root.px(124)
+                    font.pixelSize: root.px(112)
                     font.weight: Font.Bold
                     font.letterSpacing: -root.px(2)
                 }
@@ -935,7 +935,7 @@ Rectangle {
         height: width
         radius: root.px(10)
         color: active ? root.accent
-             : squareArea.pressed && !showsOnly ? root.surfacePressed : squareArea.containsMouse ? root.surfaceHover : root.surface
+             : squareArea.pressed && !showsOnly ? root.surfacePressed : squareArea.containsMouse ? root.surfaceHover : root.card
         border.width: 1
         border.color: active ? root.accent : squareArea.containsMouse ? root.lineStrong : root.line
         scale: squareArea.pressed && !showsOnly ? 0.92 : 1
