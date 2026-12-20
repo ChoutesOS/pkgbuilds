@@ -4,7 +4,7 @@ name: Secure Boot test
 
 on:
   push:
-    branches: [secure-boot, secure-boot-password, secure-boot-all-pcs]
+    branches: [secure-boot, secure-boot-password, secure-boot-all-pcs, secure-boot-installer-grub]
     paths: ["scripts/secure-boot-test/**", "packages/choutes-apps/choutes-grub-image",
             "packages/choutes-apps/grub-sbat.csv", "packages/shim-signed/**", ".github/workflows/secure-boot-test.yml",
             "packages/choutes-apps/choutes-secure-boot", "packages/choutes-apps/DriverManager.qml", "packages/choutes-apps/SecureBootCard.qml", "packages/choutes-apps/Store.qml", "packages/choutes-apps/choutes-apps",
@@ -74,8 +74,9 @@ jobs:
         run: |
           W=/tmp/sb
           cp packages/choutes-apps/choutes-secure-boot packages/choutes-apps/choutes-grub-image scripts/secure-boot-test/helper-test.sh $W/
-          # The helper of the published Software (release1), for the upgrade test of helper-test.sh.
-          git fetch -q --depth=1 origin release1 && git show FETCH_HEAD:packages/choutes-apps/choutes-secure-boot > $W/old-secure-boot || rm -f $W/old-secure-boot
+          # The helper of Software 5.5.5 (before the installer's entry went through shim), for the upgrade test of helper-test.sh.
+          git fetch -q --depth=1 origin ba2020e6a4369b3e93324d4dfc2039ee40667e5c && git show FETCH_HEAD:packages/choutes-apps/choutes-secure-boot > $W/old-secure-boot || rm -f $W/old-secure-boot
+          git fetch -q --depth=1 origin 05dfa6fb2011915c8bbbdac4ba781d551fe61eb8 && git show FETCH_HEAD:packages/choutes-apps/choutes-secure-boot > $W/old556-secure-boot || rm -f $W/old556-secure-boot
           docker run --rm -v $W:/tmp/sb archlinux:latest bash /tmp/sb/helper-test.sh /tmp/sb
           cat $W/helper-results.txt
           ! grep -q '^FAIL' $W/helper-results.txt
