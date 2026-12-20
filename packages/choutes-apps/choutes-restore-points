@@ -13,7 +13,7 @@ Through restore-points-change (polkit action org.choutes.restore-points.change, 
 At the start (offline-update, system-update.target):
   run                            the restore itself
 Through restore-points-auto (Software, Drivers, the offline update; no polkit action):
-  auto                           one restore point before an update or an installation (5.5.6).
+  auto                           one restore point before an update or an installation (5.5.7).
                                  One update runs pacman several times; before, snap-pac made a
                                  pair of snapshots for each run, so one update left 3 to 5 points
                                  and they piled up. Now the helpers make one point for the whole
@@ -22,7 +22,7 @@ Through restore-points-auto (Software, Drivers, the offline update; no polkit ac
                                  it are deleted: only the newest one stays. Points the user made,
                                  points before a usage profile, and the undo point of a restore
                                  always stay.
-  prune                          only the newest automatic point stays (the update to 5.5.6)"""
+  prune                          only the newest automatic point stays (the update to 5.5.7)"""
 import json
 import os
 import re
@@ -109,7 +109,7 @@ def root_snapshot():
 
 def automatic(p):
     """A point made by itself for an update or an installation: a pair of snap-pac, or a point of
-    auto (5.5.6). Never a point the user made, the undo point of a restore, a usage profile point,
+    auto (5.5.7). Never a point the user made, the undo point of a restore, a usage profile point,
     or a point of the timeline."""
     if p["user"]:
         return False

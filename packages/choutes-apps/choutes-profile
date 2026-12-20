@@ -112,7 +112,7 @@ case "${1:-}" in
     case "${profile}" in gaming|daily|both) ;; *) say "Unknown profile."; exit 2 ;; esac
     [ -e /var/lib/pacman/db.lck ] && { say "Another installation is running. Try again in a moment."; exit 1; }
     if command -v snapper >/dev/null 2>&1; then
-      # This point covers the whole change: no pair of snap-pac for each run of pacman (5.5.6).
+      # This point covers the whole change: no pair of snap-pac for each run of pacman (5.5.7).
       snapper -c root create -d "Before the usage profile ${profile}" >/dev/null 2>&1 \
         && { say "Restore point created."; export SNAP_PAC_SKIP=y; }
     fi
