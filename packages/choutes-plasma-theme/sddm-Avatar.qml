@@ -70,8 +70,8 @@ Item {
         anchors.margins: avatar.ringed ? Math.round(avatar.size * 0.07) : 0
         radius: width / 2
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.lighter(avatar.accent, 1.12) }
-            GradientStop { position: 1.0; color: Qt.darker(avatar.accent, 1.6) }
+            GradientStop { position: 0.0; color: Qt.darker(avatar.accent, 1.3) }
+            GradientStop { position: 1.0; color: Qt.lighter(avatar.accent, 1.05) }
         }
     }
     Glyph {
