@@ -3,18 +3,19 @@
 # changed; a name that the user chose is never touched. The new name is used from the next start,
 # so that programs running now (X11 sign-in cookies of games and apps) keep working until then.
 _choutes_hostname() {
-  local new=ChoutesOS old f
+  local new=choutesos old f
   [ -f /etc/hostname ] || return 0
   old="$(head -n 1 /etc/hostname | tr -d '[:space:]')"
+  [ "${old}" = "${new}" ] && return 0
   case "$(printf '%s' "${old}" | tr '[:upper:]' '[:lower:]')" in
-    choutes-project|choutesproject) ;;
+    choutes-project|choutesproject|choutesos) ;;
     *) return 0 ;;
   esac
   printf '%s\n' "${new}" > /etc/hostname
-  # /etc/hosts and the pretty name: the old name as a whole word only (also old.localdomain).
   for f in /etc/hosts /etc/machine-info; do
     [ -f "${f}" ] || continue
-    sed -i -E ':a; s/(^|[[:space:]=])'"${old}"'(\.localdomain)?([[:space:]]|$)/\1'"${new}"'\2\3/I; ta' "${f}"
+    # placeholder first, so that the loop ends also when the old and new name differ only in case
+    sed -i -E ':a; s/(^|[[:space:]=])'"${old}"'(\.localdomain)?([[:space:]]|$)/\1@@choutes-host@@\2\3/I; ta; s/@@choutes-host@@/'"${new}"'/g' "${f}"
   done
   return 0
 }
