@@ -183,11 +183,11 @@ shot() {
     sleep 9
     xdotool search --sync --onlyvisible --class dolphin windowsize %@ 1280 780 windowmove %@ 0 0 >/dev/null 2>&1 || true
     sleep 2
-    import -window root '${OUT}/dolphin-${mode}-${colour}.png'
+    import -window root /tmp/shots/dolphin-${mode}-${colour}.png
     kill \$pid; wait \$pid 2>/dev/null || true
   "
 }
-mkdir -p /tmp/rt-wafiq && chown wafiq: /tmp/rt-wafiq && chmod 700 /tmp/rt-wafiq
+mkdir -p /tmp/rt-wafiq /tmp/shots && chown wafiq: /tmp/rt-wafiq /tmp/shots && chmod 700 /tmp/rt-wafiq
 shot dark purple "150,96,248"
 shot dark orange "249,115,22"
 shot dark blue "61,139,253"
@@ -195,5 +195,13 @@ shot light purple "150,96,248"
 shot light green "34,197,94"
 shot light pink "236,72,153"
 cp /tmp/themes.txt "${OUT}/themes.txt"
+cp /tmp/shots/*.png "${OUT}/"
+# The screenshots also in the log (JPEG, base64), for reading them where artifacts cannot be downloaded.
+for f in /tmp/shots/*.png; do
+  magick "${f}" -quality 82 "/tmp/$(basename "${f}" .png).jpg"
+  echo "=== BEGIN $(basename "${f}" .png).jpg"
+  base64 -w 0 "/tmp/$(basename "${f}" .png).jpg"; echo
+  echo "=== END"
+done
 cat "${OUT}/themes.txt"
 ls -l "${OUT}"
