@@ -30,7 +30,7 @@ if [[ -z "$sbat" ]]; then
   build="$(grub-mkimage -O x86_64-efi -d /usr/lib/grub/x86_64-efi -p "" --sbat "$src" -o "$tmp/probe.efi" normal 2>&1 \
            | sed -n 's/.*build-time Global SBAT level \([0-9]\+\).*/\1/p' | head -n 1)"
   [[ "$build" =~ ^[0-9]+$ ]] && (( build > gen )) && gen="$build"
-  ver="$(pacman -Q grub 2>/dev/null | awk '{print $2}')"; ver="${ver:-unknown}"
+  ver="$(pacman -Q grub 2>/dev/null | awk '{print $2}' || true)"; ver="${ver:-unknown}"
   printf '%s\n' 'sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md' \
     "grub,${gen},Free Software Foundation,grub,${ver},https://www.gnu.org/software/grub/" \
     "grub.arch,1,Arch Linux,grub,${ver},https://archlinux.org/packages/core/x86_64/grub/" \

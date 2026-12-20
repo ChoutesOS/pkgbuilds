@@ -16,8 +16,13 @@
 #   secure-boot enroll     as root: ask again for the enrollment, when it was missed
 #   secure-boot refresh    as root (pacman hook): sign new kernels, rebuild GRUB after its updates
 #   secure-boot undo       as root: put the earlier boot files back (only with Secure Boot off)
-# Nothing changes Microsoft's or the firmware's keys, and the earlier GRUB stays on the EFI
-# partition with its own boot entry.
+# Nothing changes Microsoft's or the firmware's keys. Every way the firmware can start ChoutesOS
+# goes through shim: its own entry, the entries of the installer (EFI/Choutes-Project and the older
+# EFI/Choutes and EFI/ChoutesOS folders, which keep their numbers and names, because some firmware,
+# MSI for one, keeps its own boot order and ignores a new entry) and the fallback file
+# EFI/BOOT/BOOTX64.EFI. Without that the firmware starts the installer's GRUB directly: shim never
+# runs, MokManager never appears, and with Secure Boot on GRUB stops with
+# "shim_lock_verifier_init: prohibited by secure boot policy".
 set -u
 export LC_ALL=C.UTF-8
 STATE="${CHOUTES_SB_STATE:-/var/lib/choutes-secureboot}"
@@ -125,17 +130,55 @@ build_grub() {  # $1 output file: GRUB for shim, signed
   rm -rf "$tmp"
 }
 
+put_new() { cmp -s -- "$1" "$2" || put "$1" "$2"; }   # only when it differs (fewer writes to the EFI partition)
 is_grub() { [[ -f "$1" ]] && grep -aq "GNU GRUB" "$1" && ! grep -aq "UEFI SHIM" "$1"; }
 is_shim() { [[ -f "$1" ]] && cmp -s "$1" "$SHIMDIR/shimx64.efi"; }
 put() {  # $1 source $2 destination (on the EFI partition, FAT: written whole, then renamed)
   cp -f -- "$1" "$2.choutes-new" && sync -f "$2.choutes-new" 2>/dev/null; mv -f -- "$2.choutes-new" "$2"
 }
 
+boot_uuid() { grub-probe --target=fs_uuid /boot/grub 2>/dev/null; }
+
+installer_dirs() {  # $1 ESP: folders of ChoutesOS boot loaders other than EFI/ChoutesOS (installer)
+  local d n
+  for d in "$1"/EFI/*/; do
+    d="${d%/}"; n="${d##*/}"
+    [[ "${n,,}" == *choutes* && "${n,,}" != "${DIRNAME,,}" ]] && echo "$d"
+  done
+}
+
+ours_grub() {  # $1 file: a GRUB that starts this system (its /boot UUID inside, or signed with the key)
+  local uuid
+  is_grub "$1" || return 1
+  [[ -s "$MOKDIR/MOK.pem" ]] && signed_ok "$1" && return 0
+  uuid="$(boot_uuid)"
+  [[ -n "$uuid" ]] && grep -aqF -- "$uuid" "$1"
+}
+
+convert_dir() {  # $1 folder of the installer, $2 signed GRUB: shim, MokManager and GRUB for shim
+  local d="$1" grub="$2" g="$1/grubx64.efi"
+  [[ -f "$g" ]] || return 1
+  # Only the GRUB of this system: another system's GRUB on the same EFI partition stays as it is.
+  is_shim "$d/shimx64.efi" || ours_grub "$g" || { say "Left as it is (another system's GRUB?): $g"; return 1; }
+  if [[ ! -e "$g.choutes-backup" ]] && ! { [[ -s "$MOKDIR/MOK.pem" ]] && signed_ok "$g"; }; then
+    cp -f -- "$g" "$g.choutes-backup"
+  fi
+  put_new "$SHIMDIR/shimx64.efi" "$d/shimx64.efi" && put_new "$SHIMDIR/mmx64.efi" "$d/mmx64.efi" && put_new "$grub" "$d/grubx64.efi" \
+    || fail "The boot files could not be written to $d."
+  return 0
+}
+
 install_boot() {  # $1 ESP, $2 signed GRUB
-  local esp="$1" grub="$2" d fb
+  local esp="$1" grub="$2" d fb x
   d="$esp/EFI/$DIRNAME"; install -d "$d"
+  # A GRUB that the installer left here (older installers used EFI/ChoutesOS) is kept as a backup.
+  if [[ -f "$d/grubx64.efi" && ! -e "$d/grubx64.efi.choutes-backup" ]] && is_grub "$d/grubx64.efi" \
+     && ! { [[ -s "$MOKDIR/MOK.pem" ]] && signed_ok "$d/grubx64.efi"; }; then
+    cp -f -- "$d/grubx64.efi" "$d/grubx64.efi.choutes-backup"
+  fi
   put "$SHIMDIR/shimx64.efi" "$d/shimx64.efi" && put "$SHIMDIR/mmx64.efi" "$d/mmx64.efi" && put "$grub" "$d/grubx64.efi" \
     || fail "The boot files could not be written to the EFI partition."
+  while read -r x; do [[ -n "$x" ]] && convert_dir "$x" "$grub" >&2; done < <(installer_dirs "$esp")
   # The fallback file that firmware starts when it has no boot entry. It changes only when GRUB of
   # ChoutesOS is there (installEFIFallback of the installer), never Windows' or another system's.
   fb="$esp/EFI/BOOT"
@@ -149,28 +192,86 @@ install_boot() {  # $1 ESP, $2 signed GRUB
       put "$SHIMDIR/mmx64.efi" "$fb/mmx64.efi"; put "$grub" "$fb/grubx64.efi"; echo yes; return 0
     fi
   done
+  # No fallback file at all (firmware that forgets entries starts it): shim there too.
+  if [[ ! -e "$fb/BOOTX64.EFI" && ! -e "$fb/bootx64.efi" ]]; then
+    install -d "$fb"
+    put "$SHIMDIR/shimx64.efi" "$fb/BOOTX64.EFI" && put "$SHIMDIR/mmx64.efi" "$fb/mmx64.efi" && put "$grub" "$fb/grubx64.efi" \
+      && : > "$fb/BOOTX64.EFI.choutes-made" && { echo yes; return 0; }
+  fi
   echo no
 }
 
-boot_entry() {  # $1 ESP: a boot entry for shim, first in the boot order; prints the old order
-  local esp="$1" src disk part num order old
+esp_disk_part() {  # $1 ESP: "DISK PART" of the EFI partition
+  local src disk part
+  src="$(findmnt -n -o SOURCE --target "$1")"; src="$(readlink -f "$src")"
+  disk="/dev/$(lsblk -no PKNAME "$src" 2>/dev/null | head -n 1)"
+  part="$(lsblk -no PARTN "$src" 2>/dev/null | head -n 1 | tr -d ' ')"
+  [[ "$disk" != /dev/ && -n "$part" ]] || return 1
+  echo "$disk $part"
+}
+
+entry_num() {  # $1 loader path (\EFI\dir\file): the first boot entry for it
+  efibootmgr -v 2>/dev/null | grep -iF -- "$1" | head -n 1 | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p'
+}
+
+repoint_entries() {  # $1 ESP, $2 disk, $3 part: entries that start a ChoutesOS GRUB now start shim
+  # Same number and name, so firmware that keeps its own boot order (MSI) starts shim too.
+  # Prints the numbers that were changed.
+  local esp="$1" disk="$2" part="$3" line num rest label path dir
+  while IFS= read -r line; do
+    [[ "$line" =~ ^Boot([0-9A-Fa-f]{4})\*?[[:space:]](.*)$ ]] || continue
+    num="${BASH_REMATCH[1]}"; rest="${BASH_REMATCH[2]}"
+    path="$(grep -oiE '\\EFI\\[^\\]+\\grubx64\.efi' <<< "$rest" | head -n 1)"
+    [[ -n "$path" ]] || continue
+    dir="${path#?EFI?}"; dir="${dir%%\\*}"
+    [[ "${dir,,}" == *choutes* ]] || continue
+    # the folder on the EFI partition (FAT ignores case)
+    dir="$(find "$esp/EFI" -mindepth 1 -maxdepth 1 -type d -iname "$dir" -printf '%f\n' 2>/dev/null | head -n 1)"
+    [[ -n "$dir" ]] && is_shim "$esp/EFI/$dir/shimx64.efi" || continue
+    if [[ "$rest" == *$'\t'* ]]; then label="${rest%%$'\t'*}"; else label="${rest%% HD(*}"; fi
+    label="${label%"${label##*[![:space:]]}"}"
+    [[ -n "$label" ]] || label="$LABEL"
+    efibootmgr --bootnum "$num" --delete-bootnum >/dev/null 2>&1 || continue
+    if efibootmgr --bootnum "$num" --create --disk "$disk" --part "$part" --label "$label" \
+         --loader "\\EFI\\$dir\\shimx64.efi" >/dev/null 2>&1; then
+      say "Boot entry $num ($label) starts shim now."; echo "$num"
+    else
+      efibootmgr --bootnum "$num" --create --disk "$disk" --part "$part" --label "$label" --loader "$path" >/dev/null 2>&1 || true
+      say "Boot entry $num ($label) could not be changed; it still starts GRUB directly."
+    fi
+  done < <(efibootmgr -v 2>/dev/null)
+}
+
+boot_entry() {  # $1 ESP, $2 force (yes: ChoutesOS first even when nothing changed); prints the old order
+  local esp="$1" force="${2:-yes}" dp disk part num order old changed made=no
   old="$(efibootmgr 2>/dev/null | sed -n 's/^BootOrder: //p')"
-  num="$(efibootmgr -v 2>/dev/null | grep -i "\\\\EFI\\\\$DIRNAME\\\\shimx64.efi" | head -n 1 | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')"
+  dp="$(esp_disk_part "$esp")" || fail "The disk of the EFI partition was not found."
+  read -r disk part <<< "$dp"
+  changed="$(repoint_entries "$esp" "$disk" "$part")"
+  num="$(entry_num "\\EFI\\$DIRNAME\\shimx64.efi")"
   if [[ -z "$num" ]]; then
-    src="$(findmnt -n -o SOURCE --target "$esp")"; src="$(readlink -f "$src")"
-    disk="/dev/$(lsblk -no PKNAME "$src" 2>/dev/null | head -n 1)"
-    part="$(lsblk -no PARTN "$src" 2>/dev/null | head -n 1 | tr -d ' ')"
-    [[ "$disk" != /dev/ && -n "$part" ]] || fail "The disk of the EFI partition was not found."
     efibootmgr --create --disk "$disk" --part "$part" --label "$LABEL" --loader "\\EFI\\$DIRNAME\\shimx64.efi" >/dev/null 2>&1 \
       || fail "The boot entry could not be made (efibootmgr)."
-    num="$(efibootmgr -v 2>/dev/null | grep -i "\\\\EFI\\\\$DIRNAME\\\\shimx64.efi" | head -n 1 | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')"
+    num="$(entry_num "\\EFI\\$DIRNAME\\shimx64.efi")"
     [[ -n "$num" ]] || fail "The boot entry was not kept by the firmware."
+    made=yes
   fi
-  order="$(efibootmgr 2>/dev/null | sed -n 's/^BootOrder: //p')"
-  order="$num$(tr ',' '\n' <<< "$order" | grep -iv "^$num$" | sed 's/^/,/' | tr -d '\n')"
-  efibootmgr --bootorder "$order" >/dev/null 2>&1 || say "The boot order could not be changed; ChoutesOS starts from its other entry."
+  if [[ "$force" == yes || "$made" == yes || -n "$changed" ]]; then
+    # ChoutesOS (shim) first, then the entries that start shim now, then the rest as it was.
+    order="$num"
+    for n in $changed $(tr ',' ' ' <<< "$old"); do
+      [[ ",${order,,}," == *",${n,,},"* ]] || order="$order,$n"
+    done
+    for n in $(efibootmgr 2>/dev/null | sed -n 's/^BootOrder: //p' | tr ',' ' '); do
+      [[ ",${order,,}," == *",${n,,},"* ]] || order="$order,$n"
+    done
+    efibootmgr --bootorder "$order" >/dev/null 2>&1 || say "The boot order could not be changed; ChoutesOS starts from its other entry."
+  fi
+  if [[ "$made" == yes || -n "$changed" ]]; then write_setup "BOOTFIX=$(boot_id)"; fi
   echo "$old"
 }
+
+boot_id() { if [[ -n "${CHOUTES_SB_BOOTID:-}" ]]; then echo "$CHOUTES_SB_BOOTID"; else cat /proc/sys/kernel/random/boot_id 2>/dev/null; fi; }
 
 ask_enroll() {  # asks shim to enroll the key at the next restart: prints requested, or enrolled
   local h
@@ -181,7 +282,7 @@ ask_enroll() {  # asks shim to enroll the key at the next restart: prints reques
   mokutil --import "$MOKDIR/MOK.der" --hash-file "$h" >/dev/null 2>&1 || { rm -f "$h"; fail "shim did not take the enrollment request (mokutil --import)."; }
   rm -f "$h"
   mokutil --timeout -1 >/dev/null 2>&1 || true     # MokManager waits for the user, no 10 seconds
-  write_setup "ENROLL_PASSWORD=fixed"
+  write_setup "ENROLL_PASSWORD=fixed" "BOOTFIX=$(boot_id)"
   echo "requested"
 }
 
@@ -215,6 +316,10 @@ cmd_status() {
   # fixed: the request waiting in shim takes the ChoutesOS password; empty: an earlier one-time code
   echo "enroll_password=$(setup_get ENROLL_PASSWORD)"
   echo "booted_shim=$([[ -n "$(ls $SYSEFI/efivars/MokListRT-605dab50-e046-4300-abb6-3dd810dd8b23 2>/dev/null)" ]] && echo yes || echo no)"
+  # The computer restarted since the request (or the last boot fix) and the key still waits: the
+  # firmware started ChoutesOS without shim, so MokManager did not appear.
+  local since; since="$(setup_get BOOTFIX)"
+  echo "skipped=$([[ "$key" == pending && -n "$since" && -n "$(boot_id)" && "$since" != "$(boot_id)" ]] && echo yes || echo no)"
   echo "blocker=$blocker"
 }
 
@@ -257,7 +362,7 @@ cmd_prepare() {
   fb="$(install_boot "$esp" "$grub")" || exit 1; rm -f "$grub"
   sign_kernels || fail "Some kernels in /boot could not be signed."
   # Firmware that keeps no new boot entry still starts the fallback file, which is shim now.
-  old="$(boot_entry "$esp")" || { [[ "$fb" == yes ]] || exit 1; old=""; }
+  old="$(boot_entry "$esp" yes)" || { [[ "$fb" == yes ]] || exit 1; old=""; }
   conf_mode
   prev="$(setup_get OLD_BOOTORDER)"
   write_setup "ESP=$esp" "DIR=EFI/$DIRNAME" "FALLBACK=$fb" "FINGERPRINT=$(fingerprint "$MOKDIR/MOK.der")" \
@@ -270,7 +375,18 @@ cmd_prepare() {
 cmd_enroll() {
   need_root
   [[ -s "$MOKDIR/MOK.der" && -r "$SETUP" ]] || fail "Secure Boot is not set up yet."
-  local enroll; enroll="$(ask_enroll)" || exit 1
+  local enroll esp grub fb
+  # Ask Again also puts shim on every way the firmware starts ChoutesOS (see the top of this file).
+  esp="$(setup_get ESP)"
+  if [[ -n "$esp" && -d "$esp/EFI" && -s "$MOKDIR/MOK.priv" ]]; then
+    grub="$(mktemp)"
+    if ( build_grub "$grub" ) >/dev/null; then
+      fb="$(install_boot "$esp" "$grub")" && write_setup "FALLBACK=$fb"
+      ( boot_entry "$esp" yes ) >/dev/null || say "The boot entries could not be changed."
+    fi
+    rm -f "$grub"
+  fi
+  enroll="$(ask_enroll)" || exit 1
   echo "enroll=$enroll"
 }
 
@@ -297,7 +413,18 @@ cmd_refresh() {  # pacman hook: quiet when this computer is not set up
     if [[ "$(setup_get FALLBACK)" == yes && -f "$esp/EFI/BOOT/grubx64.efi" ]]; then
       cmp -s "$grub" "$esp/EFI/BOOT/grubx64.efi" || put "$grub" "$esp/EFI/BOOT/grubx64.efi"
       is_shim "$esp/EFI/BOOT/BOOTX64.EFI" || put "$SHIMDIR/shimx64.efi" "$esp/EFI/BOOT/BOOTX64.EFI"
+      [[ -s "$SHIMDIR/mmx64.efi" ]] && { cmp -s "$SHIMDIR/mmx64.efi" "$esp/EFI/BOOT/mmx64.efi" || put "$SHIMDIR/mmx64.efi" "$esp/EFI/BOOT/mmx64.efi"; }
     fi
+    # Computers set up before 5.5.6: the installer's GRUB and its entries start shim too, and a
+    # missing fallback file is made (see the top of this file).
+    local x fb="$esp/EFI/BOOT"
+    while read -r x; do [[ -n "$x" ]] && { ( convert_dir "$x" "$grub" ) >&2 3>&2 || true; }; done < <(installer_dirs "$esp")
+    if [[ ! -e "$fb/BOOTX64.EFI" && ! -e "$fb/bootx64.efi" ]]; then
+      install -d "$fb"
+      put "$SHIMDIR/shimx64.efi" "$fb/BOOTX64.EFI" && put "$SHIMDIR/mmx64.efi" "$fb/mmx64.efi" && put "$grub" "$fb/grubx64.efi" \
+        && : > "$fb/BOOTX64.EFI.choutes-made" && write_setup "FALLBACK=yes"
+    fi
+    ( boot_entry "$esp" no ) >/dev/null 2>&1 || say "The boot entries could not be checked."
   else
     say "GRUB for Secure Boot could not be made again; the earlier one stays."
   fi
@@ -309,16 +436,42 @@ cmd_undo() {
   need_root
   [[ -r "$SETUP" ]] || fail "Secure Boot was not set up here."
   [[ "$(efibyte SecureBoot)" == 1 ]] && fail "Turn Secure Boot off in the firmware settings first; the earlier GRUB is not signed."
-  local esp num old
+  local esp old n x line dp disk="" part="" label dir d
   esp="$(setup_get ESP)"; old="$(setup_get OLD_BOOTORDER)"
-  num="$(efibootmgr -v 2>/dev/null | grep -i "\\\\EFI\\\\$DIRNAME\\\\shimx64.efi" | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')"
-  for n in $num; do efibootmgr --bootnum "$n" --delete-bootnum >/dev/null 2>&1 || true; done
+  dp="$(esp_disk_part "$esp")" && read -r disk part <<< "$dp"
+  # Entries that start shim: the installer's (its GRUB was kept as a backup) start that GRUB again
+  # with the same number; the entry made by the setup goes.
+  while IFS= read -r line; do
+    [[ "$line" =~ ^Boot([0-9A-Fa-f]{4})\*?[[:space:]](.*)$ ]] || continue
+    n="${BASH_REMATCH[1]}"; x="${BASH_REMATCH[2]}"
+    dir="$(grep -oiE '\\EFI\\[^\\]+\\shimx64\.efi' <<< "$x" | head -n 1)"; dir="${dir#?EFI?}"; dir="${dir%%\\*}"
+    [[ -n "$dir" && "${dir,,}" == *choutes* ]] || continue
+    d="$(find "$esp/EFI" -mindepth 1 -maxdepth 1 -type d -iname "$dir" -printf '%f\n' 2>/dev/null | head -n 1)"
+    if [[ -n "$d" && -f "$esp/EFI/$d/grubx64.efi.choutes-backup" && -n "$disk" ]]; then
+      if [[ "$x" == *$'\t'* ]]; then label="${x%%$'\t'*}"; else label="${x%% HD(*}"; fi
+      label="${label%"${label##*[![:space:]]}"}"
+      efibootmgr --bootnum "$n" --delete-bootnum >/dev/null 2>&1 \
+        && efibootmgr --bootnum "$n" --create --disk "$disk" --part "$part" --label "${label:-$LABEL}" \
+             --loader "\\EFI\\$d\\grubx64.efi" >/dev/null 2>&1 || true
+    elif [[ "${dir,,}" == "${DIRNAME,,}" ]]; then
+      efibootmgr --bootnum "$n" --delete-bootnum >/dev/null 2>&1 || true
+    fi
+  done < <(efibootmgr -v 2>/dev/null)
   [[ -n "$old" ]] && efibootmgr --bootorder "$old" >/dev/null 2>&1 || true
+  # Files: the installer's GRUB back in its folders; the folder of the setup goes, unless an
+  # older installer put its GRUB there (then only shim and MokManager go).
+  while read -r x; do
+    [[ -n "$x" && -f "$x/grubx64.efi.choutes-backup" ]] || continue
+    put "$x/grubx64.efi.choutes-backup" "$x/grubx64.efi" && rm -f "$x/grubx64.efi.choutes-backup" "$x/shimx64.efi" "$x/mmx64.efi"
+  done < <(installer_dirs "$esp"; [[ -f "$esp/EFI/$DIRNAME/grubx64.efi.choutes-backup" ]] && echo "$esp/EFI/$DIRNAME")
+  [[ -f "$esp/EFI/$DIRNAME/grubx64.efi" && ! -f "$esp/EFI/$DIRNAME/shimx64.efi" ]] || rm -rf -- "${esp:?}/EFI/$DIRNAME"
+  if [[ -f "$esp/EFI/BOOT/BOOTX64.EFI.choutes-made" ]]; then
+    rm -f "$esp/EFI/BOOT/BOOTX64.EFI" "$esp/EFI/BOOT/BOOTX64.EFI.choutes-made" "$esp/EFI/BOOT/grubx64.efi" "$esp/EFI/BOOT/mmx64.efi"
+  fi
   if [[ -f "$esp/EFI/BOOT/BOOTX64.EFI.choutes-backup" ]]; then
     put "$esp/EFI/BOOT/BOOTX64.EFI.choutes-backup" "$esp/EFI/BOOT/BOOTX64.EFI"
     rm -f "$esp/EFI/BOOT/BOOTX64.EFI.choutes-backup" "$esp/EFI/BOOT/grubx64.efi" "$esp/EFI/BOOT/mmx64.efi"
   fi
-  rm -rf -- "${esp:?}/EFI/$DIRNAME"
   mokutil --revoke-import >/dev/null 2>&1 || true
   rm -f "$SETUP"
   [[ "$(sed -n 's/^MODE=//p' /etc/choutes-secureboot.conf 2>/dev/null)" == shim ]] && sed -i 's/^SIGN_ON_UPGRADE=.*/SIGN_ON_UPGRADE=no/' /etc/choutes-secureboot.conf
