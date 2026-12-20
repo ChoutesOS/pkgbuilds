@@ -25,6 +25,8 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
   10. (Pack 264) No KDE Plasma splash screen after login (the boot screen is the only one); the
      wallpapers of the desktop and the lock screen that point to pictures that are no longer there
      (computers updated from 2026.11.21) become the ChoutesOS wallpaper again.
+  11. (choutes-apps 5.5.8) The Games & Applications folder in the home, with the gamepad folder
+     icon (in the accent colour like the other folders) and its place in Dolphin; once per account.
   0. Horizon was removed (pack 169): an account on Horizon goes back to Classic (first step).
   6. (Before pack 169) Horizon of pack 164 (with the Icons-only Task Manager): Plasma makes the new Horizon panels
      (Choutes Dock, the active application in the top bar). The panels before are kept in
@@ -96,6 +98,44 @@ def projects():
         return pattern.sub(r"\1folder-projects\2", text, count=1)
     if edit(places, change):
         log("Projects in Places: purple icon")
+
+
+GAMES = "Games & Applications"
+
+
+def games_folder():
+    """(choutes-apps 5.5.8) The Games & Applications folder in the home, once per account, with the
+    gamepad folder icon of the ChoutesOS icons (folder-games: it follows the accent colour like the
+    other folders) and its place in Dolphin under Projects. A folder that is already there keeps
+    its own icon, and a folder or place that the user removes afterwards is not made again."""
+    stamp = STATE / "games-folder-added"
+    if stamp.exists():
+        return
+    folder = HOME / GAMES
+    folder.mkdir(exist_ok=True)
+    directory = folder / ".directory"
+    if not directory.exists():
+        directory.write_text("[Desktop Entry]\nIcon=folder-games\n", encoding="utf-8")
+        log("Games & Applications folder: gamepad icon")
+    places = DATA / "user-places.xbel"
+    uri = folder.as_uri()
+
+    def change(text):
+        if f'href="{uri}"' in text or "</xbel>" not in text or "xmlns:bookmark" not in text:
+            return text
+        entry = (f' <bookmark href="{uri}">\n  <title>Games &amp; Applications</title>\n  <info>\n'
+                 '   <metadata owner="http://freedesktop.org">\n    <bookmark:icon name="folder-games"/>\n'
+                 '   </metadata>\n   <metadata owner="http://www.kde.org">\n    <ID>choutes-games</ID>\n'
+                 '    <isSystemItem>false</isSystemItem>\n   </metadata>\n  </info>\n </bookmark>\n')
+        projects_uri = (HOME / "Projects").as_uri()
+        match = re.search(r'<bookmark href="' + re.escape(projects_uri) + r'">.*?</bookmark>\n', text, re.S)
+        if match:
+            return text[:match.end()] + entry + text[match.end():]
+        return text.replace("</xbel>", entry + "</xbel>", 1)
+    if edit(places, change):
+        log("Games & Applications in Places")
+    STATE.mkdir(parents=True, exist_ok=True)
+    stamp.write_text("5.5.8\n")
 
 
 def decoration():
@@ -490,6 +530,10 @@ def main():
         helium_frame()             # at every sign-in (Helium makes its profile at its first start)
     except Exception as error:
         log(f"helium_frame: {error}")
+    try:
+        games_folder()             # once per account, with its own mark (not the version of this list)
+    except Exception as error:
+        log(f"games_folder: {error}")
     try:
         if STAMP.read_text().strip() == VERSION:
             return 0
