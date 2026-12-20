@@ -172,7 +172,10 @@ shot() {
   local mode="$1" colour="$2" accent="$3" scheme icons
   if [[ "${mode}" == dark ]]; then scheme=ChoutesDark; icons=Choutes; else scheme=ChoutesLight; icons=Choutes-Light; fi
   runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt-wafiq dbus-run-session -- bash -c "
-    plasma-apply-colorscheme ${scheme} >/dev/null 2>&1 || true
+    # plasma-apply-colorscheme is not in this container: put the scheme in kdeglobals directly.
+    f=\$(ls /usr/share/color-schemes/${scheme}.colors /usr/share/color-schemes/Breeze${mode^}.colors 2>/dev/null | head -n1)
+    mkdir -p ${U}/.config && cp \"\$f\" ${U}/.config/kdeglobals
+    echo \"${mode}: colours from \$f\" >> /tmp/themes.txt
     kwriteconfig6 --file kdeglobals --group Icons --key Theme ${icons}
     kwriteconfig6 --file kdeglobals --group General --key AccentColor '${accent}'
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
@@ -194,7 +197,7 @@ shot dark blue "61,139,253"
 shot light purple "150,96,248"
 shot light green "34,197,94"
 shot light pink "236,72,153"
-cp /tmp/themes.txt "${OUT}/themes.txt"
+cat /tmp/themes.txt; cp /tmp/themes.txt "${OUT}/themes.txt"
 cp /tmp/shots/*.png "${OUT}/"
 # The screenshots also in the log (JPEG, base64), for reading them where artifacts cannot be downloaded.
 for f in /tmp/shots/*.png; do
