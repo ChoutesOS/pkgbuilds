@@ -1,0 +1,17 @@
+#!/bin/bash
+# ChoutesOS: only the ChoutesOS wallpapers in /usr/share/wallpapers (Wafiq, 19 Dec 2026: "stock
+# semua KDE Plasma patut dibuang sepenuhnya"). Takes out every wallpaper folder there that a
+# package other than choutes-wallpapers installed (the stock KDE Plasma wallpapers, such as Next
+# of breeze and the wallpapers of plasma-workspace-wallpapers). Folders that no package owns
+# (put there by the computer's owner) and ~/.local/share/wallpapers are never touched.
+# Runs from choutes-stock-wallpapers.hook after every install or update that adds wallpapers.
+shopt -s nullglob
+for dir in /usr/share/wallpapers/*/; do
+  dir="${dir%/}"
+  name="${dir##*/}"
+  [[ -L "${dir}" ]] && continue
+  owner=$(LC_ALL=C /usr/bin/pacman -Qqo "${dir}" 2>/dev/null | head -n1) || continue
+  [[ -n "${owner}" && "${owner}" != "choutes-wallpapers" ]] || continue
+  rm -rf --one-file-system -- "${dir}" && echo "  removed the stock wallpaper ${name} (${owner})"
+done
+exit 0

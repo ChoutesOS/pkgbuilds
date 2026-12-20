@@ -12,7 +12,7 @@ license=('GPL-3.0-or-later' 'custom:Choutes-Artwork')
 conflicts=('choutesos-plasma-theme')
 replaces=('choutesos-plasma-theme')
 install=choutes-plasma-theme.install
-depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.0.0' 'inter-font' 'konsole'
+depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'konsole'
          'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono')
 makedepends=('git' 'gtk-update-icon-cache')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
@@ -35,6 +35,9 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'sddm-Avatar.qml'
         'sddm-Tip.qml'
         'sddm-Glyph.qml'
+        'sddm-Network.qml'
+        'sddm-Battery.qml'
+        'sddm-BatteryIcon.qml'
         'sddm-metadata.desktop'
         'sddm-theme.conf'
         'sddm-preview.png'
@@ -49,7 +52,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'plasma-update-0.9.0.js'
         'plasma-update-0.10.0.js'
         'plasma-update-0.19.0.js'
-        'plasma-update-wallpapers-off.js'
+        'plasma-update-wallpapers-5.2.0.js'
         'choutes-accent-sync'
         'choutes-lockscreen-build'
         'lockscreen-ChoutesLock.qml'
@@ -127,19 +130,15 @@ package() {
   local lnf_dark="${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.desktop"
 
   # Default wallpaper of the global themes, used wherever Plasma falls back to a default (new
-  # desktops, the first start wizard, the live session, the lock screen): "ChoutesOS" of
-  # choutes-wallpapers, white contour lines with a light colour scheme and black ones with
-  # a dark colour scheme, so the wallpaper changes together with ChoutesOS Light and Dark.
+  # desktops, the first start wizard, the live session).
   local defaults="${lnf_dark}/contents/defaults"
   sed -i '/^\[Wallpaper\]/,/^$/d' "${defaults}"
-  # 0.19.1 (19 Dec 2026): the ChoutesOS wallpapers are taken out for a while, so the global
-  # themes set no wallpaper; new desktops get the plain ChoutesOS colour (layout.js), and desktops
-  # that showed a ChoutesOS wallpaper get it too (choutes-wallpapers-off.js). To bring the
-  # wallpaper back: printf '\n[Wallpaper]\nImage=Choutes\n' >> "${defaults}"
+  # 0.19.1 (20 Dec 2026, Wafiq's choice): the new ChoutesOS wallpapers of choutes-wallpapers
+  # 5.2.0; Choutes Night is the default (ChoutesOS Light gets its pair, Choutes Day, below).
+  printf '\n[Wallpaper]\nImage=Choutes-Night\n' >> "${defaults}"
   sed -i 's|^Image=file:///usr/share/wallpapers/Choutes-Contour-Black/.*|Image=file:///usr/share/wallpapers/Choutes/|' \
     "${defaults}" "${pkgdir}/etc/xdg/kscreenlockerrc"
-  # The lock screen has the background of the ChoutesOS login screen (the contour lines with
-  # the soft purple light, without the logo).
+  # The lock screen has the background of the ChoutesOS login screen (Choutes Night Lock).
   python - "${defaults}" "${pkgdir}/etc/xdg/kscreenlockerrc" <<'PY'
 import sys
 image = "Image=file:///usr/share/sddm/themes/choutes/background.jpg"
@@ -176,10 +175,10 @@ PY
   # updated from 2026.11.14 and 2026.11.21 kept old ones).
   install -Dm644 "${srcdir}/plasma-update-0.19.0.js" \
     "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.0.js"
-  # 0.19.1: desktops with a ChoutesOS wallpaper get the plain ChoutesOS colour (the
-  # wallpapers are taken out for a while).
-  install -Dm644 "${srcdir}/plasma-update-wallpapers-off.js" \
-    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-wallpapers-off.js"
+  # 0.19.1: desktops and lock screens that showed a ChoutesOS or KDE wallpaper of the system
+  # get Choutes Night, the same on every computer; pictures of the user are never changed.
+  install -Dm644 "${srcdir}/plasma-update-wallpapers-5.2.0.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-wallpapers-5.2.0.js"
   grep -q 'konsole' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
     && { echo "Konsole is still pinned or a favourite" >&2; return 1; }
 
@@ -229,12 +228,12 @@ PY
   install -Dm644 LICENSE-ARTWORK "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-ARTWORK"
 
   # Login screen: the ChoutesOS theme of SDDM (/usr/share/sddm/themes/choutes) instead of
-  # Breeze: clock, login card, user and session choice, Sleep, Restart, and Shut Down, on the
-  # ChoutesOS contour lines without the logo. Chosen in 10-choutes.conf; System Settings
+  # Breeze: logo, clock, login card, user and session choice, network, battery, Sleep, Restart,
+  # and Shut Down, on Choutes Night Lock (dark) or Choutes Day Lock (light). Chosen in 10-choutes.conf; System Settings
   # can still choose another theme.
   local sddm_theme="${pkgdir}/usr/share/sddm/themes/choutes" file
   install -d "${sddm_theme}"
-  for file in Main.qml Avatar.qml Tip.qml Glyph.qml metadata.desktop theme.conf preview.png background.jpg background-blur.jpg; do
+  for file in Main.qml Avatar.qml Tip.qml Glyph.qml Network.qml Battery.qml BatteryIcon.qml metadata.desktop theme.conf preview.png background.jpg background-blur.jpg; do
     install -m644 "${srcdir}/sddm-${file}" "${sddm_theme}/${file}"
   done
   # Light and dark: the login screen uses the colours, the accent colour, and the clock
@@ -386,6 +385,7 @@ EOF
          -e 's/^Theme=Choutes$/Theme=Choutes-Light/' \
          -e '/^\[plasmarc\]\[Theme\]/,/^$/ s/^name=choutes$/name=default/' \
          -e '/^\[ksplashrc\]\[KSplash\]/,/^$/ s/^Theme=org.choutes.desktop$/Theme=org.choutes.light.desktop/' \
+         -e '/^\[Wallpaper\]/,/^$/ s/^Image=Choutes-Night$/Image=Choutes-Day/' \
     "${light}/contents/defaults"
   # Its own login splash: light background and the purple ChoutesOS mark.
   sed -i 's/^    readonly property bool light: false$/    readonly property bool light: true/' "${light}/contents/splash/Splash.qml"
@@ -409,12 +409,12 @@ EOF
 
   # Fail the build when a part of the new design is missing.
   grep -qx 'library=org.kde.breeze' "${dark}/contents/defaults" || { echo "the window decoration is not Breeze" >&2; return 1; }
-  grep -q '^\[Wallpaper\]' "${dark}/contents/defaults" "${light}/contents/defaults" \
-    && { echo "a global theme still sets a wallpaper" >&2; return 1; }
-  grep -q 'org.kde.color' "${dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
-    || { echo "new desktops do not get the plain ChoutesOS colour" >&2; return 1; }
-  if grep -rlE 'usr/share/wallpapers/Choutes|backgrounds/choutes' "${pkgdir}/usr/share/plasma/look-and-feel" "${pkgdir}/etc/xdg"; then
-    echo "something still points to a ChoutesOS wallpaper" >&2; return 1
+  grep -qx 'Image=Choutes-Night' "${dark}/contents/defaults" || { echo "the wallpaper is not Choutes Night" >&2; return 1; }
+  grep -qx 'Image=Choutes-Day' "${light}/contents/defaults" || { echo "the light wallpaper is not Choutes Day" >&2; return 1; }
+  grep -q 'file:///usr/share/wallpapers/Choutes-Night/' "${dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    || { echo "new desktops do not get Choutes Night" >&2; return 1; }
+  if grep -rlE 'usr/share/wallpapers/Choutes/|backgrounds/choutes|org.kde.slideshow' "${pkgdir}/usr/share/plasma/look-and-feel" "${pkgdir}/etc/xdg"; then
+    echo "something still points to an old ChoutesOS wallpaper" >&2; return 1
   fi
   [[ -f "${dark}/contents/splash/images/logo.png" && -f "${light}/contents/splash/images/logo-light.png" ]] \
     || { echo "the login splash has no logo" >&2; return 1; }
@@ -660,10 +660,16 @@ PY
     install -m644 "${srcdir}/sddm-${_bg}.jpg" "${pkgdir}/usr/share/sddm/themes/choutes/${_bg}.jpg"
     cmp -s "${srcdir}/sddm-${_bg}.jpg" "${pkgdir}/usr/share/sddm/themes/choutes/${_bg}.jpg" || { echo "${_bg}.jpg is not the new one" >&2; return 1; }
   done
-  # The login and lock screens: no logo, no computer name, no version; Restart and Shut Down ask first.
+  # The login screen (version 3, Wafiq's design of 20 Dec 2026): the ChoutesOS logo at the top
+  # left, no computer name and no version; Restart and Shut Down ask first. The lock screen keeps
+  # no logo.
   local _sd="${pkgdir}/usr/share/sddm/themes/choutes/Main.qml"
-  grep -qE 'id: logo|sddm.hostName|osVersion' "${_sd}" && { echo "the login screen still shows the logo, name or version" >&2; return 1; }
-  grep -q 'confirm.ask(button.action)' "${_sd}" || { echo "Restart and Shut Down do not ask first" >&2; return 1; }
+  grep -q 'id: brand' "${_sd}" || { echo "the login screen has not the ChoutesOS logo" >&2; return 1; }
+  grep -qE 'sddm.hostName|osVersion' "${_sd}" && { echo "the login screen shows the computer name or version" >&2; return 1; }
+  local _f; for _f in Network Battery BatteryIcon; do
+    [[ -f "${pkgdir}/usr/share/sddm/themes/choutes/${_f}.qml" ]] || { echo "the login screen misses ${_f}.qml" >&2; return 1; }
+  done
+  grep -q 'confirm.ask(entry.value)' "${_sd}" || { echo "Restart and Shut Down do not ask first" >&2; return 1; }
   grep -qE '@LOGO@|hostName|osVersion' "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLock.qml" \
     && { echo "the lock screen still shows the logo, name or version" >&2; return 1; }
   # The system is called ChoutesOS in every name and description that System Settings shows
