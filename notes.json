@@ -232,7 +232,8 @@
         "5.5.4-1": "Secure Boot no longer uses a one-time code. At the restart after Set Up Secure Boot, the blue MokManager screen asks for the ChoutesOS password, which stays the same and is on the Secure Boot page of the Help Center (help.choutes.com). The new Secure Boot Guide button in Software opens it. A key enrollment that was still waiting with an old code now waits for the ChoutesOS password.",
         "5.5.5-1": "The Updates page of Software is simpler: one notice less.",
         "5.5.6-1": "Secure Boot works on more computers: every startup entry of ChoutesOS now goes through shim, so the blue key screen appears at the next restart. If it was skipped, Software shows Fix Startup.",
-        "5.5.7-1": "Restore Points keeps one automatic restore point: each update makes one point, and the automatic point of the update before is deleted by itself, so they no longer fill the disk. Restore points you made yourself always stay."
+        "5.5.7-1": "Restore Points keeps one automatic restore point: each update makes one point, and the automatic point of the update before is deleted by itself, so they no longer fill the disk. Restore points you made yourself always stay.",
+        "5.5.8-1": "Every home gets a Games & Applications folder, with its own gamepad folder icon and a place in Dolphin under Projects. Its colour follows the accent colour like every other folder."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -436,7 +437,8 @@
         "5.5.4-1": "Secure Boot no longer uses a one-time code. At the restart after Set Up Secure Boot, the blue MokManager screen asks for the ChoutesOS password, which stays the same and is on the Secure Boot page of the Help Center (help.choutes.com). The new Secure Boot Guide button in Software opens it. A key enrollment that was still waiting with an old code now waits for the ChoutesOS password.",
         "5.5.5-1": "The Updates page of Software is simpler: one notice less.",
         "5.5.6-1": "Secure Boot works on more computers: every startup entry of ChoutesOS now goes through shim, so the blue key screen appears at the next restart. If it was skipped, Software shows Fix Startup.",
-        "5.5.7-1": "Restore Points keeps one automatic restore point: each update makes one point, and the automatic point of the update before is deleted by itself, so they no longer fill the disk. Restore points you made yourself always stay."
+        "5.5.7-1": "Restore Points keeps one automatic restore point: each update makes one point, and the automatic point of the update before is deleted by itself, so they no longer fill the disk. Restore points you made yourself always stay.",
+        "5.5.8-1": "Every home gets a Games & Applications folder, with its own gamepad folder icon and a place in Dolphin under Projects. Its colour follows the accent colour like every other folder."
     },
     "choutes-printing-off": {
         "1.0.0-1": "The Gaming profile without printing and scanning."
