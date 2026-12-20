@@ -21,7 +21,7 @@ Server = https://packages.choutes.com/$arch
 Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch
 CONF
 pacman -Syu --noconfirm --needed base-devel git dolphin xorg-server-xvfb imagemagick xdotool \
-  xdg-user-dirs breeze kconfig noto-fonts dbus >/dev/null
+  xdg-user-dirs breeze kconfig noto-fonts dbus plasma-integration >/dev/null
 pacman -S --noconfirm --needed choutes-plasma-theme >/dev/null
 pacman -Q choutes-plasma-theme | tee "${OUT}/versions.txt"
 
@@ -181,7 +181,7 @@ shot() {
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
     /usr/lib/choutes/accent-folders
     echo \"${mode} ${colour}: \$(kreadconfig6 --file kdeglobals --group Icons --key Theme)\" >> /tmp/themes.txt
-    QT_QPA_PLATFORM=xcb dolphin --new-window ${U} >/dev/null 2>&1 &
+    QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORM=xcb dolphin --new-window ${U} >/dev/null 2>&1 &
     pid=\$!
     sleep 9
     xdotool search --sync --onlyvisible --class dolphin windowsize %@ 1280 780 windowmove %@ 0 0 >/dev/null 2>&1 || true
