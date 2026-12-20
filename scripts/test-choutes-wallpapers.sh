@@ -44,10 +44,6 @@ runuser -u wafiq -- env DISPLAY=:5 XDG_RUNTIME_DIR=$RT HOME=/home/wafiq QT_QPA_P
   LIBGL_ALWAYS_SOFTWARE=1 XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true dbus-run-session -- bash -c '
     kwin_x11 >/tmp/kwin.log 2>&1 &
     sleep 4
-    timeout 60 plasmashell --no-respawn >/tmp/plasma.log 2>&1 &
-    sleep 40
-    xwd -root -silent | convert xwd:- /tmp/shots/desktop-newuser.png
-    pkill plasmashell; sleep 1
     timeout 25 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/choutes >/tmp/sddm.log 2>&1 &
     sleep 15
     xwd -root -silent | convert xwd:- /tmp/shots/sddm.png
@@ -56,3 +52,4 @@ log "wallpaper settings of a new user"
 grep -B1 -A3 'wallpaperplugin\|\[Wallpaper\]' /home/wafiq/.config/plasma-org.kde.plasma.desktop-appletsrc 2>/dev/null | head -30
 tail -15 /tmp/plasma.log; tail -15 /tmp/sddm.log
 ls -l $OUT
+for f in $OUT/sddm.png; do echo "IMG-BEGIN"; magick "$f" -resize 1280x720 -quality 85 jpg:- | base64 -w0; echo; echo "IMG-END"; done
