@@ -1,13 +1,15 @@
 /*
-    ChoutesOS login splash, shown while Plasma starts, the same as the boot splash: the
-    horizontal ChoutesOS logo with a soft purple light that breathes, a gentle sheen of light
-    that glides across the logo every few seconds, and a thin rounded progress bar that fills
-    with each step of the start, with a glowing end and a faint shine running along it.
-    Nothing turns. ChoutesOS Light uses the light variant. Sizes follow the screen size, so
-    it looks the same on every resolution.
+    ChoutesOS login splash, shown while Plasma starts after signing in: the word "Welcome"
+    (in the language of the user) under a turning ring in the ChoutesOS accent colour, over
+    the blurred picture of the login screen. The sign out, restart and shut down screens
+    (/usr/share/choutes/logout/ChoutesLogout.qml) look the same. ChoutesOS Light uses the
+    light variant; light or dark and the accent follow the user's Plasma settings when
+    greeter-sync has written them (/var/lib/choutes/lockscreen/ChoutesInfo.qml).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
+import QtCore
 import QtQuick
+import QtQuick.Shapes
 
 Rectangle {
     id: root
@@ -17,137 +19,127 @@ Rectangle {
     // Set by ksplashqml: 1 to 6 while the session starts.
     property int stage
 
-    color: light ? "#f5f4f9" : "#0b0a12"
+    readonly property string sddm: "file:///usr/share/sddm/themes/choutes/"
 
-    readonly property int logoWidth: Math.min(Math.round(width * 0.34), Math.round(height * 0.62), Math.round(width * 0.8))
-    readonly property int frames: 28
-    property int sheenFrame: -1
+    // The Plasma settings of the users (choutes-greeter-sync), read as the lock screen does.
+    readonly property string login: {
+        var home = String(StandardPaths.writableLocation(StandardPaths.HomeLocation));
+        var parts = home.split("/").filter(function (p) { return p !== ""; });
+        return parts.length > 0 ? parts[parts.length - 1] : "";
+    }
+    Loader {
+        id: info
+        source: "file:///var/lib/choutes/lockscreen/ChoutesInfo.qml"
+    }
+    function infoValue(group, fallback) {
+        var item = info.item;
+        if (!item || !item[group])
+            return fallback;
+        var value = item[group][root.login];
+        return value !== undefined && value !== null && String(value) !== "" ? String(value) : fallback;
+    }
+    readonly property bool isLight: infoValue("schemes", light ? "light" : "dark") === "light"
+    readonly property color accent: {
+        var a = infoValue("accents", "#9660F8");
+        return /^#[0-9A-Fa-f]{6}$/.test(a) ? a : "#9660F8";
+    }
+    readonly property color textColor: isLight ? "#1E1B2A" : "#F4F2FA"
 
-    Item {
-        id: content
+    // The language of Plasma (LANGUAGE), else the format of the region.
+    readonly property string lang: {
+        var list = Qt.locale().uiLanguages;
+        var first = list && list.length > 0 ? String(list[0]) : Qt.locale().name;
+        return first.toLowerCase();
+    }
+    readonly property string welcome: lang.indexOf("ms") === 0 ? "Selamat datang"
+                                    : lang.indexOf("zh") === 0 ? "欢迎"
+                                    : "Welcome"
+
+    // No zoom and a slower ring when the user turned animations off in Plasma.
+    property bool reducedMotion: false
+    Component.onCompleted: {
+        try {
+            var units = Qt.createQmlObject("import QtQuick\nimport org.kde.kirigami as K\n"
+                + "QtObject { readonly property bool reduced: K.Units.longDuration <= 1 }", root, "Splash");
+            reducedMotion = units.reduced;
+        } catch (error) {}
+        intro.start();
+    }
+
+    color: isLight ? "#F5F4F9" : "#0B0A12"
+
+    Image {
         anchors.fill: parent
+        source: root.sddm + (root.isLight ? "background-light-blur.jpg" : "background-blur.jpg")
+        sourceSize.width: root.width
+        sourceSize.height: root.height
+        fillMode: Image.PreserveAspectCrop
+        smooth: true
+    }
+    // A soft tint, so the word reads well on every picture.
+    Rectangle {
+        anchors.fill: parent
+        color: root.isLight ? "#59F5F4F9" : "#730B0A12"
+    }
+
+    Column {
+        id: content
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -Math.round(root.height * 0.04)
+        spacing: 24
         opacity: 0
+        scale: 0.97
 
-        // The light behind the logo breathes slowly.
-        Image {
-            id: glow
-            anchors.centerIn: logo
-            width: Math.round(root.logoWidth * 1.5)
-            height: width
-            source: root.light ? "images/glow-light.png" : "images/glow-dark.png"
-            sourceSize.width: 512
-            sourceSize.height: 512
-            smooth: true
-            SequentialAnimation on opacity {
-                loops: Animation.Infinite
-                NumberAnimation { from: 0.75; to: 1; duration: 1800; easing.type: Easing.InOutSine }
-                NumberAnimation { from: 1; to: 0.75; duration: 1800; easing.type: Easing.InOutSine }
-            }
-        }
-
-        Image {
-            id: logo
+        Item {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round(root.height * 0.45 - height / 2)
-            width: root.logoWidth
-            height: Math.round(width * 261 / 1024)
-            source: root.light ? "images/logo-light.png" : "images/logo.png"
-            sourceSize.width: 1024
-            smooth: true
-            mipmap: true
-        }
+            width: 36
+            height: 36
 
-        // The sheen: pictures of a light moving across the logo, laid over it.
-        Image {
-            anchors.fill: logo
-            visible: root.sheenFrame >= 0
-            source: root.sheenFrame < 0 ? ""
-                    : (root.light ? "images/sheen-light-" : "images/sheen-dark-")
-                      + (root.sheenFrame < 10 ? "0" : "") + root.sheenFrame + ".png"
-            sourceSize.width: 1024
-            smooth: true
-            mipmap: true
-        }
-
-        // Progress: a faint track, a purple fill with a shine, and a glowing end.
-        Rectangle {
-            id: track
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: logo.bottom
-            anchors.topMargin: Math.round(root.height * 0.075)
-            width: Math.round(root.logoWidth * 0.45)
-            height: Math.max(3, Math.round(root.height * 4 / 1080))
-            radius: height / 2
-            color: root.light ? "#1f1e1b2a" : "#24ffffff"
-
-            Rectangle {
-                id: fill
-                height: parent.height
-                radius: parent.radius
-                clip: true
-                width: Math.max(height, parent.width * Math.min(1, Math.max(0, root.stage) / 6))
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#7c46f3" }
-                    GradientStop { position: 1.0; color: "#c4aaff" }
-                }
-                Behavior on width { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
-
-                Rectangle {
-                    id: shine
-                    width: Math.round(track.width * 0.3)
-                    height: parent.height
-                    opacity: 0.7
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: "#00ffffff" }
-                        GradientStop { position: 0.5; color: "#99ffffff" }
-                        GradientStop { position: 1.0; color: "#00ffffff" }
-                    }
-                    NumberAnimation on x {
-                        from: -shine.width
-                        to: track.width
-                        duration: 2400
-                        loops: Animation.Infinite
-                    }
+            // The track of the ring
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.22)
+                    strokeWidth: 3
+                    fillColor: "transparent"
+                    PathAngleArc { centerX: 18; centerY: 18; radiusX: 15.5; radiusY: 15.5; startAngle: 0; sweepAngle: 360 }
                 }
             }
-
-            Image {
-                id: head
-                width: Math.round(track.height * 7)
-                height: width
-                x: fill.width - width / 2
-                y: track.height / 2 - height / 2
-                source: root.light ? "images/head-light.png" : "images/head-dark.png"
-                sourceSize.width: 96
-                sourceSize.height: 96
-                smooth: true
-                SequentialAnimation on opacity {
+            // The turning arc
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: root.accent
+                    strokeWidth: 3
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    PathAngleArc { centerX: 18; centerY: 18; radiusX: 15.5; radiusY: 15.5; startAngle: -90; sweepAngle: 110 }
+                }
+                RotationAnimator on rotation {
+                    from: 0
+                    to: 360
+                    duration: root.reducedMotion ? 2400 : 1100
                     loops: Animation.Infinite
-                    NumberAnimation { from: 0.85; to: 1; duration: 600; easing.type: Easing.InOutSine }
-                    NumberAnimation { from: 1; to: 0.85; duration: 600; easing.type: Easing.InOutSine }
+                    running: true
                 }
             }
         }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.welcome
+            color: root.textColor
+            font.family: "Inter"
+            font.weight: Font.DemiBold
+            font.pixelSize: Math.max(26, Math.round(root.height * 0.026))
+        }
     }
 
-    // Every 4.4 seconds the sheen glides across the logo in about a second.
-    SequentialAnimation {
-        running: true
-        loops: Animation.Infinite
-        PauseAnimation { duration: 800 }
-        NumberAnimation { target: root; property: "sheenFrame"; from: 0; to: root.frames - 1; duration: 1100 }
-        PropertyAction { target: root; property: "sheenFrame"; value: -1 }
-        PauseAnimation { duration: 2500 }
-    }
-
-    OpacityAnimator {
-        target: content
-        from: 0
-        to: 1
-        duration: 400
-        easing.type: Easing.OutQuad
-        running: true
+    ParallelAnimation {
+        id: intro
+        NumberAnimation { target: content; property: "opacity"; to: 1; duration: root.reducedMotion ? 0 : 300; easing.type: Easing.OutCubic }
+        NumberAnimation { target: content; property: "scale"; to: 1; duration: root.reducedMotion ? 0 : 300; easing.type: Easing.OutCubic }
     }
 }

@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.19.0
-pkgrel=2
+pkgver=0.19.1
+pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
 pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Konsole profile'
@@ -43,6 +43,14 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-session.desktop'
         '20-choutes-sessions.conf'
         'splash-Splash.qml'
+        'splash-preview-dark.png'
+        'splash-preview-light.png'
+        'logout-ChoutesLogout.qml'
+        'logout-ChoutesLogoutState.js'
+        'choutes-logout-build'
+        'choutes-logout.hook'
+        'choutes-logout-remove.hook'
+        'choutes-splash-on.sh'
         'layout.js'
         'plasma-update.js'
         'plasma-update-0.8.1.js'
@@ -89,7 +97,15 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '82676a517dc7f31024b1026f30852c6f8af00a635a0b48f82d5406832c911ac5'
             'c11ec85107d7d964b8d503e91b12860caf11b590193a583b9bc6cea3c9d187a2'
             '88e05043900aad1b83390bc8b8ea0215526afec0c9a5d72308e07f598a7684b1'
-            '4132a13161458b590c4223e0b7996da9ce54c72ed25af2d30a8cc4ab392d0024'
+            '17f803293d96fa4f7712bd0a0ca0d0b4cbf07a2d82e598670d3133fd9f945b51'
+            '99470068c81f0d6b6a7e9af602ff13131a29b897de4b3d9a3051a4f6bc3627b1'
+            'aa851706bd233295b18299e7d49813041abfa47c9caadac43e6e24c3947fd72a'
+            'ea6d4b559495e934d58b139655c7e64f3f3645ed5e09ccb05c45421654e3fd36'
+            'baff8e2c79e05c6341a60b18a3892d345a85cc31772f5c68fe3912ed670020c9'
+            '33f35ed2a2275bf898275f25882677126ab9866462d6d1fa8d9b43e0725ae77f'
+            'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
+            '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
+            '79c24f3f0abb85eae009bb6a1b6333b8dc62bb0e91a4e921bce587a359bfdcbf'
             '3ba6c63a85e2bf2f4857399328a6842184622fed725798f77040750fe3e7e519'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
@@ -206,15 +222,11 @@ PY
   printf '[Sound Theme]\nName=Choutes\nComment=Modern ChoutesOS system sounds\nInherits=freedesktop\nDirectories=stereo\n\n[stereo]\nOutputProfile=stereo\n' \
     > "${sounds}/index.theme"
 
-  # Login splash: the horizontal ChoutesOS logo with a breathing light, a sheen that glides
-  # across it, and a thin progress bar with a glowing end, as the boot splash, with its
-  # picture for System Settings (previews/splash.png).
+  # Login splash (0.19.1): "Welcome" under a turning ring in the accent colour, over the blurred
+  # picture of the login screen, with its picture for System Settings (previews/splash.png).
   rm -rf "${lnf_dark}/contents/splash"
   install -Dm644 "${srcdir}/splash-Splash.qml" "${lnf_dark}/contents/splash/Splash.qml"
-  install -m644 "${extras}"/splash/{logo,logo-light,glow-dark,glow-light,head-dark,head-light}.png \
-    "${extras}"/splash/sheen-{dark,light}-*.png -Dt "${lnf_dark}/contents/splash/images"
-  [[ -f "${lnf_dark}/contents/splash/images/sheen-light-27.png" ]] || { echo "the login splash has no sheen" >&2; return 1; }
-  install -m644 "${extras}/splash/splash-dark.png" "${lnf_dark}/contents/previews/splash.png"
+  install -m644 "${srcdir}/splash-preview-dark.png" "${lnf_dark}/contents/previews/splash.png"
   install -m644 "${srcdir}/dark-preview.png" "${lnf_dark}/contents/previews/preview.png"
   install -m644 "${srcdir}/dark-fullscreenpreview.jpg" "${lnf_dark}/contents/previews/fullscreenpreview.jpg"
   install -Dm644 LICENSE-ARTWORK "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-ARTWORK"
@@ -381,7 +393,7 @@ EOF
   # Its own login splash: light background and the purple ChoutesOS mark.
   sed -i 's/^    readonly property bool light: false$/    readonly property bool light: true/' "${light}/contents/splash/Splash.qml"
   grep -qx '    readonly property bool light: true' "${light}/contents/splash/Splash.qml" || { echo "the light splash is not light" >&2; return 1; }
-  install -m644 "${extras}/splash/splash-light.png" "${light}/contents/previews/splash.png"
+  install -m644 "${srcdir}/splash-preview-light.png" "${light}/contents/previews/splash.png"
   install -m644 "${srcdir}/light-preview.png" "${light}/contents/previews/preview.png"
   install -m644 "${srcdir}/light-fullscreenpreview.jpg" "${light}/contents/previews/fullscreenpreview.jpg"
   install -Dm644 "${srcdir}/ChoutesLight.colors" "${pkgdir}/usr/share/color-schemes/ChoutesLight.colors"
@@ -401,8 +413,8 @@ EOF
   # Fail the build when a part of the new design is missing.
   grep -qx 'library=org.kde.breeze' "${dark}/contents/defaults" || { echo "the window decoration is not Breeze" >&2; return 1; }
   grep -qx 'Image=Choutes' "${dark}/contents/defaults" || { echo "the wallpaper is not set" >&2; return 1; }
-  [[ -f "${dark}/contents/splash/images/logo.png" && -f "${light}/contents/splash/images/logo-light.png" ]] \
-    || { echo "the login splash has no logo" >&2; return 1; }
+  [[ -f "${dark}/contents/splash/Splash.qml" && -f "${light}/contents/splash/Splash.qml" ]] \
+    || { echo "a global theme has no login splash" >&2; return 1; }
   local sound
   for sound in theme-demo bell dialog-information dialog-warning dialog-error message-new-instant \
                device-added device-removed battery-low complete desktop-login desktop-logout; do
@@ -625,19 +637,40 @@ PY
   rm -rf "${pkgdir}/usr/share/aurorae/themes/ChoutesDark" "${pkgdir}/usr/share/aurorae/themes/ChoutesLight"
   rmdir "${pkgdir}/usr/share/aurorae/themes" "${pkgdir}/usr/share/aurorae" 2>/dev/null || true
 
-  # Pack 264: no KDE Plasma splash screen after login (the maintainer's choice): the boot screen of
-  # ChoutesOS (Plymouth) is the only one. The global themes have no splash any more, so that
-  # applying them in System Settings never turns it on again; /etc/xdg/ksplashrc turns it off for
-  # every account (choutes-user-fixes turns it off in the accounts that set it themselves).
-  local _l
+  # 0.19.1: the login splash is back (it was turned off in pack 264). Each global theme sets its
+  # own splash (ChoutesOS Light the light one), and /etc/xdg/ksplashrc turns it on for every
+  # account; choutes-splash-on.sh removes, once, the "off" that choutes-user-fixes wrote in the
+  # accounts.
+  # install-overlay.sh (above) put the splash of 0.18.0 there, so it is replaced here.
+  local _l _id
   for _l in "${pkgdir}"/usr/share/plasma/look-and-feel/org.choutes*.desktop; do
-    rm -rf "${_l}/contents/splash" "${_l}/contents/previews/splash.png"
+    _id="${_l##*/}"
+    rm -rf "${_l}/contents/splash"
+    install -Dm644 "${srcdir}/splash-Splash.qml" "${_l}/contents/splash/Splash.qml"
+    if [[ "${_id}" == *.light.desktop ]]; then
+      sed -i 's/^    readonly property bool light: false$/    readonly property bool light: true/' "${_l}/contents/splash/Splash.qml"
+      install -m644 "${srcdir}/splash-preview-light.png" "${_l}/contents/previews/splash.png"
+    else
+      install -m644 "${srcdir}/splash-preview-dark.png" "${_l}/contents/previews/splash.png"
+    fi
     python -c 'import re, sys; p = sys.argv[1]; t = open(p).read(); open(p, "w").write(re.sub(r"^\[ksplashrc\]\[KSplash\]\n(?:[^\[\n].*\n|\n)*", "", t, flags=re.M))' "${_l}/contents/defaults"
-    grep -q '^\[ksplashrc\]' "${_l}/contents/defaults" && { echo "${_l##*/} still sets a splash" >&2; return 1; }
-    [[ -e "${_l}/contents/splash" ]] && { echo "${_l##*/} still has a splash" >&2; return 1; }
+    printf '\n[ksplashrc][KSplash]\nEngine=KSplashQML\nTheme=%s\n' "${_id}" >> "${_l}/contents/defaults"
+    grep -qx "Theme=${_id}" "${_l}/contents/defaults" || { echo "${_id} does not set its splash" >&2; return 1; }
   done
-  printf '[KSplash]\nEngine=none\nTheme=None\n' > "${pkgdir}/etc/xdg/ksplashrc"
-  grep -qx 'Engine=none' "${pkgdir}/etc/xdg/ksplashrc" || { echo "the splash is not turned off" >&2; return 1; }
+  grep -qx '    readonly property bool light: true' "${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.light.desktop/contents/splash/Splash.qml" \
+    || { echo "the light splash is not light" >&2; return 1; }
+  printf '[KSplash]\nEngine=KSplashQML\nTheme=org.choutes.desktop\n' > "${pkgdir}/etc/xdg/ksplashrc"
+  grep -qx 'Engine=KSplashQML' "${pkgdir}/etc/xdg/ksplashrc" || { echo "the splash is not turned on" >&2; return 1; }
+  install -Dm644 "${srcdir}/choutes-splash-on.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-splash-on.sh"
+  # The sign out, restart and shut down screens of ChoutesOS (the look of the splash), laid over
+  # Plasma's own logout screen in the Plasma shell by logout-build (run by choutes-logout.hook
+  # after every update of Plasma).
+  install -Dm755 "${srcdir}/choutes-logout-build" "${pkgdir}/usr/lib/choutes/logout-build"
+  install -Dm644 "${srcdir}/logout-ChoutesLogout.qml" "${pkgdir}/usr/share/choutes/logout/ChoutesLogout.qml"
+  install -Dm644 "${srcdir}/logout-ChoutesLogoutState.js" "${pkgdir}/usr/share/choutes/logout/ChoutesLogoutState.js"
+  install -Dm644 "${srcdir}/choutes-logout.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-logout.hook"
+  install -Dm644 "${srcdir}/choutes-logout-remove.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-logout-remove.hook"
+  grep -q '@INFO@' "${pkgdir}/usr/share/choutes/logout/ChoutesLogout.qml" || { echo "the sign out screens have no place for their settings" >&2; return 1; }
   # The new backgrounds of the login and lock screens (pack 264); install-overlay.sh above put the
   # backgrounds of 0.18.0 there, so they are installed again after it.
   local _bg
