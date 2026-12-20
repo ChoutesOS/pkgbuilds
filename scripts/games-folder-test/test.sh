@@ -8,10 +8,15 @@
 set -euo pipefail
 SRC="$1"; OUT="$2"
 mkdir -p "${OUT}"
+# The ChoutesOS signing key from this checkout (what choutes-keyring installs).
+pacman-key --init >/dev/null 2>&1
+pacman-key --add "${SRC}/packages/choutes-keyring/choutes.gpg" >/dev/null 2>&1
+while IFS=: read -r fpr _; do
+  [[ -n "${fpr}" && "${fpr}" != \#* ]] && pacman-key --lsign-key "${fpr}" >/dev/null 2>&1
+done < "${SRC}/packages/choutes-keyring/choutes-trusted"
 cat >> /etc/pacman.conf <<'CONF'
 
 [choutes]
-SigLevel = Optional TrustAll
 Server = https://packages.choutes.com/$arch
 Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch
 CONF
