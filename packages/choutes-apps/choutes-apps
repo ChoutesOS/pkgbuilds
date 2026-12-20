@@ -5460,7 +5460,7 @@ def main():
         def enrollSecureBootAgain(self):
             self._start("secureboot", "pkexec", [SECURE_BOOT_HELPER, "enroll"], restart=False, after=self.refreshSecureBoot,
                         done="Done. Restart the computer and enroll the key with the password from the Secure Boot guide.",
-                        status="Asking for the key enrollment again…")
+                        status="Fixing the startup entries and asking for the key enrollment again…")
 
         @pyqtSlot()
         def openSecureBootGuide(self):
