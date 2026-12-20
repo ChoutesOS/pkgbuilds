@@ -17,7 +17,7 @@ answer="$(notify-send --app-name="ChoutesOS" --icon=choutes --urgency=normal --e
 case "${answer}" in
   help) xdg-open "https://help.choutes.com" >/dev/null 2>&1 & ;;
   save)
-    target="${HOME}/Choutes-Project-crash-report-$(date '+%Y-%m-%d-%H%M').txt"
+    target="${HOME}/ChoutesOS-crash-report-$(date '+%Y-%m-%d-%H%M').txt"
     cp "${REPORT}" "${target}" && xdg-open "$(dirname "${target}")" >/dev/null 2>&1 &
     ;;
 esac
