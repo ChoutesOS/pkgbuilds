@@ -1,6 +1,28 @@
+# ChoutesOS name for the computer: systems installed from an older image still carry the computer
+# name of that image (choutes-project, written by the live medium). Only that default name is
+# changed; a name that the user chose is never touched. The new name is used from the next start,
+# so that programs running now (X11 sign-in cookies of games and apps) keep working until then.
+_choutes_hostname() {
+  local new=ChoutesOS old f
+  [ -f /etc/hostname ] || return 0
+  old="$(head -n 1 /etc/hostname | tr -d '[:space:]')"
+  case "$(printf '%s' "${old}" | tr '[:upper:]' '[:lower:]')" in
+    choutes-project|choutesproject) ;;
+    *) return 0 ;;
+  esac
+  printf '%s\n' "${new}" > /etc/hostname
+  # /etc/hosts and the pretty name: the old name as a whole word only (also old.localdomain).
+  for f in /etc/hosts /etc/machine-info; do
+    [ -f "${f}" ] || continue
+    sed -i -E ':a; s/(^|[[:space:]=])'"${old}"'(\.localdomain)?([[:space:]]|$)/\1'"${new}"'\2\3/I; ta' "${f}"
+  done
+  return 0
+}
+
 # Default applications of newer images for computers installed with an older one
 # (choutes-default-apps.timer); the first try starts right after the update.
 post_install() {
+  _choutes_hostname
   # A computer that had the packages under their earlier names (choutesos-*) keeps its settings
   # under the current names; its state and services follow at the next start
   # (choutes-rename-migrate.service), when no update uses them any more.
