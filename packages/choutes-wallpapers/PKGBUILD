@@ -2,119 +2,57 @@
 pkgname=choutes-wallpapers
 pkgver=5.2.0
 pkgrel=1
-pkgdesc='ChoutesOS wallpapers (none for now: the wallpapers are taken out for a while, the desktop has the plain ChoutesOS colour)'
+pkgdesc='ChoutesOS wallpapers (Choutes Night is the default) and the ChoutesOS login and lock screen backgrounds'
 arch=('any')
 url='https://choutes.com'
-license=('custom:Choutes-Project-Artwork' 'CC-BY-SA-4.0')
+license=('CC-BY-SA-4.0')
 # Earlier name of this package; computers that have it get this one instead.
 conflicts=('choutesos-wallpapers')
 replaces=('choutesos-wallpapers')
-# 5.2.0 (19 Dec 2026): the wallpapers are taken out for a while (Wafiq: the places of the
-# wallpapers were not the same on every computer). The package installs no picture; the desktop
-# gets the plain ChoutesOS colour (choutes-plasma-theme). Everything that builds the wallpapers
-# stays below: set _ship_wallpapers=1, raise pkgver, and they come back as before.
-_ship_wallpapers=0
-if (( _ship_wallpapers )); then
-  _kde=https://raw.githubusercontent.com/KDE/plasma-workspace-wallpapers/373a32358b4ebee2a1defc6b75348e2b53cf2cfa
-  source=("${pkgname}-assets-${pkgver}.tar.gz"
-          "kde-Mountain-light.png::${_kde}/Mountain/contents/images/5120x2880.png"
-          "kde-Mountain-dark.png::${_kde}/Mountain/contents/images_dark/5120x2880.png"
-          "kde-Flow-light.jpg::${_kde}/Flow/contents/images/5120x2880.jpg"
-          "kde-Flow-dark.jpg::${_kde}/Flow/contents/images_dark/5120x2880.jpg"
-          "kde-Nuvole-light.png::${_kde}/Nuvole/contents/images/5120x2880.png"
-          "kde-Nuvole-dark.png::${_kde}/Nuvole/contents/images_dark/5120x2880.png"
-          'choutes-wallpapers-wordmark-choutesos.tar.gz')
-  sha256sums=('2e5b6966441af147aa7b5f091b1e3974678c563e355a3bb182c79f0b06e23e56'
-              'a80e07be9ac8c6e366eccdb68b16fb62dbee673a798e5d7721c791fbf3b146c3'
-              '06ab7eb4a0a8dbf44c3e16be2d6f20de12d7a175c3e2dc2d7f7c365434770425'
-              'b2f1fbe9ebf772fed224de83ee4159cc3735c633a88cc42f8f45d49ccd12efc3'
-              'ea051e4eff00309d2f4ae50db82d7b5f526f87f32167d50f124ecc67989f8c30'
-              '33a3249941dba959e7e768fd9ca4c6c81964a8304b688dab3abbafcf6f58b32a'
-              '9450138065af5037305914b8510fe095613ac51afbd6ba2414d0d149b4bb9eac'
-              '9bd3170c22298dbc7ecd1cd63b986cb7131d231d14dae8ff2eb2ecdc7b84650c')
+# 5.2.0 (20 Dec 2026, Wafiq's choice): the new ChoutesOS wallpapers replace every earlier one,
+# in the same place on every computer (/usr/share/wallpapers/Choutes-*), and the stock KDE
+# Plasma wallpapers are taken out (choutes-stock-wallpapers.hook). The wallpapers of 5.1.0
+# (14 designs and three KDE ones) stay in git history (choutes-wallpapers-assets-5.1.0.tar.gz).
+source=("${pkgname}-assets-${pkgver}.tar.gz"
+        'choutes-stock-wallpapers'
+        'choutes-stock-wallpapers.hook')
+sha256sums=('bfa2bde81f821a530127dde72a5e90e04e7cf0594da1ca7fbf256c302b935941'
+            '156f170407962201aa7e203f0f907f5204d0cf53f1fd9de668c130ad7e0d81c4'
+            '3d41584e8ddd7e75bb5e0bded1ab7cd0690e4dcf050f39929b8dd7c17aa4125c')
 
-else
-  source=()
-  sha256sums=()
-fi
-
-# Design (file name part) and its name in the wallpaper list.
-_designs=('01-minimal:Minimal' '02-cahaya:Glow' '03-aurora:Aurora' '04-gelombang:Waves' '05-grid:Grid'
-          '06-halftone:Halftone' '07-kontur:Contour' '08-bintang:Stars' '09-watermark:Watermark'
-          '10-wordmark:Wordmark' '11-nebula:Nebula' '12-gradien:Gradient' '13-cincin:Rings' '14-terminal:Terminal')
-# Wallpapers of the KDE community (plasma-workspace-wallpapers, CC-BY-SA-4.0): name, author.
-_kdewalls=('Mountain:Andy Betts:png' 'Flow:Sandra Smukaste:jpg' 'Nuvole:Krystian Zajdel:png')
-
-_metadata() {   # _metadata ID NAME [AUTHOR LICENSE]
-  printf '{\n    "KPlugin": {\n        "Authors": [\n            {\n                "Name": "%s"\n            }\n        ],\n        "Id": "%s",\n        "License": "%s",\n        "Name": "%s"\n    }\n}\n' \
-    "${3:-ChoutesOS}" "$1" "${4:-Custom}" "$2"
-}
-
-_install_pair() {   # _install_pair DIR DESIGN: light pictures in images, dark ones in images_dark
-  local dir="$1" design="$2" variant folder file
-  for variant in cerah:images gelap:images_dark; do
-    folder="${variant#*:}"
-    file="Choutes-Wallpaper-${design}-${variant%%:*}.jpg"
-    [[ -f "wallpapers/${file}" ]] || continue
-    install -Dm644 "wallpapers/${file}" "${dir}/contents/${folder}/3840x2160.jpg"
-    install -Dm644 "wallpapers-1920x1080/${file}" "${dir}/contents/${folder}/1920x1080.jpg"
-  done
-  # A design with only a dark picture shows it in both.
-  if [[ ! -d "${dir}/contents/images" && -d "${dir}/contents/images_dark" ]]; then
-    cp -r "${dir}/contents/images_dark" "${dir}/contents/images"
-  fi
-  [[ -f "${dir}/contents/images/3840x2160.jpg" ]] || { echo "no pictures for ${design}" >&2; return 1; }
-}
+# Desktop wallpapers (Choutes Night is the default) and the login and lock screen backgrounds.
+_wallpapers=(Choutes-Night Choutes-Day Choutes-Stack Choutes-Trace Choutes-Dusk Choutes-Prompt
+             Choutes-Aurora Choutes-Flow Choutes-Orbit Choutes-Night-Lock Choutes-Day-Lock)
 
 package() {
-  if (( ! _ship_wallpapers )); then
-    install -Dm644 /dev/stdin "${pkgdir}/usr/share/doc/${pkgname}/README" <<'EOF'
-The ChoutesOS wallpapers are taken out for a while (19 December 2026).
-The desktop has the plain ChoutesOS colour. Your own wallpapers are not changed.
-EOF
-    return 0
-  fi
-  cp -f "${srcdir}"/choutes-wordmark-choutesos/wallpapers/*.jpg "${srcdir}/assets/wallpapers/" && cp -f "${srcdir}"/choutes-wordmark-choutesos/wallpapers-1920x1080/*.jpg "${srcdir}/assets/wallpapers-1920x1080/"  # Wordmark with the ChoutesOS logo of the press kit
-  cd "${srcdir}/assets"
-  local item design name id count=0
-  for item in "${_designs[@]}"; do
-    design="${item%%:*}"; name="${item#*:}"; id="ChoutesProject-${name// /}"
-    _install_pair "${pkgdir}/usr/share/wallpapers/${id}" "${design}"
-    _metadata "${id}" "ChoutesOS ${name}" > "${pkgdir}/usr/share/wallpapers/${id}/metadata.json"
-    count=$((count + 1))
+  local walls="${pkgdir}/usr/share/wallpapers" name
+  install -d "${walls}"
+  for name in "${_wallpapers[@]}"; do
+    cp -r --no-preserve=ownership "${srcdir}/wallpapers/${name}" "${walls}/${name}"
+    [[ -f "${walls}/${name}/metadata.json" ]] || { echo "${name} has no metadata.json" >&2; return 1; }
+    grep -q "\"Id\": \"${name}\"" "${walls}/${name}/metadata.json" \
+      || { echo "${name}: wrong Id in metadata.json" >&2; return 1; }
+    ls "${walls}/${name}"/contents/images/3840x2160.* "${walls}/${name}"/contents/images/1920x1080.* >/dev/null \
+      || { echo "${name} misses a picture size" >&2; return 1; }
   done
-  (( count == 14 )) || { echo "expected 14 wallpapers, found ${count}" >&2; return 1; }
-  # "ChoutesOS": the default wallpaper (the waves), light or dark with the colours of the
-  # desktop. The name stays for the settings of earlier versions.
-  local auto="${pkgdir}/usr/share/wallpapers/Choutes"
-  _install_pair "${auto}" 04-gelombang
-  _metadata Choutes "ChoutesOS (light and dark)" > "${auto}/metadata.json"
-  sed -i 's/^    }$/    },\n    "X-KDE-PlasmaImageWallpaper-AccentColor": {\n        "Light": "#9660F8",\n        "Dark": "#9660F8"\n    }/' "${auto}/metadata.json"
-  python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "${auto}/metadata.json"
-  # The pictures as plain files too, for the login screen and other programs, with English names
-  # (Choutes-Wallpaper-04-waves-dark.jpg).
-  install -d "${pkgdir}/usr/share/backgrounds/choutes"
-  local pair label variant
-  for item in "${_designs[@]}"; do
-    design="${item%%:*}"; label="${item#*:}"; label="${label// /}"; label="${label,,}"
-    for pair in cerah:light gelap:dark; do
-      variant="wallpapers/Choutes-Wallpaper-${design}-${pair%%:*}.jpg"
-      [[ -f "${variant}" ]] || continue
-      install -m644 "${variant}" "${pkgdir}/usr/share/backgrounds/choutes/Choutes-Wallpaper-${design%%-*}-${label}-${pair#*:}.jpg"
-    done
-  done
-  install -Dm644 LICENSE-ARTWORK "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-ARTWORK"
-  # The three wallpapers of the KDE community, with their authors and license.
-  local ext author
-  for item in "${_kdewalls[@]}"; do
-    IFS=: read -r name author ext <<< "${item}"
-    id="ChoutesProject-KDE-${name}"
-    install -Dm644 "${srcdir}/kde-${name}-light.${ext}" "${pkgdir}/usr/share/wallpapers/${id}/contents/images/5120x2880.${ext}"
-    install -Dm644 "${srcdir}/kde-${name}-dark.${ext}" "${pkgdir}/usr/share/wallpapers/${id}/contents/images_dark/5120x2880.${ext}"
-    _metadata "${id}" "${name}" "${author}" "CC-BY-SA-4.0" > "${pkgdir}/usr/share/wallpapers/${id}/metadata.json"
-    printf '%s by %s, from the KDE wallpapers (plasma-workspace-wallpapers), CC-BY-SA-4.0.\n' "${name}" "${author}" \
-      >> "${pkgdir}/usr/share/licenses/${pkgname}/KDE-WALLPAPERS"
-  done
-  printf 'License text: https://creativecommons.org/licenses/by-sa/4.0/ (also /usr/share/licenses/spdx/CC-BY-SA-4.0.txt)\n' \
-    >> "${pkgdir}/usr/share/licenses/${pkgname}/KDE-WALLPAPERS"
+  find "${walls}" -type d -exec chmod 755 {} +
+  find "${walls}" -type f -exec chmod 644 {} +
+  # Only these wallpapers, nothing else.
+  [[ $(find "${walls}" -mindepth 1 -maxdepth 1 | wc -l) -eq ${#_wallpapers[@]} ]] \
+    || { echo "unexpected folders in /usr/share/wallpapers" >&2; return 1; }
+
+  # The stock KDE Plasma wallpapers are taken out after every install or update.
+  install -Dm755 "${srcdir}/choutes-stock-wallpapers" "${pkgdir}/usr/lib/choutes/stock-wallpapers"
+  install -Dm644 "${srcdir}/choutes-stock-wallpapers.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-stock-wallpapers.hook"
+
+  # Licence and credits: CC-BY-SA-4.0; Choutes Night, Stack, and Trace are adapted from the
+  # "Raye" set by techoraye (credited in their metadata.json).
+  install -Dm644 "${srcdir}/README-wallpapers.txt" "${pkgdir}/usr/share/doc/${pkgname}/README-wallpapers.txt"
+  install -Dm644 "${srcdir}/README-login.txt" "${pkgdir}/usr/share/doc/${pkgname}/README-login.txt"
+  install -d "${pkgdir}/usr/share/licenses/${pkgname}"
+  cat > "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS" <<'CREDITS'
+ChoutesOS wallpapers and login backgrounds, by Choutes Project.
+Licence: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Choutes Night, Choutes Stack and Choutes Trace are adapted from the "Raye" set by techoraye.
+CREDITS
 }

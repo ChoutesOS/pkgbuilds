@@ -1,13 +1,13 @@
-// ChoutesOS default desktop: the plain ChoutesOS colour (the wallpapers are taken out for a
-// while, 19 Dec 2026) and one floating bottom panel.
+// ChoutesOS default desktop: the ChoutesOS wallpaper Choutes Night (choutes-wallpapers 5.2.0,
+// the same on every computer) and one floating bottom panel.
 
-var colour = "21,19,31";   // ChoutesOS dark (#15131F), the window colour of ChoutesOS Dark
+var wallpaper = "file:///usr/share/wallpapers/Choutes-Night/";
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktopsArray.length; i++) {
     var desktop = desktopsArray[i];
-    desktop.wallpaperPlugin = "org.kde.color";
-    desktop.currentConfigGroup = ["Wallpaper", "org.kde.color", "General"];
-    desktop.writeConfig("Color", colour);
+    desktop.wallpaperPlugin = "org.kde.image";
+    desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    desktop.writeConfig("Image", wallpaper);
 }
 
 var panel = new Panel;
