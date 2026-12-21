@@ -19,10 +19,10 @@ cat >> /etc/pacman.conf <<'CONF'
 Server = https://packages.choutes.com/$arch
 Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch
 CONF
-pacman -Syu --noconfirm --needed base-devel dolphin kio kde-cli-tools kwin-x11 breeze \
-  xorg-server-xvfb xorg-xsetroot imagemagick xdotool dbus noto-fonts plasma-integration kconfig python >/dev/null
+pacman -Syu --noconfirm --needed base-devel dolphin kio kde-cli-tools breeze \
+  xorg-server-xvfb xorg-xprop imagemagick xdotool dbus noto-fonts plasma-integration kconfig python >/dev/null
 pacman -S --noconfirm --needed choutes-plasma-theme >/dev/null || true
-pacman -Q kio kwin-x11 dolphin choutes-plasma-theme 2>/dev/null | tee "${OUT}/versions.txt"
+pacman -Q kio dolphin choutes-plasma-theme 2>/dev/null | tee "${OUT}/versions.txt"
 
 # Build choutes-settings from this checkout; take only the new file (its other parts need a real system).
 useradd -m builder
@@ -76,24 +76,21 @@ runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt-wafiq dbu
   f=$(ls /usr/share/color-schemes/ChoutesDark.colors /usr/share/color-schemes/BreezeDark.colors 2>/dev/null | head -n1)
   mkdir -p ~/.config && cp "$f" ~/.config/kdeglobals
   kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
-  export QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORM=xcb KWIN_COMPOSE=N
-  kwin_x11 --replace >/tmp/kwin.log 2>&1 &
-  sleep 4
-  # A dark desktop behind the window, like a wallpaper.
-  xsetroot -solid "#1b1e24" 2>/dev/null || true
-  QT_QPA_PLATFORMTHEME=kde kioclient6 copy "http://127.0.0.1:8000/Grand%20Theft%20Auto%20IV.zip" ~/"USB Drive/" >/tmp/kio.log 2>&1 &
+  export QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORM=xcb
+  # No window manager in this container (Arch has no X11 KWin any more): the picture is the
+  # window itself; on ChoutesOS KWin gives it the usual title bar to drag it by.
+  kioclient6 copy "http://127.0.0.1:8000/Grand%20Theft%20Auto%20IV.zip" ~/"USB Drive/" >/tmp/kio.log 2>&1 &
   pid=$!
   wid=$(xdotool search --sync --onlyvisible --pid $pid | head -n1)
-  echo "window: $wid $(xdotool getwindowname $wid)"
-  xdotool windowmove $wid 380 260; sleep 5
-  import -window root /tmp/shots/progress-1.png
-  # Dragged somewhere else, like any window.
-  xdotool windowmove $wid 60 60; sleep 3
-  import -window root /tmp/shots/progress-2-moved.png
+  echo "window: $wid title: $(xdotool getwindowname $wid)"
+  sleep 6
+  import -window $wid /tmp/shots/progress-window.png
   xdotool getwindowname $wid > /tmp/shots/title.txt
+  xdotool getwindowgeometry $wid >> /tmp/shots/title.txt
+  xprop -id $wid WM_CLASS _NET_WM_WINDOW_TYPE WM_TRANSIENT_FOR >> /tmp/shots/title.txt 2>&1 || true
   kill $pid 2>/dev/null || true
 ' 2>&1 | tail -20
-cat /tmp/kwin.log 2>/dev/null | tail -5 || true
+cat /tmp/shots/title.txt
 cp /tmp/shots/* "${OUT}/"
 for f in /tmp/shots/*.png; do
   magick "${f}" -quality 82 "/tmp/$(basename "${f}" .png).jpg"
