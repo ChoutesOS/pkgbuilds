@@ -168,7 +168,8 @@
         "0.19.0-22": "The Choutes Project kernel is the kernel that starts, also when other kernels are installed (the first entry of the boot menu).",
         "0.19.0-23": "The Choutes Project kernel is the kernel that starts, also when other kernels are installed. The boot menu is shown for 5 seconds while several kernels are installed, so that one can be chosen.",
         "0.19.0-24": "The look chosen when the computer is set up (Choutes Project Light, the accent colour, and the light cursor) is applied for sure, also to the login screen.",
-        "0.19.0-27": "The boot menu starts the Choutes Kernel first, and it is made again whenever a kernel is replaced, so that the computer never starts a removed kernel."
+        "0.19.0-27": "The boot menu starts the Choutes Kernel first, and it is made again whenever a kernel is replaced, so that the computer never starts a removed kernel.",
+        "0.19.0-31": "Copying or moving files now shows its progress in its own window, which you can drag anywhere, like on Windows. Applies after you sign in again."
     },
     "plasma-setup": {
         "6.8.2-4": "The first start wizard has no Restart or Shut Down buttons on its welcome screen.",
