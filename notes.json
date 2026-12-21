@@ -109,7 +109,8 @@
         "0.18.0-9": "The official Choutes Project logo v8-fixed.",
         "0.18.0-10": "A clear login screen on older AMD graphics cards.",
         "0.19.0-1": "A new background for the login and lock screens, without the logo, the computer name, or the version. Restart and Shut Down on the login screen ask first. No KDE splash screen after login any more. The accent colour now reaches every part of Plasma, also after switching between light and dark. The task bar gets the Choutes Project icons again.",
-        "0.19.3-1": "The Welcome screen after signing in shows on every computer: the login screen ends on Welcome and the start of Plasma goes on with the same screen, also in accounts where the splash had been turned off."
+        "0.19.3-1": "The Welcome screen after signing in shows on every computer: the login screen ends on Welcome and the start of Plasma goes on with the same screen, also in accounts where the splash had been turned off.",
+        "0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour."
     },
     "choutes-branding": {
         "0.4.0-1": "New boot splash: the Choutes Project mark with a soft purple light and a spinner, sized for every screen, with \"Shutting down\" and \"Restarting\" at the end and a rounded field for the passphrase of an encrypted disk.",
@@ -239,7 +240,8 @@
         "5.5.7-1": "Restore Points keeps one automatic restore point: each update makes one point, and the automatic point of the update before is deleted by itself, so they no longer fill the disk. Restore points you made yourself always stay.",
         "5.5.8-1": "Every home gets a Games & Applications folder, with its own gamepad folder icon and a place in Dolphin under Projects. Its colour follows the accent colour like every other folder.",
         "5.5.9-1": "Secure Boot works on every computer: the old Choutes Project startup entry and its folder are removed, so ChoutesOS has one startup entry and always starts through shim. The blue key screen now appears at the next restart, and with Secure Boot on the computer no longer stops at grub rescue.",
-        "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page."
+        "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page.",
+        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -448,7 +450,8 @@
         "5.5.7-1": "Restore Points keeps one automatic restore point: each update makes one point, and the automatic point of the update before is deleted by itself, so they no longer fill the disk. Restore points you made yourself always stay.",
         "5.5.8-1": "Every home gets a Games & Applications folder, with its own gamepad folder icon and a place in Dolphin under Projects. Its colour follows the accent colour like every other folder.",
         "5.5.9-1": "Secure Boot works on every computer: the old Choutes Project startup entry and its folder are removed, so ChoutesOS has one startup entry and always starts through shim. The blue key screen now appears at the next restart, and with Secure Boot on the computer no longer stops at grub rescue.",
-        "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page."
+        "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page.",
+        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed."
     },
     "choutes-printing-off": {
         "1.0.0-1": "The Gaming profile without printing and scanning."
