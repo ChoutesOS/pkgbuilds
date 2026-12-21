@@ -21,7 +21,7 @@ mkdir -p /tmp/s && bsdtar -xf "$S" -C /tmp/s
 grep -q "^depend = imagemagick\|^depend = chafa" /tmp/s/.PKGINFO && fail "imagemagick/chafa still depends" || pass "no imagemagick/chafa dependency"
 A=$(ls /tmp/out/choutes-app-base-5.5.10-1-any.pkg.tar.zst)
 mkdir -p /tmp/a && bsdtar -xf "$A" -C /tmp/a
-q=$(grep -rl "WhatsNew" /tmp/a/usr | grep qml$ | head -1)
+q=$(find /tmp/a -name WhatsNew.qml | head -1)
 grep -q 'github.com/ChoutesOS/ChoutesOS/issues' "$q" && ! grep -qi 'github.com/Choutes-Project' "$q" && pass "GitHub button -> ChoutesOS ($q)" || fail "GitHub button url"
 grep -rIl "github.com/Choutes-Project" /tmp/a /tmp/s && fail "Choutes-Project github link in packages" || pass "no Choutes-Project github links in packages"
 cp -a /tmp/s/etc/xdg/fastfetch /etc/xdg/; mkdir -p /usr/share/choutes; cp -a /tmp/s/usr/share/choutes/fastfetch /usr/share/choutes/
