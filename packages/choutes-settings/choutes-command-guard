@@ -1,0 +1,309 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS command guard: rm, mv, chmod, chown, chgrp, dd, shred, wipefs, blkdiscard, mkfs,
+# mkswap, and the partition tools, as typed in a terminal (/usr/local/bin comes before /usr/bin,
+# also for sudo). Commands that would destroy the system or everyone's files are stopped before
+# anything is changed; everything else goes to the real command in /usr/bin unchanged.
+#   rm, mv        the root folder, its folders (also through /*), the system folders in /usr,
+#                 /boot, /etc and /var, the home folders and their main folders (Documents,
+#                 Downloads, Pictures, ...), the most important files in /etc, and the guards.
+#   chmod, chown, chgrp -R
+#                 the root folder, its folders, and the folders in /usr.
+#   dd of=, shred, wipefs, blkdiscard, mkfs, mkswap, fdisk, sfdisk, cfdisk, gdisk, sgdisk,
+#   cgdisk, parted
+#                 a disk that is in use (the disk of the running system, or any disk with a
+#                 mounted partition). A USB stick that is not mounted can still be written.
+# A fork bomb is limited by systemd instead (user-.slice.d/50-choutes-tasks.conf).
+# Software, Drivers, and the installer pass with their one-time key (see
+# /usr/lib/choutes/pacman-token.sh); a chroot (the installer, a repair from the installation
+# medium) and the live system of the installation medium are not checked.
+# Every stop is written to /var/log/choutes-warnings.log.
+set -u
+name=${0##*/}
+real=/usr/bin/${name}
+[[ -x "${real}" ]] || real=/usr/sbin/${name}
+if [[ ! -x "${real}" || "${real}" -ef "$0" ]]; then
+  printf '%s: command not found\n' "${name}" >&2
+  exit 127
+fi
+LOG=/var/log/choutes-warnings.log
+DISCORD="https://discord.gg/nYdsKv7Fra"
+GUARDS=" rm mv chmod chown chgrp dd shred wipefs blkdiscard mkfs mkfs.ext2 mkfs.ext3 mkfs.ext4 mkfs.btrfs mkfs.fat mkfs.vfat mkfs.msdos mkfs.exfat mkfs.ntfs mkfs.xfs mkfs.f2fs mkswap fdisk sfdisk cfdisk gdisk sgdisk cgdisk parted pacman "
+ROOT_LINKS=" bin sbin lib lib64 lib32 "
+ETC_FILES=" passwd shadow group gshadow fstab crypttab sudoers pacman.conf "
+HOME_NAMES=" Desktop Documents Downloads Music Pictures Public Templates Videos .config .local .ssh .gnupg "
+
+in_list() { [[ "$2" == *" $1 "* ]]; }
+
+allowed() {
+  local key="${CHOUTES_PACMAN_TOKEN:-}" dir=/run/choutes/pacman-tokens
+  [[ "${key}" =~ ^[0-9a-f]{64}$ ]] || return 1
+  [[ "$(stat -c '%u %a' "${dir}" 2>/dev/null)" == "0 700" ]] || return 1
+  [[ -f "${dir}/${key}" && ! -L "${dir}/${key}" ]] || return 1
+  [[ "$(stat -c '%u %a' "${dir}/${key}" 2>/dev/null)" == "0 600" ]]
+}
+
+# Not checked: Software and the installer (one-time key), a chroot, the installation medium.
+exempt() {
+  allowed && return 0
+  [[ -d /run/archiso ]] && return 0
+  command -v systemd-detect-virt >/dev/null 2>&1 && systemd-detect-virt --chroot --quiet 2>/dev/null && return 0
+  return 1
+}
+
+# The guards themselves (their files can only be changed by an update).
+is_guard() {   # is_guard DIR NAME
+  { [[ "$1" -ef /usr/local/bin ]] && in_list "$2" "${GUARDS}"; } && return 0
+  { [[ "$1" -ef /usr/lib/choutes ]] && in_list "$2" " command-guard pacman-guard remove-guard "; } && return 0
+  [[ "$1" -ef /usr/share/libalpm/hooks && "$2" == 00-choutes-guard-*.hook ]]
+}
+
+is_home() {
+  local h
+  for h in /root /home/*/; do
+    [[ -d "${h}" && "$1" -ef "${h}" ]] && return 0
+  done
+  return 1
+}
+
+# A main folder of a home folder: the usual ones, and the ones of its user-dirs.dirs (the
+# folders in the language of the account).
+home_folder() {   # home_folder HOME NAME
+  local line
+  in_list "$2" "${HOME_NAMES}" && return 0
+  [[ -r "$1/.config/user-dirs.dirs" ]] || return 1
+  while IFS= read -r line; do
+    if [[ "${line}" =~ ^XDG_[A-Z]+_DIR=\"\$HOME/([^/\"]+) ]] && [[ "${BASH_REMATCH[1]}" == "$2" ]]; then
+      return 0
+    fi
+  done <"$1/.config/user-dirs.dirs"
+  return 1
+}
+
+# A path that rm and mv may not remove or move away.
+protected_remove() {
+  local p="$1" dir base up d
+  while [[ "${p}" == *?/ ]]; do p="${p%/}"; done
+  [[ -e "${p}" || -L "${p}" ]] || return 1
+  if [[ "${p}" == */* ]]; then dir="${p%/*}"; [[ -n "${dir}" ]] || dir=/; else dir=.; fi
+  base="${p##*/}"
+  if [[ -L "${p}" ]]; then
+    # Only the link itself is removed: the links of the merged /usr (/bin, /lib, ...).
+    { [[ "${dir}" -ef / ]] && in_list "${base}" "${ROOT_LINKS}"; } && return 0
+    { [[ "${dir}" -ef /usr ]] && in_list "${base}" " sbin lib64 "; } && return 0
+    { [[ "${dir}" -ef /var ]] && in_list "${base}" " run lock "; } && return 0
+    is_guard "${dir}" "${base}"
+    return
+  fi
+  if [[ -d "${p}" ]]; then
+    [[ "${p}" -ef / ]] && return 0
+    up="${p}/.."
+    for d in / /usr /boot /home; do
+      [[ "${up}" -ef "${d}" ]] && return 0
+    done
+    [[ "${p}" -ef /usr/local/bin || "${p}" -ef /usr/lib/choutes ]] && return 0
+    # In /etc and /var: the folders of installed packages (a folder left over from a removed
+    # package can go).
+    if [[ "${up}" -ef /etc || "${up}" -ef /var ]]; then
+      /usr/bin/pacman -Qqo -- "${p}" >/dev/null 2>&1 && return 0
+      return 1
+    fi
+    is_home "${up}" && home_folder "${up}" "${base}" && return 0
+    return 1
+  fi
+  { [[ "${dir}" -ef /etc ]] && in_list "${base}" "${ETC_FILES}"; } && return 0
+  is_guard "${dir}" "${base}"
+}
+
+# A folder whose owners or permissions may not be changed all at once (-R).
+protected_recursive() {
+  local p="$1"
+  [[ -d "${p}" ]] || return 1
+  [[ "${p}" -ef / || "${p}/.." -ef / || "${p}/.." -ef /usr ]]
+}
+
+# The disks that hold block device $1 are in use: BUSY gets their mount points.
+BUSY=""
+disk_busy() {
+  local dev n t mp
+  local -a disks=()
+  dev="$(readlink -f -- "$1" 2>/dev/null)" || return 1
+  [[ -b "${dev}" ]] || return 1
+  # Fail open: without an answer from lsblk the command is not stopped.
+  while read -r n t; do
+    [[ "${t}" == disk || "${t}" == loop ]] && disks+=("${n}")
+  done < <(lsblk -nsro NAME,TYPE -- "${dev}" 2>/dev/null)
+  (( ${#disks[@]} )) || return 1
+  mp="$(for n in "${disks[@]}"; do lsblk -nro MOUNTPOINTS -- "/dev/${n}" 2>/dev/null; done | grep -v '^$' | sort -u | head -n 6 | tr '\n' ' ')"
+  [[ -n "${mp}" ]] || return 1
+  BUSY="${mp% }"
+  return 0
+}
+
+note() {
+  printf '%s command-stopped: %s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${name}" "$*" >>"${LOG}" 2>/dev/null || true
+}
+
+stop_files() {   # stop_files PATH...
+  exempt && return 0
+  note "$@"
+  cat >&2 <<TEXT
+
+  STOPPED: ${name} would remove or break a part of ChoutesOS or a main folder.
+  Nothing was changed.
+
+    ${*:1:12}
+
+  These folders hold the system and the files of everyone who uses this computer.
+  ChoutesOS does not let a terminal command delete, move, or lock them, also not with sudo.
+
+  To free space, use Cleaner. Files of your own can be deleted in Dolphin.
+  Questions? Ask on the ChoutesOS Discord server: ${DISCORD}
+
+TEXT
+  exit 1
+}
+
+stop_disk() {   # stop_disk DEVICE
+  exempt && return 0
+  note "$1 (${BUSY})"
+  cat >&2 <<TEXT
+
+  STOPPED: ${name} would write over a disk that is in use. Nothing was changed.
+
+    $1  (in use: ${BUSY})
+
+  This disk holds the running system or files that are open now. Writing over it would
+  erase ChoutesOS and the files on it.
+  If it is a USB stick, eject it in Dolphin first and try again.
+  Questions? Ask on the ChoutesOS Discord server: ${DISCORD}
+
+TEXT
+  exit 1
+}
+
+has_arg() {   # has_arg WORD... : one of the arguments of the command is one of the words
+  local a w
+  for a in "${ARGS[@]}"; do
+    for w in "$@"; do [[ "${a}" == "${w}" ]] && return 0; done
+  done
+  return 1
+}
+
+# The partition tools only show the partitions with these arguments.
+read_only() {
+  local a seen_dev=0 cmds=0
+  case "${name}" in
+    fdisk) has_arg -l --list -x --list-details && return 0 ;;
+    gdisk) has_arg -l && return 0 ;;
+    sfdisk) has_arg -l --list -d --dump -J --json -s --show-size -g --show-geometry -F --list-free -V --verify -T --list-types && return 0 ;;
+    sgdisk)
+      has_arg -P --pretend && return 0
+      for a in "${ARGS[@]}"; do
+        [[ -b "${a}" || "${a}" =~ ^[0-9]+$ ]] && continue
+        case "${a}" in
+          -p|--print|-i|-i[0-9]*|--info|--info=*|-v|--verify|-O|--print-mbr|-D|--display-alignment|-L|--list-types|-E|--end-of-largest|-F|--first-in-largest|-f|--first-aligned-in-largest) ;;
+          *) return 1 ;;
+        esac
+      done
+      return 0 ;;
+    parted)
+      has_arg -l --list && return 0
+      for a in "${ARGS[@]}"; do
+        if (( ! seen_dev )); then
+          [[ -b "${a}" ]] && seen_dev=1
+          continue
+        fi
+        case "${a}" in
+          print|p|unit|u|free|list|all|devices|help|h|s|B|kB|MB|GB|TB|KiB|MiB|GiB|TiB|%|cyl|chs|compact) cmds=1 ;;
+          *) return 1 ;;
+        esac
+      done
+      (( cmds )) && return 0 ;;
+  esac
+  return 1
+}
+
+ARGS=("$@")
+hits=()
+case "${name}" in
+  rm|mv)
+    ops=() opts=1 target_dir=0 next=""
+    for a in "$@"; do
+      if [[ -n "${next}" ]]; then
+        [[ "${next}" == t ]] && target_dir=1
+        next=""
+        continue
+      fi
+      if (( opts )); then
+        case "${a}" in
+          --) opts=0; continue ;;
+          --target-directory=*) target_dir=1; continue ;;
+          --target-directory) [[ "${name}" == mv ]] && next=t; continue ;;
+          --suffix) [[ "${name}" == mv ]] && next=s; continue ;;
+          --*) continue ;;
+          -?*)
+            # mv -t DIR and -S SUFFIX take a value, in the same argument or the next one.
+            if [[ "${name}" == mv ]]; then
+              letters="${a#-}"
+              for (( i = 0; i < ${#letters}; i++ )); do
+                c="${letters:i:1}"
+                [[ "${c}" == t || "${c}" == S ]] || continue
+                if (( i + 1 == ${#letters} )); then
+                  next="${c}"
+                elif [[ "${c}" == t ]]; then
+                  target_dir=1
+                fi
+                break
+              done
+            fi
+            continue ;;
+        esac
+      fi
+      ops+=("${a}")
+    done
+    # mv: the last operand is where the files go, unless -t names it.
+    if [[ "${name}" == mv ]] && (( ! target_dir && ${#ops[@]} > 1 )); then
+      unset 'ops[-1]'
+    fi
+    for a in "${ops[@]}"; do
+      protected_remove "${a}" && hits+=("${a}")
+    done
+    (( ${#hits[@]} )) && stop_files "${hits[@]}"
+    ;;
+  chmod|chown|chgrp)
+    recursive=0 opts=1
+    for a in "$@"; do
+      [[ "${a}" == -- ]] && break
+      [[ "${a}" == --recursive || ( "${a}" =~ ^-[A-Za-z]+$ && "${a}" == *R* ) ]] && recursive=1
+    done
+    if (( recursive )); then
+      for a in "$@"; do
+        if (( opts )); then
+          [[ "${a}" == -- ]] && { opts=0; continue; }
+          [[ "${a}" == -* ]] && continue
+        fi
+        protected_recursive "${a}" && hits+=("${a}")
+      done
+      (( ${#hits[@]} )) && stop_files "${hits[@]}"
+    fi
+    ;;
+  dd)
+    for a in "$@"; do
+      if [[ "${a}" == of=* ]] && disk_busy "${a#of=}"; then
+        stop_disk "${a#of=}"
+      fi
+    done
+    ;;
+  *)
+    if ! read_only; then
+      for a in "$@"; do
+        [[ "${a}" == /* ]] || [[ -e "${a}" ]] || continue
+        if disk_busy "${a}"; then
+          stop_disk "${a}"
+        fi
+      done
+    fi
+    ;;
+esac
+exec -a "${name}" "${real}" "$@"

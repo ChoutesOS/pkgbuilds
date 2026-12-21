@@ -1,8 +1,8 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=30
-pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, and update helper'
+pkgrel=31
+pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, and guards against dangerous commands'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -79,7 +79,9 @@ source=('60-choutes-xdg.conf'
         'choutes-fastfetch.sh'
         'choutes-fastfetch.fish'
         'choutes-kwin-color-depth'
-        'choutes-grub-quiet-kernels.hook')
+        'choutes-grub-quiet-kernels.hook'
+        'choutes-command-guard'
+        'choutes-user-tasks.conf')
 sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '04101f05ea2dbc16120270b8ac1f0b223d62119ffb466c9f54ce87ce6c0d4a71'
             '61b751bff145b9a4ded80ec59f562273597c041c220c45167a7a146edfdce497'
@@ -146,7 +148,9 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             'ec367b42194e22a6659f6bf2ec52981440316e346b28072bdbf9872c06bafd12'
             '78ab5b389fa22f89a53cad19efaef15aa453ec6a03b33f59be878be3c782e37c'
             'd4957512f66af951c35312aae412a9e6564ee2310f398a8f42182f9836d0bfc3'
-            '41d287ac264a6fdf75b4e64cff19e7a0e3252e72bd666a2390697f24042fef31')
+            '41d287ac264a6fdf75b4e64cff19e7a0e3252e72bd666a2390697f24042fef31'
+            '1e179a1e8897d99fde501df11ea7200b4f353d591320fa832f698f62b5e8581c'
+            '859c09ab5897193e9246850bad12049356c0f3215581224ebd2e95b1f6e05a7f')
 
 package() {
   install -Dm644 org.choutes.helium-newtab.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.helium-newtab.policy"
@@ -262,4 +266,16 @@ package() {
   install -Dm755 "${srcdir}/choutes-fastfetch-greeting" "${pkgdir}/usr/lib/choutes/fastfetch-greeting"
   install -Dm644 "${srcdir}/choutes-fastfetch.sh" "${pkgdir}/etc/profile.d/choutes-fastfetch.sh"
   install -Dm644 "${srcdir}/choutes-fastfetch.fish" "${pkgdir}/etc/fish/conf.d/choutes-fastfetch.fish"
+  # Command guard: rm -rf /*, rm of the system or home folders, chmod/chown -R on the system,
+  # and dd, mkfs, wipefs, shred, or partition tools on a disk in use are stopped before they
+  # change anything (also with sudo); everything else goes to the real command in /usr/bin.
+  install -Dm755 "${srcdir}/choutes-command-guard" "${pkgdir}/usr/lib/choutes/command-guard"
+  local cmd
+  for cmd in rm mv chmod chown chgrp dd shred wipefs blkdiscard mkfs mkfs.ext2 mkfs.ext3 mkfs.ext4 \
+             mkfs.btrfs mkfs.fat mkfs.vfat mkfs.msdos mkfs.exfat mkfs.ntfs mkfs.xfs mkfs.f2fs mkswap \
+             fdisk sfdisk cfdisk gdisk sgdisk cgdisk parted; do
+    ln -s ../../lib/choutes/command-guard "${pkgdir}/usr/local/bin/${cmd}"
+  done
+  # A fork bomb cannot freeze the computer: at most 12288 tasks for one account.
+  install -Dm644 "${srcdir}/choutes-user-tasks.conf" "${pkgdir}/usr/lib/systemd/system/user-.slice.d/50-choutes-tasks.conf"
 }
