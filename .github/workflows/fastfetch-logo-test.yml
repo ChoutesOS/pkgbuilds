@@ -1,0 +1,20 @@
+# Test branch only (never merge): builds choutes-settings and choutes-apps without signing, installs
+# the fastfetch config and text logo from the built package, and runs the real fastfetch of Arch.
+name: fastfetch logo test
+on:
+  push:
+    branches: [fastfetch-logo-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git fastfetch util-linux
+      - uses: actions/checkout@v4
+      - name: Test
+        run: bash scripts/fastfetch-logo-test/test.sh
