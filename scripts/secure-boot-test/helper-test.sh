@@ -15,10 +15,12 @@ install -Dm755 "$W/choutes-secure-boot" /usr/lib/choutes/secure-boot
 S=/w-stub; mkdir -p "$S/bin" "$S/sysefi/efivars"; echo 64 > "$S/sysefi/fw_platform_size"; : > "$S/calls"
 ESP=/espdisk; rm -rf "$ESP"; mkdir -p "$ESP/EFI/BOOT" "$ESP/EFI/Choutes-Project" "$ESP/EFI/choutes-other" "$ESP/EFI/Microsoft/Boot"
 # The installer's GRUB (grub-install --bootloader-id=Choutes-Project): it finds /boot by its UUID
-# and loads its modules from the disk, which Secure Boot forbids. installEFIFallback copies it
-# to the fallback file.
+# and loads its modules from the disk, which Secure Boot forbids. Like grub-install, only the
+# modules that find /boot: no normal.mod, so no "GNU GRUB" text in it (the 5.5.6 bug on real PCs).
+# installEFIFallback copies it to the fallback file.
 printf 'search.fs_uuid 1234-ABCD root\nset prefix=($root)/boot/grub\n' > /tmp/load.cfg
-grub-mkimage -O x86_64-efi -c /tmp/load.cfg -p /boot/grub -o "$ESP/EFI/Choutes-Project/grubx64.efi" normal part_gpt fat search_fs_uuid
+grub-mkimage -O x86_64-efi -c /tmp/load.cfg -p /boot/grub -o "$ESP/EFI/Choutes-Project/grubx64.efi" part_gpt fat search_fs_uuid
+! grep -aq "GNU GRUB" "$ESP/EFI/Choutes-Project/grubx64.efi" && pass "the installer's GRUB is made like grub-install (no GNU GRUB text)" || fail "installer GRUB has normal.mod"
 cp "$ESP/EFI/Choutes-Project/grubx64.efi" "$ESP/EFI/BOOT/BOOTX64.EFI"
 cp "$ESP/EFI/BOOT/BOOTX64.EFI" "$W/old-bootx64.efi"; cp "$ESP/EFI/Choutes-Project/grubx64.efi" "$W/old-installer-grub.efi"
 # Another system's GRUB with "choutes" in its folder name (another /boot): left as it is.
@@ -65,6 +67,8 @@ while (( $# )); do
     -L|--label) label="$2"; shift ;;
     -l|--loader) loader="$2"; shift ;;
     -o|--bootorder) act=order; o="$2"; shift ;;
+    -n|--bootnext) act=next; o="$2"; shift ;;
+    -N|--delete-bootnext) act=nonext ;;
     -d|--disk|-p|--part) shift ;;
   esac; shift
 done
@@ -75,7 +79,11 @@ case "$act" in
           grep -q "^$num|" "$nv" && exit 1
           echo "$num|$label|$loader" >> "$nv"; o="$(cat "$ord")"; echo "$num${o:+,$o}" > "$ord" ;;
   order) echo "$o" > "$ord" ;;
-  list) echo "BootOrder: $(cat "$ord")"
+  next) grep -q "^${o^^}|" "$nv" || exit 1; echo "${o^^}" > "$STUB/next" ;;
+  nonext) rm -f "$STUB/next" ;;
+  list) [[ -s "$STUB/current" ]] && echo "BootCurrent: $(cat "$STUB/current")"
+        [[ -s "$STUB/next" ]] && echo "BootNext: $(cat "$STUB/next")"
+        echo "BootOrder: $(cat "$ord")"
         while IFS='|' read -r n l p; do
           if [[ -n "$p" ]]; then printf 'Boot%s* %s\tHD(1,GPT,0b1c,0x800,0x100000)/%s\n' "$n" "$l" "$p"
           else printf 'Boot%s* %s\tVenHw(cafe)\n' "$n" "$l"; fi
@@ -87,6 +95,7 @@ chmod +x "$S/bin/efibootmgr"; export STUB="$S"
 printf '0000|UEFI Misc|\n0001|Choutes Project|\\EFI\\Choutes-Project\\grubx64.efi\n0004|Windows Boot Manager|\\EFI\\Microsoft\\Boot\\bootmgfw.efi\n' > "$S/nvram"
 echo "0001,0004,0000" > "$S/order"
 entry() { grep -i "^$1|" "$S/nvram"; }   # number: its line
+is_shim_f() { cmp -s "$1" "$W/shim/shimx64.efi"; }
 stub mokutil 'case "$*" in --generate-hash=*) echo "\$6\$fake\$hash" ;; --list-new) [ -e '"$S"'/imported ] && openssl x509 -inform DER -in /var/lib/choutes-secureboot/mok/MOK.der -noout -fingerprint -sha1 | sed "s/.*=/SHA1 Fingerprint: /" ;; --import*) touch '"$S"'/imported ;; esac; exit 0'
 export PATH="$S/bin:$PATH" CHOUTES_SB_SYSEFI="$S/sysefi" CHOUTES_SB_SHIMDIR="$W/shim" CHOUTES_SB_BOOTID=boot-1
 mkdir -p /usr/share/choutes-kernel  # (no DKMS file here)
@@ -111,14 +120,14 @@ cmp -s "$ESP/EFI/BOOT/BOOTX64.EFI" "$W/shim/shimx64.efi" && cmp -s "$ESP/EFI/BOO
   && pass "the fallback GRUB is now shim, the old file is kept as a backup" || fail "fallback"
 grep -q -- "efibootmgr --create --disk /dev/vda --part 1 --label ChoutesOS --loader \\\\EFI\\\\ChoutesOS\\\\shimx64.efi" "$S/calls" \
   && pass "a boot entry for shim is made" || fail "no boot entry"
-[[ "$(entry 0001)" == '0001|Choutes Project|\EFI\Choutes-Project\shimx64.efi' ]] \
-  && pass "the installer's entry keeps its number and name and starts shim (firmware with its own boot order, MSI)" || fail "installer entry: $(entry 0001)"
+[[ -z "$(entry 0001)" ]] && ! grep -qi 'Choutes Project\|Choutes-Project' "$S/nvram" && grep -q '^REMOVED_ENTRIES=0001|Choutes Project|Choutes-Project$' /var/lib/choutes-secureboot/choutes-setup \
+  && pass "the installer's entry Choutes Project is removed (one ChoutesOS in the boot menu; MSI went back to it)" || fail "installer entry: $(cat "$S/nvram" | tr '\n' ' ')"
+[[ "$(cat "$S/next" 2>/dev/null)" == 0002 ]] && pass "the next restart starts shim once (BootNext), whatever order the firmware keeps" || fail "BootNext: $(cat "$S/next" 2>/dev/null)"
 [[ "$(entry 0004)" == '0004|Windows Boot Manager|\EFI\Microsoft\Boot\bootmgfw.efi' ]] && pass "the Windows entry stays" || fail "Windows entry"
-[[ "$(cat "$S/order")" == 0002,0001,0004,0000 ]] && pass "boot order: ChoutesOS (shim), the installer's entry, then the rest as before" || fail "boot order $(cat "$S/order")"
-D="$ESP/EFI/Choutes-Project"
-cmp -s "$D/shimx64.efi" "$W/shim/shimx64.efi" && cmp -s "$D/mmx64.efi" "$W/shim/mmx64.efi" && sbverify --cert $M/MOK.pem "$D/grubx64.efi" >/dev/null 2>&1 \
-  && cmp -s "$D/grubx64.efi.choutes-backup" "$W/old-installer-grub.efi" \
-  && pass "the installer's folder has shim, MokManager and the signed GRUB; its GRUB is kept as a backup" || fail "installer folder"
+[[ "$(cat "$S/order")" == 0002,0004,0000 ]] && pass "boot order: ChoutesOS (shim), then the rest as before" || fail "boot order $(cat "$S/order")"
+D="$ESP/EFI/Choutes-Project"; K=/var/lib/choutes-secureboot/installer/Choutes-Project
+[[ ! -e "$D" ]] && cmp -s "$K/grubx64.efi.choutes-backup" "$W/old-installer-grub.efi" \
+  && pass "the installer's folder EFI/Choutes-Project is removed; its GRUB is kept for undo" || fail "installer folder: $(ls "$ESP/EFI" | tr '\n' ' ')"
 cmp -s "$ESP/EFI/choutes-other/grubx64.efi" "$W/other-grub.efi" && [[ ! -e "$ESP/EFI/choutes-other/shimx64.efi" ]] \
   && pass "another system's GRUB is left as it is" || fail "another system's GRUB changed"
 grep -q '^BOOTFIX=boot-1$' /var/lib/choutes-secureboot/choutes-setup && pass "the start of the request is recorded" || fail "BOOTFIX"
@@ -154,7 +163,7 @@ cp $M/MOK.pem "$W/helper-mok.pem"
 cmp -s "$ESP/EFI/BOOT/BOOTX64.EFI" "$W/old-bootx64.efi" && [[ ! -d "$ESP/EFI/ChoutesOS" ]] && pass "undo puts the old files back" || fail "undo"
 cmp -s "$ESP/EFI/Choutes-Project/grubx64.efi" "$W/old-installer-grub.efi" && [[ ! -e "$ESP/EFI/Choutes-Project/shimx64.efi" ]] \
   && [[ "$(entry 0001)" == '0001|Choutes Project|\EFI\Choutes-Project\grubx64.efi' ]] && [[ -z "$(entry 0002)" ]] \
-  && [[ "$(cat "$S/order")" == 0001,0004,0000 ]] \
+  && [[ "$(cat "$S/order")" == 0001,0004,0000 ]] && [[ ! -e "$S/next" ]] && [[ ! -e "$K" ]] \
   && pass "undo: the installer's GRUB and entry are back, the setup's entry is gone, the boot order is the old one" || fail "undo installer: $(cat "$S/nvram" "$S/order" | tr '\n' ' ')"
 
 # A computer set up with Software 5.5.5 or earlier (only EFI/ChoutesOS and its own entry): the
@@ -170,13 +179,51 @@ if [[ -f "$W/old-secure-boot" ]]; then
   echo "0001,0002,0004,0000" > "$S/order"
   install -m755 "$W/choutes-secure-boot" /usr/lib/choutes/secure-boot
   CHOUTES_SB_BOOTID=boot-2 /usr/lib/choutes/secure-boot refresh 2>&1 | tail -3
-  [[ "$(entry 0001)" == '0001|Choutes Project|\EFI\Choutes-Project\shimx64.efi' ]] && sbverify --cert $M/MOK.pem "$ESP/EFI/Choutes-Project/grubx64.efi" >/dev/null 2>&1 \
-    && pass "refresh after the update: the installer's entry starts shim" || fail "refresh did not fix the installer entry: $(entry 0001)"
-  [[ "$(cat "$S/order")" == 0002,0001,0004,0000 ]] && pass "refresh: ChoutesOS first again" || fail "refresh order $(cat "$S/order")"
+  [[ -z "$(entry 0001)" && ! -e "$ESP/EFI/Choutes-Project" ]] && cmp -s "$K/grubx64.efi.choutes-backup" "$W/old-installer-grub.efi" \
+    && pass "refresh after the update: the installer's entry and folder (Choutes Project) are removed" || fail "refresh did not remove the installer entry: $(cat "$S/nvram" | tr '\n' ' ')"
+  [[ "$(cat "$S/order")" == 0002,0004,0000 ]] && pass "refresh: ChoutesOS first again" || fail "refresh order $(cat "$S/order")"
   : > "$S/calls"; /usr/lib/choutes/secure-boot refresh >/dev/null 2>&1
   ! grep -q -- '--bootorder\|--create\|--delete' "$S/calls" && pass "a later refresh changes no boot entry" || fail "refresh changes entries every time"
   /usr/lib/choutes/secure-boot undo >/dev/null 2>&1
 fi
+
+# The real MSI case (Wafiq's PC, 5.5.6): the installer's GRUB has no /boot UUID that grub-probe
+# gives, but the firmware started it this time (BootCurrent): it is this system's GRUB.
+rm -rf "$ESP/EFI/ChoutesOS" "$ESP/EFI/BOOT"; mkdir -p "$ESP/EFI/BOOT" "$ESP/EFI/Choutes-Project"; rm -f "$ESP/EFI/Choutes-Project/"*
+printf 'search.fs_uuid 9999-FFFF root\nset prefix=($root)/@/boot/grub\n' > /tmp/load2.cfg
+grub-mkimage -O x86_64-efi -c /tmp/load2.cfg -p /@/boot/grub -o "$ESP/EFI/Choutes-Project/grubx64.efi" part_gpt btrfs search_fs_uuid
+cp "$ESP/EFI/Choutes-Project/grubx64.efi" "$ESP/EFI/BOOT/BOOTX64.EFI"; cp "$ESP/EFI/BOOT/BOOTX64.EFI" "$W/msi-grub.efi"
+printf '%s\n' '0004|Choutes Project|\EFI\CHOUTES-PROJECT\GRUBX64.EFI' '0005|UEFI OS|\EFI\BOOT\BOOTX64.EFI' > "$S/nvram"; echo "0004,0005" > "$S/order"; echo 0004 > "$S/current"
+rm -f "$S/next"; out="$(/usr/lib/choutes/secure-boot prepare 2>&1)"
+D="$ESP/EFI/Choutes-Project"
+[[ -z "$(entry 0004)" && ! -e "$D" ]] && cmp -s "$K/grubx64.efi.choutes-backup" "$W/msi-grub.efi" && [[ "$(cat "$S/order")" == 0000,0005 ]] \
+  && pass "MSI: the GRUB the firmware started (BootCurrent) is ChoutesOS's; its entry 0004 and folder are removed, ChoutesOS first" || fail "MSI case: $(cat "$S/nvram" "$S/order" | tr '\n' ' ') $out"
+cmp -s "$ESP/EFI/BOOT/BOOTX64.EFI" "$W/shim/shimx64.efi" && cmp -s "$ESP/EFI/BOOT/BOOTX64.EFI.choutes-backup" "$W/msi-grub.efi" \
+  && pass "MSI: the fallback copy of the installer's GRUB (UEFI OS) is shim too" || fail "MSI fallback"
+[[ -n "$(cat "$S/next" 2>/dev/null)" ]] && [[ "$(entry "$(cat "$S/next")")" == *'ChoutesOS\shimx64.efi' ]] && pass "MSI: BootNext is the ChoutesOS shim entry" || fail "MSI BootNext"
+/usr/lib/choutes/secure-boot undo >/dev/null 2>&1
+cmp -s "$D/grubx64.efi" "$W/msi-grub.efi" && cmp -s "$ESP/EFI/BOOT/BOOTX64.EFI" "$W/msi-grub.efi" && [[ ! -e "$D/shimx64.efi" ]] \
+  && [[ "$(entry 0004)" == '0004|Choutes Project|\EFI\Choutes-Project\grubx64.efi' && "$(cat "$S/order")" == 0004,0005 ]] \
+  && pass "MSI: undo puts the installer's GRUB back" || fail "MSI undo"
+# The same PC set up with Software 5.5.6 (it left the installer's GRUB and entry as they were):
+# the update's pacman hook (refresh) makes them start shim and asks for BootNext again.
+if [[ -f "$W/old556-secure-boot" ]]; then
+  printf '%s\n' '0004|Choutes Project|\EFI\CHOUTES-PROJECT\GRUBX64.EFI' '0005|UEFI OS|\EFI\BOOT\BOOTX64.EFI' > "$S/nvram"; echo "0004,0005" > "$S/order"; echo 0004 > "$S/current"
+  install -m755 "$W/old556-secure-boot" /usr/lib/choutes/secure-boot
+  /usr/lib/choutes/secure-boot prepare >/dev/null 2>&1
+  cmp -s "$D/grubx64.efi" "$W/msi-grub.efi" && [[ ! -e "$D/shimx64.efi" ]] && pass "(5.5.6 leaves the MSI installer's GRUB as it is: the bug)" || fail "5.5.6 state"
+  echo "0004,0005,0000" > "$S/order"; rm -f "$S/next"   # MSI put its own entries first again
+  install -m755 "$W/choutes-secure-boot" /usr/lib/choutes/secure-boot
+  CHOUTES_SB_BOOTID=boot-3 /usr/lib/choutes/secure-boot refresh >/dev/null 2>&1
+  [[ -z "$(entry 0004)" && ! -e "$D" ]] && ! grep -qi choutes.project "$S/nvram" \
+    && cmp -s "$ESP/EFI/BOOT/BOOTX64.EFI" "$W/shim/shimx64.efi" && grep -qx FALLBACK=yes /var/lib/choutes-secureboot/choutes-setup 2>/dev/null \
+    && pass "refresh after 5.5.6 (MSI): the installer's entry and folder are removed, the fallback file starts shim" || fail "refresh 5.5.6 MSI: $(cat "$S/nvram" | tr '\n' ' ')"
+  [[ "$(entry "$(cat "$S/next" 2>/dev/null)")" == *'shimx64.efi' ]] && pass "refresh after 5.5.6: BootNext set while the key waits" || fail "refresh BootNext"
+  /usr/lib/choutes/secure-boot undo >/dev/null 2>&1
+  cmp -s "$D/grubx64.efi" "$W/msi-grub.efi" && cmp -s "$ESP/EFI/BOOT/BOOTX64.EFI" "$W/msi-grub.efi" && pass "undo after refresh: the installer's GRUB is back" || fail "undo after 5.5.6 refresh"
+fi
+rm -f "$S/current" "$S/next"
+cp "$W/old-installer-grub.efi" "$ESP/EFI/Choutes-Project/grubx64.efi"; cp "$W/old-bootx64.efi" "$ESP/EFI/BOOT/BOOTX64.EFI"
 
 # An older installer that used EFI/ChoutesOS itself, with its entry "ChoutesOS" for GRUB.
 rm -rf "$ESP/EFI/Choutes-Project" "$ESP/EFI/ChoutesOS"; mkdir -p "$ESP/EFI/ChoutesOS"
