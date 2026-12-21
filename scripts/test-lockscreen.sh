@@ -28,20 +28,30 @@ RT=/tmp/rt; mkdir -p $RT; chown choutes: $RT; chmod 700 $RT
 Xvfb :5 -screen 0 1920x1080x24 >/tmp/xvfb.log 2>&1 &
 sleep 3
 G=$(ls /usr/lib/kscreenlocker_greet /usr/libexec/kscreenlocker_greet 2>/dev/null | head -1); echo "greeter: $G"
+ls -l /etc/pam.d/kde* 2>&1
+run() {  # $1 name, $2 wrong first (1/0)
 runuser -u choutes -- env DISPLAY=:5 XDG_RUNTIME_DIR=$RT HOME=/home/choutes QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software \
-  LIBGL_ALWAYS_SOFTWARE=1 XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true G="$G" dbus-run-session -- bash -c '
-    kwin_x11 >/tmp/kwin.log 2>&1 &
+  LIBGL_ALWAYS_SOFTWARE=1 XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true G="$G" N="$1" W="$2" dbus-run-session -- bash -c '
+    kwin_x11 >/tmp/kwin-$N.log 2>&1 &
     sleep 4
-    QML_IMPORT_TRACE=0 timeout 60 "$G" --testing >/tmp/greet.log 2>&1 &
+    timeout 90 "$G" --testing >/tmp/greet-$N.log 2>&1 &
+    GP=$!
     sleep 15
-    xwd -root -silent | convert xwd:- /tmp/shots/lock.png
-    xdotool type --delay 60 salahpass; xdotool key Return
-    sleep 6
-    xwd -root -silent | convert xwd:- /tmp/shots/lock-wrong.png
-    xdotool key ctrl+a; xdotool type --delay 60 goodpass; xdotool key Return
-    sleep 6
-    pgrep -f kscreenlocker_greet >/dev/null && echo "greeter: still running after the right password" || echo "greeter: closed after the right password (unlocked)"
-    pkill -f kscreenlocker_greet; pkill kwin_x11; true'
-log "greeter log"; grep -v "^$" /tmp/greet.log | tail -30
+    xwd -root -silent | magick xwd:- /tmp/shots/$N.png
+    if [ "$W" = 1 ]; then
+      xdotool type --delay 60 salahpass; xdotool key Return; sleep 8
+      xwd -root -silent | magick xwd:- /tmp/shots/$N-wrong.png
+    fi
+    xdotool type --delay 60 goodpass; xdotool key Return
+    for i in $(seq 1 20); do kill -0 $GP 2>/dev/null || break; sleep 1; done
+    if kill -0 $GP 2>/dev/null; then echo "$N: greeter STILL RUNNING after the right password"; xwd -root -silent | magick xwd:- /tmp/shots/$N-after.png; else echo "$N: greeter closed after the right password (unlocked)"; fi
+    kill $GP 2>/dev/null; pkill -u choutes kwin_x11; true'
+}
+run new-right 0
+run new 1
+/usr/lib/choutes/lockscreen-build --remove; echo "Plasma own lock screen back: $(grep -c choutesLockLoader $L/LockScreenUi.qml)"
+run plasma 1
+/usr/lib/choutes/lockscreen-build
+log "greeter logs"; for f in /tmp/greet-*.log; do echo "-- $f"; grep -v "^$\|dbus-daemon\|portal" $f | tail -15; done
 ls -l $OUT
-for f in $OUT/lock.png $OUT/lock-wrong.png; do echo "IMG-BEGIN $f"; magick "$f" -resize 1280x720 -quality 85 jpg:- | base64 -w0; echo; echo "IMG-END"; done
+for f in $OUT/*.png; do echo "IMG-BEGIN $f"; magick "$f" -resize 1280x720 -quality 85 jpg:- | base64 -w0; echo; echo "IMG-END"; done
