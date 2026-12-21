@@ -8,7 +8,7 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.5.7
+pkgver=5.5.9
 pkgrel=1
 arch=('any')
 url='https://choutes.com'
@@ -120,7 +120,7 @@ source=('choutes-apps'
         'choutes-grub-image'
         'org.choutes.secure-boot.policy'
         'SecureBootCard.qml')
-sha256sums=('991e05bf9622a3cd3f24a80b454e05ceff05c70420771cff71b8b33b1e0785ad'
+sha256sums=('896b81ea614eb5bbc27651a403d1b022460377af82e847417170eaeb07feb332'
             '310e5270d0270d6d819a7c49682385adfc17468fce8c09aabfbae10906ef36ca'
             '2571aa8a9e06587d8275a0043b517d7662302fae9cb069b7b7fd55dc804b897f'
             '80b384ac0ba61594efda35ade86304d3cb382580196d7c64f416e9ecc24fe4cc'
@@ -190,7 +190,7 @@ sha256sums=('991e05bf9622a3cd3f24a80b454e05ceff05c70420771cff71b8b33b1e0785ad'
             'b8ec166b091616888e4b7f9e16271a5275d17a2f018b5cf7afa95dc4a169c5be'
             'c4785f7f234a19935530c472c2cea38374bd88d6ecc85bfae56840b87b8e2a0f'
             '8a2c9737917e98bc19ed68be60bce7050379da5cc849e0638f2cb3ec49b1081d'
-            '2b73a17a8ac87e71e7b54c9481b33d57e9a7d2a756bba8f4ac38eabcff13b1ad'
+            '24d7de31d668818ad7a04059beaabcc9f29cfa8562035f6c99a61e4dc8100585'
             '0506e52e52615c497399a5c9a1e083e20eb92ea76a0a7d28d6c7447f92be24fc'
             'b40c102e2f365d4bf7bbbe85ee7e18572d702aa5f0c4cccfe069c482f6263f1e'
             'e8103a5eddf324b6ac6d41bb3ff1600de28662419a8b3071a885d0188b270e4c'
@@ -222,7 +222,7 @@ sha256sums=('991e05bf9622a3cd3f24a80b454e05ceff05c70420771cff71b8b33b1e0785ad'
             'e92551e29513b11b832bcfe71a2d1f44314b47aaaf87d7101bc0997fe7084522'
             '2cb25ce8488576da01bdba1a3244c465c361086846fdc3acec765153736b4c81'
             '95ab16125f37b8b680fe405f17679150299002ed3243da4912cf85892788303a'
-            '3165f4df102fe30da114e9963f4fee961fe31dfd7bbefdd1c076d25fd3cd2216'
+            'ce86848575bf7af86449352930ed36de12360b9e4613244b87a5f081bacf2e6f'
             '74ea933539d678847551fc2ddf5b0a4c6a9d6f50d2b6a0a145f71048527b9ab5'
             'fe0bca4725894e41376397b2e4e8ef0e4f794591ec0b58421533ba3a7d12069d'
             '84020556af5b4d30f1f6bc0339430f814bb22a10c36b78d923d978fc8a715210'
