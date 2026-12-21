@@ -975,17 +975,88 @@ Rectangle {
         easing.type: Easing.OutCubic
     }
 
-    // The session starts: the screen fades to black.
+    // The session starts: "Welcome" under the turning ring over the blurred background, the
+    // same frame as the login splash of Plasma (Splash.qml of the ChoutesOS global themes), so
+    // that the login screen, the splash and the desktop read as one screen.
+    readonly property string welcomeText: {
+        var list = Qt.locale().uiLanguages;
+        var lang = String(list && list.length > 0 ? list[0] : Qt.locale().name).toLowerCase();
+        return lang.indexOf("ms") === 0 ? "Selamat datang" : lang.indexOf("zh") === 0 ? "欢迎" : "Welcome";
+    }
+    Item {
+        id: welcome
+        anchors.fill: parent
+        opacity: 0
+        visible: opacity > 0
+
+        Rectangle {
+            anchors.fill: parent
+            color: root.light ? "#F5F4F9" : "#0B0A12"
+        }
+        Image {
+            anchors.fill: parent
+            source: !welcome.visible ? "" : root.ownBackground
+                    ? (root.light ? "background-light-blur.jpg" : "background-blur.jpg")
+                    : root.background
+            sourceSize.width: root.width
+            sourceSize.height: root.height
+            fillMode: Image.PreserveAspectCrop
+            smooth: true
+        }
+        Rectangle {
+            anchors.fill: parent
+            color: root.light ? "#59F5F4F9" : "#730B0A12"
+        }
+        Column {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -Math.round(root.height * 0.04)
+            spacing: 24
+
+            Canvas {
+                id: welcomeRing
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 36
+                height: 36
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.lineWidth = 3;
+                    ctx.lineCap = "round";
+                    ctx.strokeStyle = Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.22);
+                    ctx.beginPath();
+                    ctx.arc(18, 18, 15.5, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.strokeStyle = root.accent;
+                    ctx.beginPath();
+                    ctx.arc(18, 18, 15.5, -Math.PI / 2, -Math.PI / 2 + 110 * Math.PI / 180);
+                    ctx.stroke();
+                }
+                Connections {
+                    target: root
+                    function onAccentChanged() { welcomeRing.requestPaint(); }
+                }
+                RotationAnimator on rotation {
+                    from: 0
+                    to: 360
+                    duration: 1100
+                    loops: Animation.Infinite
+                    running: welcome.visible
+                }
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.welcomeText
+                color: root.light ? "#1E1B2A" : "#F4F2FA"
+                font.family: "Inter"
+                font.weight: Font.DemiBold
+                font.pixelSize: Math.max(26, Math.round(root.height * 0.026))
+            }
+        }
+    }
     ParallelAnimation {
         id: leave
-        NumberAnimation { target: stage; property: "opacity"; to: 0; duration: 300 }
-        NumberAnimation { target: curtain; property: "opacity"; to: 1; duration: 450 }
-    }
-    Rectangle {
-        id: curtain
-        anchors.fill: parent
-        color: "#000000"
-        opacity: 0
+        NumberAnimation { target: stage; property: "opacity"; to: 0; duration: 250 }
+        NumberAnimation { target: welcome; property: "opacity"; to: 1; duration: 250; easing.type: Easing.OutCubic }
     }
 
     // A click outside a list closes it.
