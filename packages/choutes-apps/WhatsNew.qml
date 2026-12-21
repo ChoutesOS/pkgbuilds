@@ -272,7 +272,7 @@ Window {
                             compact: true
                             label: qsTr("GitHub")
                             glyph: "code"
-                            onActivated: backend.openUrl("https://github.com/Choutes-Project/Choutes-Project/issues")
+                            onActivated: backend.openUrl("https://github.com/ChoutesOS/ChoutesOS/issues")
                         }
                     }
                 }
