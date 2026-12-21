@@ -1,7 +1,9 @@
 /*
     ChoutesOS login splash, shown while Plasma starts after signing in: the word "Welcome"
     (in the language of the user) under a turning ring in the ChoutesOS accent colour, over
-    the blurred picture of the login screen. The sign out, restart and shut down screens
+    the blurred picture of the login screen. It is the same frame the login screen ends on
+    (sddm-Main.qml), and it shows at once, without a fade: Plasma often closes the splash after a
+    second, and a fade made it look empty. The sign out, restart and shut down screens
     (/usr/share/choutes/logout/ChoutesLogout.qml) look the same. ChoutesOS Light uses the
     light variant; light or dark and the accent follow the user's Plasma settings when
     greeter-sync has written them (/var/lib/choutes/lockscreen/ChoutesInfo.qml).
@@ -63,7 +65,6 @@ Rectangle {
                 + "QtObject { readonly property bool reduced: K.Units.longDuration <= 1 }", root, "Splash");
             reducedMotion = units.reduced;
         } catch (error) {}
-        intro.start();
     }
 
     color: isLight ? "#F5F4F9" : "#0B0A12"
@@ -87,8 +88,6 @@ Rectangle {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -Math.round(root.height * 0.04)
         spacing: 24
-        opacity: 0
-        scale: 0.97
 
         Item {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -135,11 +134,5 @@ Rectangle {
             font.weight: Font.DemiBold
             font.pixelSize: Math.max(26, Math.round(root.height * 0.026))
         }
-    }
-
-    ParallelAnimation {
-        id: intro
-        NumberAnimation { target: content; property: "opacity"; to: 1; duration: root.reducedMotion ? 0 : 300; easing.type: Easing.OutCubic }
-        NumberAnimation { target: content; property: "scale"; to: 1; duration: root.reducedMotion ? 0 : 300; easing.type: Easing.OutCubic }
     }
 }
