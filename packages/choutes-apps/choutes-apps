@@ -102,7 +102,9 @@ CHECK_CHOICES = (6, 24, 168)      # how often ChoutesOS and the applications are
 # AppImages (pack 267): kept in ~/Applications, with a launcher in the menu of the user.
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share")))
 APPIMAGE_DIR = Path.home() / "Applications"
-GAMES_FOLDER = "Games & Applications"   # in every home, with the folder-games icon (5.5.8)
+# Folders in every home with their own icon (5.5.10), in the accent colour like every other folder;
+# not pinned in Places of Dolphin. Applications is APPIMAGE_DIR.
+OWN_FOLDERS = (("Projects", "folder-projects"), ("Games", "folder-games"), ("Applications", "folder-appimage"))
 APPIMAGE_LAUNCHERS = DATA_HOME / "applications"
 APPIMAGE_ICONS = DATA_HOME / "icons" / "choutes-appimage"
 APPIMAGE_PREFIX = "choutes-appimage-"
@@ -2510,9 +2512,26 @@ def power_is_desktop():
     return None
 
 
+def folder_icon(folder, icon):
+    """Makes folder if it is not there, and gives it icon unless its .directory already names one."""
+    folder.mkdir(exist_ok=True)
+    directory = folder / ".directory"
+    try:
+        text = directory.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        text = ""
+    if re.search(r"(?m)^Icon=", text):
+        return
+    if re.search(r"(?m)^\[Desktop Entry\]$", text):
+        text = re.sub(r"(?m)^\[Desktop Entry\]$", "[Desktop Entry]\nIcon=" + icon, text, count=1)
+    else:
+        text = f"[Desktop Entry]\nIcon={icon}\n" + (("\n" + text) if text else "")
+    directory.write_text(text, encoding="utf-8")
+
+
 def user_setup():
-    """Once per account, after ChoutesOS Setup: the Wastebin on the desktop, the Projects and the
-    Games & Applications folders with their own icons (also in Places of Dolphin), and on a desktop
+    """Once per account, after ChoutesOS Setup: the Wastebin on the desktop, the Projects, Games, and
+    Applications folders with their own icons (not pinned in Places of Dolphin), and on a desktop
     PC no automatic sleep.
     Nothing that the user already has or changed is replaced."""
     done = STATE_DIR / "user-setup.done"
@@ -2528,36 +2547,9 @@ def user_setup():
                 "[Desktop Entry]\nName=Wastebin\nType=Link\nURL=trash:/\nIcon=user-trash-full\nEmptyIcon=user-trash\n")
     except OSError:
         pass
-    projects = home / "Projects"
-    try:
-        projects.mkdir(exist_ok=True)
-        directory = projects / ".directory"
-        if not directory.exists():
-            directory.write_text("[Desktop Entry]\nIcon=folder-projects\n")
-    except OSError:
-        pass
-    # Games & Applications (5.5.8): the gamepad folder of the ChoutesOS icons, in the accent colour
-    # like every other folder (the icon themes Choutes-accent-* have folder-games too).
-    games = home / GAMES_FOLDER
-    try:
-        games.mkdir(exist_ok=True)
-        directory = games / ".directory"
-        if not directory.exists():
-            directory.write_text("[Desktop Entry]\nIcon=folder-games\n")
-    except OSError:
-        pass
-    places = Path(os.environ.get("XDG_DATA_HOME", str(home / ".local/share"))) / "user-places.xbel"
-    for folder, title, icon, ident in ((projects, "Projects", "folder-projects", "choutes-projects"),
-                                       (games, "Games &amp; Applications", "folder-games", "choutes-games")):
+    for name, icon in OWN_FOLDERS:
         try:
-            text = places.read_text(encoding="utf-8")
-            uri = folder.as_uri()
-            if f'href="{uri}"' not in text and "</xbel>" in text and "xmlns:bookmark" in text:
-                entry = (f' <bookmark href="{uri}">\n  <title>{title}</title>\n  <info>\n'
-                         f'   <metadata owner="http://freedesktop.org">\n    <bookmark:icon name="{icon}"/>\n'
-                         f'   </metadata>\n   <metadata owner="http://www.kde.org">\n    <ID>{ident}</ID>\n'
-                         '    <isSystemItem>false</isSystemItem>\n   </metadata>\n  </info>\n </bookmark>\n')
-                places.write_text(text.replace("</xbel>", entry + "</xbel>", 1), encoding="utf-8")
+            folder_icon(home / name, icon)
         except OSError:
             pass
     # A desktop PC does not go to sleep by itself (downloads, games, renders); a laptop keeps the default.

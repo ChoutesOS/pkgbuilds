@@ -1,10 +1,10 @@
-# Test of the Games & Applications folder (choutes-apps 5.5.8): the update for an existing
-# account, the colour of its icon in every accent theme, and screenshots of Dolphin.
-name: Games & Applications folder test
+# Test of the Games and Applications folders (choutes-apps 5.5.10): the update for an existing
+# account, a new account, the colour of the icons in every accent theme, and screenshots of Dolphin.
+name: Games and Applications folders test
 
 on:
   push:
-    branches: [games-folder]
+    branches: [games-folder, games-apps-folders]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Build, update an account, check the colours, screenshots
