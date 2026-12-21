@@ -25,8 +25,10 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
   10. (Pack 264) The
      wallpapers of the desktop and the lock screen that point to pictures that are no longer there
      (computers updated from 2026.11.21) become the ChoutesOS wallpaper again.
-  11. (choutes-apps 5.5.8) The Games & Applications folder in the home, with the gamepad folder
-     icon (in the accent colour like the other folders) and its place in Dolphin; once per account.
+  11. (choutes-apps 5.5.11) The Games and Applications folders in the home, each with its own
+     folder icon (in the accent colour like the other folders); Projects and Games & Applications
+     are no longer pinned in Places of Dolphin, and the empty Games & Applications folder of 5.5.8
+     goes away; once per account.
   0. Horizon was removed (pack 169): an account on Horizon goes back to Classic (first step).
   6. (Before pack 169) Horizon of pack 164 (with the Icons-only Task Manager): Plasma makes the new Horizon panels
      (Choutes Dock, the active application in the top bar). The panels before are kept in
@@ -100,42 +102,67 @@ def projects():
         log("Projects in Places: purple icon")
 
 
-GAMES = "Games & Applications"
+OWN_FOLDERS = (("Games", "folder-games"), ("Applications", "folder-appimage"))
+OLD_GAMES = "Games & Applications"           # the one folder of choutes-apps 5.5.8
+OLD_GAMES_DIRECTORY = "[Desktop Entry]\nIcon=folder-games\n"
+PINNED = ("choutes-projects", "choutes-games")   # IDs of the places that ChoutesOS added
 
 
-def games_folder():
-    """(choutes-apps 5.5.8) The Games & Applications folder in the home, once per account, with the
-    gamepad folder icon of the ChoutesOS icons (folder-games: it follows the accent colour like the
-    other folders) and its place in Dolphin under Projects. A folder that is already there keeps
-    its own icon, and a folder or place that the user removes afterwards is not made again."""
-    stamp = STATE / "games-folder-added"
-    if stamp.exists():
-        return
-    folder = HOME / GAMES
+def folder_icon(folder, icon):
+    """Makes folder if it is not there, and gives it icon unless its .directory already names one
+    (the rest of the .directory stays)."""
     folder.mkdir(exist_ok=True)
     directory = folder / ".directory"
-    if not directory.exists():
-        directory.write_text("[Desktop Entry]\nIcon=folder-games\n", encoding="utf-8")
-        log("Games & Applications folder: gamepad icon")
-    places = DATA / "user-places.xbel"
-    uri = folder.as_uri()
+    try:
+        text = directory.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        text = ""
+    if re.search(r"(?m)^Icon=", text):
+        return False
+    if re.search(r"(?m)^\[Desktop Entry\]$", text):
+        text = re.sub(r"(?m)^\[Desktop Entry\]$", "[Desktop Entry]\nIcon=" + icon, text, count=1)
+    else:
+        text = f"[Desktop Entry]\nIcon={icon}\n" + (("\n" + text) if text else "")
+    directory.write_text(text, encoding="utf-8")
+    return True
 
-    def change(text):
-        if f'href="{uri}"' in text or "</xbel>" not in text or "xmlns:bookmark" not in text:
-            return text
-        entry = (f' <bookmark href="{uri}">\n  <title>Games &amp; Applications</title>\n  <info>\n'
-                 '   <metadata owner="http://freedesktop.org">\n    <bookmark:icon name="folder-games"/>\n'
-                 '   </metadata>\n   <metadata owner="http://www.kde.org">\n    <ID>choutes-games</ID>\n'
-                 '    <isSystemItem>false</isSystemItem>\n   </metadata>\n  </info>\n </bookmark>\n')
-        projects_uri = (HOME / "Projects").as_uri()
-        match = re.search(r'<bookmark href="' + re.escape(projects_uri) + r'">.*?</bookmark>\n', text, re.S)
-        if match:
-            return text[:match.end()] + entry + text[match.end():]
-        return text.replace("</xbel>", entry + "</xbel>", 1)
-    if edit(places, change):
-        log("Games & Applications in Places")
+
+def own_folders():
+    """(choutes-apps 5.5.11) Once per account: the Games and Applications folders, each with its own
+    folder icon of the ChoutesOS icons (folder-games and folder-appimage, which follow the accent
+    colour like the other folders); a folder that already has an icon keeps it. The places that
+    ChoutesOS pinned in Dolphin (Projects, Games & Applications) are taken away; places that the
+    user pinned stay. The Games & Applications folder of 5.5.8 goes away only when nothing is in it."""
+    stamp = STATE / "own-folders"
+    if stamp.exists():
+        return
+    for name, icon in OWN_FOLDERS:
+        try:
+            if folder_icon(HOME / name, icon):
+                log(f"{name} folder: own icon")
+        except OSError as error:
+            log(f"{name} folder: {error}")
+
+    def unpin(text):
+        def keep(match):
+            block = match.group(0)
+            return "" if any(f"<ID>{ident}</ID>" in block for ident in PINNED) else block
+        return re.sub(r'[ \t]*<bookmark href="[^"]*">(?:(?!<bookmark[ >]).)*?</bookmark>[ \t]*\n?', keep, text, flags=re.S)
+    if edit(DATA / "user-places.xbel", unpin):
+        log("Projects and Games & Applications no longer pinned in Places")
+    old = HOME / OLD_GAMES
+    try:
+        inside = list(old.iterdir()) if old.is_dir() and not old.is_symlink() else None
+        if inside is not None and all(f.name == ".directory" for f in inside):
+            directory = old / ".directory"
+            if not inside or directory.read_text(encoding="utf-8") == OLD_GAMES_DIRECTORY:
+                directory.unlink(missing_ok=True)
+                old.rmdir()
+                log("empty Games & Applications folder removed")
+    except OSError as error:
+        log(f"Games & Applications folder: {error}")
     STATE.mkdir(parents=True, exist_ok=True)
-    stamp.write_text("5.5.8\n")
+    stamp.write_text("5.5.11\n")
 
 
 def decoration():
@@ -520,9 +547,9 @@ def main():
     except Exception as error:
         log(f"helium_frame: {error}")
     try:
-        games_folder()             # once per account, with its own mark (not the version of this list)
+        own_folders()              # once per account, with its own mark (not the version of this list)
     except Exception as error:
-        log(f"games_folder: {error}")
+        log(f"own_folders: {error}")
     try:
         if STAMP.read_text().strip() == VERSION:
             return 0
