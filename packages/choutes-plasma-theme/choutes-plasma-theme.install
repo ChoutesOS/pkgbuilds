@@ -10,4 +10,7 @@ post_install() {
 
 post_upgrade() {
   post_install
+  # 0.19.3: /etc/xdg/ksplashrc (the login splash turned on) is no longer kept when it was
+  # changed; a copy that pacman left beside it is not needed.
+  rm -f /etc/xdg/ksplashrc.pacnew
 }

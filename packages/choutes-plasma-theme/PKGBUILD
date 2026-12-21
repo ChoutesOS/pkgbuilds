@@ -1,6 +1,6 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.19.1
+pkgver=0.19.3
 pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
@@ -16,7 +16,7 @@ depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'k
          'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono')
 makedepends=('git' 'gtk-update-icon-cache')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
-        'etc/xdg/ksplashrc' 'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'
+        'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'
         'etc/xdg/plasma_workspace.notifyrc' 'etc/sddm.conf.d/10-choutes.conf' 'etc/sddm.conf.d/20-choutes-sessions.conf')
 _whitesur_commit=73d8040da51a9ed74e47c7366e7e9ff437601a5c  # WhiteSur-icon-theme 2026-09-10
 source=("${pkgname}-assets-${_assets}.tar.gz"
@@ -90,7 +90,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '1c0e906ca29f2ed65d28326f09a409ed63de349ed901a5624a4798f62fd7ebe9'
             '9cb526ad674c2ea1844f87c754276f9d1a22f5770ff6285871be1738def72419'
             '93cb71e783ce38b62e7827ef9272324ed5a9bc7066990574a1fcbfa001ee2f76'
-            'd70007d1cc9dd815da76d4d9d9906da15154a805c30a7879523248e7ff477032'
+            'a03349b644df5545c5b57576db98573b0c33c39c4e8094e0fbc0f2633c1862d9'
             'c4d523d3e3342b8b331b30668d426f4a59d78bb02ffce1f2dd404349c5d0b110'
             'ae39bd26823dd84dd1ed162d81c31022a5237cb813d553a92affd0f9782f921e'
             '62e09d165e14c2e961169036a3669ac3b1953cfe1efb2c955b8067f6816323f9'
@@ -104,7 +104,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '69acb9704058fa04dfe81dd44b809e33eec78f01419c243b4be6a62df4ce2607'
             'c11ec85107d7d964b8d503e91b12860caf11b590193a583b9bc6cea3c9d187a2'
             '88e05043900aad1b83390bc8b8ea0215526afec0c9a5d72308e07f598a7684b1'
-            '17f803293d96fa4f7712bd0a0ca0d0b4cbf07a2d82e598670d3133fd9f945b51'
+            'f920d0f7bec0b535f8e373eeb6a076d48b9479064d060f1178f117738ead1057'
             '99470068c81f0d6b6a7e9af602ff13131a29b897de4b3d9a3051a4f6bc3627b1'
             'aa851706bd233295b18299e7d49813041abfa47c9caadac43e6e24c3947fd72a'
             'ea6d4b559495e934d58b139655c7e64f3f3645ed5e09ccb05c45421654e3fd36'
@@ -112,7 +112,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '33f35ed2a2275bf898275f25882677126ab9866462d6d1fa8d9b43e0725ae77f'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
-            '79c24f3f0abb85eae009bb6a1b6333b8dc62bb0e91a4e921bce587a359bfdcbf'
+            '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
             'c06e280e75061fd9d5640d60b4d47c45ec2e793f6306e3d11146831c990e7af1'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
@@ -677,6 +677,8 @@ PY
   done
   grep -qx '    readonly property bool light: true' "${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.light.desktop/contents/splash/Splash.qml" \
     || { echo "the light splash is not light" >&2; return 1; }
+  # Not in backup=() (0.19.3): pack 264 wrote Engine=none here, and a copy that was changed on a
+  # computer must not keep the splash off; every update writes this one.
   printf '[KSplash]\nEngine=KSplashQML\nTheme=org.choutes.desktop\n' > "${pkgdir}/etc/xdg/ksplashrc"
   grep -qx 'Engine=KSplashQML' "${pkgdir}/etc/xdg/ksplashrc" || { echo "the splash is not turned on" >&2; return 1; }
   install -Dm644 "${srcdir}/choutes-splash-on.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-splash-on.sh"
