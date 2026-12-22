@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "admin@choutes.com",
+                "Name": "ChoutesOS"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Shows copying and moving of files in a window of its own",
+        "EnabledByDefault": true,
+        "Icon": "folder-sync",
+        "Id": "org.choutes.transfers",
+        "License": "GPL-3.0-or-later",
+        "Name": "File transfers",
+        "Version": "1.0",
+        "Website": "https://choutes.com"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "SystemServices"
+}

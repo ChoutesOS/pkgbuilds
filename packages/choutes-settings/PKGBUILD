@@ -1,8 +1,8 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=32
-pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, and guards against dangerous commands'
+pkgrel=33
+pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -17,6 +17,15 @@ source=('60-choutes-xdg.conf'
         '70-choutes.conf'
         '70-choutes-ntsync.rules'
         'baloofilerc'
+        'plasmanotifyrc'
+        'transfers-metadata.json'
+        'transfers-main.qml'
+        'transfers-TransferWindow.qml'
+        'transfers-TransferView.qml'
+        'transfers-TransferCard.qml'
+        'transfers-SpeedGraph.qml'
+        'transfers-GlyphButton.qml'
+        'transfers-util.js'
         'choutes-diag'
         'choutes-flathub.service'
         'choutes-grub-quiet'
@@ -86,6 +95,15 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '61b751bff145b9a4ded80ec59f562273597c041c220c45167a7a146edfdce497'
             '21cfbb1e94bc8696a4fcbf40def47b8078d34a844de1cb753dc79c5e798b9a55'
             '4681b0637aa9acee9b4708950d766efd86f312cfa6d445b08eb445af2d269c1f'
+            '3042da107b833338febeb790e42d12bad9d63e19f6c52594d8765ecaacb5fb12'
+            '6efa5374674919c86a111cbb1b58b075a2a72581a0d553a7b07f37397bb8f9e3'
+            'e4691d61a2a356cf4aac130aa4724207c1c1b84ef864156f668123a855370a6b'
+            '4b63cbc651fb591f5b9504487ee53d7c2951428cf6385da0c86736adec2afd6d'
+            'ee85f927eccd38a65311c59d3138c77beb83d1d0c2184d2b409ad4b469493076'
+            '9778645709b69c281890fff636b808841bb3e1948b7e8c9034d9a688ff1982c7'
+            '63161995bf7c5362f018eab3354449dfdc6b065f51597d986ebe6dd71e9fe03f'
+            'f89e95496ba19ddc806354b3a536d1d688201679d8460b2085fd468d1d9a5815'
+            'faea400b23d454594701ad10c938adbee03f3d67fc5ab8da7ebf4752c0d18a49'
             '6863279a3338735ef08bbf7cda20a6baab132ed17e1793cf973205814f5c6445'
             '47cfd2dae0a985b36588c5d5dc1c6738b92fcbbf84cd25608f54f122ff080844'
             '71f8c2a6fc0e5877a969cc3364b2b38bc1448eb587026c2c771d9655b16c318c'
@@ -167,6 +185,15 @@ package() {
   install -Dm644 fastfetch-config.jsonc "${pkgdir}/etc/xdg/fastfetch/config.jsonc"
   install -Dm644 fastfetch-logo.txt "${pkgdir}/usr/share/choutes/fastfetch/logo.txt"
   install -Dm644 baloofilerc "${pkgdir}/etc/xdg/baloofilerc"
+  # File transfers in a window of their own (like Windows): a widget in the system tray, without an
+  # icon, opens the ChoutesOS transfer window while Dolphin copies, moves or deletes files.
+  local _tw="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.transfers"
+  install -Dm644 transfers-metadata.json "${_tw}/metadata.json"
+  local _qml
+  for _qml in main.qml TransferWindow.qml TransferView.qml TransferCard.qml SpeedGraph.qml GlyphButton.qml util.js; do
+    install -Dm644 "transfers-${_qml}" "${_tw}/contents/ui/${_qml}"
+  done
+  install -Dm644 plasmanotifyrc "${pkgdir}/etc/xdg/plasmanotifyrc"
   # Performance mode: everyday, gaming, or automatic (gaming mode while a game runs).
   install -Dm755 choutes-game-mode "${pkgdir}/usr/lib/choutes/game-mode"
   install -Dm644 choutes-game-mode.service "${pkgdir}/usr/lib/systemd/user/choutes-game-mode.service"
