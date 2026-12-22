@@ -4,6 +4,7 @@ pkgver=0.19.6
 pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
+_glass=1.0.0
 pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Konsole profile'
 arch=('any')
 url='https://choutes.com'
@@ -55,6 +56,9 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-logout-remove.hook'
         'choutes-splash-on.sh'
         'layout.js'
+        'choutes-taskbar.js'
+        'plasma-update-0.19.6.js'
+        "${pkgname}-glass-${_glass}.tar.gz"
         'plasma-update.js'
         'plasma-update-0.8.1.js'
         'plasma-update-0.9.0.js'
@@ -113,7 +117,10 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            'c06e280e75061fd9d5640d60b4d47c45ec2e793f6306e3d11146831c990e7af1'
+            'd7023a91326be1b7977b98e3f903939e6026fc12ef201b3173146c10650d7c1d'
+            '8ca7f331e3f387fe2456a9a8f7fd72a4210a218ee877d7c381603dba71001d45'
+            '6197c8990155407143c1d94a98eaeae7430a8f95e48f792a37217438f74aa28c'
+            '9248e3224f3fd1b85138f9b88869c160d2946cd8a0727822f0581ebc6d3c6a5a'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
             'f5537389a9cdc77bdb2dd5c8faf7aa00cfaf2fd5bf46eb3f56f2a6f80cc348ba'
@@ -126,7 +133,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '3e87d486311535159319b6d83c420fd5812fe02ca0b09082da7d07b5051d6434'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
-            '0d812b3ec630140f458512c4d995fcb94791ccbee3f4abe552a103a5cdfaf98e'
+            'd021f44fef2e50d0c4105b3c12c00be21c036c6e86c31213ceaf8c4a79689954'
             '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
             '1154141d526f2b9678d0926d4bd75685e4a505c39f7fadd7c6bc64ffd261fe83'
             '21345b8e43a4957986537eb27df0eaa83404b0b4c8aa206bbab801f443f7ffb7'
@@ -174,7 +181,30 @@ for path in sys.argv[1:]:
 PY
   grep -qx 'Image=file:///usr/share/sddm/themes/choutes/background.jpg' "${pkgdir}/etc/xdg/kscreenlockerrc" \
     || { echo "the lock screen has not the background of the login screen" >&2; return 1; }
-  install -m644 "${srcdir}/layout.js" "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
+  # Version 0.19.6: the taskbar of two glass islands and the clock and weather widget
+  # (choutes-taskbar.js), for new users (the layout) and for existing ones (an update script
+  # that Plasma runs once for every user).
+  cat "${srcdir}/choutes-taskbar.js" "${srcdir}/layout.js" \
+    > "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
+  chmod 644 "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
+  install -d "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates"
+  cat "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.19.6.js" \
+    > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js"
+  chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js"
+  # The ChoutesOS clock and weather widget.
+  install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather"
+  cp -a "${srcdir}/plasmoids/org.choutes.weather/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather/"
+  # The ChoutesOS Plasma style becomes rust-glass (scripts/glass-plasma-style/make.py): the
+  # taskbar, menus, pop-ups, notifications, tooltips and widgets are glass panes with round
+  # corners, a light rim above and a ChoutesOS purple one below. Its colours now come from
+  # the colour scheme, so the same style serves ChoutesOS Dark and ChoutesOS Light.
+  local style="${pkgdir}/usr/share/plasma/desktoptheme/choutes"
+  cp -a "${srcdir}/glass/." "${style}/"
+  rm -f "${style}/colors"
+  [[ -f "${style}/translucent/dialogs/background.svg" && -f "${style}/widgets/panel-background.svg" ]] \
+    || { echo "the glass Plasma style is incomplete" >&2; return 1; }
+  grep -q 'org.choutes.weather' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    || { echo "the layout has not the weather widget" >&2; return 1; }
   # Plasma runs this once for every user after the update: desktops with the ChoutesOS Contour
   # wallpaper get the wallpaper that follows light and dark, and the menu more favourites.
   install -Dm644 "${srcdir}/plasma-update.js" \
@@ -398,7 +428,6 @@ EOF
     "${light}/metadata.json"
   sed -i -e 's/^ColorScheme=ChoutesDark$/ColorScheme=ChoutesLight/' \
          -e 's/^Theme=Choutes$/Theme=Choutes-Light/' \
-         -e '/^\[plasmarc\]\[Theme\]/,/^$/ s/^name=choutes$/name=default/' \
          -e '/^\[ksplashrc\]\[KSplash\]/,/^$/ s/^Theme=org.choutes.desktop$/Theme=org.choutes.light.desktop/' \
          -e '/^\[Wallpaper\]/,/^$/ s/^Image=Choutes-Night$/Image=Choutes-Day/' \
     "${light}/contents/defaults"
@@ -416,9 +445,10 @@ EOF
   grep -qx 'Theme=Choutes-Light' "${light}/contents/defaults" || { echo "light icons not set" >&2; return 1; }
   grep -q '"Name": "ChoutesOS Light"' "${light}/metadata.json" || { echo "light name not set" >&2; return 1; }
   grep -qx 'Theme=org.choutes.light.desktop' "${light}/contents/defaults" || { echo "light splash not set" >&2; return 1; }
-  # ChoutesOS Light is light everywhere: the light Plasma style (panel, menus, and the
-  # light wallpaper follow it) and dark panel icons (Choutes-purple-light).
-  grep -qx 'name=default' "${light}/contents/defaults" || { echo "the light theme has not the light panel" >&2; return 1; }
+  # ChoutesOS Light is light everywhere: the glass Plasma style follows the light colour
+  # scheme (panel, menus, and the light wallpaper follow it) and dark panel icons
+  # (Choutes-purple-light).
+  grep -qx 'name=choutes' "${light}/contents/defaults" || { echo "the light theme has not the glass panel" >&2; return 1; }
   grep -qx 'Inherits=Choutes-purple-light,Choutes-purple,Papirus,breeze,hicolor' "${light_icons}/index.theme" \
     || { echo "the light icons do not have dark panel icons" >&2; return 1; }
 
@@ -459,7 +489,11 @@ EOF
          -e 's/"Name": "Choutes Project"/"Name": "ChoutesOS"/' \
     "${lnf}/org.choutes.light.desktop/metadata.json"
   sed -i -e 's/"Name": "Choutes Project"/"Name": "ChoutesOS"/' \
+         -e 's/"Description": "Choutes Project Plasma style: dark translucent surfaces with the Choutes Project purple"/"Description": "ChoutesOS Plasma style: rust-glass panes with the ChoutesOS purple, for dark and light", "Version": "2.0.0"/' \
+         -e 's/"Name": "Choutes Project"/"Name": "ChoutesOS"/' \
     "${pkgdir}/usr/share/plasma/desktoptheme/choutes/metadata.json"
+  grep -q '"Version": "2.0.0"' "${pkgdir}/usr/share/plasma/desktoptheme/choutes/metadata.json" \
+    || { echo "the Plasma style has not its new version" >&2; return 1; }
   sed -i -e 's/^Name=Choutes Dark$/Name=ChoutesOS Dark/' -e 's/^Name=Choutes$/Name=ChoutesOS Dark/' \
     "${pkgdir}/usr/share/color-schemes/ChoutesDark.colors"
   sed -i 's/^Name=Choutes Light$/Name=ChoutesOS Light/' "${pkgdir}/usr/share/color-schemes/ChoutesLight.colors"

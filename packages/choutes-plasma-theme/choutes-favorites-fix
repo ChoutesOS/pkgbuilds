@@ -12,7 +12,11 @@
 3. ChoutesOS 2026.11.13: ChoutesOS Light has a light panel and light menus, like its
    windows. The first test images of 2026.11.13 gave it the dark panel; a computer where that
    happened (it has the mark of that step) gets the light panel back, once. Nothing else is
-   changed."""
+   changed.
+4. choutes-plasma-theme 0.19.6: the ChoutesOS Plasma style is rust-glass and follows the
+   colour scheme, so ChoutesOS Light uses it too. An account with ChoutesOS Light and the
+   Breeze Plasma style that ChoutesOS Light used to set gets the glass style, once. A Plasma
+   style that the user chose stays."""
 import os
 import sqlite3
 from pathlib import Path
@@ -25,6 +29,7 @@ MARKER = STATE / "favorites-fixed"
 MARKER2 = STATE / "favorites-2026.11.07"
 MARKER3 = STATE / "light-panel-2026.11.13"         # the dark panel of the first test images
 MARKER4 = STATE / "light-panel-back-2026.11.13"
+MARKER5 = STATE / "glass-style-0.19.6"
 AGENT = "org.kde.plasma.favorites.applications"
 REPLACE = {"preferred://browser": "applications:helium.desktop",
            "preferred://filemanager": "applications:org.kde.dolphin.desktop"}
@@ -191,6 +196,15 @@ def light_panel_back(config):
     ini_set(config / "plasmarc", "Theme", "name", "default")
 
 
+def glass_style(config):
+    """ChoutesOS Light with Breeze ("default"), set by ChoutesOS Light before 0.19.6: glass."""
+    if ini_get(config / "kdeglobals", "KDE", "LookAndFeelPackage") != "org.choutes.light.desktop":
+        return
+    if ini_get(config / "plasmarc", "Theme", "name") != "default":
+        return
+    ini_set(config / "plasmarc", "Theme", "name", "choutes")
+
+
 def run_once(marker, steps):
     if marker.exists():
         return 0
@@ -215,6 +229,7 @@ def main():
     if status == 0:
         status = run_once(MARKER2, [(trim_links, database), (trim_order, rc)])
     run_once(MARKER4, [(light_panel_back, CONFIG)])
+    run_once(MARKER5, [(glass_style, CONFIG)])
     return status
 
 
