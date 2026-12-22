@@ -22,7 +22,7 @@ CONF
 pacman -Syu --noconfirm --needed base-devel dolphin kio kde-cli-tools breeze \
   xorg-server-xvfb xorg-xprop imagemagick xdotool dbus noto-fonts plasma-integration kconfig python >/dev/null
 pacman -S --noconfirm --needed choutes-plasma-theme >/dev/null || true
-pacman -Q kio dolphin choutes-plasma-theme 2>/dev/null | tee "${OUT}/versions.txt"
+{ pacman -Q kio dolphin choutes-plasma-theme 2>/dev/null || true; } | tee "${OUT}/versions.txt"
 
 # Build choutes-settings from this checkout; take only the new file (its other parts need a real system).
 useradd -m builder
