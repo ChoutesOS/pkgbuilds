@@ -28,7 +28,8 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
   11. (choutes-apps 5.5.11) The Games and Applications folders in the home, each with its own
      folder icon (in the accent colour like the other folders); Projects and Games & Applications
      are no longer pinned in Places of Dolphin, and the empty Games & Applications folder of 5.5.8
-     goes away; once per account.
+     goes away; once per account. Faugus and winboat folders (made by Faugus Launcher and WinBoat)
+     get their own folder icon at every sign-in when they are there.
   0. Horizon was removed (pack 169): an account on Horizon goes back to Classic (first step).
   6. (Before pack 169) Horizon of pack 164 (with the Icons-only Task Manager): Plasma makes the new Horizon panels
      (Choutes Dock, the active application in the top bar). The panels before are kept in
@@ -106,12 +107,18 @@ OWN_FOLDERS = (("Games", "folder-games"), ("Applications", "folder-appimage"))
 OLD_GAMES = "Games & Applications"           # the one folder of choutes-apps 5.5.8
 OLD_GAMES_DIRECTORY = "[Desktop Entry]\nIcon=folder-games\n"
 PINNED = ("choutes-projects", "choutes-games")   # IDs of the places that ChoutesOS added
+# Folders that applications make in the home (Faugus Launcher, WinBoat): their own icon when they are
+# there, checked at every sign-in, so a folder made later gets it at the next sign-in.
+APP_FOLDERS = (("Faugus", "folder-wine"), ("winboat", "folder-vbox"), ("WinBoat", "folder-vbox"))
 
 
-def folder_icon(folder, icon):
-    """Makes folder if it is not there, and gives it icon unless its .directory already names one
-    (the rest of the .directory stays)."""
-    folder.mkdir(exist_ok=True)
+def folder_icon(folder, icon, make=True):
+    """Makes folder if it is not there (with make), and gives it icon unless its .directory already
+    names one (the rest of the .directory stays)."""
+    if make:
+        folder.mkdir(exist_ok=True)
+    elif not folder.is_dir() or folder.is_symlink():
+        return False
     directory = folder / ".directory"
     try:
         text = directory.read_text(encoding="utf-8")
@@ -550,6 +557,12 @@ def main():
         own_folders()              # once per account, with its own mark (not the version of this list)
     except Exception as error:
         log(f"own_folders: {error}")
+    for name, icon in APP_FOLDERS:  # at every sign-in
+        try:
+            if folder_icon(HOME / name, icon, make=False):
+                log(f"{name} folder: own icon")
+        except Exception as error:
+            log(f"{name} folder: {error}")
     try:
         if STAMP.read_text().strip() == VERSION:
             return 0
