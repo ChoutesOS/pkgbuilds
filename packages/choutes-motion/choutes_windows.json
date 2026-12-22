@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "admin@choutes.com",
+                "Name": "ChoutesOS"
+            }
+        ],
+        "Category": "Window Open/Close Animation",
+        "Description": "Windows of ChoutesOS grow in with a small spring and shrink away when they close (rust-glass motion)",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-windows-effect-scale",
+        "Id": "choutes_windows",
+        "License": "GPL",
+        "Name": "ChoutesOS Windows"
+    },
+    "X-Plasma-API": "javascript",
+    "X-KWin-Exclusive-Category": "toplevel-open-close-animation",
+    "X-KDE-Ordering": 60
+}
