@@ -1,6 +1,6 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.19.4
+pkgver=0.19.5
 pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
@@ -13,7 +13,8 @@ conflicts=('choutesos-plasma-theme')
 replaces=('choutesos-plasma-theme')
 install=choutes-plasma-theme.install
 depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'konsole'
-         'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono')
+         'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono'
+         'choutes-music-widgets' 'systemd')
 makedepends=('git' 'gtk-update-icon-cache')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
         'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'
@@ -34,6 +35,9 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'sddm-Main.qml'
         'sddm-Avatar.qml'
         'sddm-Tip.qml'
+        'sddm-Glass.qml'
+        'sddm-GlassCard.qml'
+        'sddm-Weather.qml'
         'sddm-Glyph.qml'
         'sddm-Network.qml'
         'sddm-Battery.qml'
@@ -65,10 +69,17 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-lockscreen-build'
         'lockscreen-ChoutesLock.qml'
         'lockscreen-ChoutesCaps.qml'
+        'lockscreen-ChoutesLockSide.qml'
+        'lockscreen-ChoutesLockMedia.qml'
+        'choutes-lock-notify'
+        'choutes-lock-notify.service'
         'choutes-lockscreen.hook'
         'choutes-lockscreen-remove.hook'
         'choutes-favorites-fix'
         'choutes-favorites.sh'
+        'choutes-weather'
+        'choutes-weather.service'
+        'choutes-weather.timer'
         'choutes-greeter-sync'
         'choutes-greeter-sync.service'
         'choutes-greeter-sync.path'
@@ -90,10 +101,13 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '1c0e906ca29f2ed65d28326f09a409ed63de349ed901a5624a4798f62fd7ebe9'
             '9cb526ad674c2ea1844f87c754276f9d1a22f5770ff6285871be1738def72419'
             '93cb71e783ce38b62e7827ef9272324ed5a9bc7066990574a1fcbfa001ee2f76'
-            'a03349b644df5545c5b57576db98573b0c33c39c4e8094e0fbc0f2633c1862d9'
+            '8448343f8e46e0cb6b84091dadbdf77a4b8ae6d92706f3c0596b7e2342ffe003'
             'c4d523d3e3342b8b331b30668d426f4a59d78bb02ffce1f2dd404349c5d0b110'
             'ae39bd26823dd84dd1ed162d81c31022a5237cb813d553a92affd0f9782f921e'
-            '62e09d165e14c2e961169036a3669ac3b1953cfe1efb2c955b8067f6816323f9'
+            'a67384b7917d26c02b0bef0182274d073d3d9c95828a5abe7cdbb6e18728d6a7'
+            '625e6a9526fb0e7cb90705c7fe9a1e4e7c0c98bdf2b576171db72f706fe30a7e'
+            '6893d01ebc7fc8da717b32525144e07f8cb2c6456d5308549e27479840455bc5'
+            'e4555805200f44831d18b7237e87bac5e5fd8e5cb587aaf2150aecff607f73f0'
             '82d3085ea581066f577ad74970d2bbf625707757d1332d22c1165a9f0bc3af4a'
             'd15e5e651077382c01a37a2706c74543f0388002b02aaf468db621fac12e16c1'
             'b8913337254f5ee7226033f172e174d5790883ca6cfce7bdd68b987ba97d1461'
@@ -121,13 +135,20 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '980d1a90825347be94137bf7d51a8c41598ebda98cc152ea208d1371c7bb2274'
             'e2a8e6d033f17246e3544862fa241d43d756362a8df4e9f92b1825a33acd0532'
             '09d2d18a6278bf99c84832b6678553121f8a82c047ef3d27e915c3a2ea399acc'
-            'f14207e516950d1aca39263e83290ca3d50755e88131fbad4fe099b03aff9147'
-            '9226ab153e2531d73d0c9b775d8cfd9ff005a4440278792f46365e0d91b41a4a'
+            'bee295a7dd4804dd64951b37c4fa7d0d5fdcfbeb246560be074a42446a8d0133'
+            '45c4784e559dfbd9de42bc227a57dfa3063d99e1242f745fc24a08ee8c8501f7'
             '3e87d486311535159319b6d83c420fd5812fe02ca0b09082da7d07b5051d6434'
+            'c83944375b8b4d6d65ce4770b182fe9fa2d43eb06475f0e699d06877d401020d'
+            '4360f3f4e5d0eba1f848be8e96eb0e2d102a3bfd81661d7d892abd7e456b7056'
+            '2deffb1e3a2d08a57887f432573b9c19f1c38b651d3283793676a928060ac6a9'
+            '35cd0d441ee37709ba64fede7b3b1c3b56c8de2db44d4361b5cb0294a5fd8324'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
             '0d812b3ec630140f458512c4d995fcb94791ccbee3f4abe552a103a5cdfaf98e'
             '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
+            'f6b12169069505aab8562ec30c306461957a50de381e65fd0e80452400e73bdf'
+            '0145674c3152ae5bdf4502a75ad119864174c09a2427e9079feaf6931f8c8445'
+            '62ba66fcdaef29ba65b860ba10e5d84454152f887a016a68c8a1cd064792c8a4'
             '1154141d526f2b9678d0926d4bd75685e4a505c39f7fadd7c6bc64ffd261fe83'
             '21345b8e43a4957986537eb27df0eaa83404b0b4c8aa206bbab801f443f7ffb7'
             '06a9d0e3f4140ca0849a54f3e0e6ec13a8fe666156c04cabb3033925aaa4e099'
@@ -208,6 +229,14 @@ PY
   install -Dm755 "${srcdir}/choutes-lockscreen-build" "${pkgdir}/usr/lib/choutes/lockscreen-build"
   install -Dm644 "${srcdir}/lockscreen-ChoutesLock.qml" "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLock.qml"
   install -Dm644 "${srcdir}/lockscreen-ChoutesCaps.qml" "${pkgdir}/usr/share/choutes/lockscreen/ChoutesCaps.qml"
+  # On the right of the lock screen: the music that plays and the latest notifications, which
+  # choutes-lock-notify (a service of every user, started with Plasma) keeps for it.
+  install -Dm644 "${srcdir}/lockscreen-ChoutesLockSide.qml" "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLockSide.qml"
+  install -Dm644 "${srcdir}/lockscreen-ChoutesLockMedia.qml" "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLockMedia.qml"
+  install -Dm755 "${srcdir}/choutes-lock-notify" "${pkgdir}/usr/lib/choutes/lock-notify"
+  install -Dm644 "${srcdir}/choutes-lock-notify.service" "${pkgdir}/usr/lib/systemd/user/choutes-lock-notify.service"
+  install -d "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants"
+  ln -s ../choutes-lock-notify.service "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants/choutes-lock-notify.service"
   install -d -m755 "${pkgdir}/var/lib/choutes/lockscreen"
   install -Dm644 "${srcdir}/choutes-lockscreen.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-lockscreen.hook"
   install -Dm644 "${srcdir}/choutes-lockscreen-remove.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-lockscreen-remove.hook"
@@ -248,7 +277,7 @@ PY
   # can still choose another theme.
   local sddm_theme="${pkgdir}/usr/share/sddm/themes/choutes" file
   install -d "${sddm_theme}"
-  for file in Main.qml Avatar.qml Tip.qml Glyph.qml Network.qml Battery.qml BatteryIcon.qml metadata.desktop theme.conf preview.png background.jpg background-blur.jpg; do
+  for file in Main.qml Avatar.qml Tip.qml Glyph.qml Glass.qml GlassCard.qml Weather.qml Network.qml Battery.qml BatteryIcon.qml metadata.desktop theme.conf preview.png background.jpg background-blur.jpg; do
     install -m644 "${srcdir}/sddm-${file}" "${sddm_theme}/${file}"
   done
   # Light and dark: the login screen uses the colours, the accent colour, and the clock
@@ -266,6 +295,13 @@ PY
   ln -s ../choutes-greeter-sync.service "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/choutes-greeter-sync.service"
   install -Dm644 "${srcdir}/choutes-greeter-sync.path" "${pkgdir}/usr/lib/systemd/system/choutes-greeter-sync.path"
   ln -s ../choutes-greeter-sync.path "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/choutes-greeter-sync.path"
+  # The weather under the clock of the login and lock screens (Open-Meteo, every 30 minutes;
+  # the place: /etc/choutes/weather.conf, otherwise the city of the time zone).
+  install -Dm755 "${srcdir}/choutes-weather" "${pkgdir}/usr/lib/choutes/weather"
+  install -Dm644 "${srcdir}/choutes-weather.service" "${pkgdir}/usr/lib/systemd/system/choutes-weather.service"
+  install -Dm644 "${srcdir}/choutes-weather.timer" "${pkgdir}/usr/lib/systemd/system/choutes-weather.timer"
+  install -d "${pkgdir}/usr/lib/systemd/system/timers.target.wants"
+  ln -s ../choutes-weather.timer "${pkgdir}/usr/lib/systemd/system/timers.target.wants/choutes-weather.timer"
   install -Dm644 "${srcdir}/choutes-greeter-notify.service" "${pkgdir}/usr/lib/systemd/user/choutes-greeter-notify.service"
   install -Dm644 "${srcdir}/choutes-greeter-notify.path" "${pkgdir}/usr/lib/systemd/user/choutes-greeter-notify.path"
   install -Dm755 "${srcdir}/choutes-accent-folders" "${pkgdir}/usr/lib/choutes/accent-folders"

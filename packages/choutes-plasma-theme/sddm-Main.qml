@@ -5,9 +5,12 @@
     - Background: Choutes Night Lock (dark) or Choutes Day Lock (light), the ChoutesOS login
       backgrounds; it never moves.
     - Top left: the ChoutesOS logo.
-    - Left: a large clock and the date, and under them the login card: the user picture, the
-      name and "Local account", the password and the arrow button. A click on the name opens the
-      list of accounts of this computer and "Other user".
+    - Top centre: a large clock, the date, and the weather now in a glass pill (Weather.qml,
+      from choutes-weather; hidden while there is none).
+    - Bottom centre: the user picture and name (a click opens the list of accounts of this
+      computer and "Other user"), and the password in a glass field with the arrow button.
+    - Glass in the style of rust-glass (Glass.qml, GlassCard.qml): the blurred background
+      behind it, a rim of light, springs when it appears and is pressed.
     - Bottom right: square buttons: larger text, network, battery (only on computers with a
       battery) and power (Sleep, Restart, Shut Down; Restart and Shut Down ask first).
       The session and the keyboard layout get a button only when there is more than one to
@@ -18,6 +21,7 @@
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
+import QtQuick.Effects
 
 Rectangle {
     id: root
@@ -198,6 +202,39 @@ Rectangle {
         Behavior on opacity { NumberAnimation { duration: 300 } }
     }
 
+    // The background, blurred: what the glass cards show through (Glass.qml).
+    Item {
+        id: frostLayer
+        anchors.fill: parent
+        visible: false
+        Image {
+            id: plainBackground
+            anchors.fill: parent
+            visible: false
+            source: root.ownBackground ? "" : root.background
+            sourceSize.width: Math.max(1, Math.round(root.width / 2))
+            sourceSize.height: Math.max(1, Math.round(root.height / 2))
+            fillMode: Image.PreserveAspectCrop
+        }
+        MultiEffect {
+            anchors.fill: parent
+            visible: !root.ownBackground && GraphicsInfo.api !== GraphicsInfo.Software
+            source: plainBackground
+            blurEnabled: true
+            blur: 1
+            blurMax: 64
+        }
+        Image {
+            anchors.fill: parent
+            visible: root.ownBackground
+            source: root.ownBackground ? (root.light ? "background-light-blur.jpg" : "background-blur.jpg") : ""
+            sourceSize.width: Math.max(1, Math.round(root.width / 2))
+            sourceSize.height: Math.max(1, Math.round(root.height / 2))
+            fillMode: Image.PreserveAspectCrop
+            smooth: true
+        }
+    }
+
     Item {
         id: stage
         anchors.fill: parent
@@ -219,24 +256,45 @@ Rectangle {
             smooth: true
         }
 
-        // --- Login card (bottom left) -----------------------------------------------------
+        // --- Login card (left) ------------------------------------------------------------
         Item {
             id: loginCard
-            x: root.side
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Math.round(150 * root.fit)
-            width: Math.min(root.px(420), parent.width - 2 * root.side)
-            height: cardColumn.implicitHeight + 2 * root.px(18)
-            transform: Translate { id: shakeShift }
+            x: Math.round((root.width - width) / 2)
+            y: weather.y + weather.height + root.px(64)
+            width: Math.min(root.px(360), parent.width - 2 * root.side)
+            height: cardColumn.implicitHeight
+            transform: [ Translate { id: shakeShift }, Translate { id: cardLift; y: root.px(24) } ]
+            opacity: 0
 
-            Rectangle {
+            // Glass, as on rust-glass; the rim turns red after a wrong password.
+            HoverHandler { id: cardHover }
+            Glass {
+                id: cardGlass
+                visible: false
                 anchors.fill: parent
-                radius: root.px(16)
-                color: root.card
-                border.width: 1
-                border.color: root.failed ? Qt.rgba(root.danger.r, root.danger.g, root.danger.b, 0.55) : root.line
-                Behavior on border.color { ColorAnimation { duration: 200 } }
-                Behavior on color { ColorAnimation { duration: 250 } }
+                frost: frostLayer
+                radius: root.px(20)
+                unit: root.u
+                light: root.light
+                line: root.line
+                hovered: cardHover.hovered
+                glow: root.failed ? Qt.rgba(root.danger.r, root.danger.g, root.danger.b, 0.7) : "transparent"
+            }
+            Timer {
+                interval: cardIn.running || shake.running ? 30 : 800
+                repeat: true
+                running: true
+                onTriggered: cardGlass.place()
+            }
+            // The card rises with a spring when the screen appears.
+            SequentialAnimation {
+                id: cardIn
+                running: true
+                PauseAnimation { duration: 120 }
+                ParallelAnimation {
+                    NumberAnimation { target: loginCard; property: "opacity"; to: 1; duration: 360; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: cardLift; property: "y"; to: 0; duration: 700; easing.type: Easing.OutBack; easing.overshoot: 1.1 }
+                }
             }
 
             SequentialAnimation {
@@ -250,66 +308,56 @@ Rectangle {
 
             Column {
                 id: cardColumn
-                x: root.px(18)
-                y: root.px(18)
-                width: parent.width - 2 * root.px(18)
-                spacing: root.px(14)
+                width: parent.width
+                spacing: root.px(18)
 
-                // User: picture, name, "Local account". A click opens the list of accounts.
+                // User: the picture and the name. A click opens the list of accounts.
                 Rectangle {
                     id: userRow
                     readonly property bool opens: users.count > 0
-                    width: parent.width
-                    height: root.px(52)
-                    radius: root.px(12)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(parent.width, Math.max(cardAvatar.width, nameRow.implicitWidth) + root.px(40))
+                    height: userBox.implicitHeight + root.px(16)
+                    radius: root.px(18)
                     color: userArea.containsMouse && opens ? root.surfaceHover : "transparent"
                     Behavior on color { ColorAnimation { duration: 120 } }
-                    Avatar {
-                        id: cardAvatar
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: root.px(52)
-                        name: ""
-                        picture: root.currentUser ? root.currentUser.picture : ""
-                        accent: root.accent
-                        accentLight: root.accentText
-                        ringed: root.busy
-                        turning: root.busy
-                    }
                     Column {
-                        anchors.left: cardAvatar.right
-                        anchors.leftMargin: root.px(14)
-                        anchors.right: userChevron.left
-                        anchors.rightMargin: root.px(8)
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: root.px(3)
-                        Text {
-                            width: parent.width
-                            text: root.otherUser ? qsTr("Other user") : root.currentUser ? root.currentUser.displayName : ""
-                            color: root.text
-                            font.family: "Inter"
-                            font.pixelSize: root.px(17)
-                            font.weight: Font.DemiBold
-                            elide: Text.ElideRight
+                        id: userBox
+                        anchors.centerIn: parent
+                        spacing: root.px(12)
+                        Avatar {
+                            id: cardAvatar
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            size: root.px(88)
+                            name: ""
+                            picture: root.currentUser ? root.currentUser.picture : ""
+                            accent: root.accent
+                            accentLight: root.accentText
+                            ringed: root.busy
+                            turning: root.busy
                         }
-                        Text {
-                            width: parent.width
-                            text: root.otherUser ? qsTr("Type the user name") : qsTr("Local account")
-                            color: root.textFaint
-                            font.family: "Inter"
-                            font.pixelSize: root.px(13)
-                            elide: Text.ElideRight
+                        Row {
+                            id: nameRow
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            spacing: root.px(6)
+                            Text {
+                                width: Math.min(implicitWidth, loginCard.width - root.px(70))
+                                text: root.otherUser ? qsTr("Other user") : root.currentUser ? root.currentUser.displayName : ""
+                                color: root.text
+                                font.family: "Inter"
+                                font.pixelSize: root.px(21)
+                                font.weight: Font.DemiBold
+                                elide: Text.ElideRight
+                            }
+                            Glyph {
+                                id: userChevron
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: userRow.opens
+                                name: "chevronDown"
+                                size: root.px(16)
+                                color: root.textFaint
+                            }
                         }
-                    }
-                    Glyph {
-                        id: userChevron
-                        anchors.right: parent.right
-                        anchors.rightMargin: root.px(6)
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "chevronDown"
-                        size: root.px(16)
-                        color: root.textFaint
-                        opacity: userRow.opens && (userArea.containsMouse || popups.kind === "users") ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 120 } }
                     }
                     MouseArea {
                         id: userArea
@@ -360,16 +408,36 @@ Rectangle {
                 // Password and the arrow button.
                 Item {
                     width: parent.width
-                    height: root.px(44)
+                    height: root.px(48)
 
                     Rectangle {
                         id: field
                         anchors.left: parent.left
                         anchors.right: go.left
-                        anchors.rightMargin: root.px(8)
+                        anchors.rightMargin: root.px(10)
                         height: parent.height
-                        radius: root.px(10)
-                        color: password.activeFocus ? root.fieldFocus : root.field
+                        radius: height / 2
+                        color: root.light ? (password.activeFocus ? "#B3FFFFFF" : "#80FFFFFF")
+                                          : (password.activeFocus ? "#99201C2E" : "#66151220")
+                        Glass {
+                            id: fieldGlass
+                            anchors.fill: parent
+                            z: -1
+                            frost: frostLayer
+                            radius: parent.radius
+                            unit: root.u
+                            light: root.light
+                            line: "transparent"
+                            tint: "transparent"
+                            raised: false
+                        }
+                        Timer {
+                            interval: 900
+                            repeat: true
+                            running: true
+                            triggeredOnStart: true
+                            onTriggered: fieldGlass.place()
+                        }
                         border.width: root.failed ? 2 : 1
                         border.color: root.failed ? root.danger : password.activeFocus ? root.lineStrong : root.line
                         Behavior on border.color { ColorAnimation { duration: 160 } }
@@ -470,7 +538,7 @@ Rectangle {
                         anchors.right: parent.right
                         width: parent.height
                         height: width
-                        radius: root.px(10)
+                        radius: width / 2
                         color: goArea.pressed ? root.accentPressed : goArea.containsMouse ? root.accentHover : root.accent
                         scale: goArea.pressed ? 0.92 : 1
                         Behavior on color { ColorAnimation { duration: 120 } }
@@ -498,7 +566,7 @@ Rectangle {
 
         // Wrong password or Caps Lock, under the card.
         Row {
-            x: loginCard.x + root.px(4)
+            x: Math.round((root.width - width) / 2)
             anchors.top: loginCard.bottom
             anchors.topMargin: root.px(12)
             spacing: root.px(8)
@@ -521,13 +589,14 @@ Rectangle {
             }
         }
 
-        // --- Clock and date, above the card ----------------------------------------------
+        // --- Clock and date, top centre -------------------------------------------------
         Column {
             id: clock
-            x: root.side - Math.round(root.px(6))
-            anchors.bottom: loginCard.top
-            anchors.bottomMargin: root.px(44)
-            spacing: root.px(4)
+            anchors.horizontalCenter: parent.horizontalCenter
+            // The clock, the weather and the picture with the password stand as one group in the middle.
+            y: Math.max(brand.y + brand.height + root.px(16),
+                        Math.round((root.height - (height + root.px(24) + weather.height + root.px(64) + loginCard.height)) / 2))
+            spacing: root.px(2)
             property date now: new Date()
             Timer {
                 interval: 1000
@@ -536,15 +605,16 @@ Rectangle {
                 onTriggered: clock.now = new Date()
             }
             Row {
+                anchors.horizontalCenter: parent.horizontalCenter
                 spacing: root.px(12)
                 Text {
                     id: time
                     text: root.clockText(clock.now)
                     color: root.text
                     font.family: "Inter"
-                    font.pixelSize: root.px(112)
+                    font.pixelSize: root.px(128)
                     font.weight: Font.Bold
-                    font.letterSpacing: -root.px(2)
+                    font.letterSpacing: -root.px(3)
                 }
                 Text {
                     anchors.baseline: time.baseline
@@ -557,12 +627,22 @@ Rectangle {
                 }
             }
             Text {
-                leftPadding: Math.round(root.px(6))
+                anchors.horizontalCenter: parent.horizontalCenter
                 text: clock.now.toLocaleDateString(root.timeLocale, "dddd, d MMMM")
                 color: root.textMuted
                 font.family: "Inter"
                 font.pixelSize: root.px(22)
             }
+        }
+
+        // --- The weather now, under the clock (Weather.qml) ------------------------------
+        Weather {
+            id: weather
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: clock.bottom
+            anchors.topMargin: root.px(24)
+            theme: root
+            frost: frostLayer
         }
 
         // --- Bottom right: session, keyboard, larger text, network, battery, power --------
@@ -933,14 +1013,25 @@ Rectangle {
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         width: root.px(44)
         height: width
-        radius: root.px(10)
-        color: active ? root.accent
-             : squareArea.pressed && !showsOnly ? root.surfacePressed : squareArea.containsMouse ? root.surfaceHover : root.card
-        border.width: 1
-        border.color: active ? root.accent : squareArea.containsMouse ? root.lineStrong : root.line
-        scale: squareArea.pressed && !showsOnly ? 0.92 : 1
+        radius: root.px(14)
+        color: active ? root.accent : squareArea.pressed && !showsOnly ? root.surfacePressed : "transparent"
+        // Springs, as on rust-glass.
+        scale: squareArea.pressed && !showsOnly ? 0.88 : squareArea.containsMouse && !showsOnly ? 1.06 : 1
         Behavior on color { ColorAnimation { duration: 120 } }
-        Behavior on scale { NumberAnimation { duration: 90 } }
+        Behavior on scale { SpringAnimation { spring: 6; damping: 0.32; epsilon: 0.002 } }
+        Glass {
+            id: squareGlass
+            z: -1
+            anchors.fill: parent
+            visible: !square.active
+            frost: frostLayer
+            radius: square.radius
+            unit: root.u
+            light: root.light
+            line: root.line
+            hovered: squareArea.containsMouse
+            Timer { interval: 900; repeat: true; running: squareGlass.visible; onTriggered: squareGlass.place() }
+        }
         Glyph {
             anchors.centerIn: parent
             visible: square.glyph !== ""

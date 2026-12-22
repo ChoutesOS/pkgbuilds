@@ -6,8 +6,8 @@ Since Plasma 6 the lock screen is part of the Plasma desktop shell
 (/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen), not of the global
 theme. The ChoutesOS lock screen (ChoutesLock.qml) is the screen of the ChoutesOS login screen:
 background, logo, computer name, version, clock, the card with the user picture, and the
-password field. It is laid over Plasma's own lock screen (one Loader added at the end of
-LockScreenUi.qml). The password is still checked by Plasma, and Plasma's own lock screen stays
+password field, and on the right the music that plays and the latest notifications. It is
+laid over Plasma's own lock screen (one Loader added at the end of LockScreenUi.qml). The password is still checked by Plasma, and Plasma's own lock screen stays
 underneath: it takes over whenever ChoutesLock.qml cannot be loaded or Plasma does not answer.
 
 The original file of Plasma is kept next to it (LockScreenUi.qml.choutes-orig). After every
@@ -30,7 +30,9 @@ OURS = ROOT / "usr/share/choutes/lockscreen"
 LNF = ROOT / "usr/share/plasma/look-and-feel"
 ORIG = ".choutes-orig"
 MARK = "choutesLockLoader"
-OUR_FILES = ("ChoutesLock.qml", "ChoutesCaps.qml")
+OUR_FILES = ("ChoutesLock.qml", "ChoutesCaps.qml", "ChoutesLockSide.qml", "ChoutesLockMedia.qml")
+# Files that use the pictures and icons of the login screen (@SDDM@).
+WITH_SDDM = ("ChoutesLockSide.qml", "ChoutesLockMedia.qml")
 # What ChoutesLock.qml uses of Plasma's lock screen: the authenticator with the signals that
 # Plasma's own lock screen handles, its password field, and its "uiVisible" state.
 NEEDED = ("id: lockScreenRoot", "uiVisible", "id: mainBlock", "mainPasswordBox",
@@ -116,11 +118,17 @@ def build(check_only):
                 .replace("@LOGO@", url(ROOT / "usr/share/choutes/logo") + "/"))
     if "@INFO@" in lock or "@SDDM@" in lock or "@LOGO@" in lock:
         return ["ChoutesLock.qml could not be completed"]
+    sides = {}
+    for name in WITH_SDDM:
+        sides[name] = (OURS / name).read_text(encoding="utf-8").replace(
+            "@SDDM@", url(ROOT / "usr/share/sddm/themes/choutes") + "/")
     if check_only:
         return []
     restore_files(lockscreen_too=False)
     (LOCK / "ChoutesLock.qml").write_text(lock, encoding="utf-8")
     shutil.copyfile(OURS / "ChoutesCaps.qml", LOCK / "ChoutesCaps.qml")
+    for name, side in sides.items():
+        (LOCK / name).write_text(side, encoding="utf-8")
     for name in OUR_FILES:
         os.chmod(LOCK / name, 0o644)
     ui.write_text(new_ui, encoding="utf-8")
