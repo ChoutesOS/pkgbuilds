@@ -65,7 +65,7 @@ shot() { # NAME SCHEME ICONS
     [ -n "$w" ] || { echo "no Dolphin window"; exit 1; }
     sleep 3; xdotool windowmove "$w" 0 0 windowsize "$w" 1100 680; sleep 2; xdotool windowsize "$w" 1100 680; sleep 3
     xdotool getwindowgeometry "$w"
-    xdotool mousemove 520 260 click 1; sleep 1.5
+    xdotool mousemove 505 175 click 1; sleep 1.5
     import -window root -crop 1100x680+0+0 "/tmp/shots/${NAME}.png"
     echo "picture ${NAME}"
     if [ "${NAME%-after}" != "${NAME}" ]; then
