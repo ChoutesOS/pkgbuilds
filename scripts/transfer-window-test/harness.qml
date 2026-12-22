@@ -102,8 +102,13 @@ QtObject {
             case 7: // wait for the end
                 if (c.done) {
                     test.log("done: failed=" + c.failed)
-                    test.shot("done")
                     at = now
+                    test.step = 75
+                }
+                break
+            case 75: // the picture once the card has settled
+                if (now - at > 800) {
+                    test.shot("done")
                     test.step = 8
                 }
                 break
