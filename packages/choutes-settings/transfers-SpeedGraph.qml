@@ -1,23 +1,23 @@
 import QtQuick
 import "util.js" as Util
 
-// The speed of one transfer over time: an area in the accent colour, a line on top, and a dashed
-// line at the current speed with its value, like the copy window of Windows.
+// The speed of one transfer along its progress: an area in the accent colour, a line on top, and a
+// dashed line at the current speed with its value. Like the copy window of Windows, the graph grows
+// from left to right as the transfer goes from 0 to 100 %.
 Item {
     id: graph
 
     property var pal
-    property var history: []    // bytes per second, oldest first, one point every half second
+    property var history: []    // [percent, bytes per second] pairs, oldest first
     property real speed: 0
     property bool paused: false
-    property int span: 90       // points across the width (45 seconds)
 
     implicitHeight: 84
 
     readonly property real peakTop: {
         let peak = Math.max(speed, 1)
         for (let i = 0; i < history.length; ++i)
-            peak = Math.max(peak, history[i])
+            peak = Math.max(peak, history[i][1])
         return peak * 1.2
     }
 
@@ -48,21 +48,18 @@ Item {
             const n = h.length
             if (n < 2)
                 return
-            const step = width / (graph.span - 1)
-            const first = Math.max(0, n - graph.span)
-            const x0 = width - (n - 1 - first) * step
+            const x = p => Math.max(0, Math.min(100, p)) / 100 * width
             const y = v => height - 2 - (v / graph.peakTop) * (height - 10)
-
             ctx.save()
             ctx.beginPath()
             ctx.roundedRect(0, 0, width, height, 7, 7)
             ctx.clip()
 
             ctx.beginPath()
-            ctx.moveTo(x0, height)
-            for (let i = first; i < n; ++i)
-                ctx.lineTo(x0 + (i - first) * step, y(h[i]))
-            ctx.lineTo(x0 + (n - 1 - first) * step, height)
+            ctx.moveTo(x(h[0][0]), height)
+            for (let i = 0; i < n; ++i)
+                ctx.lineTo(x(h[i][0]), y(h[i][1]))
+            ctx.lineTo(x(h[n - 1][0]), height)
             ctx.closePath()
             const g = ctx.createLinearGradient(0, 0, 0, height)
             g.addColorStop(0, Qt.rgba(accent.r, accent.g, accent.b, 0.42))
@@ -71,12 +68,11 @@ Item {
             ctx.fill()
 
             ctx.beginPath()
-            for (let i = first; i < n; ++i) {
-                const px = x0 + (i - first) * step
-                if (i === first)
-                    ctx.moveTo(px, y(h[i]))
+            for (let i = 0; i < n; ++i) {
+                if (i === 0)
+                    ctx.moveTo(x(h[i][0]), y(h[i][1]))
                 else
-                    ctx.lineTo(px, y(h[i]))
+                    ctx.lineTo(x(h[i][0]), y(h[i][1]))
             }
             ctx.strokeStyle = accent
             ctx.lineWidth = 2

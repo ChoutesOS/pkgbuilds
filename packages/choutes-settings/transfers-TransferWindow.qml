@@ -30,6 +30,8 @@ Window {
     Item {
         id: theme
         Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        // keep the accent colour bright when another window has the focus
+        Kirigami.Theme.colorGroup: Kirigami.Theme.Active
         Kirigami.Theme.inherit: false
     }
     QtObject {

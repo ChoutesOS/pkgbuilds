@@ -89,8 +89,13 @@ Item {
         repeat: true
         running: card.jobState === 1 && !card.gone && card.wanted
         onTriggered: {
-            const h = card.history.slice(-119)
-            h.push(card.speed)
+            // one point per half second, at most 400 (thinned evenly when a transfer runs long)
+            let h = card.history
+            if (h.length >= 400)
+                h = h.filter((_, i) => i % 2 === 0)
+            else
+                h = h.slice()
+            h.push([card.percent, card.speed])
             card.history = h
         }
     }
@@ -215,8 +220,8 @@ Item {
                 clip: true
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: card.paused ? card.pal.neutral : (card.failed ? card.pal.negative : card.pal.accent) }
-                    GradientStop { position: 1; color: card.paused ? Qt.lighter(card.pal.neutral, 1.15) : (card.failed ? card.pal.negative : Qt.lighter(card.pal.accent, 1.3)) }
+                    GradientStop { position: 0; color: card.paused ? card.pal.neutral : (card.failed ? card.pal.negative : (card.done ? card.pal.positive : card.pal.accent)) }
+                    GradientStop { position: 1; color: card.paused ? Qt.lighter(card.pal.neutral, 1.15) : (card.failed ? card.pal.negative : (card.done ? card.pal.positive : Qt.lighter(card.pal.accent, 1.3))) }
                 }
                 Rectangle {
                     id: sheen
