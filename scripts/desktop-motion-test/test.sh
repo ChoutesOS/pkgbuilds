@@ -41,7 +41,7 @@ dbus-send --session --print-reply --dest=org.kde.KWin /KWin org.kde.KWin.support
 ffmpeg -loglevel error -f x11grab -framerate 30 -video_size 1280x800 -i :99 -t 26 -y /tmp/rec.mp4 &
 FF=$!
 sleep 0.5
-python3 /tmp/client.py > /tmp/client.log 2>&1
+python3 /tmp/client.py > /tmp/client.log 2>&1; echo "client exit $?" >> /tmp/client.log
 wait $FF
 RUN
 runuser -u tester -- dbus-run-session -- bash /tmp/run.sh
@@ -49,7 +49,7 @@ cp /tmp/kwin.log /tmp/client.log /tmp/loaded.txt /tmp/rec.mp4 "$OUT/" 2>/dev/nul
 echo "== loaded effects"; cat /tmp/loaded.txt
 echo "== compositing"; grep -iE "compositing|OpenGL renderer|OpenGL platform|Effect|choutes" /tmp/support.txt | head -60
 echo "== client"; cat /tmp/client.log
-echo "== kwin log (errors)"; grep -iE "error|choutes|script|typeerror|referenceerror|qml" /tmp/kwin.log | head -80
+echo "== kwin log"; tail -60 /tmp/kwin.log; echo "== xvfb log"; tail -20 /tmp/xvfb.log
 [ -s /tmp/rec.mp4 ] || { echo "no recording"; tail -40 /tmp/kwin.log; exit 1; }
 
 # Frames: for each step, 12 frames (0.4 s apart at x3 slow motion = ~0.13 s real) in one sheet.
