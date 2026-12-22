@@ -80,7 +80,7 @@ timeout 240 runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/
   export QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORM=xcb
   # No window manager in this container (Arch has no X11 KWin any more): the picture is the
   # window itself; on ChoutesOS KWin gives it the usual title bar to drag it by.
-  kioclient6 copy "http://127.0.0.1:8000/Grand%20Theft%20Auto%20IV.zip" ~/"USB Drive/" >/tmp/kio.log 2>&1 &
+  kc=$(command -v kioclient6 || command -v kioclient); echo "client: $kc"; $kc copy "http://127.0.0.1:8000/Grand%20Theft%20Auto%20IV.zip" ~/"USB Drive/" >/tmp/kio.log 2>&1 &
   pid=$!
   wid=""
   for i in $(seq 1 60); do
