@@ -12,16 +12,25 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sync: [choutes-settings, all]
+    env:
+      SYNC_LINE: ${{ matrix.sync }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Upgrade from -30, -31, -32 the way the offline update does
-        run: docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/settings-upgrade-test/test.sh /src /out
+      - name: Upgrade to the fix from -30, -31, -32 and a forced -33 the way the offline update does
+        run: |
+          docker run --rm --privileged -e NEW_REF=origin/settings-notify-fix -e NEW_SOURCE=local -e EXPECT=0.19.0-35 \
+            -e FROM_LIST="30 31 32 33" -e SYNC_LINE="${SYNC_LINE}" \
+            -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/settings-upgrade-test/test.sh /src /out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: settings-upgrade-test
+          name: settings-upgrade-test-${{ matrix.sync }}
           path: out/
           retention-days: 7

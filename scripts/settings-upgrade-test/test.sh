@@ -31,6 +31,11 @@ p30=$(build 39484a9 choutes-settings) || exit 1
 p31=$(build 2ad0b59 choutes-settings) || exit 1
 p32=$(build 3b051f3 choutes-settings) || exit 1
 pnew=$(build "${NEW_REF}" choutes-settings) || exit 1
+curl -fsSL -o /tmp/choutes-settings-0.19.0-33-any.pkg.tar.zst \
+  https://github.com/ChoutesOS/packages/releases/download/repo-x86_64/choutes-settings-0.19.0-33-any.pkg.tar.zst || exit 1
+p33=/tmp/choutes-settings-0.19.0-33-any.pkg.tar.zst
+pacman -Qo /etc/xdg/plasmanotifyrc | tee "${OUT}/owner.txt"
+cp /etc/xdg/plasmanotifyrc "${OUT}/plasmanotifyrc.orig"
 mkdir -p /repo
 if [[ "${NEW_SOURCE:-published}" == published ]]; then
   curl -fsSL -o /repo/choutes-settings-0.19.0-33-any.pkg.tar.zst \
@@ -64,7 +69,9 @@ rc_all=0
 for from in ${FROM_LIST:-30 31 32}; do
   eval "old=\${p${from}}"
   echo "===== from 0.19.0-${from}" | tee -a "${OUT}/summary.txt"
-  tokened pacman -U --noconfirm "${printing}" "${old}" >"${OUT}/install-${from}.log" 2>&1 || { echo "install of -${from} failed" | tee -a "${OUT}/summary.txt"; tail -20 "${OUT}/install-${from}.log"; rc_all=1; continue; }
+  cp "${OUT}/plasmanotifyrc.orig" /etc/xdg/plasmanotifyrc
+  ow=(); [[ "${from}" == 33 ]] && ow=(--overwrite /etc/xdg/plasmanotifyrc)   # -33 installs only by force
+  tokened pacman -U --noconfirm "${ow[@]}" "${printing}" "${old}" >"${OUT}/install-${from}.log" 2>&1 || { echo "install of -${from} failed" | tee -a "${OUT}/summary.txt"; tail -20 "${OUT}/install-${from}.log"; rc_all=1; continue; }
   pacman -Q choutes-settings | tee -a "${OUT}/summary.txt"
   # What Software leaves for the restart: offline-prepare system (gate held: only ChoutesOS packages).
   rm -rf /var/lib/choutes/offline-update; install -d -m 755 /var/lib/choutes/offline-update
@@ -78,7 +85,13 @@ for from in ${FROM_LIST:-30 31 32}; do
   cat "${OUT}/result-${from}.json" 2>/dev/null; echo
   after=$(pacman -Q choutes-settings)
   echo "after: ${after}" | tee -a "${OUT}/summary.txt"
-  grep -q '"state": "ok"' "${OUT}/result-${from}.json" 2>/dev/null && [[ "${after}" == "choutes-settings ${EXPECT:-0.19.0-33}" ]] \
+  cp /etc/xdg/plasmanotifyrc "${OUT}/plasmanotifyrc-${from}" 2>/dev/null
+  rcok=1
+  grep -qxF '[Applications][org.kde.dolphin]' /etc/xdg/plasmanotifyrc 2>/dev/null && echo "dolphin group: yes" | tee -a "${OUT}/summary.txt" || { echo "dolphin group: NO" | tee -a "${OUT}/summary.txt"; rcok=0; }
+  if grep -vxF -f /etc/xdg/plasmanotifyrc "${OUT}/plasmanotifyrc.orig" | grep -q .; then
+    echo "plasma-workspace lines lost" | tee -a "${OUT}/summary.txt"; [[ "${from}" == 33 ]] || rcok=0
+  else echo "plasma-workspace lines kept" | tee -a "${OUT}/summary.txt"; fi
+  grep -q '"state": "ok"' "${OUT}/result-${from}.json" 2>/dev/null && [[ "${after}" == "choutes-settings ${EXPECT:-0.19.0-33}" && "${rcok}" == 1 ]] \
     && echo "PASS from -${from}" | tee -a "${OUT}/summary.txt" || { echo "FAIL from -${from}" | tee -a "${OUT}/summary.txt"; sed -n '1,200p' "${OUT}/offline-${from}.log"; rc_all=1; }
 done
 tail -n 30 /var/log/choutes-warnings.log 2>/dev/null | tee "${OUT}/warnings.txt"
