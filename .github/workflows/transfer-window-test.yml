@@ -1,0 +1,25 @@
+# Test of the ChoutesOS transfer window (choutes-settings 0.19.0-33): the widget, a real copy, pictures.
+name: Transfer window test
+
+on:
+  push:
+    branches: [transfer-window]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, load the widget, copy a file, pictures
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/transfer-window-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transfer-window-test
+          path: out/
+          retention-days: 14
