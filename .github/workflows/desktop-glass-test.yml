@@ -1,0 +1,75 @@
+# Builds choutes-motion and choutes-plasma-theme of the branch, installs them in a plain Arch
+# Linux VM (QEMU) with Plasma, and takes screenshots of the ChoutesOS desktop in a real Plasma
+# Wayland session: taskbar, widgets (weather and the music widgets while a song plays), menus, pop-ups, notifications and window animations, dark
+# and light. The screenshots are printed in the log and kept as a download of the run.
+# Nothing is signed or published.
+name: Desktop glass test
+
+on:
+  push:
+    branches: [desktop-glass-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-glass-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: archlinux:latest
+    steps:
+      - name: Build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git python gtk-update-icon-cache \
+            plasma-desktop plasma-workspace kwin breeze papirus-icon-theme inter-font ttf-jetbrains-mono \
+            noto-fonts sddm ocean-sound-theme kirigami-addons qt6-tools imagemagick kconfig \
+            cmake extra-cmake-modules gettext libplasma plasma5support qt6-websockets qt6-5compat kirigami
+      - uses: actions/checkout@v4
+      - name: Build the packages
+        run: |
+          useradd -m builder
+          chown -R builder: "${GITHUB_WORKSPACE}"
+          for p in choutes-motion choutes-music-widgets choutes-plasma-theme; do
+            runuser -u builder -- bash -c "cd packages/${p} && PKGDEST=/tmp/pkg makepkg --nodeps --force --noconfirm" || exit 1
+          done
+          ls -l /tmp/pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-glass-packages
+          path: /tmp/pkg/*.pkg.tar.zst
+          retention-days: 7
+
+  vm:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-glass-packages
+          path: /tmp/pkg
+      - name: QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq qemu-system-x86 qemu-system-gui qemu-utils cloud-image-utils imagemagick > /dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
+      - name: Plasma in the VM, screenshots
+        run: |
+          timeout 3900 bash scripts/desktop-glass-test/vm.sh /tmp/shots "${GITHUB_WORKSPACE}" \
+            /tmp/pkg/choutes-motion-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-music-widgets-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-plasma-theme-[0-9]*.pkg.tar.zst
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-glass-screenshots
+          path: /tmp/shots
+          retention-days: 14
