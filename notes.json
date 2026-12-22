@@ -115,7 +115,8 @@
         "0.19.3-1": "The Welcome screen after signing in shows on every computer: the login screen ends on Welcome and the start of Plasma goes on with the same screen, also in accounts where the splash had been turned off.",
         "0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour.",
         "0.19.5-1": "A cleaner, modern login and lock screen: a large clock and date in the middle, today's weather for your city under it, and your picture with a rounded glass password field below. The lock screen also shows the music that is playing (play, pause, next, previous) and your latest notifications on glass cards in the middle. The weather is updated every 30 minutes and follows your time zone; you can set the city in /etc/choutes/weather.conf.",
-        "0.19.5-2": "The Faugus folder follows the accent colour like the other folders, also with the purple accent (it was a blue Wine icon)."
+        "0.19.5-2": "The Faugus folder follows the accent colour like the other folders, also with the purple accent (it was a blue Wine icon).",
+        "0.19.5-3": "Login and lock screen fixes: the login screen shows your account again instead of Other user, the Wrong password message no longer covers the password field (also with Larger text), the lock screen shows the album picture of the music that is playing (also from Spotify), and the weather appears on the login screen soon after start."
     },
     "choutes-branding": {
         "0.4.0-1": "New boot splash: the Choutes Project mark with a soft purple light and a spinner, sized for every screen, with \"Shutting down\" and \"Restarting\" at the end and a rounded field for the passphrase of an encrypted disk.",
