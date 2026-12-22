@@ -59,6 +59,16 @@ restore_point() {
   return 0
 }
 name_ok() { [[ "$1" =~ ^[a-z0-9@._+-]+$ ]]; }
+# The parts of ChoutesOS that are never removed: the packages of the image, these exact names,
+# and the packages of the KDE Plasma group. Exact names, not prefixes: add-ons of other people
+# (plasma6-wallpapers-*, kwin-effects-*, sddm-theme-*, python-*, ...) are the user's own.
+# Keep the same list in choutes-apps (PROTECTED_PACKAGES).
+PROTECTED_RE='^(base|base-devel|filesystem|linux-firmware(-[a-z0-9]+)*|linux-api-headers|linux-choutes(-headers)?|systemd|systemd-libs|systemd-sysvcompat|glibc|pacman|pacman-mirrorlist|archlinux-keyring|plasma-meta|plasma-desktop|plasma-workspace|kwin|sddm|sddm-kcm|choutes-.*|grub|efibootmgr|mkinitcpio|networkmanager|pipewire|pipewire-(alsa|pulse|jack)|wireplumber|sudo|polkit|polkit-kde-agent|dolphin|konsole|systemsettings|flatpak|xdg-desktop-portal|xdg-desktop-portal-kde|mesa|lib32-mesa|nvidia.*|calamares.*|breeze|kio|kio-extras|qt6-base|qt6-declarative|python|python-pyqt6|paru|paru-bin|cups|cups-filters|ghostscript|lib32-libcups|wine.*|gwenview)$'
+is_protected() {
+  [[ "$1" =~ ${PROTECTED_RE} ]] && return 0
+  grep -qxF -- "$1" /usr/share/choutes/system-packages 2>/dev/null && return 0
+  pacman -Qqg plasma 2>/dev/null | grep -qxF -- "$1"
+}
 # paru names the repository of a dependency (extra/llhttp): allowed for -S and -D.
 sync_name_ok() { [[ "$1" =~ ^((core|extra|multilib|choutes)/)?[a-z0-9@._+-]+$ ]]; }
 
@@ -325,7 +335,7 @@ case "${mode}" in
       R)
         for p in "${files[@]}"; do
           name_ok "${p}" || fail "Not a package name: ${p}"
-          [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutes(-headers)?|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|sudo|polkit.*|mesa|lib32-mesa|nvidia.*|paru.*|steam)$ ]] \
+          { [[ "${p}" == steam ]] || is_protected "${p}"; } \
             && fail "${p} is a part of ChoutesOS and is not removed."
         done
         restore_point
@@ -403,6 +413,25 @@ case "${mode}" in
 esac
 
 for p in "$@"; do name_ok "${p}" || fail "Not a package name: ${p}"; done
+
+# remove: one or several applications (Software > Installed > Select, choutes remove). Checked
+# before the restore point, so that a removal that is refused changes nothing. Steam and the game
+# tools can be removed: they are not part of the system (Daily Use removes them too).
+if [[ "${mode}" == remove ]]; then
+  (( $# >= 1 )) || fail "Choose an application."
+  for p in "$@"; do
+    pacman -Q -- "${p}" >/dev/null 2>&1 || fail "${p} is not installed."
+    case "${p}" in
+      steam|gamescope|mangohud|lib32-mangohud|gamemode|lib32-gamemode) continue ;;
+    esac
+    is_protected "${p}" && fail "${p} is a part of ChoutesOS and cannot be removed here."
+    # Pack 264: other kernels (linux-cachyos, linux-zen, ...) are the user's own and can be
+    # removed, but never the kernel that runs now, and never the last one (remove-guard).
+    if [[ "$(cat "/usr/lib/modules/$(uname -r)/pkgbase" 2>/dev/null)" == "${p}" ]]; then
+      fail "${p} is the kernel that runs now. Start another kernel first (boot menu), then remove it."
+    fi
+  done
+fi
 choutes_pacman_token
 
 pacman_lock
@@ -431,26 +460,7 @@ case "${mode}" in
     exit 0
     ;;
   remove)
-    # One or several applications (Software > Installed > Select). Steam and the game tools can be
-    # removed: they are not part of the system (Daily Use removes them too).
-    (( $# >= 1 )) || fail "Choose an application."
-    for p in "$@"; do
-      case "${p}" in
-        steam|gamescope|mangohud|lib32-mangohud|gamemode|lib32-gamemode) ;;
-        *)
-          grep -qxF -- "${p}" /usr/share/choutes/system-packages 2>/dev/null \
-            && fail "${p} is a part of ChoutesOS and cannot be removed here."
-          [[ "${p}" =~ ^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutes(-headers)?|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|grub|mkinitcpio.*|networkmanager.*|pipewire.*|wireplumber|sudo|polkit.*|dolphin|konsole|systemsettings|flatpak|xdg-desktop-portal.*|mesa|lib32-mesa|nvidia.*|calamares.*|kio.*|breeze.*|qt6-.*|kf6-.*|python.*|paru.*|cups.*|ghostscript|lib32-libcups|wine.*)$ ]] \
-            && fail "${p} is a part of ChoutesOS and cannot be removed here."
-          # Pack 264: other kernels (linux-cachyos, linux-zen, ...) are the user's own and can be
-          # removed, but never the kernel that runs now, and never the last one (remove-guard).
-          if [[ "$(cat "/usr/lib/modules/$(uname -r)/pkgbase" 2>/dev/null)" == "${p}" ]]; then
-            fail "${p} is the kernel that runs now. Start another kernel first (boot menu), then remove it."
-          fi
-          ;;
-      esac
-      pacman -Q -- "${p}" >/dev/null 2>&1 || fail "${p} is not installed."
-    done
+    # Checked before the restore point (remove_check).
     echo "Removing $*…"
     if ! pacman -Rns --noconfirm -- "$@"; then
       (( $# == 1 )) && fail "${1} could not be removed: other installed software needs it."
