@@ -2,7 +2,7 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <vendor>Choutes Project</vendor>
+  <vendor>ChoutesOS</vendor>
   <vendor_url>https://choutes.com</vendor_url>
   <action id="org.choutes.driver-install">
     <description>Install drivers</description>
