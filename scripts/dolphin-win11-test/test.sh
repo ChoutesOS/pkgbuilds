@@ -68,6 +68,10 @@ shot() { # NAME SCHEME ICONS
     xdotool mousemove 520 260 click 1; sleep 1.5
     import -window root -crop 1100x680+0+0 "/tmp/shots/${NAME}.png"
     echo "picture ${NAME}"
+    if [ "${NAME%-after}" != "${NAME}" ]; then
+      xdotool mousemove 1080 22 click 1; sleep 1.5
+      import -window root -crop 1100x680+0+0 "/tmp/shots/${NAME}-rowend.png"; xdotool key Escape; sleep 0.5
+    fi
     pkill -x dolphin; sleep 2; pkill -9 -x dolphin || true
   ' 2>&1 | tee -a "${OUT}/run.log"
 }
