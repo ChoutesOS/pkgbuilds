@@ -6,7 +6,6 @@
 set -uo pipefail
 SRC="$1"; OUT="$2"
 mkdir -p "${OUT}"
-git config --global --add safe.directory '*'
 cat >> /etc/pacman.conf <<'CONF'
 [multilib]
 Include = /etc/pacman.d/mirrorlist
@@ -14,6 +13,7 @@ CONF
 pacman -Syu --noconfirm --needed base-devel git python flatpak zram-generator plasma-workspace dolphin grub \
   wine wine-mono wine-gecko winetricks lib32-libpulse lib32-alsa-lib lib32-alsa-plugins lib32-pipewire lib32-gnutls \
   lib32-libxcomposite lib32-libxinerama lib32-libjpeg-turbo lib32-ocl-icd cups >/tmp/deps.log 2>&1 || { tail -30 /tmp/deps.log; exit 1; }
+git config --system --add safe.directory '*'
 grep -n keyboxd /etc/pacman.d/gnupg/common.conf 2>/dev/null | tee "${OUT}/keyboxd.txt"
 
 useradd -m builder
