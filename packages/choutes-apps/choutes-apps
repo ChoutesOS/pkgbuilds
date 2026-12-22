@@ -2473,11 +2473,17 @@ def store_extras():
         icon = STORE_ICONS / extra["icon"]
         out.append(dict(extra, icon=("file://" + str(icon)) if icon.is_file() else ""))
     return out
-# Packages that Software never removes: ChoutesOS itself needs them.
-PROTECTED_PACKAGES = re.compile(r"^(base|base-devel|linux-firmware.*|linux-api-headers|linux-choutes(-headers)?|systemd.*|glibc|pacman.*|plasma.*|kwin.*|sddm.*|choutes-.*|"
-                                r"grub|mkinitcpio.*|networkmanager.*|pipewire.*|wireplumber|sudo|polkit.*|dolphin|"
-                                r"konsole|systemsettings|flatpak|xdg-desktop-portal.*|mesa|lib32-mesa|nvidia.*|"
-                                r"calamares.*|kio.*|breeze.*|qt6-.*|kf6-.*|python.*|paru.*|gwenview)$")
+# Packages that Software never removes: ChoutesOS itself needs them. Exact names, not prefixes:
+# add-ons of other people (plasma6-wallpapers-*, kwin-effects-*, sddm-theme-*, python-*, ...) are
+# the user's own. The same list as PROTECTED_RE in /usr/lib/choutes/system-update.
+PROTECTED_PACKAGES = re.compile(
+    r"^(base|base-devel|filesystem|linux-firmware(-[a-z0-9]+)*|linux-api-headers|linux-choutes(-headers)?|"
+    r"systemd|systemd-libs|systemd-sysvcompat|glibc|pacman|pacman-mirrorlist|archlinux-keyring|"
+    r"plasma-meta|plasma-desktop|plasma-workspace|kwin|sddm|sddm-kcm|choutes-.*|grub|efibootmgr|"
+    r"mkinitcpio|networkmanager|pipewire|pipewire-(alsa|pulse|jack)|wireplumber|sudo|polkit|"
+    r"polkit-kde-agent|dolphin|konsole|systemsettings|flatpak|xdg-desktop-portal|xdg-desktop-portal-kde|"
+    r"mesa|lib32-mesa|nvidia.*|calamares.*|breeze|kio|kio-extras|qt6-base|qt6-declarative|python|"
+    r"python-pyqt6|paru|paru-bin|cups|cups-filters|ghostscript|lib32-libcups|wine.*|gwenview)$")
 PACKAGE_NAME = re.compile(r"^[a-z0-9@._+-]+$")
 FLATPAK_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
 # Flatpak applications that Software never removes (pack 264): Mission Center is the Task Manager of
@@ -3251,10 +3257,21 @@ def discord_flatpaks(on):
                        stderr=subprocess.DEVNULL, timeout=30)
 
 
+_PLASMA_GROUP = None
+
+
+def plasma_group():
+    """The installed packages of the KDE Plasma group (pacman -Qqg plasma): part of the system."""
+    global _PLASMA_GROUP
+    if _PLASMA_GROUP is None:
+        _PLASMA_GROUP = set(run(["pacman", "-Qqg", "plasma"], timeout=10).split())
+    return _PLASMA_GROUP
+
+
 def is_system_package(name):
     if name in REMOVABLE_PACKAGES:
         return False
-    return bool(PROTECTED_PACKAGES.match(name)) or name in SYSTEM_PACKAGES
+    return bool(PROTECTED_PACKAGES.match(name)) or name in SYSTEM_PACKAGES or name in plasma_group()
 
 
 def icon_file(name):
@@ -3772,7 +3789,8 @@ def aur_trusted(name, votes, age_days, maintainer):
     looked after by a maintainer. Malware in the AUR came in new packages with few votes (for
     example in July 2025, packages named like "firefox-patch-bin"), so new or little-used
     packages get a warning."""
-    if is_system_package(name):
+    # Only the exact packages of the image: a name like the system's (plasma-*, python-*) proves nothing.
+    if name in SYSTEM_PACKAGES:
         return True
     return bool(maintainer) and votes >= AUR_TRUST_VOTES and age_days >= AUR_TRUST_DAYS
 

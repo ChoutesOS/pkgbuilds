@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### ChoutesOS, 22 December 2026
 
+- `choutes-apps` 5.5.14 and `choutes-settings` 0.19.0-36: apps that you installed yourself, such as wallpapers and widgets for KDE Plasma, can be removed again in Software and with `choutes remove`. Only the real parts of ChoutesOS stay protected (exact names and the KDE Plasma group, not every name that starts with plasma, kwin, python, ...), and a removal that is refused no longer makes a restore point. `choutes list` no longer shows the parts of ChoutesOS as installed by you.
 - `choutes-apps` 5.5.13: Software has a new design like the Raye Linux store: a slim bar with Back and a wide search, a narrow side bar (Home, Apps, Games, Library, Settings), large page titles, a large card with a screenshot, chips for the kinds of apps and games, and a Library page with Installed, Updates, and AppImages. After an update, Software has no Restart button any more: it only says to restart when it suits you, and a restart, or a shutdown and a new start, installs the update. The other ChoutesOS applications keep their design for now.
 
 ### Choutes Project 2026.11.14
