@@ -25,9 +25,9 @@ status=0
 # 1. Dolphin takes a dolphinui.rc from the data folders only with a version number at least that
 # of its own; its menus must stay the same as Dolphin's.
 dver=$(pacman -Q dolphin | awk '{print $2}' | cut -d- -f1)
-curl -fsSL "https://raw.githubusercontent.com/KDE/dolphin/v${dver}/src/dolphinui.rc" -o /tmp/stock.rc
+curl -fsSL --retry 3 "https://raw.githubusercontent.com/KDE/dolphin/v${dver}/src/dolphinui.rc" -o /tmp/stock.rc
 bsdtar -xOf "${pkg}" usr/share/kxmlgui5/dolphin/dolphinui.rc > /tmp/ours.rc
-python3 - /tmp/stock.rc /tmp/ours.rc <<'PY' | tee "${OUT}/rc-check.txt"
+rc=0; python3 - /tmp/stock.rc /tmp/ours.rc > "${OUT}/rc-check.txt" <<'PY' || rc=$?
 import sys, xml.dom.minidom as m, re
 s, o = (open(f).read() for f in sys.argv[1:])
 vs, vo = (re.search(r'<gui name="dolphin" version="(\d+)"', t).group(1) for t in (s, o))
@@ -36,7 +36,7 @@ cut = lambda t: re.sub(r"\s+", "", t[:t.index("<ToolBar")])
 print("menus and states same as stock:", cut(s) == cut(o))
 sys.exit(0 if vs == vo and cut(s) == cut(o) else 1)
 PY
-[[ ${PIPESTATUS[0]} -eq 0 ]] || { echo "FAIL: dolphinui.rc does not match Dolphin ${dver}"; status=1; }
+cat "${OUT}/rc-check.txt"; [[ ${rc} -eq 0 ]] || { echo "FAIL: dolphinui.rc does not match Dolphin ${dver}"; status=1; }
 
 # An account with the usual folders and a few files.
 useradd -m -s /bin/bash wafiq
