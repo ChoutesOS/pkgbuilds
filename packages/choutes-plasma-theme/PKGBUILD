@@ -17,7 +17,7 @@ depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'k
          'choutes-motion' 'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono')
 makedepends=('git' 'gtk-update-icon-cache')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
-        'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'
+        'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc' 'etc/xdg/plasmanotifyrc'
         'etc/xdg/plasma_workspace.notifyrc' 'etc/sddm.conf.d/10-choutes.conf' 'etc/sddm.conf.d/20-choutes-sessions.conf')
 _whitesur_commit=73d8040da51a9ed74e47c7366e7e9ff437601a5c  # WhiteSur-icon-theme 2026-09-10
 source=("${pkgname}-assets-${_assets}.tar.gz"
@@ -57,6 +57,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-splash-on.sh'
         'layout.js'
         'choutes-taskbar.js'
+        'plasmanotifyrc'
         'plasma-update-0.19.6.js'
         "${pkgname}-glass-${_glass}.tar.gz"
         'plasma-update.js'
@@ -119,8 +120,9 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
             'd7023a91326be1b7977b98e3f903939e6026fc12ef201b3173146c10650d7c1d'
             '8ca7f331e3f387fe2456a9a8f7fd72a4210a218ee877d7c381603dba71001d45'
+            'cdf4fd7b6b31e6a76cdbe97d68566f1ef90463e718d0c3aad02b353965e71c07'
             '6197c8990155407143c1d94a98eaeae7430a8f95e48f792a37217438f74aa28c'
-            '9248e3224f3fd1b85138f9b88869c160d2946cd8a0727822f0581ebc6d3c6a5a'
+            'f8a02a1b4d441865ceb49095963115b7155ff0da975ec1d51c1dd70fc782a258'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
             'f5537389a9cdc77bdb2dd5c8faf7aa00cfaf2fd5bf46eb3f56f2a6f80cc348ba'
@@ -191,6 +193,7 @@ PY
   cat "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.19.6.js" \
     > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js"
   chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js"
+  install -Dm644 "${srcdir}/plasmanotifyrc" "${pkgdir}/etc/xdg/plasmanotifyrc"
   # The ChoutesOS clock and weather widget.
   install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather"
   cp -a "${srcdir}/plasmoids/org.choutes.weather/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather/"
