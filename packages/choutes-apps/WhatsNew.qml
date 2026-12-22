@@ -1,8 +1,8 @@
 /*
     What's New: shown once, after the login that follows an update installed at a restart
     (/usr/lib/choutes/update-result starts it with --app whatsnew --once). It is not in the
-    application menu and cannot be opened by hand. It tells what changed: the new Choutes
-    Project version, the notes of the ChoutesOS apps and the desktop, a new kernel and
+    application menu and cannot be opened by hand. It tells what changed: the new ChoutesOS
+    version, the notes of the ChoutesOS apps and the desktop, a new kernel and
     whether it is running, and every other package, with the old and the new version. When the
     update failed, it says so, with the reason and where the log is.
     The data comes from backend.whatsNew (JSON, see whats_new() in choutes-apps).
@@ -190,7 +190,9 @@ Window {
                             width: parent.width
                             text: !root.info.kernel ? ""
                                   : root.info.kernel.running
-                                    ? qsTr("Installed and running (%1, before %2).").arg(root.info.kernel.label).arg(root.info.kernel.old)
+                                    ? (root.info.kernel.old === "-"
+                                       ? qsTr("Installed and running (%1).").arg(root.info.kernel.label)
+                                       : qsTr("Installed and running (%1, before %2).").arg(root.info.kernel.label).arg(root.info.kernel.old))
                                     : qsTr("Installed. This computer started with %1: choose the new kernel in the boot menu, or restart once more.").arg(root.info.kernel.current)
                             color: theme.c.textMuted
                             font.family: "Inter"

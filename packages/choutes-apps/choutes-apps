@@ -1143,6 +1143,13 @@ def plain_version(version):
     return version.split(":", 1)[-1].rsplit("-", 1)[0]
 
 
+def shown_version(version):
+    """The version a person reads: without epoch, with the package release when it is not 1
+    (0.19.0-33 and 0.19.0-32 are different updates of the same 0.19.0)."""
+    version = version.split(":", 1)[-1]
+    return plain_version(version) if version.endswith("-1") else version
+
+
 def update_kind(old, new):
     """What kind of update this is, read from the two versions."""
     a, b = plain_version(old), plain_version(new)
@@ -1235,22 +1242,24 @@ FRIENDLY = {
     "plasma-setup": ("First start", "users"),
 }
 SAMPLE_WHATSNEW_RESULT = {
-    "state": "ok", "time": 1794700000, "text": "ChoutesOS is up to date.", "detail": "",
-    "old": "linux-lts 6.18.63-2,linux-xanmod-linux-bin-x64v2 7.2.15-1",
-    "new": "linux-lts 6.18.64-1,linux-xanmod-linux-bin-x64v2 7.2.16-1",
-    "changes": [{"name": "choutes-release", "old": "2026.11.14-1", "new": "2026.12.01-1"},
-                {"name": "choutes-store", "old": "5.2.0-8", "new": "5.3.0-1"},
-                {"name": "choutes-plasma-theme", "old": "0.13.0-7", "new": "0.14.0-1"},
-                {"name": "linux-xanmod-linux-bin-x64v2", "old": "7.2.15-1", "new": "7.2.16-1"},
+    "state": "ok", "time": 1797915600, "text": "ChoutesOS is up to date.", "detail": "",
+    "old": "linux-lts 6.18.63-2",
+    "new": "linux-choutes 7.3.8-2,linux-lts 6.18.64-1",
+    "changes": [{"name": "choutes-release", "old": "2026.12.05-2", "new": "2026.12.22-1"},
+                {"name": "choutes-store", "old": "5.4.8-1", "new": "5.5.12-1"},
+                {"name": "choutes-settings", "old": "0.19.0-24", "new": "0.19.0-33"},
+                {"name": "choutes-plasma-theme", "old": "0.19.0-1", "new": "0.19.4-2"},
+                {"name": "linux-choutes", "old": "", "new": "7.3.8-2"},
                 {"name": "linux-lts", "old": "6.18.63-2", "new": "6.18.64-1"},
                 {"name": "mesa", "old": "1:26.2.7-1", "new": "1:26.2.8-1"},
                 {"name": "plasma-workspace", "old": "6.8.2-1", "new": "6.8.3-1"},
                 {"name": "steam", "old": "1.0.0.83-1", "new": "1.0.0.84-1"},
                 {"name": "python-requests", "old": "", "new": "2.33.1-1"}],
 }
-SAMPLE_WHATSNEW_NOTES = {"choutes-store": {"5.3.0-1": "Software shows the size of every update and installs them faster."},
-                         "choutes-plasma-theme": {"0.14.0-1": "Sharper icons on the panel in the light theme."},
-                         "choutes-release": {"2026.12.01-1": "ChoutesOS 2026.12.01."}}
+SAMPLE_WHATSNEW_NOTES = {"choutes-store": {"5.5.12-1": "The WinBoat link in Software opens its current GitHub page."},
+                         "choutes-settings": {"0.19.0-33": "Copying, moving or deleting files in Dolphin shows its progress in a new ChoutesOS window."},
+                         "choutes-plasma-theme": {"0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour."},
+                         "choutes-release": {"2026.12.22-1": "ChoutesOS 2026.12.22."}}
 
 
 def whats_new(result=None, notes=None, running=None):
@@ -1300,7 +1309,7 @@ def whats_new(result=None, notes=None, running=None):
                     out["release"] = {"old": plain_version(c.get("old") or ""), "new": plain_version(c["new"])}
                 continue
             out["highlights"].append({"name": c["name"], "title": title, "glyph": glyph,
-                                      "version": plain_version(c["new"]),
+                                      "version": shown_version(c["new"]),
                                       "text": text or ("Updated to a new version." if c.get("old") else "Added to this computer.")})
             continue
         label, _glyph = categorize(c["name"], "")
@@ -7991,6 +8000,8 @@ def main():
                            ("snapshots\x1eCHOUTES-DONE 3 0", (3, 0, "snapshots")), ("CHOUTES-DONE 1 0", None)):
             if session_done(line) != want:
                 problems.append(f"the end of a root task is not found in {line!r}")
+        if (shown_version("5.5.12-1"), shown_version("1:0.19.0-33")) != ("5.5.12", "0.19.0-33"):
+            problems.append("What's New does not show the package release of a version")
         if set(PALETTES["dark"]) != set(PALETTES["light"]):
             problems.append("the dark and light palettes do not have the same colours")
         for qml in sorted(SHARE.glob("*.qml")):
@@ -8026,7 +8037,7 @@ def main():
                     {"number": 14, "date": "2026-11-20 18:02:10", "description": "Before installing games", "kind": "single", "pre": 0, "user": True, "cleanup": "number"}],
                     "armed": 0}))
             if name == "whatsnew":
-                backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, SAMPLE_WHATSNEW_NOTES, "7.2.16-x64v2-xanmod1"))
+                backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, SAMPLE_WHATSNEW_NOTES, "7.3.8-2-choutes"))
             if name == "store":
                 # Secure Boot, step 2 of 3: the restart, and the guide with the password for MokManager.
                 backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",

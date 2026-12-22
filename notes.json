@@ -57,7 +57,9 @@
         "5.4.7-1": "Updated together with Software 5.4.7.",
         "5.4.8-1": "Settings in every Choutes Project application.",
         "5.4.9-1": "Updated together with Software 5.4.9.",
-        "5.5.0-1": "Works with the new Choutes Kernel."
+        "5.5.0-1": "Works with the new Choutes Kernel.",
+        "5.5.11-1": "Updated together with the other ChoutesOS apps; it works as before.",
+        "5.5.12-1": "Updated together with the other ChoutesOS apps; it works as before."
     },
     "choutes-release": {
         "0.3.0-1": "Choutes Project packages are now downloaded from the new Choutes Project package repository.",
@@ -73,7 +75,8 @@
         "2026.12.05-1": "Choutes Project 2026.12.05: the new boot screen in Dark and Light with recovery screens, new login and lock screens, no KDE splash screen, the accent colour everywhere, only the kernel you chose stays installed, Disk Usage Analyzer, Mission Center kept as the Task Manager, and help links to the Help Center (help.choutes.com).",
         "2026.12.05-2": "The package mirror has a new address: packages.choutes.com. The earlier address, repo.choutes.com, closes on 14 December 2026; this update moves the computer to the new one. The backup server is now github.com/ChoutesOS.",
         "2026.12.19-1": "ChoutesOS 2026.12.19, with Software 5.5.5.",
-        "2026.12.20-1": "ChoutesOS 2026.12.20: Secure Boot works on more computers, Restore Points keeps only the newest automatic point, a new Games & Applications folder, a computer name based on ChoutesOS, new ChoutesOS wallpapers, and new login, lock, welcome and shutdown screens."
+        "2026.12.20-1": "ChoutesOS 2026.12.20: Secure Boot works on more computers, Restore Points keeps only the newest automatic point, a new Games & Applications folder, a computer name based on ChoutesOS, new ChoutesOS wallpapers, and new login, lock, welcome and shutdown screens.",
+        "2026.12.22-1": "ChoutesOS 2026.12.22: a text logo in fastfetch, a ChoutesOS window that shows the progress of file copies in Dolphin, Games and Applications as two folders with their own icons, and checked links in the ChoutesOS apps."
     },
     "choutes-plasma-theme": {
         "0.7.0-9": "New Choutes Project login screen: a large clock, a login card with your picture, the password field with a Caps Lock warning, user and session choice, and Sleep, Restart, and Shut Down, on the Choutes Project contour lines. It replaces the Breeze login screen.",
@@ -132,7 +135,8 @@
         "5.1.0-2": "The recovery screens of the boot screen (for example after a computer stopped unexpectedly) take every key again: the arrow keys and Enter.",
         "5.1.0-3": "A new boot screen with the name ChoutesOS: the start, update, shut down and restart screens, dark and light. The recovery screens read the keyboard directly, so the arrow keys and Enter work.",
         "5.1.0-5": "Fixes the computers that stayed at the boot screen after the last update: the recovery screens need the tools date and tr, which were missing at boot. The boot image is made again with them.",
-        "5.1.0-6": "The boot screen and the recovery screens of 5.1.0-2 again (the changes of 5.1.0-3 to 5.1.0-5 are taken out)."
+        "5.1.0-6": "The boot screen and the recovery screens of 5.1.0-2 again (the changes of 5.1.0-3 to 5.1.0-5 are taken out).",
+        "5.2.0-6": "On the recovery screens at start-up, only the arrow keys and Enter are used, so the computer never stops at the boot screen."
     },
     "choutes-wallpapers": {
         "0.2.0-2": "New default wallpaper \"Choutes Project (light and dark)\": white contour lines with Choutes Project Light, black ones with Choutes Project Dark.",
@@ -141,7 +145,8 @@
         "5.1.0-2": "The two Horizon wallpapers are removed with the theme.",
         "5.1.0-3": "The two Horizon wallpapers are removed with the theme.",
         "5.1.0-4": "The Wordmark wallpaper shows the Choutes Project logo with the corrected name.",
-        "5.1.0-5": "The picture files of the wallpapers have English names, and the homepage of the package is choutes.com."
+        "5.1.0-5": "The picture files of the wallpapers have English names, and the homepage of the package is choutes.com.",
+        "5.2.0-1": "New default ChoutesOS wallpapers and login backgrounds."
     },
     "choutes-settings": {
         "0.11.0-3": "The terminal update (System Update) runs pacman -Syyu and then updates the Flatpak applications.",
@@ -183,7 +188,8 @@
         "6.8.2-13": "Plasma Setup: choose Gaming, Daily Use, or Both, the picture of the account, the clock, and automatic sign-in; new previews of the looks; after Finish straight to the desktop.",
         "6.8.2-14": "Make It Yours shows real pictures of the Choutes Project desktop. The icons of the desktop are arranged in columns.",
         "6.8.2-15": "Make It Yours: choose the cursor, Choutes or Choutes Light (the new Choutes Project cursors).",
-        "6.8.2-16": "Make It Yours: choose the cursor, Choutes or Choutes Light (the new Choutes Project cursors)."
+        "6.8.2-16": "Make It Yours: choose the cursor, Choutes or Choutes Light (the new Choutes Project cursors).",
+        "6.8.2-18": "The first start uses the name ChoutesOS on the page that asks what the computer is for."
     },
     "choutes-store": {
         "3.0.0-1": "The Choutes Project Store is now a package of its own.",
@@ -243,7 +249,8 @@
         "5.5.8-1": "Every home gets a Games & Applications folder, with its own gamepad folder icon and a place in Dolphin under Projects. Its colour follows the accent colour like every other folder.",
         "5.5.9-1": "Secure Boot works on every computer: the old Choutes Project startup entry and its folder are removed, so ChoutesOS has one startup entry and always starts through shim. The blue key screen now appears at the next restart, and with Secure Boot on the computer no longer stops at grub rescue.",
         "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page.",
-        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed. Faugus and winboat folders get their own folder icon too."
+        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed. Faugus and winboat folders get their own folder icon too.",
+        "5.5.12-1": "The WinBoat link in Software opens its current GitHub page."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -294,7 +301,9 @@
         "5.4.9-1": "Updated together with Software 5.4.9.",
         "5.5.0-1": "Drivers offers the NVIDIA driver built for the Choutes Kernel.",
         "5.5.1-1": "Drivers can set up Secure Boot: Set Up Secure Boot makes this computer's own signing key, signs GRUB and the kernels with it, and adds shim, signed by Microsoft. After one restart to enroll the key with a code, turn Secure Boot on in the firmware settings. New kernels are signed after every update.",
-        "5.5.3-1": "Secure Boot has moved to Software, on the Updates page."
+        "5.5.3-1": "Secure Boot has moved to Software, on the Updates page.",
+        "5.5.11-1": "Updated together with the other ChoutesOS apps; it works as before.",
+        "5.5.12-1": "Updated together with the other ChoutesOS apps; it works as before."
     },
     "choutes-about": {
         "3.0.0-1": "About Choutes Project is now a package of its own.",
@@ -357,7 +366,9 @@
         "5.5.0-1": "Every computer moves to the new Choutes Kernel with the system update, which supports NVIDIA and Secure Boot. Kernel Manager is removed: ChoutesOS has one kernel.",
         "5.5.7-1": "Restore Points keeps one automatic restore point: each update makes one point, and the automatic point of the update before is deleted by itself, so they no longer fill the disk. Restore points you made yourself always stay.",
         "5.5.9-1": "Secure Boot works on every computer: the old Choutes Project startup entry and its folder are removed, so ChoutesOS has one startup entry and always starts through shim. The blue key screen now appears at the next restart, and with Secure Boot on the computer no longer stops at grub rescue.",
-        "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page."
+        "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page.",
+        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon that follows the accent colour; Faugus and winboat folders get their own icon too.",
+        "5.5.12-1": "The links in the ChoutesOS apps were checked: WinBoat opens its current GitHub page, and password prompts of the ChoutesOS apps name ChoutesOS."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
@@ -405,7 +416,9 @@
         "5.4.7-1": "Updated together with Software 5.4.7.",
         "5.4.8-1": "Settings in every Choutes Project application.",
         "5.4.9-1": "Updated together with Software 5.4.9.",
-        "5.5.0-1": "Works with the new Choutes Kernel."
+        "5.5.0-1": "Works with the new Choutes Kernel.",
+        "5.5.11-1": "Updated together with the other ChoutesOS apps; it works as before.",
+        "5.5.12-1": "Updated together with the other ChoutesOS apps; it works as before."
     },
     "choutes-backgrounds": {
         "5.0.0-1": "Fourteen wallpapers in a dark and a light version."
@@ -422,11 +435,11 @@
     "choutes-calamares-config": {
         "5.0.0-1": "The installer of the internet connection with a password you can show, and new slides.",
         "5.2.0-1": "The installer of Choutes Project 2026.11.21: online installation with the newest updates, the choice of the kernel, the steps of the installation while it runs.",
-        "5.3.6-1": "The installer of Choutes Project 2026.11.28: the Choutes Project kernel chosen on the Kernel page is always installed when it can be downloaded, and the Arch Linux LTS kernel of the installation medium is removed."
+        "5.3.6-1": "The installer of ChoutesOS 2026.11.28: the ChoutesOS kernel chosen on the Kernel page is always installed when it can be downloaded, and the Arch Linux LTS kernel of the installation medium is removed."
     },
     "choutes-keyring": {
         "20261101-2": "The key that signs the Choutes Project packages.",
-        "20261205-1": "The key that signs the Choutes Project packages now carries the name Choutes Project and the address admin@choutes.com. It is the same key, so every package stays trusted."
+        "20261205-1": "The key that signs the ChoutesOS packages now carries the name Choutes Project and the address admin@choutes.com. It is the same key, so every package stays trusted."
     },
     "choutes-printing": {
         "1.0.0-1": "Printing works out of the box: Print to PDF, drivers for most printers, printers that need no driver (IPP Everywhere, AirPrint, USB), network and Wi-Fi printers, and scanners. Add a printer in System Settings > Printers without a password."
