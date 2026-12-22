@@ -1,8 +1,8 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=33
-pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
+pkgrel=34
+pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, the file transfer window, and Dolphin laid out like Windows 11'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -26,6 +26,8 @@ source=('60-choutes-xdg.conf'
         'transfers-SpeedGraph.qml'
         'transfers-GlyphButton.qml'
         'transfers-util.js'
+        'dolphinrc'
+        'dolphinui.rc'
         'choutes-diag'
         'choutes-flathub.service'
         'choutes-grub-quiet'
@@ -104,6 +106,8 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '63161995bf7c5362f018eab3354449dfdc6b065f51597d986ebe6dd71e9fe03f'
             'f89e95496ba19ddc806354b3a536d1d688201679d8460b2085fd468d1d9a5815'
             'faea400b23d454594701ad10c938adbee03f3d67fc5ab8da7ebf4752c0d18a49'
+            'cb01bd896a9189015eeafbe969708eb3b5bcfb6f389f3a6ee1f1fe3208370fad'
+            '992660cbbc03183c1bd1928a34ec09a0523c0fa78d85edcf6c76404daabfc8cb'
             '6863279a3338735ef08bbf7cda20a6baab132ed17e1793cf973205814f5c6445'
             '47cfd2dae0a985b36588c5d5dc1c6738b92fcbbf84cd25608f54f122ff080844'
             '71f8c2a6fc0e5877a969cc3364b2b38bc1448eb587026c2c771d9655b16c318c'
@@ -194,6 +198,13 @@ package() {
     install -Dm644 "transfers-${_qml}" "${_tw}/contents/ui/${_qml}"
   done
   install -Dm644 plasmanotifyrc "${pkgdir}/etc/xdg/plasmanotifyrc"
+
+  # Dolphin like the Windows 11 file explorer: an address row and a command bar (New, the
+  # file actions, Sort, View), tabs that always show and a full-width status bar. Dolphin
+  # takes this layout in place of its built-in one while both carry the same version number;
+  # a newer Dolphin with a higher number goes back to its own layout until this is updated.
+  install -Dm644 dolphinui.rc "${pkgdir}/usr/share/kxmlgui5/dolphin/dolphinui.rc"
+  install -Dm644 dolphinrc "${pkgdir}/etc/xdg/dolphinrc"
   # Performance mode: everyday, gaming, or automatic (gaming mode while a game runs).
   install -Dm755 choutes-game-mode "${pkgdir}/usr/lib/choutes/game-mode"
   install -Dm644 choutes-game-mode.service "${pkgdir}/usr/lib/systemd/user/choutes-game-mode.service"

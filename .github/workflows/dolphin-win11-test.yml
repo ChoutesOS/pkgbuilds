@@ -1,0 +1,25 @@
+# Test of Dolphin laid out like Windows 11 (choutes-settings 0.19.0-34): layout check, pictures.
+name: Dolphin Windows 11 test
+
+on:
+  push:
+    branches: [dolphin-win11]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, check the layout, pictures
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/dolphin-win11-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolphin-win11-test
+          path: out/
+          retention-days: 14

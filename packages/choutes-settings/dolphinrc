@@ -1,0 +1,7 @@
+# ChoutesOS: Dolphin laid out like the Windows 11 file explorer. Tabs always show above the
+# files, the status bar runs the whole width of the window, and files have no select button
+# on hover. Each account can change these in Dolphin's settings.
+[General]
+AlwaysShowTabBar=true
+ShowStatusBar=FullWidth
+ShowSelectionToggle=false
