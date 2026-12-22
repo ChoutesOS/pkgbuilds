@@ -6,6 +6,9 @@
   <group name="General">
     <!-- Empty: the city of the time zone of this computer. -->
     <entry name="city" type="String"><default></default></entry>
+    <!-- The place picked in the settings; empty: find the city by its name. -->
+    <entry name="latitude" type="String"><default></default></entry>
+    <entry name="longitude" type="String"><default></default></entry>
     <!-- 0: by the region of this computer, 1: Celsius, 2: Fahrenheit. -->
     <entry name="unit" type="Int"><default>0</default></entry>
   </group>
