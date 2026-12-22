@@ -22,7 +22,7 @@ vm() {
   ssh -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 \
     -i "${work}/key" -p 2222 tester@127.0.0.1 "$@"
 }
-session='export XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus;'
+session='export XDG_RUNTIME_DIR=/run/user/$(id -u) QT_QPA_PLATFORM=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus; export WAYLAND_DISPLAY=$(cd /run/user/$(id -u) && ls | grep -m1 -x "wayland-[0-9]");'
 vs() { vm "${session} $1"; }
 wait_ssh() {
   for _ in $(seq 1 120); do vm true 2> /dev/null && return 0; sleep 5; done
@@ -135,6 +135,9 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   sudo pacman -Sy --noconfirm --needed choutes-wallpapers > /tmp/choutes.log 2>&1; echo "wallpapers: $?"; tail -2 /tmp/choutes.log
   sudo pacman -Udd --noconfirm ~/choutes-motion-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
   sudo timedatectl set-timezone Asia/Kuala_Lumpur
+  # KWin with OpenGL (Mesa llvmpipe), so that blur and animations run in the VM.
+  echo KWIN_COMPOSE=O2 | sudo tee -a /etc/environment > /dev/null
+  curl -s -o /dev/null -w "open-meteo: %{http_code}\n" "https://geocoding-api.open-meteo.com/v1/search?count=1&name=Kuala%20Lumpur"
   printf "[Autologin]\nUser=tester\nSession=plasma\n" | sudo tee /etc/sddm.conf.d/99-glass-test.conf > /dev/null
   mkdir -p ~/.config
   printf "[KDE]\nLookAndFeelPackage=org.choutes.desktop\n" > ~/.config/kdeglobals
@@ -152,7 +155,8 @@ login
 echo "--- panels and widgets:"
 vs 'qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat ~/panels.js)"' | tee "${out}/panels.txt"
 echo "--- KWin effects:"
-vs 'qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadedEffects' | tee "${out}/effects.txt"
+vs 'qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadedEffects' | tr "\n" " " | tee "${out}/effects.txt"; echo
+vs 'qdbus6 org.kde.KWin /KWin supportInformation' | grep -iE "compositing|opengl|renderer|backend|choutes|blur" | head -30
 popups dark
 window_frames dark
 
@@ -162,7 +166,7 @@ popups light
 window_frames light
 
 echo "--- QML, plasmashell and KWin messages:"
-vs 'journalctl --user -b --no-pager -o cat | grep -iE "qml|choutes|plasmoid|kwin|effect|svg" | grep -v "^$" | tail -150' \
+vs 'journalctl --user -b --no-pager -o cat | grep -iE "qml|choutes|plasmoid|kwin|effect|svg|weather" | grep -v "^$" | grep -v preferences-system | tail -150' \
   | tee "${out}/messages.txt"
 
 echo "=== an existing account: the old ChoutesOS panel, then the update"
@@ -181,13 +185,13 @@ vm 'sudo useradd -m -s /bin/bash olduser
   sudo systemctl restart sddm'
 login
 vs 'qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat ~/panels.js)"' 2>/dev/null
-vm 'sudo -u olduser bash -c "export XDG_RUNTIME_DIR=/run/user/\$(id -u olduser) WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/\$(id -u olduser)/bus; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \"\$(cat /home/olduser/panels.js)\""' | tee "${out}/old-panels-before.txt"
+vm 'sudo -u olduser bash -c "export XDG_RUNTIME_DIR=/run/user/\$(id -u olduser) WAYLAND_DISPLAY=wayland-1 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/\$(id -u olduser)/bus; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \"\$(cat /home/olduser/panels.js)\""' | tee "${out}/old-panels-before.txt"
 shot old-01-before
 vm 'sudo mv /root/choutes-0.19.6.js /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/
   sudo cp /root/new-layout.js /usr/share/plasma/look-and-feel/org.choutes.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
   sudo systemctl restart sddm'
 login
-vm 'sudo -u olduser bash -c "export XDG_RUNTIME_DIR=/run/user/\$(id -u olduser) WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/\$(id -u olduser)/bus; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \"\$(cat /home/olduser/panels.js)\""' | tee "${out}/old-panels-after.txt"
+vm 'sudo -u olduser bash -c "export XDG_RUNTIME_DIR=/run/user/\$(id -u olduser) WAYLAND_DISPLAY=wayland-1 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/\$(id -u olduser)/bus; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \"\$(cat /home/olduser/panels.js)\""' | tee "${out}/old-panels-after.txt"
 vm 'sudo cat /home/olduser/.config/plasmarc'
 q move $((W / 2)) $((H / 3)); sleep 2
 shot old-02-after
