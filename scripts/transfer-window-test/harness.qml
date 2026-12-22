@@ -32,7 +32,7 @@ QtObject {
     property NotificationManager.Settings settings: NotificationManager.Settings {}
 
     property TransferWindow w: TransferWindow {
-        apps: []
+        apps: ["org.kde.dolphin"]
         onVisibleChanged: test.log("window visible=" + visible + " title=" + title)
     }
 

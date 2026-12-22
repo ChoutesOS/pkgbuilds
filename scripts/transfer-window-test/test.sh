@@ -2,7 +2,7 @@
 # Test of the ChoutesOS transfer window (choutes-settings 0.19.0-33) in an Arch Linux container:
 # builds choutes-settings from this checkout and installs only the new parts (the tray widget
 # org.choutes.transfers and /etc/xdg/plasmanotifyrc), loads the widget the way Plasma does, then
-# copies a big file with KIO (the job code Dolphin uses) while the transfer window shows it through
+# copies a big file with KIO under Dolphin's name (the job code Dolphin uses) while the transfer window shows it through
 # the real notifications model, and takes pictures in ChoutesOS Dark and Light: running, paused,
 # with fewer details, and done.
 # Usage: test.sh SOURCE_DIR OUT_DIR
@@ -10,7 +10,7 @@ set -euo pipefail
 SRC="$1"; OUT="$2"
 mkdir -p "${OUT}"
 pacman -Syu --noconfirm --needed base-devel plasma-workspace kio kde-cli-tools kirigami qqc2-desktop-style \
-  plasma-integration breeze breeze-icons xorg-server-xvfb xdotool imagemagick dbus noto-fonts kconfig python >/dev/null
+  plasma-integration breeze breeze-icons cmake extra-cmake-modules xorg-server-xvfb xdotool imagemagick dbus noto-fonts kconfig python >/dev/null
 { pacman -Q plasma-workspace kio kirigami qt6-declarative; } | tee "${OUT}/versions.txt"
 
 useradd -m builder
@@ -22,6 +22,11 @@ pkg=$(ls /tmp/build/choutes-settings-*.pkg.tar.zst)
 basename "${pkg}" | tee -a "${OUT}/versions.txt"
 bsdtar -tf "${pkg}" | grep -E '^(usr/share/plasma/plasmoids/org.choutes.transfers/|etc/xdg/plasmanotifyrc)' | tee "${OUT}/files.txt"
 bsdtar -xf "${pkg}" -C / usr/share/plasma/plasmoids/org.choutes.transfers etc/xdg/plasmanotifyrc
+
+# A copy tool that reports under Dolphin's name, as Dolphin itself does (kioclient has no name).
+cmake -S "${SRC}/scripts/transfer-window-test" -B /tmp/copytool -DCMAKE_BUILD_TYPE=Release >/tmp/copytool.log 2>&1 \
+  && cmake --build /tmp/copytool >>/tmp/copytool.log 2>&1 || { tail -40 /tmp/copytool.log; exit 1; }
+install -m755 /tmp/copytool/dolphin-like-copy /usr/local/bin/dolphin-like-copy
 
 # The system default hides Dolphin's corner pop-ups; an account can turn them back on.
 useradd -m -s /bin/bash wafiq
@@ -94,8 +99,7 @@ for scheme in ChoutesDark ChoutesLight; do
     sleep 4
     echo "== bus names"; dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames | grep -iE "kuiserver|JobView" || echo "no job server on the bus"
     echo "== harness so far"; cat /tmp/shots/${SCHEME}/harness.log
-    kc=$(command -v kioclient6 || command -v kioclient)
-    $kc --interactive copy "http://127.0.0.1:8000/Grand%20Theft%20Auto%20IV.zip" ~/"USB Drive/" > /tmp/shots/${SCHEME}/kio.log 2>&1 &
+    dolphin-like-copy "http://127.0.0.1:8000/Grand%20Theft%20Auto%20IV.zip" ~/"USB Drive" > /tmp/shots/${SCHEME}/kio.log 2>&1 &
     # the window is a real window on the screen while the copy runs
     for i in $(seq 1 40); do
       w=$(xdotool search --onlyvisible --name "complete" 2>/dev/null | head -n1)

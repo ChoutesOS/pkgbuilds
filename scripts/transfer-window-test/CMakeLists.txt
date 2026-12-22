@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(dolphin-like-copy CXX)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(KF6 REQUIRED COMPONENTS KIO JobWidgets CoreAddons)
+add_executable(dolphin-like-copy copy.cpp)
+target_link_libraries(dolphin-like-copy Qt6::Widgets KF6::KIOCore KF6::KIOWidgets KF6::JobWidgets KF6::CoreAddons)
