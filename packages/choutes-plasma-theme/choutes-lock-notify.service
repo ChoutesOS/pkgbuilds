@@ -1,0 +1,13 @@
+[Unit]
+Description=Keep the latest notifications for the ChoutesOS lock screen
+PartOf=graphical-session.target
+After=plasma-workspace.target
+
+[Service]
+ExecStart=/usr/lib/choutes/lock-notify
+Restart=on-failure
+RestartSec=30
+Slice=background.slice
+
+[Install]
+WantedBy=plasma-workspace.target
