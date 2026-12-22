@@ -123,7 +123,7 @@ for scheme in ChoutesDark ChoutesLight; do
   for f in /tmp/shots/${scheme}/*.png; do
     [ -f "${f}" ] || continue
     name="${scheme}-$(basename "${f}" .png)"
-    read -r w h < <(magick identify -format '%w %h' "${f}")
+    read -r w h < <(magick identify -format '%w %h\n' "${f}")
     magick -size "$((w + 80))x$((h + 60))" -define gradient:angle=120 "gradient:${bg}" "${f}" -gravity center -composite \
       -quality 85 "/tmp/${name}.jpg"
     cp "/tmp/${name}.jpg" "${OUT}/"
