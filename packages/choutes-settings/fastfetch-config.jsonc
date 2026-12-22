@@ -1,13 +1,12 @@
 // System information of ChoutesOS (fastfetch): the logo, the system, the hardware, and
-// where to find ChoutesOS. The logo is the real picture: sharp in Konsole (and the other
-// terminals with the kitty graphics protocol, through ImageMagick), and drawn with characters
-// by chafa everywhere else (for example on a text console).
+// where to find ChoutesOS. The logo is drawn with text characters (logo.txt), in the ChoutesOS
+// purple and white, so it looks the same in every terminal and on a text console.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "auto",
-    "source": "/usr/share/choutes/fastfetch/logo.png",
-    "width": 30,
+    "type": "file",
+    "source": "/usr/share/choutes/fastfetch/logo.txt",
+    "color": { "1": "38;2;155;107;250", "2": "38;2;228;220;255" },
     "padding": { "top": 1, "left": 2, "right": 4 }
   },
   "display": {
