@@ -8,7 +8,7 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.5.12
+pkgver=5.5.13
 pkgrel=1
 arch=('any')
 url='https://choutes.com'
@@ -119,18 +119,26 @@ source=('choutes-apps'
         'choutes-secure-boot.hook'
         'choutes-grub-image'
         'org.choutes.secure-boot.policy'
-        'SecureBootCard.qml')
-sha256sums=('8a44542c438ea6be8dd7b561d07cf23300958f03aeccb6c0203f4d1f45617c92'
+        'SecureBootCard.qml'
+        'ChoutesSheen.qml'
+        'SoftwareBadge.qml'
+        'SoftwareButton.qml'
+        'SoftwareCheck.qml'
+        'SoftwareIconTile.qml'
+        'SoftwareMascot.qml'
+        'SoftwareProgress.qml'
+        'SoftwareSwitch.qml')
+sha256sums=('eef57178d9e55cdd1f1eb5496da661fd3cc16a91cf31b070fa27e449efebe5ed'
             '310e5270d0270d6d819a7c49682385adfc17468fce8c09aabfbae10906ef36ca'
             '2571aa8a9e06587d8275a0043b517d7662302fae9cb069b7b7fd55dc804b897f'
             '80b384ac0ba61594efda35ade86304d3cb382580196d7c64f416e9ecc24fe4cc'
-            '87edb15f13dee44affcb92d24c8d0fd44ed7f7fe1951fd3dfeb223db934e86f0'
+            'c6dd36b9e4054925c7ded47dfdfe0f00b6eb541c47a14b2972d7efd5ee643867'
             'b281b44a5d50020ba1c88a06a8d3f52bcb39ad9fa889a2237db4b29cd1eb29cb'
             '4282559b30e30b286f83e6b79b5be0db5d324014cabad0ec93bb8d3c9e7cc253'
             '72ea8a58ec78f22a19b218b1c7b379da9cf354aee09eb74bc9b6f9288ebbfab2'
             'ff39c73a979906ddaacd14ff537e38677399d76ac124efc0ffe39d9706356253'
             '3da92c0c3bc3356b935eb23d75540f57e16543c79961fdb69f01efd4937f034b'
-            '9923a4afcf3042d606000a9ba490ac09935d21bb990c9f27cac4815617cb1163'
+            'c8400448ddaa14b622850c0de23b586976458eba85755da41315b4840af041b6'
             'a36e1a4b01dd06bc2e13d480b9769910fb13db88393b8ead7ed4c9bb1159b9a6'
             '0415281c9aa2f5bc804f8ec01818ebba5d2f43d09bf0ab2916e8a248c9ec8575'
             '439466697a4bf7aeec6fd64e6f85f3afa1f83ce488cbec2d7fe7cf7100269435'
@@ -226,7 +234,15 @@ sha256sums=('8a44542c438ea6be8dd7b561d07cf23300958f03aeccb6c0203f4d1f45617c92'
             '74ea933539d678847551fc2ddf5b0a4c6a9d6f50d2b6a0a145f71048527b9ab5'
             'fe0bca4725894e41376397b2e4e8ef0e4f794591ec0b58421533ba3a7d12069d'
             'ec429f4af25655472a76318285000f646e0e99bdad2b89503151d4a5f509b0b1'
-            '7065fe15dbf28749b4ca8e0a92c871f7fb142e2d3f1e3fdd278f2899dadcc16f')
+            '3cb562a93b27d4cdbafcbb7b92f3094d7f204a6078e309f2e14cdf136792fcff'
+            '074584579be25682ccecae5385848af06d431d6e630d87421ae11e12bfd3cb31'
+            'bd3c7f1693bc8517f7abf1b51fef55d71867d625b724ed0c653eb66d4e6cd5c2'
+            'ab4fa250c74f54610a5663c5818ef4a5ebe543830a1d6766b98a02a482cff724'
+            '4b33b783d8fda969c3e31857a77806885402a45b6ec8a0a2fa6f14c05d378a17'
+            'a32a631879b1e88c7b9cb389b48b2f5c00395d47ff22634b998739f48e852647'
+            '5e38e2d3d96ff6302235a1d02ecdce65fd0cb32bbef71a57cab1a0a5a448f6fb'
+            'c712dc1070981107ef22e5cbba9555cb2691f93e40b57aa6db3acff7a80866ff'
+            'c2f605870e45373f38956a7b763136c21d5242bcef00451ca7f93801fdad6433')
 
 _share=usr/share/choutes/apps
 
@@ -360,6 +376,10 @@ package_choutes-store() {
   # this computer's own key; the pacman hook signs new kernels after updates. Until 5.5.2 these
   # were part of Driver Manager; both packages update together, so the files move in one step.
   install -Dm644 SecureBootCard.qml "${pkgdir}/${_share}/SecureBootCard.qml"
+  # The parts of the new design of Software (the other windows keep the Choutes* ones for now).
+  for qml in ChoutesSheen.qml SoftwareBadge.qml SoftwareButton.qml SoftwareCheck.qml SoftwareIconTile.qml SoftwareMascot.qml SoftwareProgress.qml SoftwareSwitch.qml; do
+    install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
+  done
   install -Dm755 choutes-secure-boot "${pkgdir}/usr/lib/choutes/secure-boot"
   install -Dm755 choutes-grub-image "${pkgdir}/usr/lib/choutes/grub-image"
   install -Dm644 choutes-secure-boot.hook "${pkgdir}/usr/share/libalpm/hooks/95-choutes-secure-boot.hook"

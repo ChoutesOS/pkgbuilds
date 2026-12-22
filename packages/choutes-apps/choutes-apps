@@ -2369,6 +2369,16 @@ STORE_CATEGORIES = {
     "develop": ("Develop", {"Development", "IDE"}),
     "learn": ("Learn", {"Education", "Science"}),
     "utilities": ("Utilities", {"Utility", "System", "Settings"}),
+    # All applications that are not games, and kinds of games: the chips of the Apps and Games pages.
+    "apps": ("Apps", {"Graphics", "AudioVideo", "Audio", "Video", "Office", "Network", "Chat", "InstantMessaging",
+                      "WebBrowser", "Email", "Development", "IDE", "Education", "Science", "Utility", "System",
+                      "Settings"}),
+    "action": ("Action", {"ActionGame", "Shooter", "ArcadeGame"}),
+    "adventure": ("Adventure", {"AdventureGame", "RolePlaying"}),
+    "strategy": ("Strategy", {"StrategyGame"}),
+    "puzzle": ("Puzzle", {"LogicGame", "BlocksGame", "BoardGame", "CardGame"}),
+    "simulation": ("Simulation", {"Simulation", "SportsGame"}),
+    "emulators": ("Emulators", {"Emulator"}),
 }
 # Applications shown first, in this order, when they are in the catalogue.
 FEATURED = ["com.spotify.Client", "com.obsproject.Studio", "com.heroicgameslauncher.hgl", "net.lutris.Lutris",
@@ -4184,16 +4194,27 @@ class Store:
 def sample_catalog():
     """Applications for the package check (--selftest), without network or catalogues."""
     shot = "file:///usr/share/choutes/setup-background.jpg"
+    def icon(name):
+        # the icon of the icon theme when one is installed, so the pictures of the check look real
+        found = [d + name + ".svg" for d in ("/usr/share/icons/Papirus/64x64/apps/", "/usr/share/icons/hicolor/scalable/apps/")
+                 if os.path.isfile(d + name + ".svg")]
+        return "file://" + found[0] if found else ""
+    names = {"com.spotify.Client": "spotify", "com.obsproject.Studio": "com.obsproject.Studio",
+             "com.heroicgameslauncher.hgl": "heroic", "net.lutris.Lutris": "lutris", "org.gimp.GIMP": "gimp",
+             "org.libreoffice.LibreOffice": "libreoffice-main", "org.videolan.VLC": "vlc", "Steam": "steam",
+             "Firefox": "firefox", "org.mozilla.firefox": "firefox", "org.kde.kate": "kate",
+             "io.github.example.PineconeMC": "minecraft", "rocks.zapfast.ZapFast": "whatsapp"}
+
     def app(app_id, name, summary, cats, origin="flathub", package="", verified=True):
         return {"id": app_id, "origin": origin, "name": name, "summary": summary,
                 "description": f"{name} for ChoutesOS.\n\n• Fast and modern\n• Works with the ChoutesOS themes",
-                "icon": "", "screenshots": [shot], "categories": cats, "keywords": "", "developer": "Example",
+                "icon": icon(names.get(app_id or name, "")), "screenshots": [shot], "categories": cats, "keywords": "", "developer": "Example",
                 "license": "GPL-3.0-or-later", "homepage": "https://choutes.com", "version": "1.0",
                 "package": package, "verified": verified}
     return [
         app("com.spotify.Client", "Spotify", "Music for everyone", ["Audio", "AudioVideo"]),
         app("com.obsproject.Studio", "OBS Studio", "Live streaming and video recording", ["AudioVideo", "Video"]),
-        app("com.heroicgameslauncher.hgl", "Heroic Games Launcher", "Epic, GOG, and Amazon games", ["Game"]),
+        app("com.heroicgameslauncher.hgl", "Heroic Games Launcher", "Epic, GOG, and Amazon games", ["Game", "ActionGame"]),
         app("net.lutris.Lutris", "Lutris", "Play all your games", ["Game"]),
         app("org.gimp.GIMP", "GNU Image Manipulation Program", "Create images and edit photographs", ["Graphics"]),
         app("org.libreoffice.LibreOffice", "LibreOffice", "The office suite", ["Office"]),
@@ -4215,7 +4236,7 @@ SAMPLE_STATE = {"flatpak": {"com.spotify.Client"}, "packages": {"steam", "firefo
                 "foreign": {"vesktop-bin", "paru", "helium-browser-bin"}, "choutes": {"choutes-cleaner"},
                 "aur_apps": {"vesktop-bin", "helium-browser-bin"},
                 "launchers": {"choutes-cleaner": {"name": "Cleaner", "summary": "Remove old package versions",
-                                                    "icon": "", "desktop": "choutes-cleaner.desktop"},
+                                                    "icon": "file:///usr/share/icons/hicolor/scalable/apps/choutes-cleaner.svg", "desktop": "choutes-cleaner.desktop"},
                               "helium-browser-bin": {"name": "Helium", "summary": "Web browser", "icon": "",
                                                      "desktop": "helium.desktop"}}}
 
@@ -4244,6 +4265,8 @@ PALETTES = {
         "codeBg": "#100D18", "codeText": "#C9C3DD",
         "btnBg": "#221D33", "btnHover": "#2A2440", "btnPressed": "#322B4C", "btnBorder": "#3A3450",
         "checkBorder": "#6A6385",
+        # Used only by Software (PALETTES_SOFTWARE); here so that both sets have the same colours.
+        "glassTint": "#15131F", "popup": "#262236", "sheen": "#1AFFFFFF", "rim": "#14FFFFFF",
     },
     "light": {
         "bg": "#F6F3FC", "sidebar": "#EFEAF9", "surface": "#FFFFFF", "surfaceAlt": "#FAF8FE",
@@ -4260,6 +4283,49 @@ PALETTES = {
         "codeBg": "#F3F0FA", "codeText": "#4A4560",
         "btnBg": "#FFFFFF", "btnHover": "#F5F1FD", "btnPressed": "#ECE6FA", "btnBorder": "#DCD3F0",
         "checkBorder": "#B3ABCB",
+        # Used only by Software (PALETTES_SOFTWARE); here so that both sets have the same colours.
+        "glassTint": "#F6F3FC", "popup": "#EEE8FA", "sheen": "#127C46F3", "rim": "#00FFFFFF",
+    },
+}
+
+# Software has the design of the Raye Linux store (5.5.12): calm and flat, neutral night or day
+# surfaces, cards with a 1 px edge and small corners, the purple of the logo only where it means
+# something. The other windows keep PALETTES until they get the same design.
+PALETTES_SOFTWARE = {
+    "dark": {
+        "bg": "#1B1A1F", "sidebar": "#141318", "surface": "#232228", "surfaceAlt": "#1F1E24",
+        "surfaceHover": "#2A292F", "raised": "#2D2C33", "border": "#2E2D34", "borderStrong": "#3F3E46",
+        "divider": "#2A292F", "track": "#3A3941",
+        "text": "#F1F0F4", "textMuted": "#B5B3BC", "textFaint": "#97949F", "onAccent": "#FFFFFF",
+        "accent": "#9660F8", "accentHover": "#A475FA", "accentPressed": "#8550EA", "accentDeep": "#8550EA",
+        "accentSoft": "#2A2536", "accentSoftBorder": "#4A3D6E", "accentText": "#C4A8FF",
+        "success": "#5FE0A1", "successSoft": "#1E2A25", "successBorder": "#2D4A3C", "successText": "#6EE7A8",
+        "warning": "#FFC857", "warningSoft": "#2C2719", "warningBorder": "#4D4226", "warningText": "#FFD27A",
+        "danger": "#FF6B85", "dangerSoft": "#2E1D23", "dangerBorder": "#553142", "dangerText": "#FF9AAB",
+        "heroTop": "#232228", "glow": "#339660F8", "glowEnd": "#009660F8",
+        "supportStart": "#232228", "supportEnd": "#232228",
+        "codeBg": "#141318", "codeText": "#C9C7D0",
+        "btnBg": "#2B2A30", "btnHover": "#333238", "btnPressed": "#26252B", "btnBorder": "#38373E",
+        "checkBorder": "#8B8893", "sheen": "#1AFFFFFF", "rim": "#14FFFFFF",
+        # The page panel and what floats over the page (menus, questions, bars), as in the Raye Linux store.
+        "glassTint": "#1B1A1F", "popup": "#2D2C33",
+    },
+    "light": {
+        "bg": "#F9F9FB", "sidebar": "#F0EFF3", "surface": "#FFFFFF", "surfaceAlt": "#F7F7F9",
+        "surfaceHover": "#F5F4F7", "raised": "#F0EFF3", "border": "#E4E3E8", "borderStrong": "#CFCDD5",
+        "divider": "#EAE9EE", "track": "#E0DFE5",
+        "text": "#17151C", "textMuted": "#54525B", "textFaint": "#6C6975", "onAccent": "#FFFFFF",
+        "accent": "#7C46F3", "accentHover": "#8A5AF6", "accentPressed": "#6A33E0", "accentDeep": "#6A33E0",
+        "accentSoft": "#F1ECFE", "accentSoftBorder": "#D9CCFB", "accentText": "#5B24D6",
+        "success": "#0E7C48", "successSoft": "#E8F5EE", "successBorder": "#BFE3CF", "successText": "#0E7C48",
+        "warning": "#9A6200", "warningSoft": "#FBF4E6", "warningBorder": "#EBD7A8", "warningText": "#8A5800",
+        "danger": "#C4264B", "dangerSoft": "#FCEDF0", "dangerBorder": "#F1C4CE", "dangerText": "#B01F42",
+        "heroTop": "#FFFFFF", "glow": "#267C46F3", "glowEnd": "#007C46F3",
+        "supportStart": "#FFFFFF", "supportEnd": "#FFFFFF",
+        "codeBg": "#F3F2F6", "codeText": "#3E3C45",
+        "btnBg": "#FFFFFF", "btnHover": "#F7F7F9", "btnPressed": "#F0EFF3", "btnBorder": "#DDDCE2",
+        "checkBorder": "#85828D", "sheen": "#127C46F3", "rim": "#00FFFFFF",
+        "glassTint": "#F9F9FB", "popup": "#FFFFFF",
     },
 }
 
@@ -4305,12 +4371,14 @@ def system_accent():
     return accent or selection or DEFAULT_ACCENT
 
 
-def palette(dark, accent):
+def palette(dark, accent, software=False):
     """Colours of the ChoutesOS applications, with the accent colour of the user. With the
-    ChoutesOS purple, exactly the colours of PALETTES."""
-    colours = dict(PALETTES["dark" if dark else "light"])
+    ChoutesOS purple, exactly the colours of PALETTES (PALETTES_SOFTWARE for Software)."""
+    colours = dict((PALETTES_SOFTWARE if software else PALETTES)["dark" if dark else "light"])
     if not accent or accent.upper() == DEFAULT_ACCENT:
         return colours
+    if software:
+        return _software_accent(colours, dark, accent)
     a, white, black, bg = accent.upper(), "#FFFFFF", "#000000", colours["bg"]
     if dark:
         colours.update({
@@ -4326,6 +4394,23 @@ def palette(dark, accent):
             "accentText": _mix(a, black, 0.3), "heroTop": _mix(white, a, 0.1),
             "accentDeep": _mix(a, black, 0.3), "glow": "#40" + a[1:], "glowEnd": "#00" + a[1:],
             "supportStart": _mix(white, a, 0.1)})
+    return colours
+
+
+def _software_accent(colours, dark, accent):
+    a, white, black, bg = accent.upper(), "#FFFFFF", "#000000", colours["bg"]
+    if dark:
+        colours.update({
+            "accent": a, "accentHover": _mix(a, white, 0.12), "accentPressed": _mix(a, black, 0.14),
+            "accentSoft": _mix(bg, a, 0.14), "accentSoftBorder": _mix(bg, a, 0.4),
+            "accentText": _mix(a, white, 0.45), "accentDeep": _mix(a, black, 0.12),
+            "glow": "#33" + a[1:], "glowEnd": "#00" + a[1:]})
+    else:
+        colours.update({
+            "accent": a, "accentHover": _mix(a, white, 0.1), "accentPressed": _mix(a, black, 0.12),
+            "accentSoft": _mix(white, a, 0.08), "accentSoftBorder": _mix(white, a, 0.3),
+            "accentText": _mix(a, black, 0.3), "accentDeep": _mix(a, black, 0.12),
+            "glow": "#26" + a[1:], "glowEnd": "#00" + a[1:], "sheen": "#12" + a[1:]})
     return colours
 
 
@@ -4733,9 +4818,10 @@ def main():
         scheme of the system; changes while the window is open when the scheme changes."""
         changed = pyqtSignal()
 
-        def __init__(self, app):
+        def __init__(self, app, software=False):
             super().__init__()
             self._app = app
+            self._software = software
             self._forced = None
             self._pref = app_theme_pref()
             self._dark = self._wanted()
@@ -4785,7 +4871,7 @@ def main():
 
         @pyqtProperty("QVariantMap", notify=changed)
         def c(self):
-            return palette(self._dark, self._accent)
+            return palette(self._dark, self._accent, self._software)
 
     class RootSession(QObject):
         """Everything that needs root, with one password for 20 minutes.
@@ -7932,10 +8018,11 @@ def main():
                                        "windows": "choutes-windows-apps"}.get(app_name, "choutes")))
 
     theme = Theme(app)
+    software_theme = Theme(app, software=True)   # Software already has its new design
 
     def load(name, backend):
         engine = QQmlApplicationEngine()
-        engine.rootContext().setContextProperty("theme", theme)
+        engine.rootContext().setContextProperty("theme", software_theme if name == "store" else theme)
         engine.rootContext().setContextProperty("backend", backend)
         engine.load(QUrl.fromLocalFile(str(SHARE / APPS_QML[name])))
         return engine
@@ -8002,7 +8089,7 @@ def main():
                 problems.append(f"the end of a root task is not found in {line!r}")
         if (shown_version("5.5.12-1"), shown_version("1:0.19.0-33")) != ("5.5.12", "0.19.0-33"):
             problems.append("What's New does not show the package release of a version")
-        if set(PALETTES["dark"]) != set(PALETTES["light"]):
+        if not set(PALETTES["dark"]) == set(PALETTES["light"]) == set(PALETTES_SOFTWARE["dark"]) == set(PALETTES_SOFTWARE["light"]):
             problems.append("the dark and light palettes do not have the same colours")
         for qml in sorted(SHARE.glob("*.qml")):
             for key in sorted(set(re.findall(r"theme\.c\.(\w+)", qml.read_text(encoding="utf-8")))):
@@ -8068,6 +8155,7 @@ def main():
         # Every window in the dark and in the light colours.
         for mode in ("dark", "light"):
             theme.force(mode == "dark")
+            software_theme.force(mode == "dark")
             (out / mode).mkdir(exist_ok=True)
             for name, (window, backend) in windows.items():
                 if name == "welcome":
@@ -8232,6 +8320,7 @@ def main():
                     window.setProperty("view", "home")
         # Another accent colour chosen in Settings: the windows follow it.
         theme.force(True, "#3DAEE9")
+        software_theme.force(True, "#3DAEE9")
         (out / "accent").mkdir(exist_ok=True)
         for name, (window, backend) in windows.items():
             draw(window, f"accent/{name}.png")

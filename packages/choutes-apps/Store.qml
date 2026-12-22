@@ -18,7 +18,7 @@ Window {
     minimumWidth: 960
     minimumHeight: 640
     visible: true
-    color: theme.c.bg
+    color: theme.c.sidebar
     title: qsTr("Software")
     // Pack 280: closed while it installs or updates, Software goes on without a window and closes
     // by itself when it is done; otherwise it closes now.
@@ -71,8 +71,7 @@ Window {
     property var selectedApps: []
     property bool confirmRemove: false
     // Pack 227: the warning before an AUR package that is new or used by few people is shown three
-    // times at most (the note on its page stays); the places on the left can be hidden. Both are
-    // remembered in ~/.config/choutes-store.conf.
+    // times at most (the note on its page stays); remembered in ~/.config/choutes-store.conf.
     property bool aurAsk: false
     property string aurAskName: ""
     property string aurAskId: ""
@@ -81,7 +80,6 @@ Window {
         location: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/choutes-store.conf"
         category: "Store"
         property int aurWarnings: 0
-        property bool railHidden: false
     }
     function install(source, id, name, trusted) {
         if (source === "aur" && !trusted && storePrefs.aurWarnings < 3) {
@@ -235,7 +233,26 @@ Window {
     readonly property bool done: backend.taskResult.indexOf("ok: ") === 0
     readonly property bool failed: backend.taskResult.indexOf("error: ") === 0
 
+    // The pages before, for Back (as in the Raye Linux store).
+    property var trail: []
+    function remember() {
+        root.trail = root.trail.concat([{ view: root.view, category: root.categoryId, key: root.detailKey }]).slice(-40);
+    }
+    function back() {
+        if (root.trail.length === 0)
+            return;
+        var last = root.trail[root.trail.length - 1];
+        root.trail = root.trail.slice(0, -1);
+        if (last.view === "details") {
+            root.detailKey = last.key;
+            root.view = "details";
+            flick.contentY = 0;
+        } else {
+            root.go(last.view, last.category, true);
+        }
+    }
     function openApp(key) {
+        root.remember();
         if (root.view !== "details")
             root.backView = root.view;
         root.variantIndex = 0;
@@ -254,7 +271,9 @@ Window {
         target: backend
         function onStoreChanged() { root.showStartApp(); }
     }
-    function go(view, category) {
+    function go(view, category, backwards) {
+        if (!backwards && (view !== root.view || (category !== undefined && category !== root.categoryId)))
+            root.remember();
         root.selecting = false;
         root.selectedApps = [];
         root.view = view;
@@ -292,7 +311,7 @@ Window {
             mipmap: true
             visible: status === Image.Ready
         }
-        ChoutesIconTile {
+        SoftwareIconTile {
             anchors.centerIn: parent
             visible: picture.status !== Image.Ready
             size: appIcon.size
@@ -397,9 +416,10 @@ Window {
         }
     }
 
-    // One application, as a wide tile like the stores of other systems (pack 222): the icon on
-    // the left; the name, the developer, and two lines of summary next to it; the source, and
-    // Install or Open at the bottom. Installed > Select: a click chooses it instead.
+    // One application, as a card of the Raye Linux store and the store of Windows (pack 222, design
+    // 3): the icon on a softly tinted tile at the top; the name, the developer and two lines of
+    // summary under it; the source (or Installed) and Get or Open at the bottom. It gives a little
+    // under the pointer and springs back (rust-glass). Installed > Select: a click chooses it.
     component AppCard: Rectangle {
         id: card
         property var app: ({})
@@ -416,13 +436,34 @@ Window {
         readonly property bool stoppable: card.busy && backend.canCancel
         readonly property bool removable: card.selectable && !!card.variant.id
                                           && backend.storeCanRemove(card.variant.source || "", card.variant.id || "")
-        height: 142
-        radius: 14
+        readonly property bool canRemove: card.removeButton && !card.selectable && !!card.app.installed && !!card.variant.id
+                                          && backend.storeCanRemove(card.variant.source || "", card.variant.id || "")
+        // The tint of the tile: one of a few quiet hues, always the same for one application.
+        readonly property color tint: {
+            var hues = ["#9660F8", "#4F8DFF", "#2FB7A5", "#E0A23B", "#E05C8A", "#7A8CA8"];
+            var name = card.app.name || "";
+            var h = 0;
+            for (var i = 0; i < name.length; i++)
+                h = (h * 31 + name.charCodeAt(i)) % 997;
+            return hues[h % hues.length];
+        }
+        height: 256
+        radius: 8
         opacity: card.selectable && !card.removable ? 0.45 : 1
         color: card.picked ? theme.c.accentSoft : cardArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
-        border.width: card.picked ? 2 : 1
-        border.color: card.picked ? theme.c.accent : cardArea.containsMouse ? theme.c.accentSoftBorder : theme.c.border
-        Behavior on color { ColorAnimation { duration: 120 } }
+        border.width: 1
+        border.color: card.picked ? theme.c.accent : theme.c.border
+        Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }
+        // rust-glass: the card gives a little under the pointer and springs back.
+        scale: cardArea.pressed && !(card.selectable && !card.removable) ? 0.98 : 1
+        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+        ChoutesSheen {
+            radius: card.radius
+            hovered: cardArea.containsMouse
+            pointerX: cardArea.mouseX
+            pointerY: cardArea.mouseY
+            rim: false
+        }
 
         MouseArea {
             id: cardArea
@@ -438,63 +479,64 @@ Window {
                 }
             }
         }
-        // The icon sits on a soft plate, as in the stores of other systems.
+        // The tile: the tint of the application, faint, with its icon on it.
         Rectangle {
             id: cardPlate
-            x: 14
-            y: 14
-            width: 76
-            height: 76
-            radius: 16
-            color: theme.c.surfaceAlt
-            border.width: 1
-            border.color: theme.c.divider
+            x: 4
+            y: 4
+            width: parent.width - 8
+            height: 108
+            radius: 6
+            color: Qt.rgba(card.tint.r, card.tint.g, card.tint.b, theme.dark ? 0.2 : 0.11)
             StoreIcon {
                 anchors.centerIn: parent
-                size: 56
-                ringSize: 68
+                size: 64
+                ringSize: 76
                 source: card.app.icon || ""
                 busy: card.busy
                 queued: card.queued
                 value: backend.taskProgress
+                scale: cardArea.containsMouse && !card.busy ? 1.04 : 1
+                Behavior on scale { SpringAnimation { spring: 5; damping: 0.5; epsilon: 0.002 } }
             }
-        }
-        // Installed > Select: chosen or not.
-        Rectangle {
-            visible: card.selectable
-            anchors.right: parent.right
-            anchors.rightMargin: 14
-            y: 14
-            width: 28
-            height: 28
-            radius: 14
-            color: card.picked ? theme.c.accent : "transparent"
-            border.width: card.picked ? 0 : 2
-            border.color: card.removable ? theme.c.checkBorder : theme.c.border
-            ChoutesGlyph {
-                anchors.centerIn: parent
-                visible: card.picked
-                name: "check"
-                size: 15
-                lineWidth: 2.6
-                color: "#FFFFFF"
+            // Installed > Select: chosen or not.
+            Rectangle {
+                visible: card.selectable
+                anchors.right: parent.right
+                anchors.rightMargin: 8
+                y: 8
+                width: 24
+                height: 24
+                radius: 12
+                color: card.picked ? theme.c.accent : theme.c.surface
+                border.width: card.picked ? 0 : 2
+                border.color: card.removable ? theme.c.checkBorder : theme.c.border
+                ChoutesGlyph {
+                    anchors.centerIn: parent
+                    visible: card.picked
+                    name: "check"
+                    size: 13
+                    lineWidth: 2.6
+                    color: "#FFFFFF"
+                }
             }
         }
         Column {
             id: cardText
-            anchors.left: cardPlate.right
+            anchors.left: parent.left
             anchors.leftMargin: 14
             anchors.right: parent.right
-            anchors.rightMargin: card.selectable ? 52 : 16
-            y: 14
+            anchors.rightMargin: 14
+            anchors.top: cardPlate.bottom
+            anchors.topMargin: 10
             spacing: 3
             Text {
                 width: parent.width
                 text: card.app.name || ""
                 color: theme.c.text
                 font.family: "Inter"
-                font.pixelSize: 15
-                font.weight: Font.Bold
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
             Developer {
@@ -506,6 +548,7 @@ Window {
             Text {
                 width: parent.width
                 height: 32
+                topPadding: 2
                 text: card.busy ? root.workText(backend.taskProgress)
                     : card.queued ? qsTr("Waiting to install") : (card.app.summary || "")
                 color: card.busy || card.queued ? theme.c.accentText : theme.c.textMuted
@@ -518,22 +561,63 @@ Window {
             }
         }
         SourceLabel {
-            anchors.left: cardPlate.left
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             anchors.verticalCenter: cardButton.verticalCenter
-            visible: !card.selectable && !(card.app.installed && !card.removeButton)
+            visible: !card.selectable && !card.app.installed
             source: card.variant.ref ? "flatpakref" : card.variant.remote === "flatpark" ? "flatpark" : (card.variant.source || "flatpak")
         }
-        ChoutesBadge {
-            anchors.left: cardPlate.left
+        Text {
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             anchors.verticalCenter: cardButton.verticalCenter
-            visible: !!card.app.installed && !card.selectable && !card.removeButton
+            visible: !!card.app.installed && !card.selectable && !card.canRemove
             text: qsTr("Installed")
-            tone: "success"
+            color: theme.c.successText
+            font.family: "Inter"
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
         }
-        ChoutesButton {
+        // Installed: Remove, as a small trash button (one click, then one question).
+        Rectangle {
+            id: removeIcon
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.verticalCenter: cardButton.verticalCenter
+            visible: card.canRemove
+            width: 30
+            height: 30
+            radius: 6
+            color: removeArea.pressed ? theme.c.btnPressed : removeArea.containsMouse ? theme.c.dangerSoft : theme.c.btnBg
+            border.width: 1
+            border.color: removeArea.containsMouse ? theme.c.dangerBorder : theme.c.btnBorder
+            opacity: backend.task === "" ? 1 : 0.45
+            scale: removeArea.pressed ? 0.94 : 1
+            Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+            Behavior on color { ColorAnimation { duration: 167 } }
+            ChoutesGlyph {
+                anchors.centerIn: parent
+                name: "trash"
+                size: 14
+                lineWidth: 1.8
+                color: removeArea.containsMouse ? theme.c.dangerText : theme.c.text
+            }
+            MouseArea {
+                id: removeArea
+                anchors.fill: parent
+                hoverEnabled: true
+                enabled: backend.task === ""
+                cursorShape: Qt.PointingHandCursor
+                onClicked: card.removeRequested()
+                Controls.ToolTip.visible: containsMouse
+                Controls.ToolTip.delay: 600
+                Controls.ToolTip.text: qsTr("Remove")
+            }
+        }
+        SoftwareButton {
             id: cardButton
             anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.rightMargin: 12
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 12
             visible: !card.selectable
@@ -544,7 +628,7 @@ Window {
             label: card.stoppable ? qsTr("Cancel")
                  : card.busy ? (backend.storeVerb === "remove" ? qsTr("Removing…") : qsTr("Installing…"))
                  : card.app.installed ? qsTr("Open")
-                 : card.queued ? qsTr("Cancel") : backend.task !== "" ? qsTr("Add to queue") : qsTr("Get")
+                 : card.queued ? qsTr("Cancel") : backend.task !== "" ? qsTr("Queue") : qsTr("Get")
             onActivated: {
                 if (card.stoppable)
                     backend.cancelTask();
@@ -560,76 +644,51 @@ Window {
                     backend.storeInstall(card.variant.source, card.variant.id, card.app.name);
             }
         }
-        ChoutesButton {
-            anchors.right: cardButton.left
-            anchors.rightMargin: 8
-            anchors.verticalCenter: cardButton.verticalCenter
-            visible: card.removeButton && !card.selectable && !!card.app.installed && !!card.variant.id
-                     && backend.storeCanRemove(card.variant.source || "", card.variant.id || "")
-            compact: true
-            glyph: "trash"
-            label: qsTr("Remove")
-            active: backend.task === ""
-            onActivated: card.removeRequested()
-        }
     }
 
-    // One place in the navigation rail on the left (pack 222): its line icon over its name; the
-    // current place has a coloured tile and a bar on its left.
+    // One place in the navigation rail on the left (pack 222): its line icon over its name. As in
+    // the Raye Linux store (Fluent), the current place has a quiet control fill and a text-coloured icon; the
+    // small accent pill on its left slides between places with the rust-glass spring (railPill).
     component RailItem: Rectangle {
         id: railItem
         property var entry: ({})
-        property int slot: -1
         property int badge: 0
-        readonly property bool current: root.navIndex === railItem.slot
+        readonly property bool current: root.railSlot === railItem.entry.slot
+        onCurrentChanged: if (current) root.railCurrent = railItem
+        Component.onCompleted: if (current) root.railCurrent = railItem
         width: 76
         height: 58
-        radius: 12
-        color: railItem.current ? theme.c.surfaceHover : railArea.containsMouse ? theme.c.surface : "transparent"
-        Rectangle {
-            visible: railItem.current
-            x: 0
-            anchors.verticalCenter: parent.verticalCenter
-            width: 4
-            height: 26
-            radius: 2
-            color: theme.c.accent
-        }
+        radius: 6
+        color: railItem.current ? theme.c.btnBg : railArea.containsMouse ? theme.c.btnHover : "transparent"
+        scale: railArea.pressed ? 0.96 : 1
+        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+        Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }
         Item {
             id: railTile
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 7
-            width: 30
-            height: 30
-            Rectangle {
-                anchors.fill: parent
-                radius: 10
-                visible: railItem.current
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: railItem.entry.c1 || "#B98CFF" }
-                    GradientStop { position: 1.0; color: railItem.entry.c2 || "#5B18E5" }
-                }
-            }
+            y: 9
+            width: 26
+            height: 26
             ChoutesGlyph {
                 anchors.centerIn: parent
-                size: 18
-                lineWidth: 2
+                size: 20
+                lineWidth: railItem.current ? 2 : 1.7
                 name: railItem.entry.glyph || "dot"
-                color: railItem.current ? "#FFFFFF" : theme.c.textMuted
+                color: railItem.current ? theme.c.text : theme.c.textMuted
             }
             Rectangle {
                 visible: railItem.badge > 0
-                x: parent.width - 8
+                x: parent.width - 6
                 y: -6
                 width: Math.max(18, railBadge.implicitWidth + 8)
                 height: 18
                 radius: 9
-                color: backend.releaseUpdate !== "" ? theme.c.warning : theme.c.danger
+                color: backend.releaseUpdate !== "" ? theme.c.warning : theme.c.accent
                 Text {
                     id: railBadge
                     anchors.centerIn: parent
                     text: railItem.badge
-                    color: "#FFFFFF"
+                    color: backend.releaseUpdate !== "" ? "#1B1A1F" : theme.c.onAccent
                     font.family: "Inter"
                     font.pixelSize: 10
                     font.weight: Font.Bold
@@ -639,7 +698,7 @@ Window {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: railTile.bottom
-            anchors.topMargin: 4
+            anchors.topMargin: 3
             width: parent.width - 6
             horizontalAlignment: Text.AlignHCenter
             text: railItem.entry.title || ""
@@ -666,6 +725,292 @@ Window {
         font.pixelSize: 19
         font.weight: Font.Bold
         topPadding: 8
+    }
+
+    // The large title of a page and its line, as in the Raye Linux store.
+    component PageHeader: Column {
+        property string title
+        property string line
+        width: parent ? parent.width : 0
+        spacing: 4
+        topPadding: 6
+        Text {
+            width: parent.width
+            text: parent.title
+            color: theme.c.text
+            font.family: "Inter"
+            font.pixelSize: 28
+            font.weight: Font.DemiBold
+            elide: Text.ElideRight
+        }
+        Text {
+            width: parent.width
+            visible: text !== ""
+            text: parent.line
+            color: theme.c.textMuted
+            font.family: "Inter"
+            font.pixelSize: 14
+            wrapMode: Text.WordWrap
+        }
+    }
+
+    // A round chip of a row of kinds (Action, Adventure…) or places of the Library.
+    component Chip: Rectangle {
+        id: chip
+        property string label
+        property bool selected: false
+        signal activated()
+        width: chipText.implicitWidth + 32
+        height: 34
+        radius: 17
+        color: chip.selected ? theme.c.accent : chipArea.pressed ? theme.c.btnPressed : chipArea.containsMouse ? theme.c.btnHover : theme.c.btnBg
+        border.width: chip.selected ? 0 : 1
+        border.color: theme.c.btnBorder
+        scale: chipArea.pressed ? 0.96 : 1
+        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+        Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }
+        Text {
+            id: chipText
+            anchors.centerIn: parent
+            text: chip.label
+            color: chip.selected ? theme.c.onAccent : theme.c.text
+            font.family: "Inter"
+            font.pixelSize: 13
+            font.weight: chip.selected ? Font.DemiBold : Font.Medium
+        }
+        MouseArea {
+            id: chipArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: chip.activated()
+        }
+    }
+
+    // The large card at the top of Home, Apps, and Games, as in the Raye Linux store: the icon, name,
+    // and line of an application with Get, and its screenshot on the right. It turns to the next
+    // pick by itself; the dots under it choose one.
+    component HeroCard: Rectangle {
+        id: hero
+        property var apps: []
+        property string kind
+        property int current: 0
+        readonly property var app: hero.apps.length > 0 ? hero.apps[Math.min(hero.current, hero.apps.length - 1)] : ({})
+        readonly property var variant: hero.app.variants && hero.app.variants.length > 0 ? hero.app.variants[0] : ({})
+        readonly property string job: (hero.variant.source || "") + ":" + (hero.variant.id || "")
+        readonly property bool busy: backend.storeBusy !== "" && backend.storeBusy === hero.job
+        readonly property bool queued: root.queue.indexOf(hero.job) >= 0
+        readonly property bool stoppable: hero.busy && backend.canCancel
+        onAppsChanged: hero.current = 0
+        width: parent ? parent.width : 0
+        height: hero.apps.length > 0 ? Math.round(Math.max(300, Math.min(400, width * 0.36))) : 0
+        visible: height > 0
+        radius: 8
+        color: theme.c.sidebar
+        border.width: 1
+        border.color: theme.c.border
+        Timer {
+            interval: 7000
+            repeat: true
+            running: hero.visible && !heroArea.containsMouse && hero.apps.length > 1
+            onTriggered: hero.current = (hero.current + 1) % hero.apps.length
+        }
+        ChoutesSheen {
+            radius: hero.radius
+            hovered: heroArea.containsMouse
+            pointerX: heroArea.mouseX
+            pointerY: heroArea.mouseY
+        }
+        MouseArea {
+            id: heroArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.openApp(hero.app.key)
+        }
+        // The text side. A new pick comes in with the rust-glass focus (opacity and a small slide).
+        Column {
+            id: heroText
+            x: 44
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -6
+            width: Math.min(parent.width * 0.48, 520)
+            spacing: 12
+            Item {
+                width: 72
+                height: 72
+                StoreIcon {
+                    anchors.centerIn: parent
+                    size: 72
+                    ringSize: 82
+                    source: hero.app.icon || ""
+                    busy: hero.busy
+                    queued: hero.queued
+                    value: backend.taskProgress
+                }
+            }
+            Text {
+                width: parent.width
+                text: hero.app.name || ""
+                color: theme.c.text
+                font.family: "Inter"
+                font.pixelSize: 38
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+            }
+            Text {
+                width: parent.width
+                text: hero.app.summary || ""
+                color: theme.c.textMuted
+                font.family: "Inter"
+                font.pixelSize: 16
+                maximumLineCount: 2
+                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
+            }
+            Row {
+                spacing: 18
+                topPadding: 8
+                SoftwareButton {
+                    primary: true
+                    width: Math.max(140, implicitWidth)
+                    height: 38
+                    glyph: hero.busy || hero.queued ? "close" : hero.app.installed ? "rocket" : "download"
+                    label: hero.stoppable ? qsTr("Cancel") : hero.busy ? root.workText(backend.taskProgress)
+                         : hero.app.installed ? qsTr("Open") : hero.queued ? qsTr("Cancel")
+                         : backend.task !== "" ? qsTr("Add to queue") : qsTr("Get")
+                    active: !hero.busy || hero.stoppable
+                    onActivated: {
+                        if (hero.stoppable)
+                            backend.cancelTask();
+                        else if (hero.busy)
+                            return;
+                        else if (hero.queued)
+                            backend.storeUnqueue(hero.job);
+                        else if (hero.app.installed)
+                            backend.storeOpen(hero.variant.source, hero.variant.id);
+                        else if (hero.variant.source === "aur" && !hero.app.trusted && !hero.app.verified)
+                            root.openApp(hero.app.key);
+                        else
+                            backend.storeInstall(hero.variant.source, hero.variant.id, hero.app.name);
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 4
+                    text: hero.kind + (hero.variant.source ? "  ·  " + root.sourceName(hero.variant.source) : "")
+                    color: theme.c.textMuted
+                    font.family: "Inter"
+                    font.pixelSize: 13
+                }
+            }
+            onVisibleChanged: if (visible) heroIn.restart()
+            Connections {
+                target: hero
+                function onCurrentChanged() { heroIn.restart(); }
+            }
+            ParallelAnimation {
+                id: heroIn
+                NumberAnimation { target: heroText; property: "opacity"; from: 0; to: 1; duration: 250; easing.type: Easing.OutQuint }
+                SpringAnimation { target: heroSlide; property: "x"; from: 14; to: 0; spring: 4; damping: 0.5; epsilon: 0.05 }
+            }
+            transform: Translate { id: heroSlide }
+        }
+        // The screenshot, in a frame with round corners, on the right.
+        Rectangle {
+            id: heroFrame
+            anchors.right: parent.right
+            anchors.rightMargin: 30
+            anchors.top: parent.top
+            anchors.topMargin: 28
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 46
+            width: Math.min(parent.width - heroText.width - 110, height * 1.6)
+            visible: width > 160
+            radius: 6
+            color: theme.c.surface
+            border.width: 1
+            border.color: theme.c.borderStrong
+            // Until the screenshot is there (or when the application has none).
+            ChoutesGlyph {
+                anchors.centerIn: parent
+                visible: heroShot.drawn === ""
+                size: 40
+                lineWidth: 1.5
+                name: "image"
+                color: theme.c.textFaint
+            }
+            Canvas {
+                id: heroShot
+                anchors.fill: parent
+                anchors.margins: 1
+                readonly property string src: hero.app.screenshot || ""
+                property string drawn: ""
+                opacity: heroShot.drawn !== "" && heroShot.drawn === heroShot.src ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 400 } }
+                onSrcChanged: {
+                    if (heroShot.src !== "" && !heroShot.isImageLoaded(heroShot.src))
+                        heroShot.loadImage(heroShot.src);
+                    heroShot.requestPaint();
+                }
+                onImageLoaded: heroShot.requestPaint()
+                onWidthChanged: heroShot.requestPaint()
+                onHeightChanged: heroShot.requestPaint()
+                Component.onCompleted: {
+                    if (heroShot.src !== "" && !heroShot.isImageLoaded(heroShot.src))
+                        heroShot.loadImage(heroShot.src);
+                }
+                onPaint: {
+                    var c = getContext("2d");
+                    c.reset();
+                    if (heroShot.src === "" || !heroShot.isImageLoaded(heroShot.src) || width <= 0 || height <= 0) {
+                        heroShot.drawn = "";
+                        return;
+                    }
+                    var picture = c.createImageData(heroShot.src);
+                    var iw = picture ? picture.width : 0, ih = picture ? picture.height : 0;
+                    if (iw <= 0 || ih <= 0) {
+                        heroShot.drawn = "";
+                        return;
+                    }
+                    var scale = Math.max(width / iw, height / ih);
+                    var sw = width / scale, sh = height / scale;
+                    c.save();
+                    c.beginPath();
+                    c.roundedRect(0, 0, width, height, 5, 5);
+                    c.clip();
+                    c.drawImage(heroShot.src, (iw - sw) / 2, 0, sw, sh, 0, 0, width, height);
+                    c.restore();
+                    heroShot.drawn = heroShot.src;
+                }
+            }
+        }
+        // Which pick it is; a dot chooses one.
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
+            spacing: 6
+            visible: hero.apps.length > 1
+            Repeater {
+                model: hero.apps.length
+                Rectangle {
+                    required property int index
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: index === hero.current ? 22 : 6
+                    height: 6
+                    radius: 3
+                    color: index === hero.current ? theme.c.text : theme.c.textFaint
+                    Behavior on width { SpringAnimation { spring: 4.5; damping: 0.42; epsilon: 0.25 } }
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -5
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: hero.current = parent.index
+                    }
+                }
+            }
+        }
     }
 
     // One update in the Updates page.
@@ -696,7 +1041,7 @@ Window {
                 scale: lineIcon.working ? 0.64 : 1
                 Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             }
-            ChoutesIconTile {
+            SoftwareIconTile {
                 anchors.centerIn: parent
                 visible: line.iconSource === ""
                 size: 32
@@ -785,7 +1130,7 @@ Window {
         width: parent ? parent.width : 0
         visible: group.items.length > 0
         height: group.items.length > 0 ? groupHead.height + groupList.height + 8 : 0
-        radius: 16
+        radius: 8
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -794,7 +1139,7 @@ Window {
             id: groupHead
             width: parent.width
             height: 68
-            ChoutesIconTile {
+            SoftwareIconTile {
                 id: groupIcon
                 x: 18
                 anchors.verticalCenter: parent.verticalCenter
@@ -863,7 +1208,7 @@ Window {
         visible: fact.value !== ""
         width: Math.min(fact.maxWidth, Math.max(150, factValue.implicitWidth + 32))
         height: 62
-        radius: 12
+        radius: 6
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -900,7 +1245,7 @@ Window {
         default property alias rows: sectionRows.data
         width: parent ? parent.width : 400
         height: sectionRows.implicitHeight + 72
-        radius: 16
+        radius: 8
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -973,7 +1318,7 @@ Window {
                 wrapMode: Text.WordWrap
             }
         }
-        ChoutesSwitch {
+        SoftwareSwitch {
             id: settingSwitch
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
@@ -998,7 +1343,7 @@ Window {
                 readonly property bool on: segments.current === segment.modelData.value
                 width: segmentText.implicitWidth + 30
                 height: 34
-                radius: 10
+                radius: 6
                 opacity: segments.active ? 1 : 0.5
                 color: segment.on ? theme.c.accent : segmentPick.containsMouse ? theme.c.surfaceHover : theme.c.surfaceAlt
                 border.width: 1
@@ -1033,7 +1378,7 @@ Window {
         property int choice: 7
         width: parent ? parent.width : 400
         height: pauseColumn.implicitHeight + 40
-        radius: 16
+        radius: 8
         color: pauseBox.paused ? theme.c.warningSoft : theme.c.surface
         border.width: 1
         border.color: pauseBox.paused ? theme.c.warningBorder : theme.c.border
@@ -1046,7 +1391,7 @@ Window {
             Row {
                 width: parent.width
                 spacing: 14
-                ChoutesIconTile {
+                SoftwareIconTile {
                     id: pauseIcon
                     anchors.verticalCenter: parent.verticalCenter
                     size: 44
@@ -1080,7 +1425,7 @@ Window {
                 visible: pauseBox.paused
                 width: parent.width
                 spacing: 10
-                ChoutesProgress {
+                SoftwareProgress {
                     width: parent.width
                     height: 8
                     value: pauseBox.info.fraction !== undefined ? pauseBox.info.fraction : 0
@@ -1097,7 +1442,7 @@ Window {
                         font.pixelSize: 13
                         font.weight: Font.DemiBold
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         primary: true
@@ -1145,7 +1490,7 @@ Window {
                         font.pixelSize: 13
                         elide: Text.ElideRight
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         id: pauseNow
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
@@ -1175,7 +1520,7 @@ Window {
         signal activated()
         signal opened()
         height: Math.max(150, featureText.implicitHeight + 40)
-        radius: 18
+        radius: 8
         color: featureArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
         border.width: 1
         border.color: featureArea.containsMouse ? theme.c.accentSoftBorder : theme.c.border
@@ -1193,7 +1538,7 @@ Window {
             y: 20
             width: 76
             height: 76
-            radius: 18
+            radius: 8
             color: theme.c.surfaceAlt
             border.width: 1
             border.color: theme.c.divider
@@ -1203,7 +1548,7 @@ Window {
                 source: feature.icon
                 visible: feature.icon !== ""
             }
-            ChoutesIconTile {
+            SoftwareIconTile {
                 anchors.centerIn: parent
                 visible: feature.icon === ""
                 size: 56
@@ -1245,7 +1590,7 @@ Window {
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
             }
-            ChoutesButton {
+            SoftwareButton {
                 compact: true
                 primary: !feature.busy
                 glyph: feature.buttonGlyph
@@ -1280,53 +1625,47 @@ Window {
         { view: "settings", category: "", title: qsTr("Settings"), glyph: "settings", c1: "#C3C9DA", c2: "#5B6480" },
         { view: "appimages", category: "", title: qsTr("AppImages"), glyph: "package", c1: "#FFC86B", c2: "#C26A12" }
     ]
-    readonly property int navIndex: {
-        var v = root.view === "details" ? root.backView : root.view;
-        for (var i = 0; i < navItems.length; i++)
-            if (navItems[i].view === v && (v !== "category" || navItems[i].category === root.categoryId))
-                return i;
-        return -1;
-    }
+    // The current place of the rail, for its sliding pill.
+    property Item railCurrent: null
 
-    // Places of Software: a navigation rail on the left, like the stores of other systems (pack 222):
-    // Home and the categories at the top, the installed applications and the updates at the bottom.
+    // Places of Software, as in the Raye Linux store: Home, Apps, and Games at the top of a narrow rail,
+    // Library (installed, updates, AppImages) and Settings at its bottom.
+    readonly property var railTop: [
+        { slot: "home", view: "home", title: qsTr("Home"), glyph: "home" },
+        { slot: "apps", view: "category", category: "apps", title: qsTr("Apps"), glyph: "apps" },
+        { slot: "games", view: "category", category: "games", title: qsTr("Games"), glyph: "gamepad" }
+    ]
+    readonly property var railBottom: [
+        { slot: "library", view: "installed", title: qsTr("Library"), glyph: "library" },
+        { slot: "settings", view: "settings", title: qsTr("Settings"), glyph: "settings" }
+    ]
+    readonly property var gameKinds: ["games", "action", "adventure", "strategy", "puzzle", "simulation", "emulators"]
+    readonly property var appKinds: ["apps", "create", "work", "internet", "develop", "learn", "utilities"]
+    readonly property string railSlot: {
+        var v = root.view === "details" ? root.backView : root.view;
+        if (v === "home") return "home";
+        if (v === "category") return root.gameKinds.indexOf(root.categoryId) >= 0 ? "games" : "apps";
+        if (v === "installed" || v === "updates" || v === "appimages") return "library";
+        if (v === "settings") return "settings";
+        return "";
+    }
     Rectangle {
         id: tabs
         anchors.left: parent.left
         anchors.top: topBar.bottom
         anchors.bottom: taskBar.top
-        width: storePrefs.railHidden ? 0 : 92
-        visible: width > 0
-        clip: true
-        Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        color: theme.c.sidebar
-        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: theme.c.divider }
-        Flickable {
-            id: tabFlick
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.topMargin: 10
-            anchors.bottom: railLibrary.top
-            anchors.bottomMargin: 6
-            contentWidth: width
-            contentHeight: tabRow.height
-            flickableDirection: Flickable.VerticalFlick
-            boundsBehavior: Flickable.StopAtBounds
-            interactive: contentHeight > height
-            clip: true
-            Column {
-                id: tabRow
-                x: 8
-                spacing: 2
-                Repeater {
-                    model: root.navItems.slice(0, 8)
-                    RailItem {
-                        required property var modelData
-                        required property int index
-                        entry: modelData
-                        slot: index
-                    }
+        width: 92
+        color: "transparent"
+        Column {
+            id: tabRow
+            x: 8
+            y: 4
+            spacing: 4
+            Repeater {
+                model: root.railTop
+                RailItem {
+                    required property var modelData
+                    entry: modelData
                 }
             }
         }
@@ -1334,125 +1673,78 @@ Window {
             id: railLibrary
             x: 8
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 10
-            spacing: 2
-            Rectangle {
-                x: 14
-                width: 48
-                height: 1
-                color: theme.c.divider
+            anchors.bottomMargin: 12
+            spacing: 4
+            Repeater {
+                model: root.railBottom
+                RailItem {
+                    required property var modelData
+                    entry: modelData
+                    badge: modelData.slot === "library" ? root.updates.length : 0
+                }
             }
-            RailItem {
-                entry: root.navItems[11]
-                slot: 11
+        }
+        // The pill of the current place. It slides from place to place like the lens of rust-glass
+        // (list selection spring: 0.34 s, damping 0.78) and stretches a little on the way.
+        Rectangle {
+            id: railPill
+            x: 8
+            width: 3
+            radius: 1.5
+            color: theme.c.accent
+            visible: root.railCurrent !== null && root.railSlot !== ""
+            readonly property real target: {
+                tabs.height; tabRow.height;
+                return root.railCurrent ? root.railCurrent.mapToItem(tabs, 0, root.railCurrent.height / 2).y : 0;
             }
-            RailItem {
-                entry: root.navItems[8]
-                slot: 8
-            }
-            RailItem {
-                entry: root.navItems[9]
-                slot: 9
-                badge: root.updates.length
-            }
-
+            property real centre: target
+            Behavior on centre { SpringAnimation { spring: 4.5; damping: 0.42; epsilon: 0.25 } }
+            height: 16 + Math.min(14, Math.abs(target - centre) * 0.25)
+            y: centre - height / 2
         }
     }
-
     // Search bar -----------------------------------------------------------------------------
     Rectangle {
         id: topBar
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: 66
-        color: theme.c.sidebar
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: theme.c.divider }
-        // Show or hide the places on the left (remembered).
+        height: 56
+        color: "transparent"
+        // Back to the page before, as in the Raye Linux store.
         Rectangle {
-            id: railToggle
-            x: 14
+            id: backButton
+            x: 26
             anchors.verticalCenter: parent.verticalCenter
             width: 40
-            height: 40
-            radius: 12
-            color: railToggleArea.containsMouse ? theme.c.surfaceHover : "transparent"
-            Column {
+            height: 34
+            radius: 6
+            opacity: root.trail.length > 0 ? 1 : 0.4
+            color: backArea.pressed ? theme.c.btnPressed : backArea.containsMouse && root.trail.length > 0 ? theme.c.btnHover : "transparent"
+            scale: backArea.pressed ? 0.94 : 1
+            Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+            ChoutesGlyph {
                 anchors.centerIn: parent
-                spacing: 4
-                Repeater {
-                    model: 3
-                    Rectangle {
-                        width: 18
-                        height: 2
-                        radius: 1
-                        color: theme.c.text
-                    }
-                }
+                size: 18
+                name: "arrowLeft"
+                color: theme.c.text
             }
             MouseArea {
-                id: railToggleArea
+                id: backArea
                 anchors.fill: parent
                 hoverEnabled: true
+                enabled: root.trail.length > 0
                 cursorShape: Qt.PointingHandCursor
-                onClicked: storePrefs.railHidden = !storePrefs.railHidden
-            }
-        }
-        Row {
-            id: brand
-            x: 64
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 12
-            Item {
-                width: 42
-                height: 42
-                Image {
-                    id: brandIcon
-                    anchors.fill: parent
-                    source: "file:///usr/share/icons/hicolor/scalable/apps/choutes-store.svg"
-                    sourceSize.width: 84
-                    sourceSize.height: 84
-                    smooth: true
-                    visible: status === Image.Ready
-                }
-                ChoutesIconTile {
-                    anchors.centerIn: parent
-                    visible: brandIcon.status !== Image.Ready
-                    size: 42
-                    glyph: "store"
-                    tone: "accent"
-                }
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Software")
-                color: theme.c.text
-                font.family: "Inter"
-                font.pixelSize: 20
-                font.weight: Font.Bold
+                onClicked: root.back()
             }
         }
         Row {
             id: quick
-            // Installed and Updates are in the rail, unless it is hidden; Settings is always here (pack 267).
+            // The installs that run and wait; the places are in the rail.
             anchors.right: parent.right
-            anchors.rightMargin: 28
+            anchors.rightMargin: 20
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
-            ChoutesButton {
-                visible: storePrefs.railHidden
-                glyph: "package"
-                label: qsTr("AppImages")
-                primary: root.view === "appimages"
-                onActivated: root.go("appimages")
-            }
-            ChoutesButton {
-                visible: storePrefs.railHidden
-                glyph: "apps"
-                label: qsTr("Installed")
-                primary: root.view === "installed" || (root.view === "details" && root.backView === "installed")
-                onActivated: root.go("installed")
-            }
+            spacing: 8
             Item {
                 id: jobsButton
                 visible: root.jobs.length > 0
@@ -1507,58 +1799,43 @@ Window {
                     onClicked: root.jobsOpen = !root.jobsOpen
                 }
             }
-            ChoutesButton {
-                glyph: "settings"
-                label: qsTr("Settings")
-                primary: root.view === "settings"
-                onActivated: root.go("settings")
-            }
-            ChoutesButton {
-                visible: storePrefs.railHidden
-                glyph: "download"
-                label: qsTr("Updates")
-                primary: root.view === "updates"
-                onActivated: root.go("updates")
-                Rectangle {
-                    visible: root.updates.length > 0
-                    anchors.right: parent.right
-                    anchors.rightMargin: -6
-                    anchors.top: parent.top
-                    anchors.topMargin: -7
-                    width: Math.max(20, updateCount.implicitWidth + 10)
-                    height: 20
-                    radius: 10
-                    color: backend.releaseUpdate !== "" ? theme.c.warning : theme.c.danger
-                    Text {
-                        id: updateCount
-                        anchors.centerIn: parent
-                        text: root.updates.length
-                        color: "#FFFFFF"
-                        font.family: "Inter"
-                        font.pixelSize: 11
-                        font.weight: Font.Bold
-                    }
-                }
-            }
         }
         Rectangle {
             id: searchBox
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(680, parent.width - 2 * (Math.max(brand.x + brand.width, quick.visible ? quick.width + 24 : 0) + 24))
+            width: Math.min(620, parent.width - 2 * (Math.max(backButton.x + backButton.width, quick.visible ? quick.width + 24 : 0) + 24))
             anchors.verticalCenter: parent.verticalCenter
-            height: 42
-            radius: 21
-            color: theme.c.surface
-            border.width: searchInput.activeFocus ? 2 : 1
-            border.color: searchInput.activeFocus ? theme.c.accent : theme.c.border
-            Behavior on border.color { ColorAnimation { duration: 140 } }
+            height: 36
+            radius: 6
+            // A Fluent text field: a quiet control surface, and an accent line under it while typing.
+            color: searchInput.activeFocus ? theme.c.codeBg : searchHover.containsMouse ? theme.c.btnHover : theme.c.btnBg
+            border.width: 1
+            border.color: theme.c.btnBorder
+            Behavior on color { ColorAnimation { duration: 83 } }
+            MouseArea {
+                id: searchHover
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                cursorShape: Qt.IBeamCursor
+            }
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: 3
+                anchors.rightMargin: 3
+                height: searchInput.activeFocus ? 2 : 1
+                radius: 1
+                color: searchInput.activeFocus ? theme.c.accent : theme.c.borderStrong
+            }
             ChoutesGlyph {
                 id: searchGlyph
-                x: 16
+                x: 12
                 anchors.verticalCenter: parent.verticalCenter
-                size: 18
+                size: 16
                 name: "search"
-                color: theme.c.textFaint
+                color: theme.c.textMuted
             }
             TextInput {
                 id: searchInput
@@ -1571,7 +1848,7 @@ Window {
                 selectionColor: theme.c.accent
                 selectedTextColor: theme.c.onAccent
                 font.family: "Inter"
-                font.pixelSize: 14
+                font.pixelSize: 13
                 clip: true
                 onTextChanged: { root.suggestIndex = -1; suggestTimer.restart(); }
                 Keys.onEscapePressed: {
@@ -1643,7 +1920,7 @@ Window {
         y: topBar.y + searchBox.y + searchBox.height + 6
         width: searchBox.width
         height: suggestColumn.implicitHeight + 12
-        radius: 16
+        radius: 8
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -1660,7 +1937,7 @@ Window {
                     required property int index
                     width: suggestColumn.width
                     height: 52
-                    radius: 12
+                    radius: 6
                     color: index === root.suggestIndex || suggestArea.containsMouse ? theme.c.surfaceHover : "transparent"
                     AppIcon {
                         id: suggestIcon
@@ -1707,7 +1984,7 @@ Window {
             Rectangle {
                 width: suggestColumn.width
                 height: 40
-                radius: 12
+                radius: 6
                 color: allArea.containsMouse ? theme.c.surfaceHover : "transparent"
                 Text {
                     x: 12
@@ -1730,14 +2007,31 @@ Window {
     }
 
     // Content --------------------------------------------------------------------------------
+    // As in the Raye Linux store: the pages sit on a layer a step lighter than the window, its top
+    // left corner rounded where it meets the rail and the search bar.
+    Rectangle {
+        id: contentLayer
+        anchors.left: tabs.right
+        anchors.right: parent.right
+        anchors.rightMargin: -radius
+        anchors.top: topBar.bottom
+        anchors.bottom: taskBar.top
+        anchors.bottomMargin: taskBar.visible ? 0 : -radius
+        radius: 8
+        color: theme.c.bg
+        border.width: 1
+        border.color: theme.c.border
+    }
     Flickable {
         id: flick
         objectName: "page"    // found by the package check
-        anchors.left: tabs.right
+        anchors.left: contentLayer.left
+        anchors.leftMargin: 1
         anchors.right: parent.right
-        anchors.top: topBar.bottom
+        anchors.top: contentLayer.top
+        anchors.topMargin: 1
         anchors.bottom: taskBar.top
-        contentHeight: content.height + 48
+        contentHeight: content.height + 68
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: Controls.ScrollBar { }
@@ -1745,18 +2039,35 @@ Window {
         Column {
             id: content
             x: 36
-            y: 4
+            y: 24
             width: flick.width - 72
             spacing: 16
-            readonly property int columns: Math.max(1, Math.floor((width + 14) / 330))
-            readonly property real cardWidth: (width - (columns - 1) * 14) / columns
+            // rust-glass: a page comes into focus as it appears (opacity and a small spring of
+            // size; reduced motion of Plasma turns the animations of Qt off by itself).
+            transformOrigin: Item.Top
+            ParallelAnimation {
+                id: focusIn
+                NumberAnimation { target: content; property: "opacity"; from: 0; to: 1; duration: 250; easing.type: Easing.OutQuint }
+                SpringAnimation { target: content; property: "scale"; from: 0.985; to: 1; spring: 4; damping: 0.45; epsilon: 0.0005 }
+            }
+            Component.onCompleted: focusIn.start()
+            Connections {
+                target: root
+                function onViewChanged() { focusIn.restart(); }
+            }
+            // Cards of applications stand side by side like in the Raye Linux store; the wider
+            // cards (AppImages) keep two or three to a row.
+            readonly property int columns: Math.max(2, Math.floor((width + 12) / 196))
+            readonly property real cardWidth: (width - (columns - 1) * 12) / columns
+            readonly property int wideColumns: Math.max(1, Math.floor((width + 12) / 330))
+            readonly property real wideCardWidth: (width - (wideColumns - 1) * 12) / wideColumns
 
             // Pack 280: Software was updated while it was open.
             Rectangle {
                 width: parent.width
                 visible: backend.selfUpdated
                 height: visible ? restartRow.implicitHeight + 28 : 0
-                radius: 16
+                radius: 8
                 color: theme.c.accentSoft
                 border.width: 1
                 border.color: theme.c.accentSoftBorder
@@ -1766,7 +2077,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 36
                     spacing: 14
-                    ChoutesIconTile {
+                    SoftwareIconTile {
                         anchors.verticalCenter: parent.verticalCenter
                         size: 40
                         glyph: "refresh"
@@ -1793,7 +2104,7 @@ Window {
                             wrapMode: Text.WordWrap
                         }
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         id: restartButton
                         anchors.verticalCenter: parent.verticalCenter
                         primary: true
@@ -1805,6 +2116,36 @@ Window {
                 }
             }
 
+            // Library, as in the Raye Linux store: what is on this computer, its updates, and AppImages.
+            Column {
+                width: parent.width
+                visible: root.view === "installed" || root.view === "updates" || root.view === "appimages"
+                spacing: 16
+                PageHeader {
+                    title: qsTr("Library")
+                    line: qsTr("The applications on this computer, their updates, and your AppImages.")
+                }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    Chip {
+                        label: qsTr("Installed")
+                        selected: root.view === "installed"
+                        onActivated: root.go("installed")
+                    }
+                    Chip {
+                        label: root.updates.length > 0 ? qsTr("Updates (%1)").arg(root.updates.length) : qsTr("Updates")
+                        selected: root.view === "updates"
+                        onActivated: root.go("updates")
+                    }
+                    Chip {
+                        label: qsTr("AppImages")
+                        selected: root.view === "appimages"
+                        onActivated: root.go("appimages")
+                    }
+                }
+            }
+
             // Settings of Software (pack 267).
             Column {
                 id: settingsPage
@@ -1812,25 +2153,9 @@ Window {
                 visible: root.view === "settings"
                 spacing: 16
                 readonly property var prefs: JSON.parse(backend.storeSettings)
-                Column {
-                    width: parent.width
-                    spacing: 4
-                    topPadding: 8
-                    Text {
-                        text: qsTr("Settings")
-                        color: theme.c.text
-                        font.family: "Inter"
-                        font.pixelSize: 26
-                        font.weight: Font.Bold
-                    }
-                    Text {
-                        width: parent.width
-                        text: qsTr("How Software looks for updates, and where it finds applications.")
-                        color: theme.c.textMuted
-                        font.family: "Inter"
-                        font.pixelSize: 13
-                        wrapMode: Text.WordWrap
-                    }
+                PageHeader {
+                    title: qsTr("Settings")
+                    line: qsTr("How Software looks for updates, and where it finds applications.")
                 }
                 SettingSection {
                     title: qsTr("Updates")
@@ -1962,7 +2287,7 @@ Window {
                         lineWidth: 4
                         value: -1
                     }
-                    ChoutesIconTile {
+                    SoftwareIconTile {
                         anchors.centerIn: parent
                         size: backend.storeState === "loading" ? 64 : 76
                         glyph: "store"
@@ -1990,7 +2315,7 @@ Window {
                     font.pixelSize: 13
                     wrapMode: Text.WordWrap
                 }
-                ChoutesButton {
+                SoftwareButton {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: backend.storeState === "empty"
                     primary: true
@@ -2008,254 +2333,13 @@ Window {
                 visible: root.view === "home" && backend.storeState === "ready"
                 spacing: 16
 
-                // The pick of the moment, like the stores of other systems (pack 222): its
-                // screenshot fills the whole banner, the name and Install sit on a dark veil at
-                // the bottom left.
-                Item {
-                    id: spotlight
-                    width: parent.width
-                    height: root.spotlightApps.length > 0 ? Math.round(Math.max(300, Math.min(380, width * 0.34))) : 0
-                    visible: height > 0
-                    property int current: 0
-                    readonly property var app: root.spotlightApps.length > 0
-                                               ? root.spotlightApps[Math.min(current, root.spotlightApps.length - 1)] : ({})
-                    readonly property var variant: app.variants && app.variants.length > 0 ? app.variants[0] : ({})
-
-                    Timer {
-                        interval: 7000
-                        repeat: true
-                        running: spotlight.visible && root.view === "home" && !spotArea.containsMouse
-                                 && root.spotlightApps.length > 1
-                        onTriggered: spotlight.current = (spotlight.current + 1) % root.spotlightApps.length
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 22
-                        color: theme.c.heroTop
-                    }
-                    // The screenshot, cut to the round corners of the banner (pack 278), filling it like
-                    // PreserveAspectCrop, from its top.
-                    Canvas {
-                        id: spotShot
-                        anchors.fill: parent
-                        readonly property string src: spotlight.app.screenshot || ""
-                        property string drawn: ""
-                        opacity: spotShot.drawn !== "" && spotShot.drawn === spotShot.src ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 400 } }
-                        onSrcChanged: {
-                            if (spotShot.src !== "" && !spotShot.isImageLoaded(spotShot.src))
-                                spotShot.loadImage(spotShot.src);
-                            spotShot.requestPaint();
-                        }
-                        onImageLoaded: spotShot.requestPaint()
-                        onWidthChanged: spotShot.requestPaint()
-                        onHeightChanged: spotShot.requestPaint()
-                        Component.onCompleted: {
-                            if (spotShot.src !== "" && !spotShot.isImageLoaded(spotShot.src))
-                                spotShot.loadImage(spotShot.src);
-                        }
-                        onPaint: {
-                            var c = getContext("2d");
-                            c.reset();
-                            if (spotShot.src === "" || !spotShot.isImageLoaded(spotShot.src) || width <= 0 || height <= 0) {
-                                spotShot.drawn = "";
-                                return;
-                            }
-                            var picture = c.createImageData(spotShot.src);
-                            var iw = picture ? picture.width : 0, ih = picture ? picture.height : 0;
-                            if (iw <= 0 || ih <= 0) {
-                                spotShot.drawn = "";
-                                return;
-                            }
-                            var scale = Math.max(width / iw, height / ih);
-                            var sw = width / scale, sh = height / scale;
-                            c.save();
-                            c.beginPath();
-                            c.roundedRect(0, 0, width, height, 22, 22);
-                            c.clip();
-                            c.drawImage(spotShot.src, (iw - sw) / 2, 0, sw, sh, 0, 0, width, height);
-                            c.restore();
-                            spotShot.drawn = spotShot.src;
-                        }
-                    }
-                    // The veil: dark on the left and at the bottom, clear on the right.
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 22
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: "#F20D0A16" }
-                            GradientStop { position: 0.42; color: "#C40D0A16" }
-                            GradientStop { position: 0.75; color: "#300D0A16" }
-                            GradientStop { position: 1.0; color: "#000D0A16" }
-                        }
-                    }
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        height: parent.height * 0.45
-                        radius: 22
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: "#000D0A16" }
-                            GradientStop { position: 1.0; color: "#B00D0A16" }
-                        }
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 22
-                        color: "transparent"
-                        border.width: 1
-                        border.color: theme.c.accentSoftBorder
-                    }
-                    MouseArea {
-                        id: spotArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.openApp(spotlight.app.key)
-                    }
-                    Column {
-                        x: 40
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 34
-                        width: Math.min(parent.width * 0.52, 560)
-                        spacing: 10
-                        Rectangle {
-                            width: pickText.implicitWidth + 20
-                            height: 24
-                            radius: 12
-                            color: "#33FFFFFF"
-                            border.width: 1
-                            border.color: "#55FFFFFF"
-                            Text {
-                                id: pickText
-                                anchors.centerIn: parent
-                                text: qsTr("Editor's pick")
-                                color: "#FFFFFF"
-                                font.family: "Inter"
-                                font.pixelSize: 11
-                                font.weight: Font.Bold
-                                font.letterSpacing: 1.0
-                                font.capitalization: Font.AllUppercase
-                            }
-                        }
-                        Row {
-                            width: parent.width
-                            spacing: 16
-                            Rectangle {
-                                width: 76
-                                height: 76
-                                radius: 18
-                                color: "#26FFFFFF"
-                                border.width: 1
-                                border.color: "#40FFFFFF"
-                                StoreIcon {
-                                    anchors.centerIn: parent
-                                    size: 58
-                                    ringSize: 68
-                                    source: spotlight.app.icon || ""
-                                    busy: backend.storeBusy !== "" && backend.storeBusy === (spotlight.variant.source + ":" + spotlight.variant.id)
-                                    queued: root.queue.indexOf(spotlight.variant.source + ":" + spotlight.variant.id) >= 0
-                                    value: backend.taskProgress
-                                    ringColor: "#FFFFFF"
-                                    trackColor: "#40FFFFFF"
-                                }
-                            }
-                            Column {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 92
-                                spacing: 4
-                                Text {
-                                    width: parent.width
-                                    text: spotlight.app.name || ""
-                                    color: "#FFFFFF"
-                                    font.family: "Inter"
-                                    font.pixelSize: 32
-                                    font.weight: Font.Bold
-                                    elide: Text.ElideRight
-                                }
-                                Text {
-                                    width: parent.width
-                                    visible: text !== ""
-                                    text: spotlight.app.developer || ""
-                                    color: "#D8D2EA"
-                                    font.family: "Inter"
-                                    font.pixelSize: 13
-                                    font.weight: Font.Medium
-                                    elide: Text.ElideRight
-                                }
-                            }
-                        }
-                        Text {
-                            width: parent.width
-                            text: spotlight.app.summary || ""
-                            color: "#EDEAF6"
-                            font.family: "Inter"
-                            font.pixelSize: 15
-                            maximumLineCount: 2
-                            wrapMode: Text.WordWrap
-                            elide: Text.ElideRight
-                        }
-                        Row {
-                            spacing: 10
-                            topPadding: 4
-                            ChoutesButton {
-                                primary: true
-                                readonly property bool queued: root.queue.indexOf(spotlight.variant.source + ":" + spotlight.variant.id) >= 0
-                                readonly property bool busy: backend.storeBusy !== "" && backend.storeBusy === (spotlight.variant.source + ":" + spotlight.variant.id)
-                                readonly property bool stoppable: busy && backend.canCancel
-                                glyph: busy || queued ? "close" : spotlight.app.installed ? "rocket" : "download"
-                                label: stoppable ? qsTr("Cancel") : busy ? root.workText(backend.taskProgress)
-                                     : spotlight.app.installed ? qsTr("Open") : queued ? qsTr("Cancel")
-                                     : backend.task !== "" ? qsTr("Add to queue") : qsTr("Get")
-                                active: !busy || stoppable
-                                onActivated: {
-                                    if (stoppable)
-                                        backend.cancelTask();
-                                    else if (busy)
-                                        return;
-                                    else if (queued)
-                                        backend.storeUnqueue(spotlight.variant.source + ":" + spotlight.variant.id);
-                                    else if (spotlight.app.installed)
-                                        backend.storeOpen(spotlight.variant.source, spotlight.variant.id);
-                                    else
-                                        backend.storeInstall(spotlight.variant.source, spotlight.variant.id, spotlight.app.name);
-                                }
-                            }
-                            ChoutesButton {
-                                label: qsTr("Details")
-                                glyph: "arrowRight"
-                                onActivated: root.openApp(spotlight.app.key)
-                            }
-                        }
-                    }
-                    // Position, and the next and previous pick.
-                    Row {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 32
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 24
-                        spacing: 6
-                        Repeater {
-                            model: root.spotlightApps.length
-                            Rectangle {
-                                required property int index
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: index === spotlight.current ? 22 : 8
-                                height: 8
-                                radius: 4
-                                color: index === spotlight.current ? "#FFFFFF" : "#66FFFFFF"
-                                Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    anchors.margins: -4
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: spotlight.current = parent.index
-                                }
-                            }
-                        }
-                    }
+                PageHeader {
+                    title: qsTr("Home")
+                    line: qsTr("Applications and games for ChoutesOS, from Flathub, FlatPark, and the AUR.")
+                }
+                HeroCard {
+                    apps: root.spotlightApps
+                    kind: qsTr("Editor's pick")
                 }
 
                 // Lists of the Flathub website (popular, trending, new), then the picks and
@@ -2296,7 +2380,7 @@ Window {
                         }
                         Flow {
                             width: parent.width
-                            spacing: 14
+                            spacing: 12
                             Repeater {
                                 model: section.modelData.apps
                                 AppCard {
@@ -2319,91 +2403,25 @@ Window {
                 visible: root.view === "appimages"
                 spacing: 16
                 readonly property var prefs: JSON.parse(backend.storeSettings)
-                // A banner in its colour, like the categories.
-                Rectangle {
+                Text {
                     width: parent.width
-                    height: Math.max(136, appImageHead.implicitHeight + 44)
-                    radius: 22
-                    clip: true
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: "#C26A12" }
-                        GradientStop { position: 1.0; color: "#FFC86B" }
-                    }
-                    ChoutesGlyph {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 34
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: 112
-                        lineWidth: 1.6
-                        name: "package"
-                        color: "#FFFFFF"
-                        opacity: 0.28
-                        rotation: -8
-                    }
-                    Rectangle {
-                        x: parent.width - 260
-                        y: -60
-                        width: 180
-                        height: 180
-                        radius: 90
-                        color: "#FFFFFF"
-                        opacity: 0.08
-                    }
-                    Rectangle {
-                        id: appImageTile
-                        x: 28
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 68
-                        height: 68
-                        radius: 20
-                        color: "#30FFFFFF"
-                        border.width: 1
-                        border.color: "#50FFFFFF"
-                        ChoutesGlyph {
-                            anchors.centerIn: parent
-                            size: 34
-                            lineWidth: 2.2
-                            name: "package"
-                            color: "#FFFFFF"
-                        }
-                    }
-                    Column {
-                        id: appImageHead
-                        anchors.left: appImageTile.right
-                        anchors.leftMargin: 20
-                        anchors.right: parent.right
-                        anchors.rightMargin: 170
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 4
-                        Text {
-                            text: qsTr("AppImages")
-                            color: "#FFFFFF"
-                            font.family: "Inter"
-                            font.pixelSize: 28
-                            font.weight: Font.Bold
-                        }
-                        Text {
-                            width: parent.width
-                            text: qsTr("One file with an application, straight from its developers. Software keeps it in %1 and puts it in your menu with its own name and icon.").arg(String(appImagePage.prefs.appImageFolder || "~/Applications").replace(/^\/home\/[^\/]+/, "~"))
-                            color: "#F2FFFFFF"
-                            font.family: "Inter"
-                            font.pixelSize: 14
-                            wrapMode: Text.WordWrap
-                        }
-                    }
+                    text: qsTr("One file with an application, straight from its developers. Software keeps it in %1 and puts it in your menu with its own name and icon.").arg(String(appImagePage.prefs.appImageFolder || "~/Applications").replace(/^\/home\/[^\/]+/, "~"))
+                    color: theme.c.textMuted
+                    font.family: "Inter"
+                    font.pixelSize: 14
+                    wrapMode: Text.WordWrap
                 }
                 Flow {
                     width: parent.width
                     spacing: 10
-                    ChoutesButton {
+                    SoftwareButton {
                         primary: true
                         glyph: "download"
                         label: qsTr("Add an AppImage…")
                         active: backend.nativeFilePicker && backend.appImageState === ""
                         onActivated: backend.chooseAppImage()
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         glyph: "apps"
                         label: qsTr("Open the folder")
                         onActivated: backend.openAppImageFolder()
@@ -2424,11 +2442,11 @@ Window {
                     width: parent.width
                     visible: root.appImages.length === 0
                     height: 120
-                    radius: 18
+                    radius: 8
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
-                    ChoutesIconTile {
+                    SoftwareIconTile {
                         id: appImageEmptyIcon
                         x: 24
                         anchors.verticalCenter: parent.verticalCenter
@@ -2451,15 +2469,15 @@ Window {
                 }
                 Flow {
                     width: parent.width
-                    spacing: 14
+                    spacing: 12
                     Repeater {
                         model: root.appImages
                         Rectangle {
                             id: appImageCard
                             required property var modelData
-                            width: content.cardWidth
+                            width: content.wideCardWidth
                             height: 132
-                            radius: 14
+                            radius: 8
                             color: theme.c.surface
                             border.width: 1
                             border.color: theme.c.border
@@ -2469,7 +2487,7 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 64
                                 height: 64
-                                radius: 14
+                                radius: 8
                                 color: theme.c.surfaceAlt
                                 border.width: 1
                                 border.color: theme.c.divider
@@ -2510,21 +2528,21 @@ Window {
                                 anchors.rightMargin: 14
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 6
-                                ChoutesButton {
+                                SoftwareButton {
                                     compact: true
                                     width: 112
                                     glyph: "rocket"
                                     label: qsTr("Open")
                                     onActivated: backend.openAppImage(appImageCard.modelData.id)
                                 }
-                                ChoutesButton {
+                                SoftwareButton {
                                     compact: true
                                     width: 112
                                     glyph: "pencil"
                                     label: qsTr("Edit")
                                     onActivated: root.appImageEditId = appImageCard.modelData.id
                                 }
-                                ChoutesButton {
+                                SoftwareButton {
                                     compact: true
                                     width: 112
                                     glyph: "trash"
@@ -2543,90 +2561,47 @@ Window {
                 visible: (root.view === "category" || root.view === "search" || root.view === "installed")
                          && (backend.storeState === "ready" || root.view !== "category")
                 spacing: 14
-                // A category: a banner in its colour.
-                Rectangle {
-                    id: banner
-                    readonly property var nav: {
-                        for (var i = 0; i < root.navItems.length; i++)
-                            if (root.navItems[i].category === root.categoryId)
-                                return root.navItems[i];
-                        return root.navItems[0];
-                    }
-                    width: parent.width
-                    height: 136
+                // Apps and Games, as in the Raye Linux store: the title, a large pick with its screenshot,
+                // the kinds as chips, then every application of the chosen kind.
+                readonly property bool games: root.gameKinds.indexOf(root.categoryId) >= 0
+                readonly property var kinds: games
+                    ? [["games", qsTr("All")], ["action", qsTr("Action")], ["adventure", qsTr("Adventure")],
+                       ["strategy", qsTr("Strategy")], ["puzzle", qsTr("Puzzle")], ["simulation", qsTr("Simulation")],
+                       ["emulators", qsTr("Emulators")]]
+                    : [["apps", qsTr("All")], ["create", qsTr("Create")], ["work", qsTr("Work")], ["internet", qsTr("Internet")],
+                       ["develop", qsTr("Develop")], ["learn", qsTr("Learn")], ["utilities", qsTr("Utilities")]]
+                PageHeader {
                     visible: root.view === "category"
-                    radius: 22
-                    clip: true
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: banner.nav.c2 }
-                        GradientStop { position: 1.0; color: banner.nav.c1 }
-                    }
-                    ChoutesGlyph {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 34
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: 112
-                        lineWidth: 1.6
-                        name: banner.nav.glyph
-                        color: "#FFFFFF"
-                        opacity: 0.28
-                        rotation: -8
-                    }
-                    Rectangle {
-                        x: parent.width - 260
-                        y: -60
-                        width: 180
-                        height: 180
-                        radius: 90
-                        color: "#FFFFFF"
-                        opacity: 0.08
-                    }
-                    Rectangle {
-                        id: bannerTile
-                        x: 28
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 68
-                        height: 68
-                        radius: 20
-                        color: "#30FFFFFF"
-                        border.width: 1
-                        border.color: "#50FFFFFF"
-                        ChoutesGlyph {
-                            anchors.centerIn: parent
-                            size: 34
-                            lineWidth: 2.2
-                            name: banner.nav.glyph
-                            color: "#FFFFFF"
+                    title: parent.games ? qsTr("Games") : qsTr("Apps")
+                    line: parent.games ? qsTr("Game launchers, emulators, and games that run well on ChoutesOS.")
+                                       : qsTr("Applications for work, school, and everything else you do.")
+                }
+                HeroCard {
+                    apps: root.view === "category" ? root.categoryApps.filter(function (a) { return a.screenshot; }).slice(0, 6) : []
+                    kind: parent.games ? qsTr("Game") : qsTr("App")
+                }
+                Flow {
+                    width: parent.width
+                    visible: root.view === "category"
+                    spacing: 8
+                    Repeater {
+                        model: parent.parent.kinds
+                        Chip {
+                            required property var modelData
+                            label: modelData[1]
+                            selected: root.categoryId === modelData[0]
+                            onActivated: root.go("category", modelData[0])
                         }
                     }
-                    Column {
-                        anchors.left: bannerTile.right
-                        anchors.leftMargin: 20
-                        anchors.right: parent.right
-                        anchors.rightMargin: 170
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 4
-                        Text {
-                            width: parent.width
-                            text: banner.nav.title
-                            color: "#FFFFFF"
-                            font.family: "Inter"
-                            font.pixelSize: 30
-                            font.weight: Font.Bold
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            width: parent.width
-                            text: banner.nav.line || ""
-                            color: "#FFFFFF"
-                            opacity: 0.88
-                            font.family: "Inter"
-                            font.pixelSize: 14
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 2
-                            elide: Text.ElideRight
-                        }
+                }
+                SectionTitle {
+                    visible: root.view === "category"
+                    text: {
+                        var k = parent.kinds;
+                        for (var i = 1; i < k.length; i++)
+                            if (k[i][0] === root.categoryId)
+                                return k[i][1];
+                        return parent.games ? qsTr("All games") : qsTr("All apps");
                     }
                 }
                 Item {
@@ -2640,7 +2615,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         text: {
                             if (root.view === "installed")
-                                return qsTr("Installed");
+                                return "";    // the Library chips already say it
                             if (root.view === "search")
                                 return qsTr("Results for “%1”").arg(root.query);
                             for (var i = 0; i < root.categories.length; i++)
@@ -2650,7 +2625,7 @@ Window {
                         }
                         color: theme.c.text
                         font.family: "Inter"
-                        font.pixelSize: 26
+                        font.pixelSize: root.view === "installed" ? 19 : 26
                         font.weight: Font.Bold
                         elide: Text.ElideRight
                     }
@@ -2701,7 +2676,7 @@ Window {
                         }
                     }
                     // Installed: choose several applications and remove them at once.
-                    ChoutesButton {
+                    SoftwareButton {
                         id: selectButton
                         anchors.right: filter.left
                         anchors.rightMargin: 10
@@ -2775,7 +2750,7 @@ Window {
                     topPadding: 48
                     bottomPadding: 48
                     // The stick figure searches (a still picture); the small icon turns while it searches.
-                    ChoutesMascot {
+                    SoftwareMascot {
                         anchors.horizontalCenter: parent.horizontalCenter
                         scene: "explorer"
                         size: 150
@@ -2836,7 +2811,7 @@ Window {
                     wrapMode: Text.WordWrap
                 }
                 // A category without the Flathub list of this computer (pack 232).
-                ChoutesButton {
+                SoftwareButton {
                     visible: root.view === "category" && !backend.storeHasFlathub && backend.task !== "store"
                     primary: true
                     glyph: "download"
@@ -2846,7 +2821,7 @@ Window {
                 }
                 Flow {
                     width: parent.width
-                    spacing: 14
+                    spacing: 12
                     Repeater {
                         model: root.view === "installed" ? root.installedApps
                              : root.view === "search" ? root.searchApps : root.categoryApps
@@ -2882,7 +2857,7 @@ Window {
                     }
                     Flow {
                         width: parent.width
-                        spacing: 14
+                        spacing: 12
                         Repeater {
                             model: root.aurApps
                             AppCard {
@@ -2911,33 +2886,23 @@ Window {
                 readonly property var sizes: root.rev >= 0 && !!variant.id && !variant.ref
                                              ? JSON.parse(backend.storeSizes(variant.remote === "flatpark" ? "flatpark" : (variant.source || ""), variant.id || "")) : ({})
 
-                ChoutesButton {
-                    compact: true
-                    label: qsTr("Back")
-                    glyph: "home"
-                    onActivated: root.go(root.backView)
-                }
                 // The application, like the stores of other systems (pack 226): a large card with the
                 // icon on a plate, the name, the developer, the rating, and Install or Open.
                 Rectangle {
                     id: detailHero
                     width: parent.width
                     height: Math.max(200, detailInfo.implicitHeight + 60)
-                    radius: 22
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: theme.c.heroTop }
-                        GradientStop { position: 1.0; color: theme.c.surface }
-                    }
+                    radius: 12
+                    color: theme.c.surface
                     border.width: 1
-                    border.color: theme.c.accentSoftBorder
+                    border.color: theme.c.border
                     Rectangle {
                         id: detailPlate
                         x: 28
                         anchors.verticalCenter: parent.verticalCenter
                         width: 140
                         height: 140
-                        radius: 30
+                        radius: 12
                         color: theme.c.surfaceAlt
                         border.width: 1
                         border.color: theme.c.divider
@@ -3013,17 +2978,17 @@ Window {
                         Row {
                             spacing: 8
                             SourceLabel { source: details.variant.ref ? "flatpakref" : details.variant.remote === "flatpark" ? "flatpark" : (details.variant.source || "flatpak") }
-                            ChoutesBadge {
+                            SoftwareBadge {
                                 visible: !!root.detail.verified
                                 text: qsTr("Verified")
                                 tone: "success"
                             }
-                            ChoutesBadge {
+                            SoftwareBadge {
                                 visible: !!details.variant.installed
                                 text: qsTr("Installed")
                                 tone: "accent"
                             }
-                            ChoutesBadge {
+                            SoftwareBadge {
                                 visible: !!root.detail.outOfDate
                                 text: qsTr("Flagged out of date")
                                 tone: "warning"
@@ -3063,7 +3028,7 @@ Window {
                         anchors.rightMargin: 28
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 10
-                        ChoutesButton {
+                        SoftwareButton {
                             id: detailMain
                             width: Math.max(implicitWidth, 200)
                             primary: true
@@ -3090,7 +3055,7 @@ Window {
                                 }
                             }
                         }
-                        ChoutesButton {
+                        SoftwareButton {
                             visible: !!details.variant.installed && backend.storeCanRemove(details.variant.source || "", details.variant.id || "")
                             width: Math.max(implicitWidth, 200)
                             label: qsTr("Remove")
@@ -3132,7 +3097,7 @@ Window {
                     width: parent.width
                     visible: details.busy && root.showLog
                     height: Math.min(180, detailLogText.implicitHeight + 24)
-                    radius: 12
+                    radius: 6
                     color: theme.c.codeBg
                     clip: true
                     Text {
@@ -3197,7 +3162,7 @@ Window {
                     width: parent.width
                     visible: !!details.variant.system
                     height: systemNote.implicitHeight + 24
-                    radius: 12
+                    radius: 6
                     color: theme.c.warningSoft
                     border.width: 1
                     border.color: theme.c.warningBorder
@@ -3228,7 +3193,7 @@ Window {
                     width: parent.width
                     visible: details.variant.source === "aur" && !details.variant.system
                     height: aurNote.implicitHeight + 24
-                    radius: 12
+                    radius: 6
                     color: root.detail.trusted ? theme.c.surfaceAlt : theme.c.warningSoft
                     border.width: 1
                     border.color: root.detail.trusted ? theme.c.border : theme.c.warningBorder
@@ -3267,7 +3232,7 @@ Window {
                             required property int index
                             width: 560
                             height: shots.height
-                            radius: 14
+                            radius: 8
                             color: theme.c.surfaceAlt
                             border.width: 1
                             border.color: shotArea.containsMouse ? theme.c.accentSoftBorder : theme.c.border
@@ -3466,7 +3431,7 @@ Window {
                             required property var modelData
                             width: reviewsBox.width
                             height: reviewCol.implicitHeight + 28
-                            radius: 14
+                            radius: 8
                             color: theme.c.surface
                             border.width: 1
                             border.color: theme.c.border
@@ -3582,7 +3547,7 @@ Window {
                         }
                     }
                 }
-                ChoutesButton {
+                SoftwareButton {
                     visible: (root.detail.homepage || "") !== ""
                     label: qsTr("Website")
                     glyph: "globe"
@@ -3601,7 +3566,7 @@ Window {
                     width: parent.width
                     visible: backend.releaseUpdate !== "" && !root.done
                     height: releaseRow.implicitHeight + 36
-                    radius: 18
+                    radius: 8
                     color: theme.c.warningSoft
                     border.width: 1
                     border.color: theme.c.warningBorder
@@ -3611,7 +3576,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 44
                         spacing: 16
-                        ChoutesIconTile {
+                        SoftwareIconTile {
                             anchors.verticalCenter: parent.verticalCenter
                             size: 46
                             glyph: "sparkles"
@@ -3647,15 +3612,11 @@ Window {
                 Rectangle {
                     width: parent.width
                     height: 112
-                    radius: 20
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: theme.c.heroTop }
-                        GradientStop { position: 1.0; color: theme.c.surface }
-                    }
+                    radius: 10
+                    color: theme.c.surface
                     border.width: 1
-                    border.color: theme.c.accentSoftBorder
-                    ChoutesIconTile {
+                    border.color: theme.c.border
+                    SoftwareIconTile {
                         id: stateTile
                         x: 24
                         anchors.verticalCenter: parent.verticalCenter
@@ -3702,7 +3663,7 @@ Window {
                             elide: Text.ElideRight
                         }
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         id: checkButton
                         anchors.right: parent.right
                         anchors.rightMargin: 24
@@ -3721,7 +3682,7 @@ Window {
                     width: parent.width
                     visible: !/-choutes$/.test(backend.runningKernel)
                     height: kernelRow.implicitHeight + 36
-                    radius: 18
+                    radius: 8
                     color: theme.c.accentSoft
                     border.width: 1
                     border.color: theme.c.accentSoftBorder
@@ -3731,7 +3692,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 44
                         spacing: 16
-                        ChoutesIconTile {
+                        SoftwareIconTile {
                             anchors.verticalCenter: parent.verticalCenter
                             size: 46
                             glyph: "kernel"
@@ -3779,7 +3740,7 @@ Window {
                     width: parent.width
                     visible: backend.updateWaiting && backend.task === "" && !(root.done && backend.restartNeeded)
                     height: waitRow.implicitHeight + 32
-                    radius: 16
+                    radius: 8
                     color: theme.c.accentSoft
                     border.width: 1
                     border.color: theme.c.accentSoftBorder
@@ -3820,11 +3781,11 @@ Window {
                             id: waitButtons
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 10
-                            ChoutesButton {
+                            SoftwareButton {
                                 label: qsTr("Cancel the Update")
                                 onActivated: backend.cancelWaitingUpdate()
                             }
-                            ChoutesButton {
+                            SoftwareButton {
                                 primary: true
                                 label: qsTr("Restart Now")
                                 glyph: "power"
@@ -3839,7 +3800,7 @@ Window {
                     width: parent.width
                     visible: backend.taskResult !== "" && backend.task === ""
                     height: resultRow.implicitHeight + 32
-                    radius: 16
+                    radius: 8
                     color: root.done ? theme.c.successSoft : theme.c.warningSoft
                     border.width: 1
                     border.color: root.done ? theme.c.successBorder : theme.c.warningBorder
@@ -3893,13 +3854,13 @@ Window {
                                 visible: !root.done && backend.hasLog
                                 spacing: 10
                                 topPadding: 6
-                                ChoutesButton {
+                                SoftwareButton {
                                     compact: true
                                     label: root.logCopied ? qsTr("Copied") : qsTr("Copy Log")
                                     glyph: root.logCopied ? "check" : "layers"
                                     onActivated: { backend.copyLog(); root.logCopied = true; copiedTimer.restart(); }
                                 }
-                                ChoutesButton {
+                                SoftwareButton {
                                     compact: true
                                     label: qsTr("ChoutesOS Discord")
                                     glyph: "users"
@@ -3912,11 +3873,11 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: root.done && backend.restartNeeded
                             spacing: 10
-                            ChoutesButton {
+                            SoftwareButton {
                                 label: qsTr("Restart Later")
                                 onActivated: backend.restartLater()
                             }
-                            ChoutesButton {
+                            SoftwareButton {
                                 primary: true
                                 label: qsTr("Restart Now")
                                 glyph: "power"
@@ -3964,7 +3925,7 @@ Window {
                         wrapMode: Text.WordWrap
                     }
                 }
-                ChoutesButton {
+                SoftwareButton {
                     visible: root.updates.length > 0 && !backend.updateWaiting && backend.pausedUntil === ""
                     primary: true
                     glyph: "download"
@@ -3980,7 +3941,7 @@ Window {
                 Rectangle {
                     width: parent.width
                     height: historyColumn.implicitHeight + 36
-                    radius: 18
+                    radius: 8
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -3993,7 +3954,7 @@ Window {
                         Item {
                             width: parent.width
                             height: 40
-                            ChoutesIconTile {
+                            SoftwareIconTile {
                                 id: historyIcon
                                 anchors.verticalCenter: parent.verticalCenter
                                 size: 40
@@ -4023,7 +3984,7 @@ Window {
                                     elide: Text.ElideRight
                                 }
                             }
-                            ChoutesButton {
+                            SoftwareButton {
                                 id: historyButton
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
@@ -4096,7 +4057,7 @@ Window {
                                 }
                             }
                         }
-                        ChoutesButton {
+                        SoftwareButton {
                             visible: root.historyOpen && root.history.length > root.historyShown
                             compact: true
                             label: qsTr("Show more")
@@ -4189,7 +4150,7 @@ Window {
                     }
                 }
             }
-            ChoutesProgress {
+            SoftwareProgress {
                 width: parent.width
                 height: 6
                 value: backend.taskProgress
@@ -4198,7 +4159,7 @@ Window {
                 width: parent.width
                 height: root.showLog ? Math.min(160, logText.implicitHeight + 20) : 0
                 visible: height > 0
-                radius: 10
+                radius: 6
                 color: theme.c.codeBg
                 clip: true
                 Text {
@@ -4224,7 +4185,7 @@ Window {
         y: shown ? taskBar.y - height - 20 : root.height + 8
         width: selectRow.implicitWidth + 36
         height: 64
-        radius: 20
+        radius: 10
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.accentSoftBorder
@@ -4245,7 +4206,7 @@ Window {
                 font.weight: Font.DemiBold
                 rightPadding: 8
             }
-            ChoutesButton {
+            SoftwareButton {
                 anchors.verticalCenter: parent.verticalCenter
                 compact: true
                 label: qsTr("Select All")
@@ -4257,7 +4218,7 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 width: removeSelectedRow.implicitWidth + 28
                 height: 34
-                radius: 10
+                radius: 6
                 opacity: can ? 1 : 0.45
                 color: removeSelectedArea.containsMouse && can ? Qt.lighter(theme.c.danger, 1.12) : theme.c.danger
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -4306,7 +4267,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 500)
             height: confirmColumn.implicitHeight + 56
-            radius: 22
+            radius: 12
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.border
@@ -4317,7 +4278,7 @@ Window {
                 y: 28
                 width: parent.width - 56
                 spacing: 14
-                ChoutesIconTile {
+                SoftwareIconTile {
                     size: 54
                     glyph: "trash"
                     tone: "danger"
@@ -4355,7 +4316,7 @@ Window {
                     font.pixelSize: 13
                     wrapMode: Text.WordWrap
                 }
-                ChoutesCheck {
+                SoftwareCheck {
                     label: qsTr("Also delete their settings and data")
                     checked: root.removeData
                     onToggled: function (value) { root.removeData = value; }
@@ -4364,14 +4325,14 @@ Window {
                 Row {
                     anchors.right: parent.right
                     spacing: 10
-                    ChoutesButton {
+                    SoftwareButton {
                         label: qsTr("Cancel")
                         onActivated: root.confirmRemove = false
                     }
                     Rectangle {
                         width: confirmRemoveText.implicitWidth + 36
                         height: 40
-                        radius: 12
+                        radius: 6
                         color: confirmRemoveArea.containsMouse ? Qt.lighter(theme.c.danger, 1.12) : theme.c.danger
                         Text {
                             id: confirmRemoveText
@@ -4409,7 +4370,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 540)
             height: aurAskColumn.implicitHeight + 56
-            radius: 22
+            radius: 12
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.warningBorder
@@ -4420,7 +4381,7 @@ Window {
                 y: 28
                 width: parent.width - 56
                 spacing: 14
-                ChoutesIconTile {
+                SoftwareIconTile {
                     size: 54
                     glyph: "alert"
                     tone: "warning"
@@ -4455,16 +4416,16 @@ Window {
                 Row {
                     anchors.right: parent.right
                     spacing: 10
-                    ChoutesButton {
+                    SoftwareButton {
                         label: qsTr("Cancel")
                         onActivated: root.aurAsk = false
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         label: qsTr("AUR page")
                         glyph: "globe"
                         onActivated: Qt.openUrlExternally("https://aur.archlinux.org/packages/" + encodeURIComponent(root.aurAskId))
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         primary: true
                         label: qsTr("Install anyway")
                         glyph: "download"
@@ -4492,7 +4453,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 540)
             height: appImageAsk.implicitHeight + 56
-            radius: 22
+            radius: 12
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.border
@@ -4510,7 +4471,7 @@ Window {
                         id: askPlate
                         width: 76
                         height: 76
-                        radius: 18
+                        radius: 8
                         color: theme.c.surfaceAlt
                         border.width: 1
                         border.color: theme.c.divider
@@ -4575,12 +4536,12 @@ Window {
                 Row {
                     anchors.right: parent.right
                     spacing: 10
-                    ChoutesButton {
+                    SoftwareButton {
                         label: qsTr("Cancel")
                         active: backend.appImageState !== "adding"
                         onActivated: backend.cancelAppImage()
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         primary: true
                         glyph: "download"
                         label: backend.appImageState === "adding" ? qsTr("Adding…") : qsTr("Add to my applications")
@@ -4612,7 +4573,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 500)
             height: editColumn.implicitHeight + 56
-            radius: 22
+            radius: 12
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.border
@@ -4638,7 +4599,7 @@ Window {
                         id: editPlate
                         width: 96
                         height: 96
-                        radius: 22
+                        radius: 12
                         color: theme.c.surfaceAlt
                         border.width: 1
                         border.color: theme.c.divider
@@ -4652,13 +4613,13 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - editPlate.width - 18
                         spacing: 8
-                        ChoutesButton {
+                        SoftwareButton {
                             glyph: "image"
                             label: qsTr("Change the icon…")
                             active: backend.nativeFilePicker
                             onActivated: backend.chooseAppImageIcon(root.appImageEditId)
                         }
-                        ChoutesButton {
+                        SoftwareButton {
                             visible: !!(root.appImageEdit && root.appImageEdit.customIcon)
                             glyph: "refresh"
                             label: qsTr("The icon it came with")
@@ -4687,7 +4648,7 @@ Window {
                     Rectangle {
                         width: parent.width
                         height: 44
-                        radius: 12
+                        radius: 6
                         color: theme.c.surfaceAlt
                         border.width: editName.activeFocus ? 2 : 1
                         border.color: editName.activeFocus ? theme.c.accent : theme.c.border
@@ -4722,11 +4683,11 @@ Window {
                 Row {
                     anchors.right: parent.right
                     spacing: 10
-                    ChoutesButton {
+                    SoftwareButton {
                         label: qsTr("Cancel")
                         onActivated: root.appImageEditId = ""
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         primary: true
                         glyph: "check"
                         label: qsTr("Save")
@@ -4767,7 +4728,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 580)
             height: winboatColumn.implicitHeight + 56
-            radius: 22
+            radius: 12
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.border
@@ -4778,7 +4739,7 @@ Window {
                 y: 28
                 width: parent.width - 56
                 spacing: 12
-                ChoutesIconTile {
+                SoftwareIconTile {
                     size: 54
                     glyph: "monitor"
                     tone: "accent"
@@ -4828,16 +4789,16 @@ Window {
                 Row {
                     anchors.right: parent.right
                     spacing: 10
-                    ChoutesButton {
+                    SoftwareButton {
                         label: qsTr("Cancel")
                         onActivated: root.winboatAsk = false
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         label: qsTr("Its website")
                         glyph: "globe"
                         onActivated: Qt.openUrlExternally("https://github.com/winboat-org/winboat")
                     }
-                    ChoutesButton {
+                    SoftwareButton {
                         primary: true
                         glyph: "download"
                         label: qsTr("Install WinBoat")
@@ -4962,7 +4923,7 @@ Window {
                                     }
                                 }
                             }
-                            ChoutesButton {
+                            SoftwareButton {
                                 id: jobButton
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter

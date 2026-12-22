@@ -60,6 +60,8 @@ Item {
         "chevronDown": "M 6 9 L 12 15 L 18 9",
         "chevronRight": "M 9 6 L 15 12 L 9 18",
         "arrowRight": "M 5 12 L 19 12 M 12 5 L 19 12 L 12 19",
+        "arrowLeft": "M 19 12 L 5 12 M 12 19 L 5 12 L 12 5",
+        "library": "M 4 4 L 8 4 L 8 20 L 4 20 Z M 10 4 L 14 4 L 14 20 L 10 20 Z M 15.5 5.2 L 19.4 4.3 L 22.6 19.9 L 18.7 20.8 Z",
         "clock": "M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 12 6 L 12 12 L 16 14",
         "bolt": "M 13 2 L 3 14 L 12 14 L 11 22 L 21 10 L 12 10 Z",
         "search": "M 11 3 A 8 8 0 1 0 11 19 A 8 8 0 1 0 11 3 Z M 21 21 L 16.65 16.65",
