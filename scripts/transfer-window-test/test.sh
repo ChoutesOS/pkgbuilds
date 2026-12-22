@@ -82,14 +82,17 @@ fi
 for scheme in ChoutesDark ChoutesLight; do
   rm -rf "${U}/USB Drive" && mkdir -p "${U}/USB Drive" && chown -R wafiq: "${U}"
   mkdir -p "/tmp/shots/${scheme}" && chown wafiq: "/tmp/shots/${scheme}"
-  timeout 200 runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt-wafiq SCHEME="${scheme}" QML="${qml}" \
+  timeout 170 runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt-wafiq SCHEME="${scheme}" QML="${qml}" \
     dbus-run-session -- bash -c '
     mkdir -p ~/.config && cp "/tmp/schemes/${SCHEME}.colors" ~/.config/kdeglobals
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
     export QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORM=xcb QT_QUICK_CONTROLS_STYLE=org.kde.desktop
+    export QT_LOGGING_RULES="qml.debug=true;js.debug=true;org.kde.plasma.notifications*=true"
     "$QML" /tmp/harness.qml -- "/tmp/shots/${SCHEME}" > /tmp/shots/${SCHEME}/harness.log 2>&1 &
     hp=$!
     sleep 4
+    echo "== bus names"; dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames | grep -iE "kuiserver|JobView" || echo "no job server on the bus"
+    echo "== harness so far"; cat /tmp/shots/${SCHEME}/harness.log
     kc=$(command -v kioclient6 || command -v kioclient)
     $kc --interactive copy "http://127.0.0.1:8000/Grand%20Theft%20Auto%20IV.zip" ~/"USB Drive/" > /tmp/shots/${SCHEME}/kio.log 2>&1 &
     # the window is a real window on the screen while the copy runs
@@ -98,12 +101,14 @@ for scheme in ChoutesDark ChoutesLight; do
       [ -n "$w" ] && { echo "screen window: $(xdotool getwindowname $w) $(xdotool getwindowgeometry $w | tr "\n" " ")"; break; }
       sleep 0.5
     done
+    ( sleep 120; echo "== harness still running after 120 s"; cat /tmp/shots/${SCHEME}/harness.log /tmp/shots/${SCHEME}/kio.log; kill $hp ) &
     wait $hp; echo "harness exit $?"
   ' 2>&1 | tee "/tmp/shots/${scheme}/run.log" || true
-  cat "/tmp/shots/${scheme}/harness.log" | grep -v "^$" | tail -40
+  { grep -v "^$" "/tmp/shots/${scheme}/harness.log" | tail -60; } || true
+  { echo "== kio"; cat "/tmp/shots/${scheme}/kio.log"; } || true
   grep -q "harness exit 0" "/tmp/shots/${scheme}/run.log" || { echo "FAIL: ${scheme} run"; status=1; }
   grep -q "window closed by itself" "/tmp/shots/${scheme}/harness.log" || status=1
-  ls -l "${U}/USB Drive/"
+  ls -l "${U}/USB Drive/" || true
   cmp -s "${U}/USB Drive/Grand Theft Auto IV.zip" "/srv/files/Grand Theft Auto IV.zip" && echo "copy complete and identical" || { echo "FAIL: copy differs"; status=1; }
 done
 

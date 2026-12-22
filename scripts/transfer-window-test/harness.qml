@@ -12,7 +12,7 @@ QtObject {
     property real t0: Date.now()
 
     function log(s) {
-        console.log("TEST " + ((Date.now() - t0) / 1000).toFixed(1) + "s " + s)
+        console.warn("TEST " + ((Date.now() - t0) / 1000).toFixed(1) + "s " + s)
     }
     function shot(name) {
         w.contentItem.grabToImage(function (r) {
