@@ -116,7 +116,7 @@
         "0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour.",
         "0.19.5-1": "A cleaner, modern login and lock screen: a large clock and date in the middle, today's weather for your city under it, and your picture with a rounded glass password field below. The lock screen also shows the music that is playing (play, pause, next, previous) and your latest notifications on glass cards in the middle. The weather is updated every 30 minutes and follows your time zone; you can set the city in /etc/choutes/weather.conf.",
         "0.19.5-2": "The Faugus folder follows the accent colour like the other folders, also with the purple accent (it was a blue Wine icon).",
-        "0.19.6-1": "The whole desktop is rust-glass: a glass taskbar, menus, pop-ups, notifications and tooltips in dark and light, a clock and weather widget on the desktop, and the new ChoutesOS motion for windows, menus, pop-ups, notifications and minimising. Sign out and in again to see it everywhere."
+        "0.19.6-1": "The whole desktop is rust-glass: a glass taskbar, menus, pop-ups, notifications and tooltips in dark and light, a clock and weather widget on the desktop, and the new ChoutesOS motion for windows, menus, pop-ups, notifications and minimising. Every window now has the same ChoutesOS title bar as the file transfer window. Sign out and in again to see it everywhere."
     },
     "choutes-branding": {
         "0.4.0-1": "New boot splash: the Choutes Project mark with a soft purple light and a spinner, sized for every screen, with \"Shutting down\" and \"Restarting\" at the end and a rounded field for the passphrase of an encrypted disk.",
@@ -492,5 +492,8 @@
     },
     "choutes-motion": {
         "1.0.0-1": "The ChoutesOS desktop moves like rust-glass: windows grow in with a small spring and shrink away when they close, menus grow from the pointer, applet pop-ups from their panel, notifications slide in from their side, volume and brightness pop-ups spring in, a panel that hides itself springs back, and minimised windows shrink into their task and bounce back out."
+    },
+    "choutes-decoration": {
+        "1.0.0-1": "One window decoration for every window, like the ChoutesOS file transfer window: the app's icon and title on the left, rounded minimise, maximise and close buttons that light up under the pointer (close turns red), and round corners. It is Klassy with the ChoutesOS settings."
     }
 }
