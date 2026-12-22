@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
 pkgver=0.19.5
-pkgrel=1
+pkgrel=2
 _assets=0.7.0
 _extras=0.11.0
 pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Konsole profile'
@@ -362,6 +362,17 @@ EOF
   # Applications keep their own icons where WhiteSur would replace them with an unrelated one.
   find "${icons}" \( -name 'io.github.kolunmi.Bazaar.svg' -o -name 'Bazaar.svg' -o -name 'bazaar.svg' \) -delete
   find "${icons}" -name icon-theme.cache -delete
+  # Folder icons only as folders (0.19.5-2): WhiteSur also has some folder names as application
+  # icons (folder-wine is the blue Wine file manager). Plasma looks in apps before places, so the
+  # Faugus folder (folder-wine) was blue with the purple accent. The application copy of a name
+  # that is also a folder goes.
+  local icon
+  while IFS= read -r -d '' icon; do
+    if [[ -e "${icon%/apps/*}/places/scalable/${icon##*/}" ]]; then
+      rm -f "${icon}"
+      echo "folder only as a folder: ${icon#"${icons}/"}"
+    fi
+  done < <(find "${icons}" -path '*/apps/*' -name 'folder*.svg' -print0)
   # The Applications folder (0.19.4-2, with choutes-apps 5.5.11): WhiteSur has its AppImage
   # folder (folder-appimage) only in blue; it is made again from the purple folder with the
   # AppImage symbol, so it is purple and follows the accent colour like the other folders.
@@ -655,10 +666,13 @@ PY
   grep -qi '#9660f8' "${icons}/Choutes-accent-orange/places/scalable/folder.svg" \
     && { echo "the orange folders are still purple" >&2; return 1; }
   local name
-  for name in folder-games folder-appimage; do
+  for name in folder-games folder-appimage folder-wine folder-vbox; do
     grep -qi '#f97316' "${icons}/Choutes-accent-orange/places/scalable/${name}.svg" \
       || { echo "${name} does not follow the accent colour" >&2; return 1; }
   done
+  if find -L "${icons}" -path '*/apps/*' \( -name 'folder-wine.svg' -o -name 'folder-vbox.svg' \) | grep -q .; then
+    echo "a folder icon is still an application icon" >&2; return 1
+  fi
   # Small sizes (Show Desktop in the panel, side bars) keep the monochrome icons of the base.
   if grep -q '^Directories=.*places/22' "${icons}/Choutes-purple-dark/index.theme" 2>/dev/null; then
     grep -q '^Directories=.*places/22' "${icons}/Choutes-accent-orange/index.theme" \
