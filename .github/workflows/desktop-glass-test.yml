@@ -7,7 +7,7 @@ name: Desktop glass test
 
 on:
   push:
-    branches: [desktop-glass-test]
+    branches: [desktop-glass-test, desktop-glass-test-2]
   workflow_dispatch:
 
 permissions:
