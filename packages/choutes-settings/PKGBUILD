@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=33
+pkgrel=35
 pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
@@ -17,7 +17,8 @@ source=('60-choutes-xdg.conf'
         '70-choutes.conf'
         '70-choutes-ntsync.rules'
         'baloofilerc'
-        'plasmanotifyrc'
+        'choutes-notify-defaults'
+        'choutes-notify-defaults.hook'
         'transfers-metadata.json'
         'transfers-main.qml'
         'transfers-TransferWindow.qml'
@@ -95,7 +96,8 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '61b751bff145b9a4ded80ec59f562273597c041c220c45167a7a146edfdce497'
             '21cfbb1e94bc8696a4fcbf40def47b8078d34a844de1cb753dc79c5e798b9a55'
             '4681b0637aa9acee9b4708950d766efd86f312cfa6d445b08eb445af2d269c1f'
-            '3042da107b833338febeb790e42d12bad9d63e19f6c52594d8765ecaacb5fb12'
+            'a58d533cecd45146c942abd45f1b1533641781dd57759b52bac80bfed57ebe3f'
+            '08a0bf1c5f0f6009e7ffc66f9136bce066df9fca54c0463991198d4a15564e3f'
             '6efa5374674919c86a111cbb1b58b075a2a72581a0d553a7b07f37397bb8f9e3'
             'e4691d61a2a356cf4aac130aa4724207c1c1b84ef864156f668123a855370a6b'
             '4b63cbc651fb591f5b9504487ee53d7c2951428cf6385da0c86736adec2afd6d'
@@ -193,7 +195,10 @@ package() {
   for _qml in main.qml TransferWindow.qml TransferView.qml TransferCard.qml SpeedGraph.qml GlyphButton.qml util.js; do
     install -Dm644 "transfers-${_qml}" "${_tw}/contents/ui/${_qml}"
   done
-  install -Dm644 plasmanotifyrc "${pkgdir}/etc/xdg/plasmanotifyrc"
+  # No pop-ups from Dolphin for copies: added to the /etc/xdg/plasmanotifyrc of plasma-workspace by
+  # a hook, because plasma-workspace owns that file (shipping it made the 0.19.0-33 update fail).
+  install -Dm755 choutes-notify-defaults "${pkgdir}/usr/lib/choutes/notify-defaults"
+  install -Dm644 choutes-notify-defaults.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-notify-defaults.hook"
   # Performance mode: everyday, gaming, or automatic (gaming mode while a game runs).
   install -Dm755 choutes-game-mode "${pkgdir}/usr/lib/choutes/game-mode"
   install -Dm644 choutes-game-mode.service "${pkgdir}/usr/lib/systemd/user/choutes-game-mode.service"
