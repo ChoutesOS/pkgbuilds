@@ -110,7 +110,8 @@
         "0.18.0-10": "A clear login screen on older AMD graphics cards.",
         "0.19.0-1": "A new background for the login and lock screens, without the logo, the computer name, or the version. Restart and Shut Down on the login screen ask first. No KDE splash screen after login any more. The accent colour now reaches every part of Plasma, also after switching between light and dark. The task bar gets the Choutes Project icons again.",
         "0.19.3-1": "The Welcome screen after signing in shows on every computer: the login screen ends on Welcome and the start of Plasma goes on with the same screen, also in accounts where the splash had been turned off.",
-        "0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour."
+        "0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour.",
+        "0.19.5-2": "The Faugus folder follows the accent colour like the other folders, also with the purple accent (it was a blue Wine icon)."
     },
     "choutes-branding": {
         "0.4.0-1": "New boot splash: the Choutes Project mark with a soft purple light and a spinner, sized for every screen, with \"Shutting down\" and \"Restarting\" at the end and a rounded field for the passphrase of an encrypted disk.",
