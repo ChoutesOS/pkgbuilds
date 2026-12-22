@@ -1,6 +1,6 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.19.3
+pkgver=0.19.4
 pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
@@ -122,7 +122,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e2a8e6d033f17246e3544862fa241d43d756362a8df4e9f92b1825a33acd0532'
             '09d2d18a6278bf99c84832b6678553121f8a82c047ef3d27e915c3a2ea399acc'
             'f14207e516950d1aca39263e83290ca3d50755e88131fbad4fe099b03aff9147'
-            '45d1f63e35f0ffa52b65723ff2e579a67492c9b1da1b617ba2fe149ceff70184'
+            '9226ab153e2531d73d0c9b775d8cfd9ff005a4440278792f46365e0d91b41a4a'
             '3e87d486311535159319b6d83c420fd5812fe02ca0b09082da7d07b5051d6434'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
@@ -699,8 +699,9 @@ PY
     cmp -s "${srcdir}/sddm-${_bg}.jpg" "${pkgdir}/usr/share/sddm/themes/choutes/${_bg}.jpg" || { echo "${_bg}.jpg is not the new one" >&2; return 1; }
   done
   # The login screen (version 3, Wafiq's design of 20 Dec 2026): the ChoutesOS logo at the top
-  # left, no computer name and no version; Restart and Shut Down ask first. The lock screen keeps
-  # no logo.
+  # left, no computer name and no version; Restart and Shut Down ask first. The lock screen (0.19.4,
+  # Wafiq on 20 Dec 2026) has the same layout: the logo, the clock and the card on the left, the
+  # square buttons at the bottom right, and the right side free.
   local _sd="${pkgdir}/usr/share/sddm/themes/choutes/Main.qml"
   grep -q 'id: brand' "${_sd}" || { echo "the login screen has not the ChoutesOS logo" >&2; return 1; }
   grep -qE 'sddm.hostName|osVersion' "${_sd}" && { echo "the login screen shows the computer name or version" >&2; return 1; }
@@ -708,8 +709,11 @@ PY
     [[ -f "${pkgdir}/usr/share/sddm/themes/choutes/${_f}.qml" ]] || { echo "the login screen misses ${_f}.qml" >&2; return 1; }
   done
   grep -q 'confirm.ask(entry.value)' "${_sd}" || { echo "Restart and Shut Down do not ask first" >&2; return 1; }
-  grep -qE '@LOGO@|hostName|osVersion' "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLock.qml" \
-    && { echo "the lock screen still shows the logo, name or version" >&2; return 1; }
+  local _lk="${pkgdir}/usr/share/choutes/lockscreen/ChoutesLock.qml"
+  grep -qE 'hostName|osVersion' "${_lk}" && { echo "the lock screen shows the computer name or version" >&2; return 1; }
+  grep -q '@LOGO@choutes-horizontal-white.svg' "${_lk}" || { echo "the lock screen has not the ChoutesOS logo" >&2; return 1; }
+  grep -q 'import "@SDDM@" as Login' "${_lk}" || { echo "the lock screen does not use the parts of the login screen" >&2; return 1; }
+  grep -q 'id: bottomRight' "${_lk}" || { echo "the lock screen has not the buttons of the login screen" >&2; return 1; }
   # The system is called ChoutesOS in every name and description that System Settings shows
   # (Choutes Project is the maintainer; the artwork licence keeps its name).
   sed -i -e '/^\(Name\|Comment\|Description\)=/s/Choutes Project/ChoutesOS/g' \
