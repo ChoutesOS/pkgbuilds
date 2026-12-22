@@ -75,6 +75,29 @@ window_frames() {
   vs 'kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor --delete; qdbus6 org.kde.KWin /KWin reconfigure' > /dev/null 2>&1
   q move $((W / 2)) $((H / 3)); sleep 3
 }
+# The ChoutesOS window decoration: Dolphin and Konsole side by side, then Dolphin maximised with
+# the pointer on the close button and on the maximise button.
+decoration() {
+  local tag="$1"
+  vs 'kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library; qdbus6 org.kde.KWin /KWin supportInformation | grep -iA3 "^Decoration"' | tee -a "${out}/decoration.txt"
+  vs 'setsid -f dolphin ~ > /dev/null 2>&1'; sleep 8
+  vs 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Quick Tile Left"' > /dev/null 2>&1; sleep 2
+  vs 'setsid -f konsole > /dev/null 2>&1'; sleep 6
+  vs 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Quick Tile Right"' > /dev/null 2>&1; sleep 2
+  vs 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Quick Tile Right"' > /dev/null 2>&1; sleep 2
+  q move $((W / 2)) $((H / 2)); sleep 1
+  shot "${tag}-09-windows"
+  vs 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Close"' > /dev/null 2>&1; sleep 3
+  vs 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Maximize"' > /dev/null 2>&1; sleep 3
+  q move $((W - 22)) 16; sleep 2
+  shot "${tag}-10-close-hover"
+  q move $((W - 70)) 16; sleep 2
+  shot "${tag}-11-maximise-hover"
+  vs 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Maximize"' > /dev/null 2>&1; sleep 3
+  q move $((W / 2)) $((H - 120)); sleep 1
+  shot "${tag}-12-window"
+  vs 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Close"' > /dev/null 2>&1; sleep 3
+}
 # A song plays in Elisa (a music player): the visualizer, the lyrics line and the music player
 # card show on the desktop; the window of Elisa is minimised.
 music() {
@@ -151,7 +174,7 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   while read -r line; do sudo pacman-key --lsign-key "${line%%:*}" > /dev/null 2>&1; done < ~/choutes-trusted
   printf "\n[choutes]\nServer = https://packages.choutes.com/\$arch\n" | sudo tee -a /etc/pacman.conf > /dev/null
   sudo pacman -Sy --noconfirm --needed choutes-wallpapers > /tmp/choutes.log 2>&1; echo "wallpapers: $?"; tail -2 /tmp/choutes.log
-  sudo pacman -Udd --noconfirm ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
+  sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
   # A test song: tones with the tags of a known song, so that the lyrics line finds its words.
   mkdir -p ~/Music
   ffmpeg -loglevel error -f lavfi -i "sine=frequency=220:duration=248" -f lavfi -i "sine=frequency=330:duration=248" -f lavfi -i "anoisesrc=d=248:c=pink:a=0.08" -filter_complex "[0][1][2]amix=inputs=3,volume=2,apulsator=hz=2" -metadata title="Get Lucky" -metadata artist="Daft Punk" -metadata album="Random Access Memories" ~/Music/song.ogg; ls -l ~/Music
@@ -182,12 +205,14 @@ vs 'qdbus6 org.kde.KWin /KWin supportInformation' | grep -iE "compositing|opengl
 popups dark
 music dark
 window_frames dark
+decoration dark
 
 echo "=== ChoutesOS Light"
 vs 'plasma-apply-lookandfeel -a org.choutes.light.desktop' ; sleep 12
 popups light
 music light
 window_frames light
+decoration light
 
 echo "--- QML, plasmashell and KWin messages:"
 vs 'journalctl --user -b --no-pager -o cat | grep -iE "qml|choutes|plasmoid|kwin|effect|svg|weather" | grep -v "^$" | grep -v preferences-system | tail -150' \
@@ -199,6 +224,7 @@ vm 'sudo useradd -m -s /bin/bash olduser
   sudo -u olduser mkdir -p /home/olduser/.config
   printf "[KDE]\nLookAndFeelPackage=org.choutes.light.desktop\n" | sudo -u olduser tee /home/olduser/.config/kdeglobals > /dev/null
   printf "[Theme]\nname=default\n" | sudo -u olduser tee /home/olduser/.config/plasmarc > /dev/null
+  printf "[org.kde.kdecoration2]\nlibrary=org.kde.breeze\ntheme=Breeze\n" | sudo -u olduser tee /home/olduser/.config/kwinrc > /dev/null
   sudo sed -i "s/^User=tester/User=olduser/" /etc/sddm.conf.d/99-glass-test.conf
   sudo cp /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js /root/u.js
   # The account gets the layout of 0.19.5 first, without the update of 0.19.6 (as an old account).
@@ -216,7 +242,7 @@ vm 'sudo mv /root/choutes-0.19.6.js /usr/share/plasma/shells/org.kde.plasma.desk
   sudo systemctl restart sddm'
 login
 vm 'sudo -u olduser bash -c "export XDG_RUNTIME_DIR=/run/user/\$(id -u olduser) WAYLAND_DISPLAY=wayland-1 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/\$(id -u olduser)/bus; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \"\$(cat /home/olduser/panels.js)\""' | tee "${out}/old-panels-after.txt"
-vm 'sudo cat /home/olduser/.config/plasmarc'
+vm 'sudo cat /home/olduser/.config/plasmarc; sudo grep -A6 kdecoration2 /home/olduser/.config/kwinrc'
 q move $((W / 2)) $((H / 3)); sleep 2
 shot old-02-after
 vm 'cat /tmp/pacman.log' > "${out}/pacman.log" 2> /dev/null
