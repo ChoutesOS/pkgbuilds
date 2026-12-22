@@ -8,6 +8,8 @@ mkdir -p "$OUT"
 pacman -Syu --noconfirm --needed kwin xorg-server-xvfb mesa qt6-wayland pyside6 ffmpeg imagemagick \
   dbus noto-fonts ttf-dejavu >/tmp/pacman.log 2>&1 || { tail -50 /tmp/pacman.log; exit 1; }
 pacman -Q kwin qt6-base pyside6 | tee "$OUT/versions.txt"
+# KWin carries a file capability (CAP_SYS_NICE) that a container may not grant; the test runs without it.
+setcap -r /usr/bin/kwin_wayland 2>/dev/null || true
 
 for id in choutes_windows choutes_popups choutes_minimize; do
   install -Dm644 "$SRC/packages/choutes-motion/$id.json" "/usr/share/kwin/effects/$id/metadata.json"
