@@ -1,0 +1,26 @@
+# Test of choutes-motion (ChoutesOS motion after rust-glass) in a real KWin: the effects load,
+# a test window opens, shows a menu and a dialog, minimises and closes; frames are recorded.
+name: Desktop motion test
+
+on:
+  push:
+    branches: [desktop-motion-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run KWin with the ChoutesOS effects and record
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/desktop-motion-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-motion-test
+          path: out/
+          retention-days: 14
