@@ -1,10 +1,17 @@
-# Window animations of ChoutesOS: windows open and close with Scale, minimise with Squash,
-# and pop-ups slide in. KWin turns animations off by itself when the computer has no graphics
-# acceleration (for example a virtual machine without 3D).
+# Window animations of ChoutesOS, after rust-glass (choutes-motion): windows grow in with a small
+# spring and shrink away (ChoutesOS Windows), menus, applet pop-ups, notifications, on-screen
+# displays and panels spring out of where they come from (ChoutesOS Pop-ups), and windows shrink
+# into their task and spring back (ChoutesOS Minimise). The KWin animations they replace are off.
+# KWin turns animations off by itself when the computer has no graphics acceleration (for example
+# a virtual machine without 3D).
 [Plugins]
-scaleEnabled=true
-squashEnabled=true
+choutes_windowsEnabled=true
+choutes_popupsEnabled=true
+choutes_minimizeEnabled=true
+scaleEnabled=false
+glideEnabled=false
+squashEnabled=false
 magiclampEnabled=false
-slidingpopupsEnabled=true
+slidingpopupsEnabled=false
+fadingpopupsEnabled=false
 maximizeEnabled=true
-fadingpopupsEnabled=true
