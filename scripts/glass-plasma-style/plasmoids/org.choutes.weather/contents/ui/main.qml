@@ -54,7 +54,11 @@ PlasmoidItem {
         onTriggered: root.load()
     }
 
+    readonly property string latitude: Plasmoid.configuration.latitude
+    readonly property string longitude: Plasmoid.configuration.longitude
+
     onCityChanged: load()
+    onLatitudeChanged: load()
     onFahrenheitChanged: load()
     Component.onCompleted: load()
 
@@ -83,6 +87,10 @@ PlasmoidItem {
         if (city === "")
             return;
         console.log("ChoutesOS weather: city", city);
+        if (latitude !== "" && longitude !== "") {
+            forecast({ name: city, latitude: latitude, longitude: longitude });
+            return;
+        }
         get("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&name=" + encodeURIComponent(city),
             function (found) {
                 if (!found.results || found.results.length === 0) {
@@ -90,21 +98,24 @@ PlasmoidItem {
                     root.failed = true;
                     return;
                 }
-                const at = found.results[0];
-                root.place = at.name;
-                get("https://api.open-meteo.com/v1/forecast?latitude=" + at.latitude + "&longitude=" + at.longitude
-                    + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"
-                    + "&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=auto"
-                    + (root.fahrenheit ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : ""),
-                    function (weather) {
-                        root.current = weather.current;
-                        const list = [];
-                        for (let i = 1; i < weather.daily.time.length; i++)
-                            list.push({ day: weather.daily.time[i], code: weather.daily.weather_code[i],
-                                        high: weather.daily.temperature_2m_max[i], low: weather.daily.temperature_2m_min[i] });
-                        root.days = list;
-                        root.failed = false;
-                    });
+                forecast(found.results[0]);
+            });
+    }
+
+    function forecast(at) {
+        root.place = at.name;
+        get("https://api.open-meteo.com/v1/forecast?latitude=" + at.latitude + "&longitude=" + at.longitude
+            + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"
+            + "&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=auto"
+            + (root.fahrenheit ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : ""),
+            function (weather) {
+                root.current = weather.current;
+                const list = [];
+                for (let i = 1; i < weather.daily.time.length; i++)
+                    list.push({ day: weather.daily.time[i], code: weather.daily.weather_code[i],
+                                high: weather.daily.temperature_2m_max[i], low: weather.daily.temperature_2m_min[i] });
+                root.days = list;
+                root.failed = false;
             });
     }
 
@@ -257,6 +268,22 @@ PlasmoidItem {
             }
 
             Item { Layout.fillHeight: true }
+        }
+
+        // The settings of this widget (the city, the temperature unit), shown under the pointer.
+        HoverHandler { id: hover }
+        PlasmaComponents3.ToolButton {
+            anchors.top: parent.top
+            anchors.right: parent.right
+            icon.name: "configure"
+            display: PlasmaComponents3.AbstractButton.IconOnly
+            text: i18n("Weather settings")
+            opacity: hover.hovered || hovered || root.city === "" ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
+            onClicked: Plasmoid.internalAction("configure").trigger()
+            PlasmaComponents3.ToolTip.text: text
+            PlasmaComponents3.ToolTip.visible: hovered
         }
     }
 }

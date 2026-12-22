@@ -9,8 +9,10 @@
 # ChoutesOS adds ChoutesMusicGate.qml to each one: on the desktop a widget shows only while
 # music plays and hides while a video plays. choutes-music-widgets.js puts them on the desktop
 # of every user once, with the ChoutesOS settings; users can remove them like any widget.
+# 1.1.0: the look of the ChoutesOS desktop (rust-glass): glass panes for the lyrics and the music
+# player card, ChoutesOS purple visualizer bars (choutes-music-widgets-1.1.0.js).
 pkgname=choutes-music-widgets
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
 _visualizer=5eee7d885eb1566f4178d00b36815ef5e28de0f7
 _lyrics=3b8a9cc9db71346e8b6a8e47ce82d34247975991
@@ -30,8 +32,10 @@ source=("plasma-audio-visualizer::git+https://github.com/luisbocanegra/plasma-au
         "kde-plasma6-widgets::git+https://github.com/MCC45TR/kde-plasma6-widgets.git#commit=${_mmusic}"
         'ChoutesMusicGate.qml'
         'choutes-patch-widgets.py'
-        'choutes-music-widgets.js')
+        'choutes-music-widgets.js'
+        'choutes-music-widgets-1.1.0.js')
 sha256sums=('SKIP'
+            'SKIP'
             'SKIP'
             'SKIP'
             'SKIP'
@@ -82,4 +86,6 @@ package() {
 
   install -Dm644 "${srcdir}/choutes-music-widgets.js" \
     "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-music-widgets-1.0.0.js"
+  install -Dm644 "${srcdir}/choutes-music-widgets-1.1.0.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-music-widgets-1.1.0.js"
 }
