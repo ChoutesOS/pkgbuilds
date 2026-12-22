@@ -17,7 +17,7 @@ PlasmoidItem {
 
     property date now: new Date()
     property string city: Plasmoid.configuration.city.trim() !== "" ? Plasmoid.configuration.city.trim()
-                          : (timeSource.data.Local ? String(timeSource.data.Local["Timezone City"] || "") : "")
+                          : (timeSource.data.Local ? String(timeSource.data.Local["Timezone City"] || "").replace(/_/g, " ") : "")
     property string place: ""
     property var current: null
     property var days: []
@@ -84,6 +84,7 @@ PlasmoidItem {
         get("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&name=" + encodeURIComponent(city),
             function (found) {
                 if (!found.results || found.results.length === 0) {
+                    console.warn("ChoutesOS weather: no place called", city);
                     root.failed = true;
                     return;
                 }
