@@ -29,13 +29,14 @@ chown -R tester "$H"
 cat > /tmp/run.sh <<'RUN'
 set -u
 export XDG_RUNTIME_DIR=/run/user/$(id -u) QT_QPA_PLATFORM=wayland LIBGL_ALWAYS_SOFTWARE=1
-Xvfb :99 -screen 0 1280x800x24 +extension GLX >/tmp/xvfb.log 2>&1 &
+(Xvfb :99 -screen 0 1280x800x24 +extension GLX >/tmp/xvfb.log 2>&1; echo "xvfb exit $?" >> /tmp/xvfb.log) &
 sleep 2
 export DISPLAY=:99
 QT_LOGGING_RULES="kwin_scripting=true;kwin_effects=true" \
-  kwin_wayland --x11-display :99 --width 1280 --height 800 --socket wayland-9 >/tmp/kwin.log 2>&1 &
+  bash -c 'kwin_wayland --x11-display :99 --width 1280 --height 800 --socket wayland-9 >/tmp/kwin.log 2>&1; echo "kwin exit $?" >> /tmp/kwin.log' &
 for i in $(seq 1 40); do [ -S "$XDG_RUNTIME_DIR/wayland-9" ] && break; sleep 0.5; done
 sleep 3
+ls -la "$XDG_RUNTIME_DIR" > /tmp/ps.txt; ps aux >> /tmp/ps.txt
 export WAYLAND_DISPLAY=wayland-9
 dbus-send --session --print-reply --dest=org.kde.KWin /Effects org.freedesktop.DBus.Properties.Get \
   string:org.kde.kwin.Effects string:loadedEffects > /tmp/loaded.txt 2>&1
@@ -51,7 +52,7 @@ cp /tmp/kwin.log /tmp/client.log /tmp/loaded.txt /tmp/rec.mp4 "$OUT/" 2>/dev/nul
 echo "== loaded effects"; cat /tmp/loaded.txt
 echo "== compositing"; grep -iE "compositing|OpenGL renderer|OpenGL platform|Effect|choutes" /tmp/support.txt | head -60
 echo "== client"; cat /tmp/client.log
-echo "== kwin log"; tail -60 /tmp/kwin.log; echo "== xvfb log"; tail -20 /tmp/xvfb.log
+echo "== kwin log"; tail -60 /tmp/kwin.log; echo "== xvfb log"; tail -20 /tmp/xvfb.log; echo "== ps"; cat /tmp/ps.txt; getcap /usr/bin/kwin_wayland; ls -la /usr/bin/kwin_wayland
 [ -s /tmp/rec.mp4 ] || { echo "no recording"; tail -40 /tmp/kwin.log; exit 1; }
 
 # Frames: for each step, 12 frames (0.4 s apart at x3 slow motion = ~0.13 s real) in one sheet.
