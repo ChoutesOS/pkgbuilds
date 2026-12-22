@@ -1,0 +1,170 @@
+#!/usr/bin/python3 -I
+# ChoutesOS: the weather for the login and lock screens.
+# Run by choutes-weather.timer (every 30 minutes). Asks Open-Meteo (open-meteo.com, no account)
+# for the weather now and today's high and low, and writes them to
+# /var/lib/choutes/weather/Weather.qml, which the screens read (data only, no code).
+#
+# The place: /etc/choutes/weather.conf when it exists, with either
+#     city=Kuala Lumpur
+# or
+#     latitude=3.14
+#     longitude=101.69
+#     name=Kuala Lumpur
+# (and optional unit=celsius or unit=fahrenheit, or enabled=no to turn the weather off).
+# Otherwise the city of the computer's time zone (Asia/Kuala_Lumpur: Kuala Lumpur).
+# SPDX-License-Identifier: GPL-3.0-or-later
+import json
+import os
+import sys
+import tempfile
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+OUT_DIR = os.environ.get("CHOUTES_WEATHER_DIR", "/var/lib/choutes/weather")
+CONF = os.environ.get("CHOUTES_WEATHER_CONF", "/etc/choutes/weather.conf")
+LOCALTIME = os.environ.get("CHOUTES_LOCALTIME", "/etc/localtime")
+LOCALE_CONF = os.environ.get("CHOUTES_LOCALE_CONF", "/etc/locale.conf")
+AGENT = "ChoutesOS-weather/1.0"
+
+
+def read_conf(path):
+    conf = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                conf[key.strip().lower()] = value.strip().strip('"')
+    except OSError:
+        pass
+    return conf
+
+
+def zone_city():
+    """Asia/Kuala_Lumpur -> ("Kuala Lumpur", "Asia/Kuala_Lumpur"); None for UTC and the like."""
+    try:
+        target = os.path.realpath(LOCALTIME)
+    except OSError:
+        return None
+    marker = "zoneinfo/"
+    if marker not in target:
+        return None
+    zone = target.split(marker, 1)[1]
+    for prefix in ("posix/", "right/"):
+        if zone.startswith(prefix):
+            zone = zone[len(prefix):]
+    if "/" not in zone or zone.split("/")[0] in ("Etc", "SystemV"):
+        return None
+    return zone.rsplit("/", 1)[1].replace("_", " "), zone
+
+
+def get_json(url):
+    request = urllib.request.Request(url, headers={"User-Agent": AGENT})
+    with urllib.request.urlopen(request, timeout=20) as reply:
+        return json.load(reply)
+
+
+def fahrenheit_default():
+    lang = read_conf(LOCALE_CONF).get("lc_measurement") or read_conf(LOCALE_CONF).get("lang", "")
+    return lang.split(".")[0] in ("en_US", "es_US", "en_LR", "my_MM")
+
+
+def place(conf, cache):
+    """(name, latitude, longitude, time zone or "auto")."""
+    if conf.get("latitude") and conf.get("longitude"):
+        return (conf.get("name") or conf.get("city") or "", float(conf["latitude"]),
+                float(conf["longitude"]), "auto")
+    zone = None
+    city = conf.get("city")
+    if not city:
+        found = zone_city()
+        if not found:
+            return None
+        city, zone = found
+    if cache.get("query") == city and "latitude" in cache:
+        return cache["name"], cache["latitude"], cache["longitude"], cache.get("timezone", "auto")
+    url = "https://geocoding-api.open-meteo.com/v1/search?" + urllib.parse.urlencode(
+        {"name": city, "count": 10, "language": "en", "format": "json"})
+    results = get_json(url).get("results") or []
+    if not results:
+        return None
+    # The result in the computer's own time zone, if there is one.
+    best = next((r for r in results if zone and r.get("timezone") == zone), results[0])
+    cache.update({"query": city, "name": best.get("name", city), "latitude": best["latitude"],
+                  "longitude": best["longitude"], "timezone": best.get("timezone", "auto")})
+    return cache["name"], cache["latitude"], cache["longitude"], cache["timezone"]
+
+
+def qml_string(text):
+    return json.dumps(str(text), ensure_ascii=False)
+
+
+def write(path, text):
+    folder = os.path.dirname(path)
+    fd, tmp = tempfile.mkstemp(dir=folder, prefix=".weather-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def main():
+    os.makedirs(OUT_DIR, mode=0o755, exist_ok=True)
+    out = os.path.join(OUT_DIR, "Weather.qml")
+    conf = read_conf(CONF)
+    if conf.get("enabled", "yes").lower() in ("no", "false", "0", "off"):
+        write(out, "import QtQml\nQtObject { property bool ok: false }\n")
+        return 0
+    cache_path = os.path.join(OUT_DIR, "place.json")
+    try:
+        with open(cache_path, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    found = place(conf, cache)
+    if not found:
+        print("choutes-weather: no place (set city= in %s)" % CONF, file=sys.stderr)
+        return 0
+    name, lat, lon, zone = found
+    write(cache_path, json.dumps(cache))
+    unit = conf.get("unit", "fahrenheit" if fahrenheit_default() else "celsius")
+    unit = "fahrenheit" if unit.lower().startswith("f") else "celsius"
+    url = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
+        "latitude": lat, "longitude": lon,
+        "current": "temperature_2m,weather_code,is_day",
+        "daily": "temperature_2m_max,temperature_2m_min",
+        "temperature_unit": unit, "timezone": zone or "auto", "forecast_days": 1})
+    data = get_json(url)
+    now = data["current"]
+    daily = data["daily"]
+    text = (
+        "import QtQml\n"
+        "QtObject {\n"
+        "    property bool ok: true\n"
+        "    property string place: %s\n"
+        "    property int temperature: %d\n"
+        "    property int high: %d\n"
+        "    property int low: %d\n"
+        "    property int code: %d\n"
+        "    property bool day: %s\n"
+        "    property string unit: %s\n"
+        "    property string updated: %s\n"
+        "}\n"
+    ) % (qml_string(name), round(now["temperature_2m"]), round(daily["temperature_2m_max"][0]),
+         round(daily["temperature_2m_min"][0]), int(now["weather_code"]),
+         "true" if int(now.get("is_day", 1)) else "false",
+         qml_string("F" if unit == "fahrenheit" else "C"),
+         qml_string(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+    write(out, text)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as error:  # no network, or Open-Meteo is down: keep the last answer
+        print("choutes-weather: %s" % error, file=sys.stderr)
+        sys.exit(0)

@@ -1,0 +1,121 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS: notifications for the lock screen.
+
+Plasma's lock screen cannot see notifications. This service of the user (started with the
+Plasma session) watches the notifications that apps send on the session bus and keeps the
+latest ones in ~/.cache/choutes/lock-notifications/Notifications.qml, which the ChoutesOS lock
+screen (ChoutesLockSide.qml) shows on the right. Only the app name, the title and a short part
+of the text are kept, in the cache of the user (mode 600), never anywhere else; the file is
+emptied when the user logs out.
+
+The text of a notification is written as JSON (ASCII only, every special character escaped),
+so it is only data for the lock screen and can never become code.
+"""
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+KEEP = 12              # notifications kept
+TEXT = 160             # characters of the text kept
+MATCH = "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"
+
+cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+folder = cache / "choutes" / "lock-notifications"
+target = folder / "Notifications.qml"
+items = []
+
+
+def plain(value, limit):
+    text = " ".join(str(value or "").split())
+    # Notifications may use simple markup; the lock screen shows plain text.
+    while "<" in text and ">" in text.split("<", 1)[1]:
+        head, rest = text.split("<", 1)
+        text = head + rest.split(">", 1)[1]
+    for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'"), ("&amp;", "&")):
+        text = text.replace(entity, char)
+    return text[:limit]
+
+
+def save():
+    folder.mkdir(parents=True, exist_ok=True)
+    os.chmod(folder, 0o700)
+    data = json.dumps(items, ensure_ascii=True)
+    body = ("// Made by /usr/lib/choutes/lock-notify; the latest notifications, newest first.\n"
+            "import QtQuick\nQtObject {\n    readonly property var items: " + data + "\n}\n")
+    temp = folder / ".Notifications.qml.new"
+    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="ascii") as f:
+        f.write(body)
+    os.replace(temp, target)
+
+
+def hint(hints, name):
+    value = hints.get(name) if isinstance(hints, dict) else None
+    return value.get("data") if isinstance(value, dict) else None
+
+
+def record(message):
+    payload = message.get("payload") or {}
+    data = payload.get("data")
+    if not isinstance(data, list) or len(data) < 7:
+        return
+    app, replaces, _icon, summary, body, _actions, hints = data[:7]
+    if hint(hints, "transient") is True:
+        return          # volume, brightness and the like: not kept
+    entry = {
+        "app": plain(app, 60) or "Notification",
+        "icon": plain(hint(hints, "desktop-entry") or _icon, 120),
+        "title": plain(summary, 120),
+        "text": plain(body, TEXT),
+        "time": int(time.time() * 1000),
+    }
+    if not entry["title"] and not entry["text"]:
+        return
+    global items
+    # An app that updates its notification (replaces_id, for example a download) changes its
+    # latest one instead of adding another.
+    if int(replaces or 0):
+        for i, old in enumerate(items):
+            if old["app"] == entry["app"]:
+                del items[i]
+                break
+    items = ([entry] + items)[:KEEP]
+    save()
+
+
+def stop(*_):
+    items.clear()
+    try:
+        save()
+    except OSError:
+        pass
+    sys.exit(0)
+
+
+def main():
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    save()
+    monitor = subprocess.Popen(["busctl", "--user", "monitor", "--json=short", "--match", MATCH],
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    for line in monitor.stdout:
+        try:
+            message = json.loads(line)
+        except ValueError:
+            continue
+        if message.get("member") != "Notify" or message.get("type") != "method_call":
+            continue
+        try:
+            record(message)
+        except (OSError, TypeError, ValueError) as error:
+            print(f"lock-notify: {error}", file=sys.stderr)
+    return monitor.wait() or 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

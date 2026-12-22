@@ -1,0 +1,85 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+# The ChoutesOS music widgets on the desktop, from fixed commits:
+#  - Plasma Audio Visualizer 3.6.1 by Luis Bocanegra (GPL-3.0), with its QML process plugin
+#    https://github.com/luisbocanegra/plasma-audio-visualizer
+#  - Spotify Lyrics 2.0.0 by ocelotshark (MIT)
+#    https://github.com/ocelotshark/plasmoid-spotify-lyrics
+#  - MMusic Player 1.2.6 by MCC45TR (GPL-3.0)
+#    https://github.com/MCC45TR/kde-plasma6-widgets/tree/main/music-player
+# ChoutesOS adds ChoutesMusicGate.qml to each one: on the desktop a widget shows only while
+# music plays and hides while a video plays. choutes-music-widgets.js puts them on the desktop
+# of every user once, with the ChoutesOS settings; users can remove them like any widget.
+pkgname=choutes-music-widgets
+pkgver=1.0.0
+pkgrel=1
+_visualizer=5eee7d885eb1566f4178d00b36815ef5e28de0f7
+_lyrics=3b8a9cc9db71346e8b6a8e47ce82d34247975991
+_mmusic=ce3731be424f62f11ce96df5d989a2fbdc5d56d2
+pkgdesc='ChoutesOS music widgets: audio visualizer, lyrics line and music player on the desktop, shown only while music plays'
+arch=('x86_64')
+url='https://choutes.com'
+license=('GPL-3.0-or-later' 'MIT')
+# cava reads the sound for the visualizer; plasma-workspace has the MPRIS module the widgets
+# use; plasma-pa the volume of MMusic Player; noto-fonts-cjk the font of the lyrics.
+depends=('cava' 'plasma-workspace' 'plasma5support' 'plasma-pa' 'libplasma' 'kirigami'
+         'qt6-base' 'qt6-declarative' 'qt6-5compat' 'qt6-websockets'
+         'python' 'python-websockets' 'noto-fonts-cjk' 'glibc' 'gcc-libs')
+makedepends=('git' 'cmake' 'extra-cmake-modules' 'gettext')
+source=("plasma-audio-visualizer::git+https://github.com/luisbocanegra/plasma-audio-visualizer.git#commit=${_visualizer}"
+        "plasmoid-spotify-lyrics::git+https://github.com/ocelotshark/plasmoid-spotify-lyrics.git#commit=${_lyrics}"
+        "kde-plasma6-widgets::git+https://github.com/MCC45TR/kde-plasma6-widgets.git#commit=${_mmusic}"
+        'ChoutesMusicGate.qml'
+        'choutes-patch-widgets.py'
+        'choutes-music-widgets.js')
+sha256sums=('SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP')
+
+prepare() {
+  python3 "${srcdir}/choutes-patch-widgets.py" "${srcdir}/ChoutesMusicGate.qml" "${srcdir}"
+  # Translations of the visualizer (.po to .mo).
+  cd "${srcdir}/plasma-audio-visualizer"
+  python3 ./kpac i18n --no-merge
+}
+
+build() {
+  cd "${srcdir}/plasma-audio-visualizer"
+  cmake -B build-plasmoid -S . -DINSTALL_PLASMOID=ON -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build build-plasmoid
+  cmake -B build-plugin -S . -DBUILD_PLUGIN=ON -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="${CXXFLAGS}" -Wno-dev
+  cmake --build build-plugin
+}
+
+package() {
+  local plasmoids="${pkgdir}/usr/share/plasma/plasmoids"
+
+  cd "${srcdir}/plasma-audio-visualizer"
+  DESTDIR="${pkgdir}" cmake --install build-plasmoid
+  DESTDIR="${pkgdir}" cmake --install build-plugin
+  # cmake does not keep the executable bit of this helper.
+  chmod 755 "${plasmoids}/luisbocanegra.audio.visualizer/contents/ui/tools/commandMonitor"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-plasma-audio-visualizer"
+
+  cd "${srcdir}/plasmoid-spotify-lyrics"
+  install -d "${plasmoids}/com.github.ocelotshark.spotifylyrics"
+  cp -r --no-preserve=ownership src/. "${plasmoids}/com.github.ocelotshark.spotifylyrics/"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-spotify-lyrics"
+
+  cd "${srcdir}/kde-plasma6-widgets"
+  install -d "${plasmoids}/com.mcc45tr.musicplayer"
+  cp -r --no-preserve=ownership music-player/metadata.json music-player/contents \
+    "${plasmoids}/com.mcc45tr.musicplayer/"
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-mmusic-player"
+  fi
+
+  find "${plasmoids}" -type d -exec chmod 755 {} +
+  find "${plasmoids}" -type f ! -name commandMonitor -exec chmod 644 {} +
+
+  install -Dm644 "${srcdir}/choutes-music-widgets.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-music-widgets-1.0.0.js"
+}
