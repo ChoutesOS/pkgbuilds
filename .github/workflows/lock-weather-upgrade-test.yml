@@ -1,0 +1,26 @@
+# Upgrade test of choutes-music-widgets 1.0.0 and choutes-plasma-theme 0.19.5 through the
+# offline update of Software. Test branch only, never merged.
+name: Lock weather upgrade test
+
+on:
+  push:
+    branches: [lock-weather-upgrade-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline update from the published system to the new packages
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/upgrade-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lock-weather-upgrade-test
+          path: out/
+          retention-days: 14
