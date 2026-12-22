@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=31
+pkgrel=33
 pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, and guards against dangerous commands'
 arch=('any')
 url='https://choutes.com'
@@ -18,6 +18,7 @@ source=('60-choutes-xdg.conf'
         '70-choutes.conf'
         '70-choutes-ntsync.rules'
         'baloofilerc'
+        'plasmanotifyrc'
         'choutes-diag'
         'choutes-flathub.service'
         'choutes-grub-quiet'
@@ -87,6 +88,7 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '61b751bff145b9a4ded80ec59f562273597c041c220c45167a7a146edfdce497'
             '21cfbb1e94bc8696a4fcbf40def47b8078d34a844de1cb753dc79c5e798b9a55'
             '4681b0637aa9acee9b4708950d766efd86f312cfa6d445b08eb445af2d269c1f'
+            '2b7aa8ca62bc3265b01a02aa174984d727240b852cb5c4a1fdf2b64101dba90b'
             '6863279a3338735ef08bbf7cda20a6baab132ed17e1793cf973205814f5c6445'
             '47cfd2dae0a985b36588c5d5dc1c6738b92fcbbf84cd25608f54f122ff080844'
             '71f8c2a6fc0e5877a969cc3364b2b38bc1448eb587026c2c771d9655b16c318c'
@@ -168,6 +170,8 @@ package() {
   install -Dm644 fastfetch-config.jsonc "${pkgdir}/etc/xdg/fastfetch/config.jsonc"
   install -Dm644 fastfetch-logo.png "${pkgdir}/usr/share/choutes/fastfetch/logo.png"
   install -Dm644 baloofilerc "${pkgdir}/etc/xdg/baloofilerc"
+  # File copy/move progress in its own window (like Windows), not inside a notification.
+  install -Dm644 plasmanotifyrc "${pkgdir}/etc/xdg/plasmanotifyrc"
   # Performance mode: everyday, gaming, or automatic (gaming mode while a game runs).
   install -Dm755 choutes-game-mode "${pkgdir}/usr/lib/choutes/game-mode"
   install -Dm644 choutes-game-mode.service "${pkgdir}/usr/lib/systemd/user/choutes-game-mode.service"

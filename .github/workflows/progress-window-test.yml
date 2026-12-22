@@ -1,0 +1,25 @@
+# Test of the file progress window (choutes-settings 0.19.0-33): the setting, and screenshots.
+name: Progress window test
+
+on:
+  push:
+    branches: [progress-window-2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, check the setting, screenshots
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/progress-window-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: progress-window-test
+          path: out/
+          retention-days: 14
