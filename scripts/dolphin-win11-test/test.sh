@@ -32,7 +32,7 @@ import sys, xml.dom.minidom as m, re
 s, o = (open(f).read() for f in sys.argv[1:])
 vs, vo = (re.search(r'<gui name="dolphin" version="(\d+)"', t).group(1) for t in (s, o))
 print("stock version", vs, "ours", vo)
-cut = lambda t: re.sub(r"\s+", "", t[:t.index("<ToolBar")])
+cut = lambda t: re.sub(r"\s+", "", re.sub(r"<!--.*?-->", "", t, flags=re.S).split("<ToolBar")[0])
 print("menus and states same as stock:", cut(s) == cut(o))
 sys.exit(0 if vs == vo and cut(s) == cut(o) else 1)
 PY
@@ -63,10 +63,12 @@ shot() { # NAME SCHEME ICONS
     dolphin ~/Documents > "/tmp/shots/${NAME}.log" 2>&1 &
     for i in $(seq 1 40); do w=$(xdotool search --onlyvisible --class dolphin 2>/dev/null | tail -n1); [ -n "$w" ] && break; sleep 0.5; done
     [ -n "$w" ] || { echo "no Dolphin window"; exit 1; }
-    xdotool windowmove "$w" 0 0 windowsize "$w" 1100 680; sleep 4
+    sleep 3; xdotool windowmove "$w" 0 0 windowsize "$w" 1100 680; sleep 2; xdotool windowsize "$w" 1100 680; sleep 3
+    xdotool getwindowgeometry "$w"
     xdotool mousemove 520 260 click 1; sleep 1.5
     import -window root -crop 1100x680+0+0 "/tmp/shots/${NAME}.png"
     echo "picture ${NAME}"
+    pkill -x dolphin; sleep 2; pkill -9 -x dolphin || true
   ' 2>&1 | tee -a "${OUT}/run.log"
 }
 for scheme in ChoutesDark ChoutesLight; do
