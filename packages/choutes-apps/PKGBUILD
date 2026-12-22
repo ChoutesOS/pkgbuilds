@@ -8,7 +8,7 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.5.13
+pkgver=5.5.15
 pkgrel=1
 arch=('any')
 url='https://choutes.com'
@@ -120,6 +120,9 @@ source=('choutes-apps'
         'choutes-grub-image'
         'org.choutes.secure-boot.policy'
         'SecureBootCard.qml'
+        'SecureBoot.qml'
+        'choutes-secure-boot.desktop'
+        'choutes-secure-boot.svg'
         'ChoutesSheen.qml'
         'SoftwareBadge.qml'
         'SoftwareButton.qml'
@@ -128,11 +131,11 @@ source=('choutes-apps'
         'SoftwareMascot.qml'
         'SoftwareProgress.qml'
         'SoftwareSwitch.qml')
-sha256sums=('6d7709408c3bbe664a9a3e17fcfbcbc76d6a9ac772120e685a6c0d625f880f61'
-            '310e5270d0270d6d819a7c49682385adfc17468fce8c09aabfbae10906ef36ca'
+sha256sums=('88cb911733ede18fd8bf09d7bf08b0a561de6d52b814da422701e7eb2d64d94c'
+            '4fe99e31ad18d8be0a1c1ba51ff541f5fd4bd24e14f88dfcb09515b6b604c1d6'
             '2571aa8a9e06587d8275a0043b517d7662302fae9cb069b7b7fd55dc804b897f'
             '80b384ac0ba61594efda35ade86304d3cb382580196d7c64f416e9ecc24fe4cc'
-            '741fdb87fd5d9e1e0bd5ef218c20a23a310619135032413aa19af342ddd6ee53'
+            'd1e170ad9f0b832550a7e280b88f51491d28b5b9e9af0fefabbc978216b12eda'
             'b281b44a5d50020ba1c88a06a8d3f52bcb39ad9fa889a2237db4b29cd1eb29cb'
             '4282559b30e30b286f83e6b79b5be0db5d324014cabad0ec93bb8d3c9e7cc253'
             '72ea8a58ec78f22a19b218b1c7b379da9cf354aee09eb74bc9b6f9288ebbfab2'
@@ -192,7 +195,7 @@ sha256sums=('6d7709408c3bbe664a9a3e17fcfbcbc76d6a9ac772120e685a6c0d625f880f61'
             '3f28afd9e9fef157554897f56033efe6d02ba6634ce98b875f0c2a82f51ae840'
             'd451adbae19d410a4127514cada01898eba1d41897c935d2f2bf169738214994'
             '72ca90622c7b3ecef0aa462b0db27acd3a656e4ef26e88027f8e09562a433d45'
-            '5eec46e93a921a9cfb87f4b415d29c3eeab35941e29a3c389d41e2f53e0fe587'
+            'a6c16117e099c8b27fa42610d5f5c7fa60bb04de86a8a416c1881823c0bad9f5'
             '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
             'a2f31d6e9856d9f015c24f6b398d99ea9a348e487897060eeb3f2490b3af83e6'
             'b8ec166b091616888e4b7f9e16271a5275d17a2f018b5cf7afa95dc4a169c5be'
@@ -230,11 +233,14 @@ sha256sums=('6d7709408c3bbe664a9a3e17fcfbcbc76d6a9ac772120e685a6c0d625f880f61'
             'e92551e29513b11b832bcfe71a2d1f44314b47aaaf87d7101bc0997fe7084522'
             '2cb25ce8488576da01bdba1a3244c465c361086846fdc3acec765153736b4c81'
             '95ab16125f37b8b680fe405f17679150299002ed3243da4912cf85892788303a'
-            'd1817bd80e3ee8da187a24319c187b51dafbf048c604e3e6686c4a09f26234db'
-            '74ea933539d678847551fc2ddf5b0a4c6a9d6f50d2b6a0a145f71048527b9ab5'
+            '84570567d261f59841cfc6afdc140d63b85d954bd137fa2257aa7d36cd8fe418'
+            '5bc8af0019f392f703c9097594d19b5603b1fdd6616baad0b2bf13c90be9bf5a'
             'fe0bca4725894e41376397b2e4e8ef0e4f794591ec0b58421533ba3a7d12069d'
             'ec429f4af25655472a76318285000f646e0e99bdad2b89503151d4a5f509b0b1'
-            '3cb562a93b27d4cdbafcbb7b92f3094d7f204a6078e309f2e14cdf136792fcff'
+            '98484e979a59a3c33fa756986420dfa5ed198e25f9fb1ad4a4f0f595b8cb047b'
+            '72c6a52733fb14dfa09c3b858aaaed1bcea2ea47d39d5ebd1811698abcbd2bb8'
+            '3da58843a965432f28f31acc303deb3a1ea471081faa5d7a0a02b7862029c6ad'
+            '37a3c474094262518b3fac42225ad73ded4c8050af57b1dc531550398bee4caa'
             '074584579be25682ccecae5385848af06d431d6e630d87421ae11e12bfd3cb31'
             'bd3c7f1693bc8517f7abf1b51fef55d71867d625b724ed0c653eb66d4e6cd5c2'
             'ab4fa250c74f54610a5663c5818ef4a5ebe543830a1d6766b98a02a482cff724'
@@ -372,10 +378,15 @@ package_choutes-store() {
               'plymouth: the progress of updates installed at a restart')
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-store"
   install -Dm644 Store.qml "${pkgdir}/${_share}/Store.qml"
-  # Secure Boot (Software > Updates): shim signed by Microsoft, GRUB and the kernels signed with
-  # this computer's own key; the pacman hook signs new kernels after updates. Until 5.5.2 these
+  # Secure Boot (its own window since 5.5.15; Software is only for apps, AppImages and updates):
+  # in this package because Software installs the Choutes Kernel that it signs. Shim signed by
+  # Microsoft, GRUB and the kernels signed with this computer's own key; the pacman hook signs new kernels after updates. Until 5.5.2 these
   # were part of Driver Manager; both packages update together, so the files move in one step.
   install -Dm644 SecureBootCard.qml "${pkgdir}/${_share}/SecureBootCard.qml"
+  install -Dm644 SecureBoot.qml "${pkgdir}/${_share}/SecureBoot.qml"
+  install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-secure-boot"
+  install -Dm644 choutes-secure-boot.desktop "${pkgdir}/usr/share/applications/choutes-secure-boot.desktop"
+  install -Dm644 choutes-secure-boot.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-secure-boot.svg"
   # The parts of the new design of Software (the other windows keep the Choutes* ones for now).
   for qml in ChoutesSheen.qml SoftwareBadge.qml SoftwareButton.qml SoftwareCheck.qml SoftwareIconTile.qml SoftwareMascot.qml SoftwareProgress.qml SoftwareSwitch.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"

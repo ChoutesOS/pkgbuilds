@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Secure Boot for ChoutesOS, for the Software app. With Secure Boot on, the firmware starts only
+# Secure Boot for ChoutesOS, for the Secure Boot app (its own window since 5.5.15). With Secure Boot on, the firmware starts only
 # files signed by Microsoft. ChoutesOS then starts like Fedora and Ubuntu do:
 #   firmware -> shim (signed by Microsoft) -> GRUB -> kernel,
 # where GRUB and every kernel in /boot are signed with this computer's own Machine Owner Key (MOK).
@@ -374,7 +374,7 @@ cmd_status() {
     esp="$(setup_get ESP)"
     if [[ -f "$esp/EFI/$DIRNAME/shimx64.efi" && -f "$esp/EFI/$DIRNAME/grubx64.efi" ]]; then prepared=yes
     # The EFI partition is often readable by the administrator only (vfat with fmask/dmask 0077),
-    # so Software cannot look into it: there the setup record counts, because prepare writes it
+    # so the app cannot look into it: there the setup record counts, because prepare writes it
     # only after shim and GRUB were copied and checked.
     elif [[ -n "$esp" ]] && (( EUID != 0 )) && ! ls "$esp/EFI" >/dev/null 2>&1; then prepared=yes
     fi
@@ -471,11 +471,11 @@ cmd_refresh() {  # pacman hook: quiet when this computer is not set up
   local esp grub d
   esp="$(setup_get ESP)"; d="$esp/EFI/$DIRNAME"
   sign_kernels || say "Some kernels in /boot are not signed; with Secure Boot on they will not start."
-  # A request from before 5.5.4 waits with a one-time code that Software no longer shows: ask again
+  # A request from before 5.5.4 waits with a one-time code that the app no longer shows: ask again
   # with the ChoutesOS password, so that the next restart takes the password from the website.
   if [[ "$(setup_get ENROLL_PASSWORD)" != fixed ]] && listed_fps --list-new | grep -qx "$(setup_get FINGERPRINT)"; then
     ( ask_enroll ) >/dev/null 3>&1 && say "The key now waits for the ChoutesOS password at the next restart." \
-      || say "The key enrollment could not be asked again; use Ask Again in Software."
+      || say "The key enrollment could not be asked again; use Ask Again in the Secure Boot app."
   fi
   [[ -d "$d" ]] || exit 0
   if [[ -s "$SHIMDIR/shimx64.efi" ]]; then

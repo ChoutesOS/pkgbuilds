@@ -1,5 +1,5 @@
 /*
-    Secure Boot of ChoutesOS, in Software: shim signed by Microsoft starts GRUB and the kernels
+    Secure Boot of ChoutesOS, in the Secure Boot app (SecureBoot.qml): shim signed by Microsoft starts GRUB and the kernels
     signed with this computer's own key. Three steps: set up, enroll the key at the restart with
     the ChoutesOS password (shown on the Secure Boot page of the Help Center, not here), turn Secure
     Boot on in the firmware settings.
@@ -21,7 +21,7 @@ Rectangle {
     readonly property bool waiting: pending && sb.enroll_password === "fixed"
     // the computer restarted but the key still waits: the firmware started ChoutesOS without shim
     readonly property bool skipped: waiting && sb.skipped === "yes"
-    // on: working; own: on with keys set up outside Software; blocked; enroll; turnOn; setup
+    // on: working; own: on with keys set up outside the Secure Boot app; blocked; enroll; turnOn; setup
     readonly property string stage: !known ? "" : sb.uefi !== "yes" ? "bios"
         : (isOn && prepared && enrolled) ? "on"
         : (isOn && !prepared) ? "own"
@@ -80,10 +80,10 @@ Rectangle {
                     text: sbCard.stage === "on"
                           ? qsTr("ChoutesOS starts with Secure Boot on. After every update the new kernels are signed with this computer's key, so they keep starting.")
                         : sbCard.stage === "own"
-                          ? qsTr("Secure Boot is on with keys that were set up outside Software. Sign new kernels the way you set it up.")
+                          ? qsTr("Secure Boot is on with keys that were set up outside this app. Sign new kernels the way you set it up.")
                         : sbCard.stage === "blocked"
                           ? (sbCard.sb.blocker === "encrypted_boot"
-                             ? qsTr("The /boot folder is on an encrypted disk. The Secure Boot setup of Software does not handle that yet.")
+                             ? qsTr("The /boot folder is on an encrypted disk. The Secure Boot setup of ChoutesOS does not handle that yet.")
                              : sbCard.sb.blocker === "efi32"
                                ? qsTr("This computer has 32-bit UEFI firmware, which Secure Boot of ChoutesOS does not support.")
                                : qsTr("GRUB for UEFI is missing. Install the latest updates in Software first."))
