@@ -189,12 +189,19 @@ def find(theme, name, seen=None):
         return None
     seen.add(theme)
     base = icons / theme
-    for d in ("places/scalable",):
-        f = base / d / f"{name}.svg"
+    index = base / "index.theme"
+    # Like Plasma at Dolphin's size: the scalable folders of the theme, in the order of Directories
+    # (an application icon of the same name comes first when its folder is listed first).
+    text = index.read_text() if index.exists() else ""
+    dirs = re.search(r"^Directories=(.*)$", text, re.M)
+    for d in (dirs.group(1).split(",") if dirs else []):
+        section = re.search(r"^\[" + re.escape(d.strip()) + r"\]\n((?:[^\[].*\n?)*)", text, re.M)
+        if not section or "Type=Scalable" not in section.group(1) or "symbolic" in d:
+            continue
+        f = base / d.strip() / f"{name}.svg"
         if f.exists():
             return Path(os.path.realpath(f))
-    index = base / "index.theme"
-    inherits = re.search(r"^Inherits=(.*)$", index.read_text(), re.M) if index.exists() else None
+    inherits = re.search(r"^Inherits=(.*)$", text, re.M)
     for parent in (inherits.group(1).split(",") if inherits else []):
         r = find(parent.strip(), name, seen)
         if r:
