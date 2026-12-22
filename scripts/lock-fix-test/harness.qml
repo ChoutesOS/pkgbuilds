@@ -30,6 +30,16 @@ Window {
         property int lastIndex: 0
         ListElement { name: "choutes"; realName: "Choutes"; icon: "" }
         ListElement { name: "wafiq"; realName: "Wafiq"; icon: "" }
+        // "late": the list is empty when the theme starts and fills a moment later.
+        Component.onCompleted: if (win.has("late")) clear()
+    }
+    Timer {
+        interval: 900
+        running: win.has("late")
+        onTriggered: {
+            userModel.append({ name: "choutes", realName: "Choutes", icon: "" });
+            userModel.append({ name: "wafiq", realName: "Wafiq", icon: "" });
+        }
     }
     ListModel {
         id: sessionModel
@@ -54,6 +64,7 @@ Window {
             if (!t) { console.log("no theme"); return; }
             if (win.has("large")) t.largeText = true;
             if (win.has("other")) t.chooseUser(-1);
+            if (win.has("pick")) t.chooseUser(0);
             if (win.has("failed")) { t.login(); }
             console.log("state set; otherUser=" + t.otherUser + " largeText=" + t.largeText);
         }

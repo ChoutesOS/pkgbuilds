@@ -62,6 +62,8 @@ state :5 login-failed failed
 state :5 login-large large
 state :5 login-large-failed large failed
 state :5 login-other other
+state :5 login-late late
+state :5 login-other-pick-failed other pick failed
 Xvfb :6 -screen 0 1366x768x24 >/tmp/xvfb6.log 2>&1 & sleep 3
 state :6 small-failed failed
 state :6 small-large-failed large failed

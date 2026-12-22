@@ -606,33 +606,34 @@ Item {
                         }
                     }
                 }
-            }
-        }
 
-        // Wrong password, a message of Plasma, or Caps Lock, under the card.
-        Row {
-            id: notice
-            x: Math.round((root.width - width) / 2)
-            anchors.top: card.bottom
-            anchors.topMargin: root.px(12)
-            spacing: root.px(8)
-            readonly property string shownText: root.failed ? (root.message !== "" ? root.message : qsTr("Wrong password. Try again."))
-                                               : root.capsOn ? qsTr("Caps Lock is on") : ""
-            opacity: shownText !== "" ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-            Login.Glyph {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "alert"
-                size: root.px(15)
-                color: root.failed ? root.danger : root.warning
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: notice.shownText
-                color: root.failed ? root.danger : root.warning
-                font.family: "Inter"
-                font.pixelSize: root.px(13)
-                font.weight: Font.Medium
+                // Wrong password, a message of Plasma, or Caps Lock, under the password. Part
+                // of the card, so it never covers the password, at any text size.
+                Row {
+                    id: notice
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: root.px(8)
+                    readonly property string shownText: root.failed ? (root.message !== "" ? root.message : qsTr("Wrong password. Try again."))
+                                                       : root.capsOn ? qsTr("Caps Lock is on") : ""
+                    opacity: shownText !== "" ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 180 } }
+                    Login.Glyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "alert"
+                        size: root.px(15)
+                        color: root.failed ? root.danger : root.warning
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, card.width - root.px(24))
+                        text: notice.shownText
+                        wrapMode: Text.Wrap
+                        color: root.failed ? root.danger : root.warning
+                        font.family: "Inter"
+                        font.pixelSize: root.px(13)
+                        font.weight: Font.Medium
+                    }
+                }
             }
         }
 
