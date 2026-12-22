@@ -76,8 +76,10 @@ Item {
         return Util.remaining((totalBytes - processedBytes) / speed)
     }
     readonly property string itemsLeft: {
-        const left = Math.max(totalItems - processedItems, 0)
-        const size = Util.bytes(Math.max(totalBytes - processedBytes, 0))
+        const bytesLeft = Math.max(totalBytes - processedBytes, 0)
+        // KIO counts a file as processed when it starts, so the file being copied counts as left
+        const left = Math.max(totalItems - processedItems, bytesLeft > 0 ? 1 : 0)
+        const size = Util.bytes(bytesLeft)
         return totalBytes > 0 ? qsTr("%1 (%2)").arg(left).arg(size) : String(left)
     }
 
