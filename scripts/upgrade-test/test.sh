@@ -29,7 +29,7 @@ ${P} -Syu --noconfirm --needed base-devel git cmake extra-cmake-modules gettext 
 
 # 1. The system as it is now: the published ChoutesOS packages.
 # shortcut: choutes-settings 0.19.0-33 and plasma-workspace both own /etc/xdg/plasmanotifyrc (reported); overwrite only here to test the two new packages.
-${P} -S --noconfirm --needed --overwrite /etc/xdg/plasmanotifyrc choutes-settings choutes-app-base choutes-store choutes-plasma-theme sddm >/tmp/install-old.log 2>&1 \
+${P} -S --noconfirm --needed --overwrite /etc/xdg/plasmanotifyrc choutes-settings choutes-app-base choutes-store choutes-plasma-theme sddm plasma-desktop >/tmp/install-old.log 2>&1 \
   || { tail -40 /tmp/install-old.log; exit 1; }
 ${P} -Q choutes-plasma-theme choutes-settings choutes-app-base choutes-store | tee "${OUT}/before.txt"
 useradd -m -s /bin/bash wafiq
@@ -103,7 +103,7 @@ fail=0
 python3 -c "import json,sys; r=json.load(open('${D}/result.json')); sys.exit(0 if r['state']=='ok' else 1)" || { echo "FAIL: result is not ok"; fail=1; }
 ${P} -Q choutes-plasma-theme | grep -q ' 0.19.5-1$' || { echo "FAIL: theme not 0.19.5-1"; fail=1; }
 ${P} -Q choutes-music-widgets | grep -q ' 1.0.0-1$' || { echo "FAIL: music-widgets not 1.0.0-1"; fail=1; }
-grep -nE '^error|warning: .*(failed|could not)|Traceback|could not be completed' "${OUT}/offline-update.out" && { echo "FAIL: errors in the update"; fail=1; }
+grep -nE -B8 '^error|warning: .*(failed|could not)|Traceback|could not be completed' "${OUT}/offline-update.out" && { echo "FAIL: errors in the update"; fail=1; }
 
 # 6. The lock screen that the hooks built, the new units, the weather helper without a network.
 L=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
