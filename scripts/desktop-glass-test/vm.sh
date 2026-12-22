@@ -136,7 +136,7 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   sudo pacman -Udd --noconfirm ~/choutes-motion-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
   sudo timedatectl set-timezone Asia/Kuala_Lumpur
   # KWin with OpenGL (Mesa llvmpipe), so that blur and animations run in the VM.
-  echo KWIN_COMPOSE=O2 | sudo tee -a /etc/environment > /dev/null
+  printf "KWIN_COMPOSE=O2\nKWIN_EFFECTS_FORCE_ANIMATIONS=1\n" | sudo tee -a /etc/environment > /dev/null
   curl -s -o /dev/null -w "open-meteo: %{http_code}\n" "https://geocoding-api.open-meteo.com/v1/search?count=1&name=Kuala%20Lumpur"
   printf "[Autologin]\nUser=tester\nSession=plasma\n" | sudo tee /etc/sddm.conf.d/99-glass-test.conf > /dev/null
   mkdir -p ~/.config
@@ -156,6 +156,7 @@ echo "--- panels and widgets:"
 vs 'qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat ~/panels.js)"' | tee "${out}/panels.txt"
 echo "--- KWin effects:"
 vs 'qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadedEffects' | tr "\n" " " | tee "${out}/effects.txt"; echo
+vs "for e in choutes_windows choutes_popups choutes_minimize blur; do echo \$e \$(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded \$e); done"
 vs 'qdbus6 org.kde.KWin /KWin supportInformation' | grep -iE "compositing|opengl|renderer|backend|choutes|blur" | head -30
 popups dark
 window_frames dark
