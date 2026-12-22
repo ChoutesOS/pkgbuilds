@@ -108,8 +108,8 @@
         </disable>
     </State>
     <!-- ChoutesOS: two rows like the Windows 11 file explorer. The address row has the
-         arrows, the location and search; the command bar below it has New, the file
-         actions as icons, Sort and View, and the menu. -->
+         arrows, the location, search and the menu; the command bar below it has New,
+         the file actions as icons, Sort and View. -->
     <ToolBar noMerge="1" name="mainToolBar" iconText="icononly" iconSize="16" >
         <text context="@title:menu">Main Toolbar</text>
         <Action name="go_back" />
@@ -117,6 +117,7 @@
         <Action name="go_up" />
         <Action name="url_navigators" />
         <Action name="toggle_search" />
+        <Action name="hamburger_menu" />
     </ToolBar>
     <ToolBar noMerge="1" name="commandBar" newline="true" iconText="textbesideicon" iconSize="16" >
         <text context="@title:menu">Command Bar</text>
@@ -133,7 +134,6 @@
         <Separator />
         <Action name="split_view" />
         <Action name="show_information_panel" />
-        <Action name="hamburger_menu" />
     </ToolBar>
     <ActionProperties scheme="Default">
         <Action priority="0" name="go_back"/>
