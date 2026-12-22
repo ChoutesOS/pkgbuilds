@@ -71,7 +71,7 @@ qml=$(command -v qml6 || echo /usr/lib/qt6/bin/qml)
 status=0
 
 # 1. The widget loads as Plasma loads it, without QML errors.
-timeout 60 runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt-wafiq \
+timeout 60 runuser -u wafiq -- env QT_FORCE_STDERR_LOGGING=1 HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt-wafiq \
   QT_QPA_PLATFORM=xcb dbus-run-session -- bash -c 'timeout 12 plasmawindowed org.choutes.transfers' >/tmp/widget.log 2>&1 || true
 grep -i "org.choutes.transfers\|qml" /tmp/widget.log | tee "${OUT}/widget.txt" || true
 if grep -qiE "org\.choutes\.transfers.*(error|unavailable|not a type|is not installed)|file:///usr/share/plasma/plasmoids/org\.choutes\.transfers.*:[0-9]+" /tmp/widget.log; then
@@ -87,6 +87,7 @@ for scheme in ChoutesDark ChoutesLight; do
     mkdir -p ~/.config && cp "/tmp/schemes/${SCHEME}.colors" ~/.config/kdeglobals
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
     export QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORM=xcb QT_QUICK_CONTROLS_STYLE=org.kde.desktop
+    export QT_FORCE_STDERR_LOGGING=1
     export QT_LOGGING_RULES="qml.debug=true;js.debug=true;org.kde.plasma.notifications*=true"
     "$QML" /tmp/harness.qml -- "/tmp/shots/${SCHEME}" > /tmp/shots/${SCHEME}/harness.log 2>&1 &
     hp=$!
