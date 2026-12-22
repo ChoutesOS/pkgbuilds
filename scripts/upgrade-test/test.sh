@@ -18,6 +18,9 @@ while IFS=: read -r fpr _; do
 done < "${SRC}/packages/choutes-keyring/choutes-trusted"
 cat >> /etc/pacman.conf <<'CONF'
 
+[multilib]
+Include = /etc/pacman.d/mirrorlist
+
 [choutes]
 Server = https://packages.choutes.com/$arch
 Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch
