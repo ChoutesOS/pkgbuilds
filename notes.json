@@ -251,7 +251,7 @@
         "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page.",
         "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed. Faugus and winboat folders get their own folder icon too.",
         "5.5.12-1": "The WinBoat link in Software opens its current GitHub page.",
-        "5.5.13-1": "A new design like the Raye Linux store: a slim bar with Back and a wide search, a narrow side bar (Home, Apps, Games, Library, Settings), large page titles, a large card with a screenshot, chips for the kinds of apps and games, and a Library with Installed, Updates, and AppImages."
+        "5.5.13-1": "A new design like the Raye Linux store: a slim bar with Back and a wide search, a narrow side bar (Home, Apps, Games, Library, Settings), large page titles, a large card with a screenshot, chips for the kinds of apps and games, and a Library with Installed, Updates, and AppImages. After an update, Software has no Restart button: it only says to restart when it suits you. A restart, or a shutdown and a new start, installs the update."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
