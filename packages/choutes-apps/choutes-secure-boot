@@ -543,7 +543,7 @@ cmd_undo() {
   IFS=';'; for item in $(setup_get REMOVED_ENTRIES); do
     IFS='|' read -r rn rl rd <<< "$item"
     [[ -n "$rn" && -n "$rd" && -n "$disk" ]] || continue
-    efibootmgr --bootnum "$rn" --create --disk "$disk" --part "$part" --label "${rl:-Choutes Project}" \
+    efibootmgr --bootnum "$rn" --create --disk "$disk" --part "$part" --label "${rl:-ChoutesOS}" \
       --loader "\\EFI\\$rd\\grubx64.efi" >/dev/null 2>&1 || true
   done; IFS="$IFS_OLD"
   [[ -n "$old" ]] && efibootmgr --bootorder "$old" >/dev/null 2>&1 || true

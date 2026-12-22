@@ -3,7 +3,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <policyconfig>
-  <vendor>Choutes Project</vendor>
+  <vendor>ChoutesOS</vendor>
   <vendor_url>https://choutes.com</vendor_url>
   <action id="org.choutes.autologin">
     <description>Turn automatic login on or off for yourself</description>

@@ -4835,7 +4835,7 @@ Window {
                     ChoutesButton {
                         label: qsTr("Its website")
                         glyph: "globe"
-                        onActivated: Qt.openUrlExternally("https://github.com/TibixDev/winboat")
+                        onActivated: Qt.openUrlExternally("https://github.com/winboat-org/winboat")
                     }
                     ChoutesButton {
                         primary: true
