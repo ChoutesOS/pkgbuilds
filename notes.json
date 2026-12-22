@@ -173,7 +173,8 @@
         "0.19.0-27": "The boot menu starts the Choutes Kernel first, and it is made again whenever a kernel is replaced, so that the computer never starts a removed kernel.",
         "0.19.0-31": "Dangerous commands are stopped before they change anything, also with sudo: rm -rf /* and the removal of the system or home folders, chmod and chown -R on the system, and dd, mkfs, wipefs, or the partition tools on the disk in use. A fork bomb can no longer freeze the computer.",
         "0.19.0-32": "The ChoutesOS logo in the system information of the terminal (fastfetch) is now drawn with text characters in the ChoutesOS purple and white, instead of a picture, so it looks the same in every terminal.",
-        "0.19.0-33": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again."
+        "0.19.0-33": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again.",
+        "0.19.0-35": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again. This replaces the 0.19.0-33 update, which stopped at the restart and changed nothing."
     },
     "plasma-setup": {
         "6.8.2-4": "The first start wizard has no Restart or Shut Down buttons on its welcome screen.",
