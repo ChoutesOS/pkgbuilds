@@ -115,7 +115,6 @@
         <Action name="go_back" />
         <Action name="go_forward" />
         <Action name="go_up" />
-        <Action name="redisplay" />
         <Action name="url_navigators" />
         <Action name="toggle_search" />
     </ToolBar>
@@ -141,7 +140,6 @@
         <Action priority="0" name="go_forward"/>
         <Action priority="0" name="go_up"/>
         <Action priority="0" name="go_home"/>
-        <Action priority="0" name="redisplay"/>
         <Action priority="0" name="stop"/>
         <Action priority="0" name="icons"/>
         <Action priority="0" name="compact"/>
