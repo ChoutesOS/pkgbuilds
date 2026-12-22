@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 22 December 2026
+
+- `choutes-apps` 5.5.13: Software has a new design like the Raye Linux store: a slim bar with Back and a wide search, a narrow side bar (Home, Apps, Games, Library, Settings), large page titles, a large card with a screenshot, chips for the kinds of apps and games, and a Library page with Installed, Updates, and AppImages. After an update, Software has no Restart button any more: it only says to restart when it suits you, and a restart, or a shutdown and a new start, installs the update. The other ChoutesOS applications keep their design for now.
+
 ### Choutes Project 2026.11.14
 
 - Software and Drivers no longer say that the computer is offline while the internet works: NetworkManager's answer counts only when it reports a full connection; otherwise a real connection to the servers decides.
