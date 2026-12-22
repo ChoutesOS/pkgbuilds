@@ -22,8 +22,10 @@ PlasmoidItem {
     property var current: null
     property var days: []
     property bool failed: false
+    // Fahrenheit only where it is used: many computers outside the US have the en_US locale.
     readonly property bool fahrenheit: Plasmoid.configuration.unit === 2
-        || (Plasmoid.configuration.unit === 0 && Qt.locale().measurementSystem === Locale.ImperialUSSystem)
+        || (Plasmoid.configuration.unit === 0 && Qt.locale().measurementSystem === Locale.ImperialUSSystem
+            && timeSource.data.Local !== undefined && String(timeSource.data.Local["Timezone"] || "").startsWith("America/"))
 
     preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground
