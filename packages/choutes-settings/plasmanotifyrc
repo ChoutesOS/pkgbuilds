@@ -1,5 +1,0 @@
-# ChoutesOS: copying and moving in Dolphin show in the transfer window (org.choutes.transfers),
-# so Dolphin does not also pop up a notification in the corner. Settings > Notifications >
-# Applications > Dolphin turns the pop-ups back on for one account.
-[Applications][org.kde.dolphin]
-ShowPopups=false
