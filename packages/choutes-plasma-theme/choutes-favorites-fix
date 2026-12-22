@@ -16,7 +16,8 @@
 4. choutes-plasma-theme 0.19.6: the ChoutesOS Plasma style is rust-glass and follows the
    colour scheme, so ChoutesOS Light uses it too. An account with ChoutesOS Light and the
    Breeze Plasma style that ChoutesOS Light used to set gets the glass style, once. A Plasma
-   style that the user chose stays."""
+   style that the user chose stays. Notifications move to the bottom right, next to the clock
+   island of the new taskbar, unless the account already chose a place for them."""
 import os
 import sqlite3
 from pathlib import Path
@@ -205,6 +206,13 @@ def glass_style(config):
     ini_set(config / "plasmarc", "Theme", "name", "choutes")
 
 
+def notifications_bottom_right(config):
+    """Notifications next to the clock island, unless the account already chose a place."""
+    if ini_get(config / "plasmanotifyrc", "Notifications", "PopupPosition"):
+        return
+    ini_set(config / "plasmanotifyrc", "Notifications", "PopupPosition", "BottomRight")
+
+
 def run_once(marker, steps):
     if marker.exists():
         return 0
@@ -229,7 +237,7 @@ def main():
     if status == 0:
         status = run_once(MARKER2, [(trim_links, database), (trim_order, rc)])
     run_once(MARKER4, [(light_panel_back, CONFIG)])
-    run_once(MARKER5, [(glass_style, CONFIG)])
+    run_once(MARKER5, [(glass_style, CONFIG), (notifications_bottom_right, CONFIG)])
     return status
 
 

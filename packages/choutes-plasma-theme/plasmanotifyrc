@@ -1,4 +1,0 @@
-# ChoutesOS: notifications open at the bottom right corner of the screen, above the right
-# island of the taskbar (the system tray and the clock).
-[Notifications]
-PopupPosition=BottomRight
