@@ -15,15 +15,3 @@ magiclampEnabled=false
 slidingpopupsEnabled=false
 fadingpopupsEnabled=false
 maximizeEnabled=true
-
-# The window decoration of ChoutesOS (choutes-decoration, Klassy with the ChoutesOS settings in
-# /etc/xdg/klassy/klassyrc): every window has the title bar of the ChoutesOS transfer window,
-# with the application's icon and title on the left and minimise, maximise and close on the
-# right. No border; the window edges still resize.
-[org.kde.kdecoration2]
-library=org.kde.klassy
-theme=Klassy
-BorderSize=None
-BorderSizeAuto=false
-ButtonsOnLeft=M
-ButtonsOnRight=IAX
