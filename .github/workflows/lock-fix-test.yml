@@ -1,0 +1,19 @@
+# Pictures of the ChoutesOS login and lock screens after the fixes. Test branch only, never merged.
+name: Lock fix test
+
+on:
+  push:
+    branches: [lock-fix-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login and lock screen pictures
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/lock-fix-test/test.sh /src /out
