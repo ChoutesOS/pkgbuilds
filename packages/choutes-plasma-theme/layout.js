@@ -1,5 +1,6 @@
 // ChoutesOS default desktop: the ChoutesOS wallpaper Choutes Night (choutes-wallpapers 5.2.0,
-// the same on every computer) and one floating bottom panel.
+// the same on every computer), the clock and weather widget (above) and one floating bottom
+// panel.
 
 var wallpaper = "file:///usr/share/wallpapers/Choutes-Night/";
 var desktopsArray = desktopsForActivity(currentActivity());
@@ -8,6 +9,7 @@ for (var i = 0; i < desktopsArray.length; i++) {
     desktop.wallpaperPlugin = "org.kde.image";
     desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     desktop.writeConfig("Image", wallpaper);
+    choutesWeather(desktop);
 }
 
 var panel = new Panel;

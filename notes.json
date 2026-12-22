@@ -114,7 +114,8 @@
         "0.19.0-1": "A new background for the login and lock screens, without the logo, the computer name, or the version. Restart and Shut Down on the login screen ask first. No KDE splash screen after login any more. The accent colour now reaches every part of Plasma, also after switching between light and dark. The task bar gets the Choutes Project icons again.",
         "0.19.3-1": "The Welcome screen after signing in shows on every computer: the login screen ends on Welcome and the start of Plasma goes on with the same screen, also in accounts where the splash had been turned off.",
         "0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour.",
-        "0.19.5-1": "A cleaner, modern login and lock screen: a large clock and date in the middle, today's weather for your city under it, and your picture with a rounded glass password field below. The lock screen also shows the music that is playing (play, pause, next, previous) and your latest notifications on glass cards in the middle. The weather is updated every 30 minutes and follows your time zone; you can set the city in /etc/choutes/weather.conf."
+        "0.19.5-1": "A cleaner, modern login and lock screen: a large clock and date in the middle, today's weather for your city under it, and your picture with a rounded glass password field below. The lock screen also shows the music that is playing (play, pause, next, previous) and your latest notifications on glass cards in the middle. The weather is updated every 30 minutes and follows your time zone; you can set the city in /etc/choutes/weather.conf.",
+        "0.19.6-1": "The whole desktop is rust-glass: a glass taskbar, menus, pop-ups, notifications and tooltips in dark and light, a clock and weather widget on the desktop, and the new ChoutesOS motion for windows, menus, pop-ups, notifications and minimising. Sign out and in again to see it everywhere."
     },
     "choutes-branding": {
         "0.4.0-1": "New boot splash: the Choutes Project mark with a soft purple light and a spinner, sized for every screen, with \"Shutting down\" and \"Restarting\" at the end and a rounded field for the passphrase of an encrypted disk.",
@@ -486,5 +487,8 @@
     },
     "choutes-music-widgets": {
         "1.0.0-1": "New music widgets on the desktop: an audio visualizer, the lyrics of the song and a music player. They show only while music plays and hide while a video plays. Remove them like any other widget if you do not want them."
+    },
+    "choutes-motion": {
+        "1.0.0-1": "The ChoutesOS desktop moves like rust-glass: windows grow in with a small spring and shrink away when they close, menus grow from the pointer, applet pop-ups from their panel, notifications slide in from their side, volume and brightness pop-ups spring in, a panel that hides itself springs back, and minimised windows shrink into their task and bounce back out."
     }
 }

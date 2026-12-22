@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Email": "admin@choutes.com", "Name": "ChoutesOS" } ],
+        "Category": "Date and Time",
+        "Description": "Clock, date and the weather where you are, on rust-glass",
+        "Icon": "weather-few-clouds",
+        "Id": "org.choutes.weather",
+        "License": "GPL-2.0-or-later",
+        "Name": "ChoutesOS Clock and Weather",
+        "Version": "1.0.0",
+        "Website": "https://choutes.com"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [ "org.kde.plasma.time" ]
+}

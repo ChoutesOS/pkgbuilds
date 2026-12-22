@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "admin@choutes.com",
+                "Name": "ChoutesOS"
+            }
+        ],
+        "Category": "Appearance",
+        "Description": "Menus, applet pop-ups, notifications, on-screen displays and panels of ChoutesOS spring out of where they come from (rust-glass motion)",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-windows-effect-fadingpopups",
+        "Id": "choutes_popups",
+        "License": "GPL",
+        "Name": "ChoutesOS Pop-ups"
+    },
+    "X-Plasma-API": "javascript"
+}

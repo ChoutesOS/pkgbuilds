@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "admin@choutes.com",
+                "Name": "ChoutesOS"
+            }
+        ],
+        "Category": "Appearance",
+        "Description": "Windows of ChoutesOS shrink into their task in the panel and spring back out (rust-glass motion)",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-windows-effect-squash",
+        "Id": "choutes_minimize",
+        "License": "GPL",
+        "Name": "ChoutesOS Minimise"
+    },
+    "X-Plasma-API": "javascript",
+    "X-KWin-Exclusive-Category": "minimize"
+}
