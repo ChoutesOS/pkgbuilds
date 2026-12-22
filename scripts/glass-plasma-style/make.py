@@ -182,6 +182,8 @@ def write(path_, R, alpha, margins, shadow_size, shadow_alphas, sheen=0.05, rim_
     hints("", margins, 0, W + 10, s)
     S = shadow_size
     hints("shadow-", (S, S, S, S), 60, W + 10, s)
+    # The edges are stretched, not tiled (the sheen and the rim are gradients).
+    s.add('<rect id="hint-stretch-borders" x="0" y="%g" width="4" height="4" style="fill:none"/>' % (W + 30))
     s.add(extra)
     width = 2 * W + 20 + 2 * T + L
     height = max(W, 2 * T + L) + 60

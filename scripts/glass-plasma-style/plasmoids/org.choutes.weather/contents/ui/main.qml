@@ -62,6 +62,7 @@ PlasmoidItem {
             if (request.readyState !== XMLHttpRequest.DONE)
                 return;
             if (request.status !== 200) {
+                console.warn("ChoutesOS weather:", request.status, url);
                 root.failed = true;
                 return;
             }
@@ -79,6 +80,7 @@ PlasmoidItem {
     function load() {
         if (city === "")
             return;
+        console.log("ChoutesOS weather: city", city);
         get("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&name=" + encodeURIComponent(city),
             function (found) {
                 if (!found.results || found.results.length === 0) {
