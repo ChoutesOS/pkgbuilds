@@ -241,7 +241,7 @@
         "5.5.8-1": "Every home gets a Games & Applications folder, with its own gamepad folder icon and a place in Dolphin under Projects. Its colour follows the accent colour like every other folder.",
         "5.5.9-1": "Secure Boot works on every computer: the old Choutes Project startup entry and its folder are removed, so ChoutesOS has one startup entry and always starts through shim. The blue key screen now appears at the next restart, and with Secure Boot on the computer no longer stops at grub rescue.",
         "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page.",
-        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed."
+        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed. Faugus and winboat folders get their own folder icon too."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -451,7 +451,7 @@
         "5.5.8-1": "Every home gets a Games & Applications folder, with its own gamepad folder icon and a place in Dolphin under Projects. Its colour follows the accent colour like every other folder.",
         "5.5.9-1": "Secure Boot works on every computer: the old Choutes Project startup entry and its folder are removed, so ChoutesOS has one startup entry and always starts through shim. The blue key screen now appears at the next restart, and with Secure Boot on the computer no longer stops at grub rescue.",
         "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page.",
-        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed."
+        "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed. Faugus and winboat folders get their own folder icon too."
     },
     "choutes-printing-off": {
         "1.0.0-1": "The Gaming profile without printing and scanning."

@@ -43,6 +43,8 @@ runuser -u wafiq -- bash -c 'mkdir -p ~/Projects && printf "[Desktop Entry]\nIco
 # What 5.5.8 left: the Games & Applications folder (empty), and a Games folder of the user's own
 # with only view settings of Dolphin, but no icon.
 runuser -u wafiq -- bash -c 'mkdir -p ~/"Games & Applications" ~/Games && printf "[Desktop Entry]\nIcon=folder-games\n" > ~/"Games & Applications"/.directory && printf "[Dolphin]\nViewMode=1\n" > ~/Games/.directory && touch ~/Games/keep.txt'
+# Folders that Faugus Launcher and WinBoat make.
+runuser -u wafiq -- bash -c 'mkdir -p ~/Faugus ~/winboat'
 mkdir -p "${U}/.local/share"
 cat > "${U}/.local/share/user-places.xbel" <<'XBEL'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -137,6 +139,9 @@ grep -qx 'Icon=folder-games' "${U}/Games/.directory"
 grep -qx 'ViewMode=1' "${U}/Games/.directory"
 [[ -e "${U}/Games/keep.txt" ]]
 grep -qx 'Icon=folder-appimage' "${U}/Applications/.directory"
+grep -qx 'Icon=folder-wine' "${U}/Faugus/.directory"
+grep -qx 'Icon=folder-vbox' "${U}/winboat/.directory"
+[[ ! -e "${U}/WinBoat" ]]
 [[ ! -e "${U}/Games & Applications" ]] || { echo "the empty Games & Applications folder is still there"; exit 1; }
 grep -qE 'choutes-(projects|games)' "${U}/.local/share/user-places.xbel" && { echo "still pinned in Places"; exit 1; }
 for t in Home Desktop Downloads Trash; do grep -q "<title>${t}</title>" "${U}/.local/share/user-places.xbel"; done
@@ -202,12 +207,12 @@ def main_colour(f):
         counts[c] = counts.get(c, 0) + 1
     return set(counts)
 for theme in themes:
-    folder, games, apps, projects = (find(theme, n) for n in ("folder", "folder-games", "folder-appimage", "folder-projects"))
-    cf, cg, ca, cp = main_colour(folder), main_colour(games), main_colour(apps), main_colour(projects)
+    folder, games, apps, projects, wine, vbox = (find(theme, n) for n in ("folder", "folder-games", "folder-appimage", "folder-projects", "folder-wine", "folder-vbox"))
+    cf, cg, ca, cp, cw, cv = (main_colour(f) for f in (folder, games, apps, projects, wine, vbox))
     blue = {"#46a2d7", "#60c0f0", "#008ea2"}
-    ok = bool(cf & cg) and bool(cf & ca) and bool(cf & cp) and not (ca & blue)
+    ok = all(cf & c for c in (cg, ca, cp, cw, cv)) and not ((ca | cw | cv) & blue)
     bad += not ok
-    lines.append(f"{'OK ' if ok else 'BAD'} {theme:32} folder={sorted(cf)[:3]} games={sorted(cg)[:3]} apps={sorted(ca)[:3]} projects={sorted(cp)[:3]}")
+    lines.append(f"{'OK ' if ok else 'BAD'} {theme:32} folder={sorted(cf)[:3]} games={sorted(cg)[:3]} apps={sorted(ca)[:3]} projects={sorted(cp)[:3]} faugus={sorted(cw)[:2]} winboat={sorted(cv)[:2]}")
 Path(sys.argv[1]).write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
 sys.exit(1 if bad else 0)
