@@ -1,0 +1,27 @@
+# Upgrade test of choutes-settings through the offline update of Software (test branch, never merge).
+name: Settings upgrade test
+
+on:
+  push:
+    branches: [settings-upgrade-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Upgrade from -30, -31, -32 the way the offline update does
+        run: docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/settings-upgrade-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: settings-upgrade-test
+          path: out/
+          retention-days: 7
