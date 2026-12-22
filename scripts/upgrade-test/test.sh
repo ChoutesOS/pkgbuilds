@@ -28,7 +28,8 @@ CONF
 ${P} -Syu --noconfirm --needed base-devel git cmake extra-cmake-modules gettext >/dev/null
 
 # 1. The system as it is now: the published ChoutesOS packages.
-${P} -S --noconfirm --needed choutes-settings choutes-app-base choutes-store choutes-plasma-theme sddm >/tmp/install-old.log 2>&1 \
+# shortcut: choutes-settings 0.19.0-33 and plasma-workspace both own /etc/xdg/plasmanotifyrc (reported); overwrite only here to test the two new packages.
+${P} -S --noconfirm --needed --overwrite /etc/xdg/plasmanotifyrc choutes-settings choutes-app-base choutes-store choutes-plasma-theme sddm >/tmp/install-old.log 2>&1 \
   || { tail -40 /tmp/install-old.log; exit 1; }
 ${P} -Q choutes-plasma-theme choutes-settings choutes-app-base choutes-store | tee "${OUT}/before.txt"
 useradd -m -s /bin/bash wafiq
