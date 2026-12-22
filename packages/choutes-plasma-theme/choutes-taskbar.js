@@ -107,7 +107,7 @@ function choutesWeather(desktop) {
         if (widgets[w].type === "org.choutes.weather")
             return;
     }
-    var width = 340, height = 236, x = 1920 - width - 40;
+    var width = 340, height = 190, x = 1920 - width - 40;
     try {
         x = screenGeometry(desktop.screen).width - width - 40;
     } catch (error) {
