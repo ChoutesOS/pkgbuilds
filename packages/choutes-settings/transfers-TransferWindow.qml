@@ -30,8 +30,6 @@ Window {
     Item {
         id: theme
         Kirigami.Theme.colorSet: Kirigami.Theme.Window
-        // keep the accent colour bright when another window has the focus
-        Kirigami.Theme.colorGroup: Kirigami.Theme.Active
         Kirigami.Theme.inherit: false
     }
     QtObject {
@@ -40,7 +38,8 @@ Window {
         readonly property bool dark: (window.r * 0.299 + window.g * 0.587 + window.b * 0.114) < 0.5
         readonly property color text: theme.Kirigami.Theme.textColor
         readonly property color subtle: theme.Kirigami.Theme.disabledTextColor
-        readonly property color accent: theme.Kirigami.Theme.highlightColor
+        // the accent colour; the selection colour would turn pale while another window has the focus
+        readonly property color accent: theme.Kirigami.Theme.focusColor
         readonly property color positive: theme.Kirigami.Theme.positiveTextColor
         readonly property color neutral: theme.Kirigami.Theme.neutralTextColor
         readonly property color negative: theme.Kirigami.Theme.negativeTextColor
