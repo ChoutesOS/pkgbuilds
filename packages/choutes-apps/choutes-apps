@@ -5096,7 +5096,6 @@ def main():
         _aurReady = pyqtSignal(str, str, str, str, str)
         _detailsReady = pyqtSignal(str, str)
         _discoverReady = pyqtSignal(str)
-        _restartAnswer = pyqtSignal(str)
         _sizesReady = pyqtSignal(str, str)
         cleanerChanged = pyqtSignal()
         _cleanerReady = pyqtSignal(str, str, str)
@@ -5145,7 +5144,6 @@ def main():
             self._discoverReady.connect(self._discoverLoaded)
             self._storeReady.connect(self._storeLoaded)
             self._aurReady.connect(self._aurLoaded)
-            self._restartAnswer.connect(self._restartAnswered)
             self._sizesReady.connect(self._sizesLoaded)
             self._sizes, self._sizing, self._openable = {}, set(), {}
             self._cleanerItems, self._cleanerState, self._cleanerResult, self._cleanerStatus = "[]", "idle", "", ""
@@ -6904,8 +6902,8 @@ def main():
         @pyqtSlot(bool, bool, bool)
         def updateEverything(self, system, apps, aur):
             """The system update and the applications; then the AUR packages.
-            The system update (and an AUR kernel) is installed at a restart: Restart Now or
-            Restart Later, with the progress on the boot splash (offline update)."""
+            The system update (and an AUR kernel) is installed at the next start of the computer
+            (after a restart or a shutdown), with the progress on the boot splash (offline update)."""
             items = json.loads(self._updates)
             aur_items = [u["name"] for u in items if u.get("repo") == "aur"]
             self._updMark(system, apps, aur)
@@ -6981,7 +6979,7 @@ def main():
                     self._restartNotice()
                     (after or self._check)()
                 self._start(task, "pkexec", [UPDATE_HELPER, "offline-arm"], restart=True, after=armed,
-                            done="The update is ready. It is installed when the computer restarts.",
+                            done="The update is ready. It is installed the next time the computer starts.",
                             status="Getting ready…")
 
             def flatpaks():
@@ -7012,34 +7010,17 @@ def main():
                         restart=False, after=build, status="Downloading the update…")
 
         def _restartNotice(self):
-            """Tells that the update is ready (offline-arm), with Restart Now and Restart Later.
-            Later: the update is installed at the next start of the computer."""
+            """Tells that the update is ready (offline-arm): only a message, no buttons. A restart, or a
+            shutdown and a new start, installs it (the /system-update link stays until then)."""
             if not self._result.startswith("ok: "):
                 return
 
             def wait():
-                answer = notify("The update is ready",
-                                "It is installed while the computer restarts; the screen shows the progress. "
-                                "Save your work and restart now, or restart later: the update waits until "
-                                "the next start.",
-                                [("now", "Restart Now"), ("later", "Restart Later")], urgency="normal")
-                if answer in ("now", "later"):
-                    self._restartAnswer.emit(answer)
+                notify("The update is ready",
+                       "Restart the computer to install it, whenever it suits you. If you shut it down instead, "
+                       "the update is installed the next time it starts, with the progress on the screen.",
+                       [], urgency="normal")
             threading.Thread(target=wait, daemon=True).start()
-
-        def _restartAnswered(self, answer):
-            if answer == "later":
-                self.restartLater()
-                return
-            if self._task:
-                return
-            if answer == "now":
-                self._start("update", "pkexec", [UPDATE_HELPER, "offline-now"], restart=False, after=lambda: None,
-                            done="The computer restarts now to install the update.", status="Restarting…")
-            else:
-                self._start("update", "pkexec", [UPDATE_HELPER, "offline-cancel"], restart=False,
-                            after=self._check, done="Cancelled. Nothing is installed at the restart.",
-                            status="Cancelling the update…")
 
         # AUR packages are built with paru in the background; the password is asked by the
         # system (pkexec) when paru installs them. The details show what paru does.
@@ -8265,6 +8246,17 @@ def main():
                     window.setProperty("showLog", False)
                     draw(window, f"{mode}/store-updated.png")
                     check_scroll(window, f"{mode}/store-updated.png")
+                    # An update that waits for the next start: the result after the download, then the
+                    # message that stays until a restart or a shutdown and a new start installs it.
+                    real_waiting = globals()["update_waiting"]
+                    globals()["update_waiting"] = lambda: True
+                    backend._result = "ok: The update is ready. It is installed the next time the computer starts."
+                    backend.taskChanged.emit()
+                    draw(window, f"{mode}/store-update-ready.png")
+                    backend._result, backend._restart = "", False
+                    backend.taskChanged.emit()
+                    draw(window, f"{mode}/store-update-waiting.png")
+                    globals()["update_waiting"] = real_waiting
                     backend._result, backend._restart, backend._log = "", False, ""
                     backend.taskChanged.emit()
                     backend.useState({"updates": SAMPLE_UPDATES, "checked_at": time.time()})

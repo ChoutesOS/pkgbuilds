@@ -3735,7 +3735,8 @@ Window {
                     visible: !root.updating && (backend.pausedUntil !== "" || !backend.updateWaiting)
                 }
 
-                // An update that waits for the next start (Restart Later).
+                // An update that waits for the next start: only a message, no Restart button. A restart or a
+                // shutdown and a new start both install it (/system-update stays until then).
                 Rectangle {
                     width: parent.width
                     visible: backend.updateWaiting && backend.task === "" && !(root.done && backend.restartNeeded)
@@ -3770,7 +3771,7 @@ Window {
                             }
                             Text {
                                 width: parent.width
-                                text: qsTr("It is installed the next time the computer starts, with the progress on the screen.")
+                                text: qsTr("Restart the computer to install it, whenever it suits you. If you shut it down instead, the update is installed the next time it starts, with the progress on the screen.")
                                 color: theme.c.accentText
                                 font.family: "Inter"
                                 font.pixelSize: 12
@@ -3784,12 +3785,6 @@ Window {
                             SoftwareButton {
                                 label: qsTr("Cancel the Update")
                                 onActivated: backend.cancelWaitingUpdate()
-                            }
-                            SoftwareButton {
-                                primary: true
-                                label: qsTr("Restart Now")
-                                glyph: "power"
-                                onActivated: backend.restartComputer()
                             }
                         }
                     }
@@ -3818,7 +3813,7 @@ Window {
                         }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 22 - 14 - (restartButtons.visible ? restartButtons.width + 14 : 0)
+                            width: parent.width - 22 - 14
                             spacing: 3
                             Text {
                                 width: parent.width
@@ -3833,8 +3828,8 @@ Window {
                                 width: parent.width
                                 visible: root.done && backend.restartNeeded
                                 text: backend.updateWaiting
-                                      ? qsTr("Save your work, then restart. The progress is shown while the computer restarts. With Restart Later, the update waits until the next start.")
-                                      : qsTr("Restart the computer now so that every change of the update is applied.")
+                                      ? qsTr("Restart the computer to install it, whenever it suits you. If you shut it down instead, the update is installed the next time it starts.")
+                                      : qsTr("Restart the computer when it suits you, so that every change of the update is applied.")
                                 color: theme.c.successText
                                 font.family: "Inter"
                                 font.pixelSize: 12
@@ -3866,22 +3861,6 @@ Window {
                                     glyph: "users"
                                     onActivated: backend.openUrl("https://discord.gg/nYdsKv7Fra")
                                 }
-                            }
-                        }
-                        Row {
-                            id: restartButtons
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: root.done && backend.restartNeeded
-                            spacing: 10
-                            SoftwareButton {
-                                label: qsTr("Restart Later")
-                                onActivated: backend.restartLater()
-                            }
-                            SoftwareButton {
-                                primary: true
-                                label: qsTr("Restart Now")
-                                glyph: "power"
-                                onActivated: backend.restartComputer()
                             }
                         }
                     }
@@ -3918,7 +3897,7 @@ Window {
                     }
                     Text {
                         width: parent.width - 26
-                        text: qsTr("ChoutesOS and its system packages are always updated together, the safe way. On Btrfs, a snapshot is saved before and after the update, so it can be undone with Btrfs Assistant. The system update is downloaded first and installed while the computer restarts, with the progress on the screen: choose Restart Now, or Restart Later and it is installed at the next start. Applications are updated at once.")
+                        text: qsTr("ChoutesOS and its system packages are always updated together, the safe way. On Btrfs, a snapshot is saved before and after the update, so it can be undone with Btrfs Assistant. The system update is downloaded first and installed while the computer restarts, with the progress on the screen: restart the computer when it suits you, or shut it down and it is installed at the next start. Applications are updated at once.")
                         color: theme.c.textFaint
                         font.family: "Inter"
                         font.pixelSize: 12
