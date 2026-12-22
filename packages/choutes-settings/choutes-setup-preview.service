@@ -1,0 +1,8 @@
+[Unit]
+Description=Apply the look chosen in Plasma Setup to the setup session
+ConditionUser=plasma-setup
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/lib/choutes/first-appearance --preview

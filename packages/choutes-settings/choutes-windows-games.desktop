@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Play as a Game
+GenericName=Run a Windows game with Proton
+Comment=Run a Windows game with Faugus Launcher and Proton
+Icon=choutes-windows-apps
+Exec=/usr/lib/choutes/windows-apps --game %f
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;
+NoDisplay=true
+Terminal=false

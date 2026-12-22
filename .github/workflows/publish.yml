@@ -1,0 +1,44 @@
+# Builds, signs, and publishes Choutes Project packages on GitHub, without a PC.
+# Start it from Termux or a PC:
+#   gh workflow run publish.yml -R Choutes-Project/choutes-pkgs -f packages="choutes-welcome choutes-settings"
+# Only the named packages are built; the rest of the repository stays as it is. A package that
+# Choutes Project no longer offers (its folder is removed) is taken out with -f remove="name".
+name: Publish packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Package folders to build and publish, separated by spaces"
+        required: false
+        default: ""
+        type: string
+      remove:
+        description: "Withdrawn packages to take out of the repository, separated by spaces"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-packages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git github-cli python gnupg
+      - uses: actions/checkout@v4
+      - name: Build, sign, and publish
+        env:
+          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          PACKAGES: ${{ inputs.packages }}
+          REMOVE: ${{ inputs.remove }}
+        run: bash scripts/publish-ci.sh

@@ -1,0 +1,7 @@
+#!/bin/sh
+# The first start logs in automatically once; after that the login screen asks for the password.
+state=/var/lib/choutes/autologin-once
+case "$(cat "${state}" 2>/dev/null)" in
+  armed) echo used > "${state}" ;;
+  *) rm -f /etc/sddm.conf.d/zz-choutes-autologin.conf "${state}" ;;
+esac

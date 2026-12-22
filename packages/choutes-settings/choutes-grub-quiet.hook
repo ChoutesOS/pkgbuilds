@@ -1,0 +1,18 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = grub
+Target = choutes-settings
+Target = choutes-branding
+Target = memtest86+
+Target = memtest86+-efi
+Target = linux-choutes
+Target = linux-choutesproject
+Target = linux-choutesproject-lts
+
+[Action]
+Description = Preparing the ChoutesOS boot menu...
+When = PostTransaction
+Exec = /usr/lib/choutes/grub-quiet

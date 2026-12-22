@@ -1,0 +1,10 @@
+[Unit]
+Description=Remove the files of kernels that an update replaced (after a start with the new kernel)
+After=multi-user.target
+ConditionPathIsDirectory=/usr/lib/modules
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/kernel-cleanup
+Nice=10
+IOSchedulingClass=idle

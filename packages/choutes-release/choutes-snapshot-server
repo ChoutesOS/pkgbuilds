@@ -1,0 +1,74 @@
+#!/usr/bin/python3
+"""ChoutesOS: the download servers of the fixed date.
+/etc/pacman.d/choutes-snapshot (choutes-release) names the fixed date of the Arch repositories with
+the Arch Linux Archive. When /etc/choutes/download-server exists (written by the installer, or by
+hand: one name per line, the first is used first), this writes the same date for those servers,
+in that order, with the Arch Linux Archive always last as the fallback. Every server carries the
+layout of the Arch Linux Archive (repos/YYYY/MM/DD/REPO/os/ARCH), so the date never changes here.
+Runs after every update of choutes-release (choutes-snapshot-server.hook) and by the installer.
+  snapshot-server            write the list
+  snapshot-server --list     print the known names
+Without that file the ChoutesOS mirror comes first (pack 233).
+Names: choutes (ChoutesOS mirror, Cloudflare), archive (Arch Linux Archive), asia, europe,
+america (the regional archive mirrors of Arch Linux)."""
+import os
+import re
+import sys
+from pathlib import Path
+
+LIST = Path(os.environ.get("CHOUTES_SNAPSHOT_LIST", "/etc/pacman.d/choutes-snapshot"))
+CHOICE = Path(os.environ.get("CHOUTES_SERVER_CHOICE", "/etc/choutes/download-server"))
+SERVERS = {
+    "choutes": "https://packages.choutes.com/archive",
+    "archive": "https://archive.archlinux.org",
+    "asia": "https://asia.archive.pkgbuild.com",
+    "europe": "https://europe.archive.pkgbuild.com",
+    "america": "https://america.archive.pkgbuild.com",
+}
+DATE = re.compile(r"^\s*Server\s*=\s*\S*/repos/(\d{4}/\d{2}/\d{2})/")
+
+
+def main():
+    if sys.argv[1:] == ["--list"]:
+        for name, base in SERVERS.items():
+            print(f"{name}\t{base}")
+        return 0
+    try:
+        lines = LIST.read_text().splitlines()
+    except OSError as error:
+        print(f"snapshot-server: {error}")
+        return 0
+    dates = [m.group(1) for m in map(DATE.match, lines) if m]
+    if not dates:
+        print(f"snapshot-server: {LIST} has no date; not changed")
+        return 0
+    try:
+        wanted = [l.strip() for l in CHOICE.read_text().splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    except FileNotFoundError:
+        wanted = ["choutes"]    # no choice of the installer: the ChoutesOS mirror first (pack 233)
+    except OSError as error:
+        print(f"snapshot-server: {error}")
+        return 0
+    names = []
+    for name in wanted + ["archive"]:
+        if name in SERVERS and name not in names:
+            names.append(name)
+        elif name not in SERVERS:
+            print(f"snapshot-server: unknown server name {name!r} (known: {', '.join(SERVERS)})")
+    comments = [l for l in lines if l.lstrip().startswith("#")]
+    date = dates[0]
+    servers = [f"Server = {SERVERS[n]}/repos/{date}/$repo/os/$arch" for n in names]
+    new = comments + ["# The download servers in the order of /etc/choutes/download-server (snapshot-server)."] + servers
+    new = [l for i, l in enumerate(new) if l not in new[:i] or not l.startswith("#")]
+    if new == lines:
+        return 0
+    tmp = LIST.with_name(LIST.name + ".choutes-tmp")
+    tmp.write_text("\n".join(new) + "\n")
+    os.chmod(tmp, 0o644)
+    tmp.replace(LIST)
+    print("snapshot-server: " + ", ".join(names))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

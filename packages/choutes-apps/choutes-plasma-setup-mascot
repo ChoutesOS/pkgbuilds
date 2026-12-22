@@ -1,0 +1,50 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS: the last page of the first start (Plasma Setup) shows the stick figure as a still
+picture (the "party" scene of /usr/share/choutes/apps/mascot) instead of the moving one. Run by
+choutes-plasma-setup-mascot.hook after every install or update of plasma-setup and of this package;
+changes nothing when the page is not as expected."""
+import re
+import sys
+from pathlib import Path
+
+PAGE = Path("/usr/share/plasma/packages/org.kde.plasmasetup.finished/contents/ui/main.qml")
+PICTURE = "/usr/share/choutes/apps/mascot/party.png"
+
+
+def main():
+    try:
+        text = PAGE.read_text(encoding="utf-8")
+    except OSError:
+        return 0
+    match = re.search(r"(?m)^([ \t]*)AnimatedSprite \{\n((?:.*\n)*?)\1\}\n", text)
+    if not match or "celebrate-frames.png" not in match.group(2):
+        return 0
+    pad = match.group(1)
+    layout = [l for l in match.group(2).splitlines() if l.strip().startswith("Layout.") and "preferredWidth" not in l]
+    if not any("preferredHeight" in l for l in layout):
+        print("ChoutesOS: the last page of Plasma Setup has changed; it is left as it is")
+        return 0
+    lines = [f"{pad}Image {{", *layout,
+             f"{pad}    Layout.preferredWidth: Layout.preferredHeight",
+             f'{pad}    source: "file://{PICTURE}"',
+             f"{pad}    sourceSize.width: 640",
+             f"{pad}    sourceSize.height: 640",
+             f"{pad}    fillMode: Image.PreserveAspectFit",
+             f"{pad}    smooth: true",
+             f"{pad}    mipmap: true",
+             f"{pad}}}"]
+    new = text[:match.start()] + "\n".join(lines) + "\n" + text[match.end():]
+    if new.count("{") != new.count("}"):
+        print("ChoutesOS: the last page of Plasma Setup could not be changed")
+        return 0
+    tmp = PAGE.with_name(PAGE.name + ".choutes-tmp")
+    tmp.write_text(new, encoding="utf-8")
+    tmp.chmod(0o644)
+    tmp.replace(PAGE)
+    print("ChoutesOS: the stick figure on the last page of Plasma Setup is a still picture")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

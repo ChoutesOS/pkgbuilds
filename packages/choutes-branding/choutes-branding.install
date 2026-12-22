@@ -1,0 +1,43 @@
+# ChoutesOS boot screen v12.1 (choutesos, choutesos-light): the copy for the screens of
+# this computer (choutes-splash) becomes the boot screen; the boot images are made by
+# 90-choutes-boot-setup.hook at the end of the update (or by the installer).
+_splash() {
+  /usr/lib/choutes/boot-splash --no-initramfs || true
+  mkdir -p /var/lib/choutes-recovery
+  # The shutdown and restart animations need Plymouth at shutdown too (the installer of the boot
+  # screen does the same).
+  local u
+  for u in plymouth-poweroff plymouth-halt plymouth-reboot plymouth-kexec; do
+    if [ -f "/usr/lib/systemd/system/${u}.service" ] && ! systemctl is-enabled -q "${u}.service" 2>/dev/null; then
+      systemctl enable "${u}.service" >/dev/null 2>&1 || true
+    fi
+  done
+  # Leftovers of the boot screens of ChoutesOS (v1 to v6: the boot sound and the firmware logo) that
+  # no package owns any more.
+  local f
+  for f in /usr/lib/initcpio/install/choutesos-sound /usr/lib/initcpio/hooks/choutesos-sound \
+           /etc/pacman.d/hooks/60-choutesos-firmware-logo.hook /usr/local/bin/choutesos-firmware-logo; do
+    [ -e "${f}" ] || continue
+    pacman -Qoq "${f}" >/dev/null 2>&1 && continue
+    rm -rf "${f}"
+  done
+}
+
+post_install() {
+  _splash
+}
+
+post_upgrade() {
+  _splash
+  # The firmware logo of the earlier boot splash is not used any more.
+  rm -f /var/lib/choutes/boot-splash-renamed
+  local d
+  for d in /usr/share/plymouth/themes/choutes /usr/share/plymouth/themes/choutes-light; do
+    rm -f "${d}/firmware-logo.png" 2>/dev/null
+    rmdir "${d}" 2>/dev/null || true
+  done
+}
+
+post_remove() {
+  rm -rf /usr/share/plymouth/themes/choutes-splash
+}

@@ -1,0 +1,42 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+# Rounded corners for every window: the KWin effect Rounded Corners (formerly ShapeCorners) by
+# Matin Lotfaliei and its contributors (GPL-3.0), from a fixed commit (version 0.11.0, made for
+# Plasma 6.8). The settings of Choutes Project (the radius of the window decoration, 9 pixels, at
+# the top and the bottom, no outline) are in /etc/xdg/kwinrc of choutes-plasma-theme.
+# The effect uses the C++ interface of KWin and private parts of Qt, which change between versions:
+# the package needs exactly the KWin and the Qt minor version it was built with, so that KWin never
+# loads a build that does not fit (a new KWin or Qt waits until this package is built again).
+pkgname=choutes-rounded-corners
+_commit=66d7ce91a4f26062bba91bc7274ba85b6211391f
+pkgver=0.11.0
+pkgrel=1
+pkgdesc='Rounded corners for every window of Choutes Project (KWin effect Rounded Corners)'
+arch=('x86_64')
+url='https://github.com/matinlotfali/KDE-Rounded-Corners'
+license=('GPL-3.0-or-later')
+depends=('kwin' 'qt6-base' 'kcmutils' 'kconfig' 'kconfigwidgets' 'kcoreaddons' 'ki18n'
+         'libepoxy' 'libxcb' 'glibc' 'gcc-libs')
+makedepends=('git' 'cmake' 'extra-cmake-modules' 'vulkan-headers')
+provides=('kwin-effect-rounded-corners')
+conflicts=('kwin-effect-rounded-corners' 'kwin-effect-rounded-corners-git')
+source=("KDE-Rounded-Corners::git+https://github.com/matinlotfali/KDE-Rounded-Corners.git#commit=${_commit}")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S KDE-Rounded-Corners \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DKWIN_X11=OFF \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  local _kwin _qt
+  _kwin="$(pacman -Q kwin | awk '{print $2}')"
+  _kwin="${_kwin%-*}"
+  _qt="$(pacman -Q qt6-base | awk '{print $2}' | cut -d. -f1,2)"
+  depends+=("kwin=${_kwin}" "qt6-base>=${_qt}" "qt6-base<${_qt%%.*}.$(( ${_qt#*.} + 1 ))")
+  DESTDIR="${pkgdir}" cmake --install build
+  install -Dm644 KDE-Rounded-Corners/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

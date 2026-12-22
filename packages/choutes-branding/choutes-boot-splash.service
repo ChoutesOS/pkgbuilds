@@ -1,0 +1,12 @@
+[Unit]
+Description=Show the ChoutesOS boot screen in Light or Dark
+After=choutes-greeter-sync.service
+ConditionPathExists=/usr/bin/mkinitcpio
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/boot-setup
+# Making the boot images of every kernel can take minutes on a slow disk: never stopped half way.
+TimeoutStartSec=infinity
+Nice=10
+IOSchedulingClass=idle

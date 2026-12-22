@@ -1,0 +1,144 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS boot screen (Plymouth theme "ChoutesOS" v12.1, dark and light).
+#   boot-splash                 follow Light or Dark of the login screen, then make the
+#                               boot images again when the boot screen changed (choutes-boot-splash.service)
+#   boot-splash --no-initramfs  the same, without making the boot images (the caller makes them)
+#   boot-splash --force         make the boot screen again even when nothing changed
+#
+# The themes of the package (/usr/share/plymouth/themes/choutesos and choutesos-light)
+# have every size of the logo (720p to 4K, about 30 MB). The boot images only get the sizes of the
+# screens of this computer: the theme "choutes-splash" is a copy with those sizes (720p and 1080p
+# when no screen can be seen, as in a chroot), so the boot images stay small (also systemd-boot,
+# whose images live on the EFI partition). A boot screen chosen by the user (another theme) is
+# left alone.
+set -u
+SDDM_CONF=/usr/share/sddm/themes/choutes/theme.conf.user
+THEMES=/usr/share/plymouth/themes
+FIT="${THEMES}/choutes-splash"
+initramfs=1 force=0
+for a in "$@"; do
+  case "${a}" in
+    --no-initramfs) initramfs=0 ;;
+    --force) force=1 ;;
+    *) echo "usage: boot-splash [--no-initramfs] [--force]" >&2; exit 2 ;;
+  esac
+done
+command -v plymouth-set-default-theme >/dev/null 2>&1 || exit 0
+
+# Light or dark of the user that the login screen shows first: the last user who logged in (as SDDM
+# remembers), otherwise the default of the login screen (the first user of the computer). With only
+# the first user, a computer whose own account is not the first one kept the boot screen of an
+# account that is not used.
+last="$(sed -n '/^\[Last\]/,/^\[/ s/^User=//p' /var/lib/sddm/state.conf 2>/dev/null | head -n 1)"
+scheme=""
+if [[ "${last}" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+  scheme="$(sed -n "s/^scheme_${last}=//p" "${SDDM_CONF}" 2>/dev/null | head -n 1)"
+fi
+[[ -n "${scheme}" ]] || scheme="$(sed -n 's/^scheme=//p' "${SDDM_CONF}" 2>/dev/null | head -n 1)"
+src=choutesos
+[[ "${scheme}" == light ]] && src=choutesos-light
+[[ -f "${THEMES}/${src}/${src}.script" ]] || { echo "boot-splash: ${src} is missing"; exit 0; }
+
+now="$(plymouth-set-default-theme 2>/dev/null)"
+case "${now}" in
+  ""|choutes|choutes-light|choutes-project|choutes-project-light|choutesos|choutesos-light|choutes-splash|text|details|bgrt|spinner) ;;
+  *) echo "boot-splash: the boot screen ${now} was chosen; it stays"; exit 0 ;;
+esac
+
+# Sizes of the logo: 0 = 720p, 1 = 1080p, 2 = 1440p, 3 = 4K (the shorter side of every connected screen).
+declare -A need=()
+for d in /sys/class/drm/card*-*; do
+  [[ -r "${d}/status" && -r "${d}/modes" ]] || continue
+  [[ "$(<"${d}/status")" == connected ]] || continue
+  read -r mode < "${d}/modes" || continue
+  w=${mode%%x*}; h=${mode#*x}; h=${h%%[!0-9]*}
+  [[ "${w}" =~ ^[0-9]+$ && "${h}" =~ ^[0-9]+$ ]] || continue
+  s=$(( w < h ? w : h )); r=$(( s * 100 / 720 ))
+  v=0; (( r >= 125 )) && v=1; (( r >= 175 )) && v=2; (( r >= 250 )) && v=3
+  need[${v}]=1
+done
+(( ${#need[@]} )) || { need[0]=1; need[1]=1; }
+sizes="$(printf '%s\n' "${!need[@]}" | sort -n | tr -d '\n')"
+stamp="${src} ${sizes} $(sha256sum "${THEMES}/${src}/${src}.script" | cut -c1-16)"
+
+if (( ! force )) && [[ "${now}" == choutes-splash && -f "${FIT}/.stamp" && "$(<"${FIT}/.stamp")" == "${stamp}" ]]; then
+  exit 0
+fi
+
+tags=(10 15 20 30)
+tmp="$(mktemp -d "${THEMES}/.choutes-splash.XXXXXX")" || exit 1
+trap 'rm -rf "${tmp}"' EXIT
+for f in "${THEMES}/${src}"/*; do
+  n="${f##*/}"
+  case "${n}" in "${src}.plymouth"|"${src}.script") continue ;; esac
+  if [[ "${n}" =~ ^(f|fg|fl|tx|rl|rt|rs|rc|rh|rg)(10|15|20|30)[_.].*\.png$ ]]; then
+    keep=0
+    for v in 0 1 2 3; do
+      [[ -n "${need[${v}]:-}" && "${BASH_REMATCH[2]}" == "${tags[${v}]}" ]] && keep=1
+    done
+    (( keep )) || continue
+  fi
+  cp -p "${f}" "${tmp}/${n}"
+done
+cp -p "${THEMES}/${src}/${src}.script" "${tmp}/choutes-splash.script"
+for v in 0 1 2 3; do
+  [[ -n "${need[${v}]:-}" ]] || sed -i "s/^have\[${v}\] = 1;/have[${v}] = 0;/" "${tmp}/choutes-splash.script"
+done
+name="ChoutesOS"; [[ "${src}" == choutesos-light ]] && name="ChoutesOS (Light)"
+cat > "${tmp}/choutes-splash.plymouth" <<THEME
+[Plymouth Theme]
+Name=${name}
+Description=The boot screen of ChoutesOS, with the sizes of the screens of this computer.
+ModuleName=script
+
+[script]
+ImageDir=${FIT}
+ScriptFile=${FIT}/choutes-splash.script
+THEME
+echo "${stamp}" > "${tmp}/.stamp"
+chmod 755 "${tmp}"
+rm -rf "${FIT}.old"
+[[ -d "${FIT}" ]] && mv "${FIT}" "${FIT}.old"
+mv "${tmp}" "${FIT}"
+trap - EXIT
+rm -rf "${FIT}.old"
+# The theme goes into /etc/plymouth/plymouthd.conf here, not with plymouth-set-default-theme: on an
+# empty plymouthd.conf (0 bytes, as Plymouth 26 leaves it) that tool writes nothing and still ends
+# with success, so the boot images kept the Arch Linux theme (bgrt). Other settings in the file stay.
+set_theme() {
+  local conf=/etc/plymouth/plymouthd.conf want="$1" tmp
+  local plugins; plugins="$(plymouth --get-splash-plugin-path 2>/dev/null)"; plugins="${plugins:-/usr/lib/plymouth/}"
+  [[ -e "${plugins%/}/script.so" ]] || { echo "boot-splash: ${plugins%/}/script.so is missing" >&2; return 1; }
+  mkdir -p /etc/plymouth
+  [[ -e "${conf}" ]] || : > "${conf}"
+  tmp="$(mktemp /etc/plymouth/.plymouthd.conf.XXXXXX)" || return 1
+  awk -v t="${want}" '
+    function close_daemon() { if (sec == "Daemon" && !done) { print "Theme=" t; done = 1 } }
+    /^[[:space:]]*\[/ {
+      close_daemon(); sec = $0; gsub(/^[[:space:]]*\[|\][[:space:]]*$/, "", sec)
+      if (sec == "Daemon") had = 1
+      print; next
+    }
+    sec == "Daemon" && /^[[:space:]]*Theme[[:space:]]*=/ { if (!done) { print "Theme=" t; done = 1 }; next }
+    { print }
+    END { if (!done) { if (!had) print "[Daemon]"; print "Theme=" t } }
+  ' "${conf}" > "${tmp}" || { rm -f "${tmp}"; return 1; }
+  if cmp -s "${tmp}" "${conf}"; then
+    rm -f "${tmp}"
+  else
+    chmod 644 "${tmp}" && mv -f "${tmp}" "${conf}" || { rm -f "${tmp}"; return 1; }
+  fi
+  [[ -L "${THEMES}/default.plymouth" ]] && rm -f "${THEMES}/default.plymouth"
+  [[ "$(plymouth-set-default-theme 2>/dev/null)" == "${want}" ]] || { echo "boot-splash: Plymouth does not take the theme ${want}" >&2; return 1; }
+}
+set_theme choutes-splash || exit 1
+echo "boot-splash: ${name}, sizes ${sizes}"
+(( initramfs )) || exit 0
+# No kernel yet (an image being built): nothing to make.
+ls /usr/lib/modules/*/vmlinuz >/dev/null 2>&1 || exit 0
+if command -v systemd-inhibit >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
+  systemd-inhibit --what=shutdown:sleep --who="ChoutesOS" --why="Updating the boot screen" --mode=block /usr/bin/mkinitcpio -P
+else
+  /usr/bin/mkinitcpio -P
+fi

@@ -1,0 +1,44 @@
+# ChoutesOS name for the computer: systems installed from an older image still carry the computer
+# name of that image (choutes-project, written by the live medium). Only that default name is
+# changed; a name that the user chose is never touched. The new name is used from the next start,
+# so that programs running now (X11 sign-in cookies of games and apps) keep working until then.
+_choutes_hostname() {
+  local new=choutesos old f
+  [ -f /etc/hostname ] || return 0
+  old="$(head -n 1 /etc/hostname | tr -d '[:space:]')"
+  [ "${old}" = "${new}" ] && return 0
+  case "$(printf '%s' "${old}" | tr '[:upper:]' '[:lower:]')" in
+    choutes-project|choutesproject|choutesos) ;;
+    *) return 0 ;;
+  esac
+  printf '%s\n' "${new}" > /etc/hostname
+  for f in /etc/hosts /etc/machine-info; do
+    [ -f "${f}" ] || continue
+    # placeholder first, so that the loop ends also when the old and new name differ only in case
+    sed -i -E ':a; s/(^|[[:space:]=])'"${old}"'(\.localdomain)?([[:space:]]|$)/\1@@choutes-host@@\2\3/I; ta; s/@@choutes-host@@/'"${new}"'/g' "${f}"
+  done
+  return 0
+}
+
+# Default applications of newer images for computers installed with an older one
+# (choutes-default-apps.timer); the first try starts right after the update.
+post_install() {
+  _choutes_hostname
+  # A computer that had the packages under their earlier names (choutesos-*) keeps its settings
+  # under the current names; its state and services follow at the next start
+  # (choutes-rename-migrate.service), when no update uses them any more.
+  /usr/lib/choutes/rename-migrate --settings >/dev/null 2>&1 || true
+  systemctl enable choutes-default-apps.timer >/dev/null 2>&1 || true
+  if [ -d /run/systemd/system ]; then
+    systemctl start choutes-default-apps.timer >/dev/null 2>&1 || true
+    systemctl start --no-block choutes-default-apps.service >/dev/null 2>&1 || true
+  fi
+}
+
+post_upgrade() {
+  post_install
+}
+
+pre_remove() {
+  systemctl disable --now choutes-default-apps.timer >/dev/null 2>&1 || true
+}

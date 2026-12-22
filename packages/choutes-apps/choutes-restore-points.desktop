@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Restore Points
+Comment=Go back to how the system was before a change
+Exec=/usr/bin/choutes-restore-points
+Icon=choutes-restore-points
+Terminal=false
+Categories=System;
+Keywords=snapshot;restore;rollback;backup;undo;
+StartupNotify=true
+StartupWMClass=choutes-restore-points

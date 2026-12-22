@@ -1,0 +1,37 @@
+# Package build output
+src/
+pkg/
+*.pkg.tar
+*.pkg.tar.*
+*.src.tar.*
+*.log
+
+# Local repository output
+out/
+repo/
+*.db
+*.db.tar.*
+*.files
+*.files.tar.*
+
+# Secrets: never commit private keys or credentials
+*.key
+*.pem
+*.p12
+*.gpg
+!packages/choutes-keyring/choutes.gpg
+secret*
+.env
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# makepkg git source cache
+/packages/choutes-calamares-config/choutes-calamares-config/
+/packages/choutes-plasma-theme/WhiteSur-icon-theme/
+/packages/plasma-setup/plasma-setup/

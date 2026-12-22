@@ -1,0 +1,15 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Restore Points (5.5.7): one restore point before an update or an installation, and only the
+# newest automatic point stays. Run as root by system-update, offline-update, and driver-install
+# (no polkit action):
+#   restore-points-auto          a point for the update that starts now (exit 0: made or used again;
+#                                then the caller runs pacman with SNAP_PAC_SKIP=y)
+#   restore-points-auto prune    only the newest automatic point stays
+[[ "$(id -u)" == 0 ]] || { echo "Run this as root."; exit 1; }
+[[ -x /usr/bin/snapper && -x /usr/lib/choutes/restore-points ]] || exit 1
+case "${1:-}" in
+  "") CHOUTES_RP_AUTO=1 exec /usr/lib/choutes/restore-points auto ;;
+  prune) CHOUTES_RP_AUTO=1 exec /usr/lib/choutes/restore-points prune ;;
+  *) echo "Usage: restore-points-auto [prune]"; exit 1 ;;
+esac

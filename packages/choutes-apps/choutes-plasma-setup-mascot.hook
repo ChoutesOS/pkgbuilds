@@ -1,0 +1,11 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = plasma-setup
+Target = choutes-app-base
+
+[Action]
+Description = Preparing the stick figure of the first start...
+When = PostTransaction
+Exec = /usr/lib/choutes/plasma-setup-mascot

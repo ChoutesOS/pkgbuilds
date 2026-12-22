@@ -1,0 +1,307 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+pkgname=choutes-settings
+pkgver=0.19.0
+pkgrel=33
+pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
+arch=('any')
+url='https://choutes.com'
+license=('GPL-3.0-or-later')
+# Earlier name of this package; computers that have it get this one instead.
+conflicts=('choutesos-settings')
+replaces=('choutesos-settings')
+backup=('var/lib/flatpak/overrides/global')
+depends=('flatpak' 'zram-generator' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd')
+install=choutes-settings.install
+source=('60-choutes-xdg.conf'
+        '69-choutes-ioscheduler.rules'
+        '70-choutes.conf'
+        '70-choutes-ntsync.rules'
+        'baloofilerc'
+        'plasmanotifyrc'
+        'transfers-metadata.json'
+        'transfers-main.qml'
+        'transfers-TransferWindow.qml'
+        'transfers-TransferView.qml'
+        'transfers-TransferCard.qml'
+        'transfers-SpeedGraph.qml'
+        'transfers-GlyphButton.qml'
+        'transfers-util.js'
+        'choutes-diag'
+        'choutes-flathub.service'
+        'choutes-grub-quiet'
+        'choutes-grub-quiet.hook'
+        'choutes-helium-desktop'
+        'choutes-helium-launch'
+        'choutes-helium-setup.hook'
+        'choutes-helium.hook'
+        'choutes-keyring-init.service'
+        'choutes-ntsync.conf'
+        'choutes-update'
+        'choutes-update.desktop'
+        'choutes-pacman-guard'
+        'choutes-guard-update.hook'
+        'choutes-guard-desktop.hook'
+        'choutes-pacman-command'
+        'fastfetch-config.jsonc'
+        'fastfetch-logo.txt'
+        'flatpak-overrides-global'
+        'gtk4-user.css'
+        'kwalletrc'
+        'mimeapps.list'
+        'zram-generator.conf'
+        'choutes-repo-priority'
+        'choutes-repo-priority.hook'
+        'choutes-rename-migrate'
+        'choutes-rename.sh'
+        'choutes-rename-migrate.service'
+        'choutes-default-apps'
+        'choutes-default-apps.service'
+        'choutes-default-apps.timer'
+        'choutes-kernel-cleanup'
+        'choutes-kernel-cleanup.service'
+        'choutes-kernel-cleanup.timer'
+        'choutes-game-mode'
+        'choutes-game-mode.service'
+        'gamemode.ini'
+        'choutes-windows-apps'
+        'choutes-windows-apps.desktop'
+        'choutes-browser-policy.json'
+        'choutes-crash-check'
+        'choutes-crash-check.service'
+        'choutes-crash-notice'
+        'choutes-crash-notice.desktop'
+        'choutes-first-appearance'
+        'choutes-first-appearance.desktop'
+        'choutes-first-appearance.sh'
+        'choutes-setup-preview.path'
+        'choutes-setup-preview.service'
+        '30-choutes-numlock.conf'
+        'choutes-windows-games.desktop'
+        'choutes-windows-apps.svg'
+        'choutes-helium-newtab'
+        'org.choutes.helium-newtab.policy'
+        'choutes-remove-guard'
+        'choutes-guard-remove.hook'
+        'choutes-command'
+        'choutes-fastfetch-greeting'
+        'choutes-fastfetch.sh'
+        'choutes-fastfetch.fish'
+        'choutes-kwin-color-depth'
+        'choutes-grub-quiet-kernels.hook'
+        'choutes-command-guard'
+        'choutes-user-tasks.conf')
+sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
+            '04101f05ea2dbc16120270b8ac1f0b223d62119ffb466c9f54ce87ce6c0d4a71'
+            '61b751bff145b9a4ded80ec59f562273597c041c220c45167a7a146edfdce497'
+            '21cfbb1e94bc8696a4fcbf40def47b8078d34a844de1cb753dc79c5e798b9a55'
+            '4681b0637aa9acee9b4708950d766efd86f312cfa6d445b08eb445af2d269c1f'
+            '3042da107b833338febeb790e42d12bad9d63e19f6c52594d8765ecaacb5fb12'
+            '6efa5374674919c86a111cbb1b58b075a2a72581a0d553a7b07f37397bb8f9e3'
+            'e4691d61a2a356cf4aac130aa4724207c1c1b84ef864156f668123a855370a6b'
+            '4b63cbc651fb591f5b9504487ee53d7c2951428cf6385da0c86736adec2afd6d'
+            'ee85f927eccd38a65311c59d3138c77beb83d1d0c2184d2b409ad4b469493076'
+            '9778645709b69c281890fff636b808841bb3e1948b7e8c9034d9a688ff1982c7'
+            '63161995bf7c5362f018eab3354449dfdc6b065f51597d986ebe6dd71e9fe03f'
+            'f89e95496ba19ddc806354b3a536d1d688201679d8460b2085fd468d1d9a5815'
+            'faea400b23d454594701ad10c938adbee03f3d67fc5ab8da7ebf4752c0d18a49'
+            '6863279a3338735ef08bbf7cda20a6baab132ed17e1793cf973205814f5c6445'
+            '47cfd2dae0a985b36588c5d5dc1c6738b92fcbbf84cd25608f54f122ff080844'
+            '71f8c2a6fc0e5877a969cc3364b2b38bc1448eb587026c2c771d9655b16c318c'
+            'aaf2951dd35aaa1adb2cb9822856fec9cbc17c72c20c7b3f9b35aaa81d5b8e48'
+            'd40844e1f4c9df5112364d7f5136b1d42210fe49150840560a62ba76ead0a3da'
+            'f1ae107b757378acd7f61ea695542ddc7de491bf098a80ec426b7da59240ca7c'
+            '39997cb82fef4d831ca657162110a911fceb3e1f57031c3dc82d791f79bf4c73'
+            '3a7ddbf7e979b3b3250fe6e4a5d825814cd530505df9b7a56da631881cf7f2a3'
+            '34e61acda74a581aa3160218fffa91b7526ffb724d5efe9a7fa006c176875442'
+            'aed96e8728ab0eda3a913c411f17db72ddfcdf0f85391fc605d985b4f01950ee'
+            'b91efe0300b2b4e8a30dd4a6120805fea35d014ea72ef8c991dfd5f928ec602c'
+            'ba6e119f96d7a389480868ba2e1ada9be246643a122f18cd5c239f83b0b8ebb2'
+            '1af3a3bcb6861f921379f1ce09d9debd071ac4bfc18f31ca686c1400d40cb259'
+            '4b94ecc2617bdaf60efd8224d59b5672f655931d4f91c67ae9ac424ccac0bff4'
+            'a902561dc652ca48a271c6e4b6342b6b7bc84d057990871af77ce305dd51fbc2'
+            'a9a383394c2520c8ef6c10465a3c7b479ecbf7f239eabe7094f2cb8a9bcf6932'
+            '4b6dfc35d2c70276ba3f0facb90dbc44ff53331c2df8f515eff4bfcfe57acacc'
+            'baa0a97fec247509a508ee907107c048eb9895fd5ed4819a464dc73bb5b41bba'
+            'd38025a0ec814c40cd74aff886b424ed34f71ea29752a8611cc109c126a3e16a'
+            '52f7ba098a79f8d93c53f5a90249fd4a2b09667368ce62aee011aa341bb81db1'
+            '10512740e425d40a16d6d3dee52e5b87301b60446649a56c98237be9aeb6bdf7'
+            '608449f6635e2e26127f588c6323bfd790581fa15bbe70e03b78dea60039a0ad'
+            'e88f7b2adaa9ec01d8cd7a01ebc6e5501058fd1f0b7d38886e098b46e7890a30'
+            '3e81959f87e0936545b3be10e37430248b35992e4b5cde5156f2feaf59068543'
+            'c45d392a0de6fdfa2c3ff4b8977f3bef6f751098b2d6baa15c371bdc15634252'
+            'b785376322d6185bb0ee57854c7bfc9a4cf03e24744e9b30f9a71b3581c7c11c'
+            '139ad820baebd4bb051cc594f0b667a738cdb4311675e37bb3e894fd0d1c1520'
+            '0131fc460a9d50d5b9d1b1efeaf1a7acfbf60788331d424236e5370ce2126671'
+            '6cbd5efd21488ebc5e13084915417b53b17f15f1987ee5961e4f122f4cd9d795'
+            'd16131e5caa2b08d0875f38216cb7830c789b69fd44b5be3d0fee6d710dac638'
+            '0a5692006d4f917ce26a520ea0769c3c8f7525f978323ccbdef040a13fc33e3f'
+            '3b7c52ac607904410cba99f6850bb9f3a3206750733dfecaaa20c196765cc996'
+            'da6d0592c942609b6693aac583631d60a5f64b5a6562b1cc0c858cbb55aa869f'
+            'ea95ffe09ea5ff6b51ddfe3c3feff2611aceb60d498ce054e3fd03249c381a52'
+            '0a4bb115ae99e11111017b4e9168d2f877619fd4cfcd0df88f7be1391726c082'
+            '67394a37f302a525aba5df09392d5dd87ba6d484415856811717880895f1f2b3'
+            '1914dbc101b68e7210cda101f4800ddb6c055d7e1836118feb0e0560fa0364dc'
+            'a66010fc089f4cbad9b3fcd5bb010646fd66a68618dc5a6d061f15966cd710ed'
+            '99fe40583bcf1591ae6279f63fa3b74b75a13773632bbcd04a0e5278ae920374'
+            'bfc0a1dcb2cbbcaefa50a5fb4f0147d999d790632fdc0df58ccb6d93856db4e2'
+            'f6dac112bb5f7f9bbae28ef58a347c77fd9428ed1e5585685aa5050a5677df84'
+            'f201f232e288d3d8e1ae9ef1e4af4f4794369f7ae1547ec46c8342804f205b5e'
+            'b031637595795d050682bcee390b4747507afd9ef2fde6e28ac1fd8e2f2d5df1'
+            '4d388408283135cbd144a9568e71a91d43576bf3217d3e86a65f3d2df9f22766'
+            '2f57a3352230ac59b0f2db0bf7ee557be85d52a101f35bc1d0f27a97cd7d0718'
+            'aa422da8c39132f382a03c03a9b6197486c71776915f1174ab53d8c62814a763'
+            '33c93d46e727c1cdd24cf90bae0e07387499236a00c8b932d9380783eb0e0205'
+            'f564b92c549109f66550ba2d13a32a45bc1615a6e77514ccafa7c04c9261fb06'
+            '822c56e4efafa0d07ece4dcf9766632d95c79aeec9130e82211a6c02f861252a'
+            'e1c09c6dede7625934996355af16ceb4d97a72e515ca499c5ad8a2cda9cc58ca'
+            '4c2cf15afe55f117afd1f34d3371445a12f75455bca5e151d374e2020e38efa8'
+            'e8113eeb263a26500301b144c29ef16de5a69cadbc4bf7559924430020d3ece7'
+            '30681acdea8808209c12d1eafa27b472cdefe15db0f0330db18670aaa8e68793'
+            '5d72201b43debb12a89cc2e4b6c6d3bd5fec889da10fa90c083b55d1a9a4961b'
+            '190f82366d69bafd9f778643fa61cbf6b7e431b7c4f68951ae5a6a815bdb1159'
+            '51371fbca2494a9e890ea6f8d84060b9c49854a7cf06ff6fb6a1066fb783eb6c'
+            '1fc177eeb300cb2db7a761852212213f7f081005d74766d120cdf1e2e898492a'
+            'aeafe7647e6a46b64b89db7c47c41d47d551007e93445e8aa573ec58d96c25dd'
+            'ec367b42194e22a6659f6bf2ec52981440316e346b28072bdbf9872c06bafd12'
+            '78ab5b389fa22f89a53cad19efaef15aa453ec6a03b33f59be878be3c782e37c'
+            'd4957512f66af951c35312aae412a9e6564ee2310f398a8f42182f9836d0bfc3'
+            '41d287ac264a6fdf75b4e64cff19e7a0e3252e72bd666a2390697f24042fef31'
+            '1e179a1e8897d99fde501df11ea7200b4f353d591320fa832f698f62b5e8581c'
+            '859c09ab5897193e9246850bad12049356c0f3215581224ebd2e95b1f6e05a7f')
+
+package() {
+  install -Dm644 org.choutes.helium-newtab.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.helium-newtab.policy"
+  install -Dm755 choutes-helium-newtab "${pkgdir}/usr/lib/choutes/helium-newtab"
+  install -Dm644 choutes-windows-apps.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-windows-apps.svg"
+  install -Dm644 choutes-windows-games.desktop "${pkgdir}/usr/share/applications/choutes-windows-games.desktop"
+  install -Dm644 30-choutes-numlock.conf "${pkgdir}/etc/sddm.conf.d/30-choutes-numlock.conf"
+  install -Dm644 70-choutes.conf "${pkgdir}/usr/lib/sysctl.d/70-choutes.conf"
+  install -Dm644 zram-generator.conf "${pkgdir}/usr/lib/systemd/zram-generator.conf"
+  install -Dm644 69-choutes-ioscheduler.rules "${pkgdir}/usr/lib/udev/rules.d/69-choutes-ioscheduler.rules"
+  install -Dm644 choutes-ntsync.conf "${pkgdir}/usr/lib/modules-load.d/choutes-ntsync.conf"
+  install -Dm644 70-choutes-ntsync.rules "${pkgdir}/usr/lib/udev/rules.d/70-choutes-ntsync.rules"
+  install -Dm644 kwalletrc "${pkgdir}/etc/xdg/kwalletrc"
+  install -Dm644 mimeapps.list "${pkgdir}/etc/xdg/mimeapps.list"
+  install -Dm644 fastfetch-config.jsonc "${pkgdir}/etc/xdg/fastfetch/config.jsonc"
+  install -Dm644 fastfetch-logo.txt "${pkgdir}/usr/share/choutes/fastfetch/logo.txt"
+  install -Dm644 baloofilerc "${pkgdir}/etc/xdg/baloofilerc"
+  # File transfers in a window of their own (like Windows): a widget in the system tray, without an
+  # icon, opens the ChoutesOS transfer window while Dolphin copies, moves or deletes files.
+  local _tw="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.transfers"
+  install -Dm644 transfers-metadata.json "${_tw}/metadata.json"
+  local _qml
+  for _qml in main.qml TransferWindow.qml TransferView.qml TransferCard.qml SpeedGraph.qml GlyphButton.qml util.js; do
+    install -Dm644 "transfers-${_qml}" "${_tw}/contents/ui/${_qml}"
+  done
+  install -Dm644 plasmanotifyrc "${pkgdir}/etc/xdg/plasmanotifyrc"
+  # Performance mode: everyday, gaming, or automatic (gaming mode while a game runs).
+  install -Dm755 choutes-game-mode "${pkgdir}/usr/lib/choutes/game-mode"
+  install -Dm644 choutes-game-mode.service "${pkgdir}/usr/lib/systemd/user/choutes-game-mode.service"
+  install -d "${pkgdir}/usr/lib/systemd/user/graphical-session.target.wants"
+  ln -s ../choutes-game-mode.service "${pkgdir}/usr/lib/systemd/user/graphical-session.target.wants/choutes-game-mode.service"
+  install -Dm644 gamemode.ini "${pkgdir}/etc/gamemode.ini"
+  # Windows App Support: .exe and .msi files open with a double-click (Wine, or Proton for games).
+  install -Dm755 choutes-windows-apps "${pkgdir}/usr/lib/choutes/windows-apps"
+  install -Dm644 choutes-windows-apps.desktop "${pkgdir}/usr/share/applications/choutes-windows-apps.desktop"
+  # Helium: the home page and new tab page of the user search engine (helium-launch, helium-newtab)
+  # (recommended settings: users can change them).
+  install -Dm644 choutes-browser-policy.json "${pkgdir}/etc/chromium/policies/recommended/choutes-project.json"
+  # After a kernel panic: the report is kept, and the user is told at the next login.
+  install -Dm755 choutes-crash-check "${pkgdir}/usr/lib/choutes/crash-check"
+  install -Dm644 choutes-crash-check.service "${pkgdir}/usr/lib/systemd/system/choutes-crash-check.service"
+  install -d "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants"
+  ln -sf ../choutes-crash-check.service "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/choutes-crash-check.service"
+  install -Dm755 choutes-crash-notice "${pkgdir}/usr/lib/choutes/crash-notice"
+  install -Dm644 choutes-crash-notice.desktop "${pkgdir}/etc/xdg/autostart/choutes-crash-notice.desktop"
+  # The look chosen in Plasma Setup, applied at the first login of the account.
+  install -Dm755 choutes-first-appearance "${pkgdir}/usr/lib/choutes/first-appearance"
+  install -Dm644 choutes-first-appearance.desktop "${pkgdir}/etc/xdg/autostart/choutes-first-appearance.desktop"
+  # Before the first desktop of a new account (the autostart entry is the fallback), and at
+  # once in the setup session while the choice is made.
+  install -Dm644 choutes-first-appearance.sh "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-first-appearance.sh"
+  install -Dm644 choutes-setup-preview.path "${pkgdir}/usr/lib/systemd/user/choutes-setup-preview.path"
+  install -Dm644 choutes-setup-preview.service "${pkgdir}/usr/lib/systemd/user/choutes-setup-preview.service"
+  install -d "${pkgdir}/usr/lib/systemd/user/default.target.wants"
+  ln -s ../choutes-setup-preview.path "${pkgdir}/usr/lib/systemd/user/default.target.wants/choutes-setup-preview.path"
+  install -Dm755 choutes-diag "${pkgdir}/usr/bin/choutes-diag"
+  install -Dm755 choutes-update "${pkgdir}/usr/bin/choutes-update"
+  install -Dm644 choutes-update.desktop "${pkgdir}/usr/share/applications/choutes-update.desktop"
+  # pacman guard: updates only from Software and installer; no other desktop
+  # environment. Installing new applications with pacman stays possible.
+  install -Dm755 choutes-pacman-guard "${pkgdir}/usr/lib/choutes/pacman-guard"
+  install -Dm644 choutes-guard-update.hook "${pkgdir}/usr/share/libalpm/hooks/00-choutes-guard-update.hook"
+  install -Dm644 choutes-guard-desktop.hook "${pkgdir}/usr/share/libalpm/hooks/00-choutes-guard-desktop.hook"
+  # "pacman" in a terminal (also with sudo, paru, and yay): system updates and fresh package
+  # lists are stopped before anything is downloaded; everything else goes to /usr/bin/pacman.
+  install -Dm755 choutes-pacman-command "${pkgdir}/usr/local/bin/pacman"
+  # ChoutesOS packages come before the Arch packages in /etc/pacman.conf, so that a ChoutesOS
+  # package (plasma-setup) is never replaced by an Arch package with the same name.
+  install -Dm755 choutes-repo-priority "${pkgdir}/usr/lib/choutes/repo-priority"
+  install -Dm644 choutes-repo-priority.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-repo-priority.hook"
+  # Settings and state of the earlier package names (choutesos) move to the current ones:
+  # for the system after an update (choutes-settings.install), for every user at login.
+  install -Dm755 choutes-rename-migrate "${pkgdir}/usr/lib/choutes/rename-migrate"
+  install -Dm644 choutes-rename.sh "${pkgdir}/etc/xdg/plasma-workspace/env/00-choutes-rename.sh"
+  install -Dm644 choutes-rename-migrate.service "${pkgdir}/usr/lib/systemd/system/choutes-rename-migrate.service"
+  for target in sysinit system-update; do
+    install -d "${pkgdir}/usr/lib/systemd/system/${target}.target.wants"
+    ln -s ../choutes-rename-migrate.service "${pkgdir}/usr/lib/systemd/system/${target}.target.wants/choutes-rename-migrate.service"
+  done
+  # Default applications of newer images (for example GNOME Boxes) for computers installed with an
+  # older image: installed once from Flathub when the computer is online.
+  install -Dm755 choutes-default-apps "${pkgdir}/usr/lib/choutes/default-apps"
+  install -Dm644 choutes-default-apps.service "${pkgdir}/usr/lib/systemd/system/choutes-default-apps.service"
+  install -Dm644 choutes-default-apps.timer "${pkgdir}/usr/lib/systemd/system/choutes-default-apps.timer"
+  # Files of replaced kernels are removed after the computer started with the new kernel (only
+  # what belongs to no package and is not the running kernel).
+  install -Dm755 choutes-kernel-cleanup "${pkgdir}/usr/lib/choutes/kernel-cleanup"
+  install -Dm644 choutes-kernel-cleanup.service "${pkgdir}/usr/lib/systemd/system/choutes-kernel-cleanup.service"
+  install -Dm644 choutes-kernel-cleanup.timer "${pkgdir}/usr/lib/systemd/system/choutes-kernel-cleanup.timer"
+  install -d "${pkgdir}/usr/lib/systemd/system/timers.target.wants"
+  ln -s ../choutes-kernel-cleanup.timer "${pkgdir}/usr/lib/systemd/system/timers.target.wants/choutes-kernel-cleanup.timer"
+
+  # Flatpak applications read the GTK settings that Plasma writes (window buttons, colours),
+  # so GTK and GNOME applications use the same window buttons as the rest of the desktop.
+  install -Dm644 flatpak-overrides-global "${pkgdir}/var/lib/flatpak/overrides/global"
+  install -Dm644 gtk4-user.css "${pkgdir}/etc/skel/.config/gtk-4.0/gtk.css"
+
+  # No GRUB loading messages before the boot splash.
+  install -Dm755 choutes-grub-quiet "${pkgdir}/usr/lib/choutes/grub-quiet"
+  install -Dm755 choutes-kwin-color-depth "${pkgdir}/usr/lib/systemd/user-environment-generators/60-choutes-kwin-color-depth"
+  install -Dm644 choutes-grub-quiet.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-grub-quiet.hook"
+  install -Dm644 choutes-grub-quiet-kernels.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-grub-quiet-kernels.hook"
+
+  # Helium: the launcher and the hooks that keep its desktop entry (it starts on the new tab page).
+  install -Dm755 choutes-helium-launch "${pkgdir}/usr/lib/choutes/helium-launch"
+  install -Dm755 choutes-helium-desktop "${pkgdir}/usr/lib/choutes/helium-desktop"
+  install -Dm644 choutes-helium.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-helium.hook"
+  install -Dm644 choutes-helium-setup.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-helium-setup.hook"
+  install -Dm644 60-choutes-xdg.conf "${pkgdir}/usr/lib/environment.d/60-choutes-xdg.conf"
+
+  local unit
+  for unit in choutes-keyring-init.service choutes-flathub.service; do
+    install -Dm644 "${unit}" "${pkgdir}/usr/lib/systemd/system/${unit}"
+    install -d "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants"
+    ln -s "../${unit}" "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/${unit}"
+  done
+  # Pack 212: the remove guard (the parts of ChoutesOS cannot be removed), the choutes
+  # command, and Fastfetch when a terminal or a text console opens.
+  install -Dm755 "${srcdir}/choutes-remove-guard" "${pkgdir}/usr/lib/choutes/remove-guard"
+  install -Dm644 "${srcdir}/choutes-guard-remove.hook" "${pkgdir}/usr/share/libalpm/hooks/00-choutes-guard-remove.hook"
+  install -Dm755 "${srcdir}/choutes-command" "${pkgdir}/usr/bin/choutes"
+  install -Dm755 "${srcdir}/choutes-fastfetch-greeting" "${pkgdir}/usr/lib/choutes/fastfetch-greeting"
+  install -Dm644 "${srcdir}/choutes-fastfetch.sh" "${pkgdir}/etc/profile.d/choutes-fastfetch.sh"
+  install -Dm644 "${srcdir}/choutes-fastfetch.fish" "${pkgdir}/etc/fish/conf.d/choutes-fastfetch.fish"
+  # Command guard: rm -rf /*, rm of the system or home folders, chmod/chown -R on the system,
+  # and dd, mkfs, wipefs, shred, or partition tools on a disk in use are stopped before they
+  # change anything (also with sudo); everything else goes to the real command in /usr/bin.
+  install -Dm755 "${srcdir}/choutes-command-guard" "${pkgdir}/usr/lib/choutes/command-guard"
+  local cmd
+  for cmd in rm mv chmod chown chgrp dd shred wipefs blkdiscard mkfs mkfs.ext2 mkfs.ext3 mkfs.ext4 \
+             mkfs.btrfs mkfs.fat mkfs.vfat mkfs.msdos mkfs.exfat mkfs.ntfs mkfs.xfs mkfs.f2fs mkswap \
+             fdisk sfdisk cfdisk gdisk sgdisk cgdisk parted; do
+    ln -s ../../lib/choutes/command-guard "${pkgdir}/usr/local/bin/${cmd}"
+  done
+  # A fork bomb cannot freeze the computer: at most 12288 tasks for one account.
+  install -Dm644 "${srcdir}/choutes-user-tasks.conf" "${pkgdir}/usr/lib/systemd/system/user-.slice.d/50-choutes-tasks.conf"
+}

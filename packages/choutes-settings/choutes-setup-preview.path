@@ -1,0 +1,12 @@
+[Unit]
+Description=Show the look chosen in Plasma Setup at once
+# Only the setup session of Plasma Setup (user plasma-setup).
+ConditionUser=plasma-setup
+
+[Path]
+TriggerLimitIntervalSec=0
+PathChanged=/var/lib/choutes/setup/appearance.conf
+Unit=choutes-setup-preview.service
+
+[Install]
+WantedBy=default.target

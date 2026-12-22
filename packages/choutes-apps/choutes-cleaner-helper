@@ -1,0 +1,182 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Cleaner, the part that runs as root: frees space that the system no longer needs.
+
+Usage (as root; through pkexec from Cleaner, or from choutes-cleaner.timer):
+  cleaner clean ITEM...     clean these, print one JSON line with the space freed by each
+  cleaner weekly            the weekly cleaning of choutes-cleaner.timer: package cache,
+                            unused Flatpak runtimes, and old system logs
+  cleaner auto on|off       turn the weekly cleaning of the system on or off
+
+Items:
+  package-cache    old versions of packages: the newest two of each installed package stay (so an
+                   update can be undone), every version of removed packages goes (paccache)
+  flatpak-unused   Flatpak runtimes and extensions that no application uses any more
+  logs             system logs older than two weeks (at most 500 MB are kept)
+  orphans:NAME,... packages that were installed for another package and are no longer needed;
+                   only the names given here, and only if they are still not needed
+Nothing runs while another package task (pacman) is working; it waits up to ten minutes.
+The result of the last cleaning is kept in /var/lib/choutes/cleaner/last.json.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+STATE = Path("/var/lib/choutes/cleaner")
+CACHE = Path("/var/cache/pacman/pkg")
+LOCK = Path("/var/lib/pacman/db.lck")
+ENV = {"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C", "LANG": "C"}
+NAME = re.compile(r"^[a-z0-9@._+-]+$")
+
+
+def run(args, timeout=1800):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=timeout, env=ENV)
+    except (OSError, subprocess.SubprocessError) as error:
+        return subprocess.CompletedProcess(args, 1, "", str(error))
+
+
+def size(path):
+    """Bytes used by the files under path (each file once)."""
+    total, seen = 0, set()
+    for root, dirs, files in os.walk(path, followlinks=False):
+        for name in files:
+            try:
+                st = os.lstat(os.path.join(root, name))
+            except OSError:
+                continue
+            if (st.st_dev, st.st_ino) in seen:
+                continue
+            seen.add((st.st_dev, st.st_ino))
+            total += st.st_blocks * 512
+    return total
+
+
+def journal_size():
+    out = run(["journalctl", "--disk-usage"], timeout=60).stdout
+    match = re.search(r"take up ([\d.]+)([BKMGT])", out)
+    if not match:
+        return 0
+    return int(float(match.group(1)) * 1024 ** "BKMGT".index(match.group(2)))
+
+
+def wait_for_pacman():
+    deadline = time.time() + 600
+    while LOCK.exists() and time.time() < deadline:
+        time.sleep(5)
+    return not LOCK.exists()
+
+
+def clean_package_cache():
+    if not shutil.which("paccache"):
+        return 0, "paccache is missing"
+    if not wait_for_pacman():
+        return 0, "another package task is running"
+    before = size(CACHE)
+    run(["paccache", "-r", "-k", "2", "-c", str(CACHE)])
+    run(["paccache", "-r", "-u", "-k", "0", "-c", str(CACHE)])
+    # Downloads that were never finished.
+    for part in CACHE.glob("download-*"):
+        shutil.rmtree(part, ignore_errors=True)
+    return max(0, before - size(CACHE)), ""
+
+
+def clean_flatpak():
+    if not shutil.which("flatpak"):
+        return 0, ""
+    root = Path("/var/lib/flatpak")
+    before = size(root) if root.exists() else 0
+    result = run(["flatpak", "uninstall", "--system", "--unused", "--noninteractive", "-y"])
+    after = size(root) if root.exists() else 0
+    return max(0, before - after), "" if result.returncode == 0 else "Flatpak: " + (result.stderr.strip().splitlines() or ["error"])[-1]
+
+
+def clean_logs():
+    before = journal_size()
+    run(["journalctl", "--vacuum-time=2weeks", "--vacuum-size=500M"], timeout=300)
+    return max(0, before - journal_size()), ""
+
+
+def clean_orphans(names):
+    names = [n for n in names if NAME.match(n)]
+    if not names:
+        return 0, ""
+    if not wait_for_pacman():
+        return 0, "another package task is running"
+    # Only what is still not needed by anything.
+    still = set(run(["pacman", "-Qdtq"]).stdout.split())
+    names = [n for n in names if n in still]
+    if not names:
+        return 0, ""
+    freed = 0
+    for line in run(["pacman", "-Qi", "--", *names]).stdout.splitlines():
+        match = re.match(r"^Installed Size\s*:\s*([\d.]+)\s*(B|KiB|MiB|GiB)", line)
+        if match:
+            freed += int(float(match.group(1)) * {"B": 1, "KiB": 1024, "MiB": 1024 ** 2, "GiB": 1024 ** 3}[match.group(2)])
+    result = run(["pacman", "-Rns", "--noconfirm", "--", *names])
+    if result.returncode != 0:
+        return 0, "the packages could not be removed: " + (result.stderr.strip().splitlines() or ["error"])[-1]
+    return freed, ""
+
+
+def clean(items):
+    report = {"time": int(time.time()), "items": {}, "errors": []}
+    for item in items:
+        if item == "package-cache":
+            freed, error = clean_package_cache()
+        elif item == "flatpak-unused":
+            freed, error = clean_flatpak()
+        elif item == "logs":
+            freed, error = clean_logs()
+        elif item.startswith("orphans:"):
+            freed, error = clean_orphans(item.split(":", 1)[1].split(","))
+            item = "orphans"
+        else:
+            continue
+        report["items"][item] = freed
+        if error:
+            report["errors"].append(error)
+    report["freed"] = sum(report["items"].values())
+    try:
+        STATE.mkdir(parents=True, exist_ok=True)
+        os.chmod(STATE, 0o755)
+        tmp = STATE / "last.json.tmp"
+        tmp.write_text(json.dumps(report))
+        os.chmod(tmp, 0o644)
+        tmp.replace(STATE / "last.json")
+    except OSError:
+        pass
+    return report
+
+
+def main(argv):
+    if os.geteuid() != 0:
+        print("cleaner: run as root", file=sys.stderr)
+        return 2
+    if not argv:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    if argv[0] == "clean":
+        report = clean(argv[1:])
+        print(json.dumps(report), flush=True)
+        return 0
+    if argv[0] == "weekly":
+        report = clean(["package-cache", "flatpak-unused", "logs"])
+        print(f"cleaner: {report['freed']} bytes freed {report['items']} {report['errors']}")
+        return 0
+    if argv[0] == "auto" and len(argv) == 2 and argv[1] in ("on", "off"):
+        verb = "enable" if argv[1] == "on" else "disable"
+        result = run(["systemctl", verb, "--now", "choutes-cleaner.timer"], timeout=60)
+        print(json.dumps({"auto": argv[1] == "on", "ok": result.returncode == 0}))
+        return 0 if result.returncode == 0 else 1
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

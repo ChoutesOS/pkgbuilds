@@ -1,0 +1,59 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: the accent colour in every part of Plasma (pack 264).
+# Switching between ChoutesOS Dark and Light (Welcome, Plasma Setup, Automatic, or System
+# Settings) applies the colour scheme again, and the colours of Plasma went back to purple while the
+# accent colour of the user stayed in its settings: the ChoutesOS applications, the folders,
+# and the login and lock screens showed the accent colour, the rest of Plasma did not. Run as the
+# user by choutes-greeter-notify.service whenever the settings of Plasma change: when an accent
+# colour is chosen (not from the wallpaper) and the colours of Plasma do not have it, it is applied
+# again. At most once per minute and accent, so that it can never run in a loop.
+set -u
+config="${XDG_CONFIG_HOME:-${HOME}/.config}/kdeglobals"
+state="${XDG_STATE_HOME:-${HOME}/.local/state}/choutes/accent-sync"
+[[ -f "${config}" ]] || exit 0
+command -v plasma-apply-colorscheme >/dev/null 2>&1 || exit 0
+
+value() {   # value GROUP KEY: a value of the kdeglobals of the user
+  awk -v g="[$1]" -v k="$2" '
+    /^\[/ { inside = ($0 == g); next }
+    inside { i = index($0, "="); if (i > 0 && substr($0, 1, i - 1) == k) v = substr($0, i + 1) }
+    END { print v }' "${config}"
+}
+rgb() {     # rgb VALUE: "r g b" of "r,g,b" or "#rrggbb" ("" otherwise)
+  local v="${1// /}"
+  if [[ "${v}" =~ ^#([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})$ ]]; then
+    echo "$((16#${BASH_REMATCH[1]})) $((16#${BASH_REMATCH[2]})) $((16#${BASH_REMATCH[3]}))"
+  elif [[ "${v}" =~ ^([0-9]{1,3}),([0-9]{1,3}),([0-9]{1,3})(,[0-9]{1,3})?$ ]]; then
+    echo "${BASH_REMATCH[1]} ${BASH_REMATCH[2]} ${BASH_REMATCH[3]}"
+  fi
+}
+near() {    # near "r g b" "r g b": the same colour (a difference of at most 3 in each part)
+  local a b i
+  read -r -a a <<<"$1"; read -r -a b <<<"$2"
+  (( ${#a[@]} == 3 && ${#b[@]} == 3 )) || return 1
+  for i in 0 1 2; do
+    (( a[i] - b[i] <= 3 && b[i] - a[i] <= 3 )) || return 1
+  done
+}
+
+# A change of the global theme writes the settings several times: wait until they stay the same.
+sleep 3
+[[ "$(value General AccentColorFromWallpaper)" == true ]] && exit 0
+accent="$(rgb "$(value General AccentColor)")"
+[[ -n "${accent}" ]] || exit 0
+selection="$(rgb "$(value Colors:Selection BackgroundNormal)")"
+focus="$(rgb "$(value Colors:View DecorationFocus)")"
+if near "${accent}" "${selection}" || near "${accent}" "${focus}"; then
+  exit 0
+fi
+read -r r g b <<<"${accent}"
+hex="$(printf '#%02X%02X%02X' "${r}" "${g}" "${b}")"
+now="$(date +%s)"
+if [[ -f "${state}" ]] && read -r last_hex last_time < "${state}"; then
+  [[ "${last_hex}" == "${hex}" && "${last_time}" =~ ^[0-9]+$ ]] && (( now - last_time < 60 )) && exit 0
+fi
+mkdir -p "$(dirname "${state}")"
+echo "${hex} ${now}" > "${state}"
+timeout 60 plasma-apply-colorscheme --accent-color "${hex}" >/dev/null 2>&1 || true
+exit 0

@@ -1,0 +1,18 @@
+#!/bin/bash
+# Checks the files of every installed package once after the first start (with the boot splash),
+# then restarts the computer into the desktop.
+set -u
+msg() { plymouth display-message --text="$1" >/dev/null 2>&1 || true; echo "$1"; }
+log=/var/log/choutes-check-system.log
+msg "Checking system files…"
+if pacman -Qkq > "${log}" 2>&1; then
+  msg "System files are complete"
+else
+  msg "Some system files are missing; see ${log}"
+  sleep 4
+fi
+rm -f /var/lib/choutes/check-system
+sync
+msg "Restarting…"
+sleep 2
+systemctl reboot

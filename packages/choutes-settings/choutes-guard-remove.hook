@@ -1,0 +1,12 @@
+# ChoutesOS: the parts of ChoutesOS cannot be removed (see /usr/lib/choutes/remove-guard).
+[Trigger]
+Type = Package
+Operation = Remove
+Target = *
+
+[Action]
+Description = Checking that no part of ChoutesOS is removed...
+When = PreTransaction
+Exec = /usr/lib/choutes/remove-guard
+NeedsTargets
+AbortOnFail

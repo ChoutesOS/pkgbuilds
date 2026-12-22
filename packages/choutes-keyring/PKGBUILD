@@ -1,0 +1,21 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+pkgname=choutes-keyring
+pkgver=20261205
+pkgrel=1
+pkgdesc='Choutes Project package signing keyring'
+arch=('any')
+url='https://choutes.com'
+license=('GPL-3.0-or-later')
+# Earlier name of this package; computers that have it get this one instead.
+conflicts=('choutesos-keyring')
+replaces=('choutesos-keyring')
+install="${pkgname}.install"
+source=('choutes.gpg'
+        'choutes-trusted')
+sha256sums=('f8df8eba448720a55aabad7b1a46c70206a0a1314edae4b7f0f4fc4284c41a12'
+            '1cfe2abdcf968381352a557597f0903a3e0765004eff3ec11872891c0d3847d8')
+
+package() {
+  install -Dm644 choutes.gpg "${pkgdir}/usr/share/pacman/keyrings/choutes.gpg"
+  install -Dm644 choutes-trusted "${pkgdir}/usr/share/pacman/keyrings/choutes-trusted"
+}

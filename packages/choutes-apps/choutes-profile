@@ -1,0 +1,160 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS usage profile (root, through pkexec; action org.choutes.profile, no password for the
+# people who use the computer):
+#   profile apply gaming|daily|both   install what the profile needs and remove what it does not
+#   profile skip                      keep everything (Both), choose later in Usage Profile
+# Gaming: Steam, GameMode, MangoHud, Gamescope, Faugus Launcher, ProtonPlus, Prism Launcher, Sober.
+# Work:   ONLYOFFICE.
+# Printing and scanning: Gaming removes them (choutes-printing-off takes the place of
+# choutes-printing); Daily Use and Both install them again.
+# Every profile: Showtime, the video player (replaces Haruna), and Discord (replaces Vesktop).
+# Gaming = core + gaming, Daily Use = core + work, Both = everything. Only applications are
+# removed: never saves, Steam libraries, Wine prefixes, settings, or files of the home folders
+# (Flatpak data in ~/.var stays). A package is only removed when nothing else needs it. A Btrfs
+# snapshot is taken first (snapper), so the change can be undone. The choice is for the whole
+# computer (every account) and is kept in /var/lib/choutes/profile.
+set -u
+export LC_ALL=C.UTF-8
+STATE=/var/lib/choutes/profile
+GAMING_PKGS=(steam gamemode lib32-gamemode mangohud lib32-mangohud gamescope)
+GAMING_APPS=(io.github.Faugus.faugus-launcher com.vysp3r.ProtonPlus org.prismlauncher.PrismLauncher org.vinegarhq.Sober
+             org.freedesktop.Platform.VulkanLayer.MangoHud)
+WORK_PKGS=()
+WORK_APPS=(org.onlyoffice.desktopeditors)
+. /usr/lib/choutes/pacman-token.sh
+
+say() { printf '%s\n' "$*"; }
+installed_pkgs() { local p; for p in "$@"; do pacman -Q "$p" >/dev/null 2>&1 && printf '%s\n' "$p"; done; }
+missing_pkgs() { local p; for p in "$@"; do pacman -Q "$p" >/dev/null 2>&1 || printf '%s\n' "$p"; done; }
+installed_apps() { local a; for a in "$@"; do flatpak info --system "$a" >/dev/null 2>&1 && printf '%s\n' "$a"; done; }
+missing_apps() { local a; for a in "$@"; do flatpak info --system "$a" >/dev/null 2>&1 || printf '%s\n' "$a"; done; }
+
+add() {
+  local -a pkgs apps
+  mapfile -t pkgs < <(missing_pkgs "$@")
+  if (( ${#pkgs[@]} )); then
+    say "Installing ${pkgs[*]}…"
+    choutes_pacman_token
+    pacman -S --needed --noconfirm "${pkgs[@]}" || say "Some packages could not be installed now: ${pkgs[*]}"
+  fi
+}
+add_apps() {
+  local -a apps
+  mapfile -t apps < <(missing_apps "$@")
+  if (( ${#apps[@]} )); then
+    say "Installing ${apps[*]}…"
+    flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1
+    flatpak install --system --noninteractive -y flathub "${apps[@]}" || say "Some applications could not be installed now (offline?)."
+  fi
+}
+drop() {
+  local p
+  for p in $(installed_pkgs "$@"); do
+    # Only when no other installed package needs it.
+    if pacman -Qi "$p" | grep -E '^Required By +: None$' >/dev/null; then
+      say "Removing ${p}…"
+      pacman -Rs --noconfirm "$p" >/dev/null 2>&1 || say "${p} stays (another package needs it)."
+    else
+      say "${p} stays (another package needs it)."
+    fi
+  done
+}
+drop_apps() {
+  local -a apps
+  mapfile -t apps < <(installed_apps "$@")
+  if (( ${#apps[@]} )); then
+    say "Removing ${apps[*]}… (their data in your home folder stays)"
+    flatpak uninstall --system --noninteractive -y "${apps[@]}" || say "Some applications could not be removed."
+  fi
+}
+
+# Printing and scanning (pack 212): the Gaming profile has none. choutes-printing-off takes the place
+# of choutes-printing, then the print server, the printer drivers, and the scanner tools go when
+# nothing else needs them. Daily Use and Both install choutes-printing again.
+PRINTING_PKGS=(print-manager skanlite system-config-printer cups-pk-helper hplip foomatic-db-gutenprint-ppds
+               foomatic-db-ppds foomatic-db-engine foomatic-db gutenprint cups-pdf sane-airscan sane ipp-usb
+               cups-filters cups lib32-libcups)
+printing_off() {
+  local pass p
+  if ! pacman -Q choutes-printing-off >/dev/null 2>&1; then
+    say "Removing printing and scanning (not needed for gaming)…"
+    choutes_pacman_token
+    if ! pacman -S --noconfirm --ask 4 choutes-printing-off >/dev/null 2>&1; then
+      say "Printing and scanning stay for now (offline?)."
+      return 0
+    fi
+  fi
+  systemctl disable --now cups.socket cups.path cups.service cups-browsed.service >/dev/null 2>&1 || true
+  choutes_pacman_token
+  for pass in 1 2 3; do
+    for p in $(installed_pkgs "${PRINTING_PKGS[@]}"); do
+      if pacman -Qi "$p" | grep -E '^Required By +: None$' >/dev/null; then
+        pacman -Rs --noconfirm "$p" >/dev/null 2>&1 || true
+      fi
+    done
+  done
+}
+printing_on() {
+  pacman -Q choutes-printing >/dev/null 2>&1 && return 0
+  say "Installing printing and scanning…"
+  choutes_pacman_token
+  if pacman -S --noconfirm --ask 4 choutes-printing >/dev/null 2>&1; then
+    systemctl enable --now cups.socket >/dev/null 2>&1 || true
+  else
+    say "Printing and scanning could not be installed now (offline?)."
+  fi
+}
+
+case "${1:-}" in
+  apply)
+    profile="${2:-}"
+    case "${profile}" in gaming|daily|both) ;; *) say "Unknown profile."; exit 2 ;; esac
+    [ -e /var/lib/pacman/db.lck ] && { say "Another installation is running. Try again in a moment."; exit 1; }
+    if command -v snapper >/dev/null 2>&1; then
+      # This point covers the whole change: no pair of snap-pac for each run of pacman (5.5.7).
+      snapper -c root create -d "Before the usage profile ${profile}" >/dev/null 2>&1 \
+        && { say "Restore point created."; export SNAP_PAC_SKIP=y; }
+    fi
+    # Every profile: Showtime is the video player (Haruna is replaced; its settings stay).
+    add_apps org.gnome.Showtime
+    if flatpak info --system org.gnome.Showtime >/dev/null 2>&1 && flatpak info --system org.kde.haruna >/dev/null 2>&1; then
+      say "Replacing Haruna with Showtime…"
+      flatpak uninstall --system --noninteractive -y org.kde.haruna >/dev/null 2>&1 || say "Haruna could not be removed now."
+      printf 'replaced:org.kde.haruna\n2026.11.20:org.gnome.Showtime\n' >> /var/lib/choutes/default-apps.done 2>/dev/null || true
+    fi
+    # Every profile: Discord, the official application, instead of Vesktop (settings and chats are on
+    # the Discord servers; nothing of the user is lost).
+    add discord
+    if pacman -Q discord >/dev/null 2>&1; then
+      for v in vesktop vesktop-bin; do
+        if pacman -Q "${v}" >/dev/null 2>&1; then
+          say "Replacing Vesktop with Discord…"
+          pacman -Rns --noconfirm "${v}" >/dev/null 2>&1 || say "Vesktop stays (another package needs it)."
+        fi
+      done
+      if flatpak info --system dev.vencord.Vesktop >/dev/null 2>&1; then
+        flatpak uninstall --system --noninteractive -y dev.vencord.Vesktop >/dev/null 2>&1 || true
+      fi
+    fi
+    case "${profile}" in
+      gaming) add "${GAMING_PKGS[@]}"; add_apps "${GAMING_APPS[@]}"; drop_apps "${WORK_APPS[@]}"; printing_off ;;
+      daily)  add_apps "${WORK_APPS[@]}"; drop_apps "${GAMING_APPS[@]}"; drop lib32-mangohud lib32-gamemode gamescope mangohud gamemode steam; printing_on ;;
+      both)   add "${GAMING_PKGS[@]}"; add_apps "${GAMING_APPS[@]}" "${WORK_APPS[@]}"; printing_on ;;
+    esac
+    install -d -m 755 /var/lib/choutes
+    printf '%s\n' "${profile}" > "${STATE}"
+    # ChoutesOS Setup is done: it is not opened again at login.
+    date '+%Y-%m-%d %H:%M' > /var/lib/choutes/setup-done
+    say "Done. Your computer is set up for $(case ${profile} in gaming) echo Gaming;; daily) echo Daily Use;; both) echo Gaming and Daily Use;; esac)."
+    ;;
+  skip)
+    install -d -m 755 /var/lib/choutes
+    [ -f "${STATE}" ] || printf 'both\n' > "${STATE}"
+    # The default applications of this version (Showtime instead of Haruna) in the background.
+    systemctl start --no-block choutes-default-apps.service >/dev/null 2>&1 || true
+    say "Nothing was changed. You can choose later in Usage Profile."
+    ;;
+  *)
+    say "usage: profile apply gaming|daily|both | profile skip"; exit 2 ;;
+esac

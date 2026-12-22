@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Windows App Support
+GenericName=Run Windows programs
+Comment=Install and run Windows programs and games with a double-click
+Icon=choutes-windows-apps
+Exec=/usr/lib/choutes/windows-apps %f
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-shortcut;application/x-bat;
+Categories=System;Emulator;
+Keywords=wine;exe;msi;windows;proton;
+Terminal=false

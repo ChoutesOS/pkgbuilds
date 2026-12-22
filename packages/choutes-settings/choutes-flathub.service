@@ -1,0 +1,15 @@
+[Unit]
+Description=Add the Flathub repository
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/usr/bin/flatpak
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c '! /usr/bin/flatpak remotes --system | grep -q "^flathub"'
+ExecStart=/usr/bin/flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+Restart=on-failure
+RestartSec=300
+
+[Install]
+WantedBy=multi-user.target

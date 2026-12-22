@@ -1,0 +1,16 @@
+post_install() {
+  # The Plasma settings of the users for the ChoutesOS login screen: 12 or 24 hours, light or
+  # dark, and the accent colour.
+  /usr/lib/choutes/greeter-sync || true
+  # The ChoutesOS lock screen (also made again by choutes-lockscreen.hook after updates).
+  /usr/lib/choutes/lockscreen-build || true
+  # The ChoutesOS sign out, restart and shut down screens (also made again by choutes-logout.hook).
+  /usr/lib/choutes/logout-build || true
+}
+
+post_upgrade() {
+  post_install
+  # 0.19.3: /etc/xdg/ksplashrc (the login splash turned on) is no longer kept when it was
+  # changed; a copy that pacman left beside it is not needed.
+  rm -f /etc/xdg/ksplashrc.pacnew
+}

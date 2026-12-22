@@ -1,0 +1,27 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# At boot (choutes-crash-check.service, after systemd-pstore): when the last start of the
+# computer ended with a kernel panic (a report saved by the firmware in pstore, kept by
+# systemd-pstore in /var/lib/systemd/pstore), the report is kept for the user, who is told at
+# the next login (choutes-crash-notice). Nothing is sent anywhere.
+set -u
+PSTORE=/var/lib/systemd/pstore
+OUT=/var/lib/choutes/crash
+SEEN="${OUT}/seen"
+install -d -m755 "${OUT}"
+newest="$(find "${PSTORE}" -type f -name 'dmesg*' -newer "${SEEN}" 2>/dev/null | sort | tail -n 1)"
+[[ -f "${SEEN}" ]] || newest="$(find "${PSTORE}" -type f -name 'dmesg*' -mmin -30 2>/dev/null | sort | tail -n 1)"
+touch "${SEEN}"
+[[ -n "${newest}" ]] || exit 0
+{
+  echo "ChoutesOS crash report"
+  echo "Version: $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release | tr -d '"')"
+  echo "Kernel:  $(uname -r)"
+  echo "Saved:   $(date -r "${newest}" '+%Y-%m-%d %H:%M')"
+  echo
+  # The report of the kernel (the end of it holds the reason).
+  find "$(dirname "${newest}")" -maxdepth 1 -type f -name 'dmesg*' | sort | xargs cat 2>/dev/null | tail -n 200
+} > "${OUT}/report.txt.new"
+chmod 644 "${OUT}/report.txt.new"
+mv "${OUT}/report.txt.new" "${OUT}/report.txt"
+echo "a crash report of the last start was kept in ${OUT}/report.txt"

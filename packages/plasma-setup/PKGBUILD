@@ -1,0 +1,112 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+#
+# Plasma Setup, the KDE first start wizard that creates the first user account. Arch Linux
+# does not package it, so ChoutesOS builds the KDE release that matches the Plasma version
+# of ChoutesOS, with the ChoutesOS name, logo, and wallpaper (choutes-branding.patch).
+# Update pkgver and _commit together with Plasma (see the Plasma update policy).
+pkgname=plasma-setup
+pkgver=6.8.2
+pkgrel=18
+_commit=1f7fee06103f2b0207a851da9b258c7c241bbb1e  # tag v6.8.2
+pkgdesc='Plasma first start wizard: language, keyboard, time zone, network, and the first user account'
+arch=('x86_64')
+url='https://invent.kde.org/plasma/plasma-setup'
+license=('GPL-2.0-or-later' 'LGPL-2.1-or-later')
+depends=('choutes-branding>=5.0.3'
+         'choutes-wallpapers'
+         'gcc-libs'
+         'glibc'
+         'kauth'
+         'kconfig'
+         'kcoreaddons'
+         'ki18n'
+         'kirigami'
+         'kirigami-addons'
+         'kitemmodels'
+         'kpackage'
+         'libkscreen'
+         'plasma-desktop'
+         'plasma-nm'
+         'plasma-workspace'
+         'qt6-base'
+         'qt6-declarative'
+         'qt6-svg')
+makedepends=('cmake' 'extra-cmake-modules' 'git')
+backup=('etc/xdg/plasmasetuprc')
+source=("${pkgname}::git+https://invent.kde.org/plasma/plasma-setup.git#commit=${_commit}"
+        'choutes-branding.patch'
+        'appearance-main.qml'
+        'appearance-metadata.json'
+        'choutes-setup.tmpfiles'
+        'choutes-restyle.py'
+        'choutes-setup-extra.tar.gz')
+sha256sums=('SKIP'
+            '9dd619976796593e695df60ac3c9510e7245dce806bb18d341aa035ca9196cf2'
+            'cf57411050546b0e307dd0a5640629b057f0c6305514e70eb0cb62d07380e263'
+            '8bd6f4c7f03d4eecfe1d70d3aed846bfbab247d282743b087a0544690c3e930e'
+            '795a44ba91b03cef79f886fa8f2d03004d8d314152b4da7ead4d10948a507215'
+            '31412bb20cc5f7dce886093b7a111265a7ca18778c3078888aaf57f0d8bf9b35'
+            '34d2b13c80b4a59b6b2f8207c1d6b7d51274b8cb7c451d4707fd689cc0a8b5ab')
+
+prepare() {
+  # Welcome screen with the ChoutesOS logo, name, and wallpaper; no page that switches
+  # the global theme to Breeze; the theme of the setup session is not copied to the new
+  # user, who starts with the ChoutesOS defaults; no Restart and Shut Down buttons on the
+  # welcome screen.
+  patch -d "${pkgname}" -Np1 < choutes-branding.patch
+}
+
+build() {
+  python3 "${srcdir}/choutes-restyle.py" "${srcdir}"
+  cmake -B build -S "${pkgname}" \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_LIBEXECDIR=lib \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  : # choutes-setup-extra.tar.gz: the pages and services of ChoutesOS, installed at the end
+  : # choutes-restyle.py changes the pages in build()
+  DESTDIR="${pkgdir}" cmake --install build
+
+  # ChoutesOS: the Make It Yours page (dark or light, and an accent colour), applied at
+  # the first login of the new account by /usr/lib/choutes/first-appearance.
+  local page="${pkgdir}/usr/share/plasma/packages/org.choutes.plasmasetup.appearance"
+  install -Dm644 "${srcdir}/appearance-metadata.json" "${page}/metadata.json"
+  install -Dm644 "${srcdir}/appearance-main.qml" "${page}/contents/ui/main.qml"
+  install -Dm644 "${srcdir}/choutes-setup.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/choutes-setup.conf"
+
+  # The installer has already set the language, the keyboard, the time zone, and the internet
+  # connection: Plasma Setup does not ask again (only the account, the name of the computer,
+  # and the look).
+  local page_id
+  for page_id in language keyboard time wifi; do
+    test -d "${pkgdir}/usr/share/plasma/packages/org.kde.plasmasetup.${page_id}" \
+      || { echo "the page ${page_id} of Plasma Setup was not found" >&2; return 1; }
+    rm -rf "${pkgdir}/usr/share/plasma/packages/org.kde.plasmasetup.${page_id}"
+  done
+
+  # The wizard must run once at the first start, and only then.
+  grep -q 'ConditionPathExists=!/etc/plasma-setup-done' \
+    "${pkgdir}/usr/lib/systemd/system/plasma-setup.service"
+  test -f "${pkgdir}/etc/xdg/plasmasetuprc"
+  test -f "${pkgdir}/usr/lib/sysusers.d/plasma-setup-sysuser.conf"
+  test -x "${pkgdir}/usr/lib/plasma-setup-bootutil"
+  bash "${srcdir}/choutes-setup-extra/install.sh" "${srcdir}/choutes-setup-extra" "${pkgdir}"
+
+  # The name ChoutesOS in what the person sees (Choutes Project is the maintainer, and stays in
+  # the authors and copyright lines).
+  local autostart="${pkgdir}/etc/xdg/autostart/choutes-setup-user.desktop"
+  sed -i '/i18n(/s/Choutes Project/ChoutesOS/g' \
+    "${pkgdir}"/usr/share/plasma/packages/org.choutes.plasmasetup.*/contents/ui/main.qml
+  sed -i '/^Name=/s/Choutes Project/ChoutesOS/' "${autostart}"
+  if grep -n 'i18n(.*Choutes Project' "${pkgdir}"/usr/share/plasma/packages/*/contents/ui/*.qml \
+     || grep -n '^Name=.*Choutes Project' "${autostart}"; then
+    echo "the name Choutes Project is still shown in Plasma Setup" >&2; return 1
+  fi
+}
+
+# The ChoutesOS cursors (pack 206).
+depends+=(choutes-cursors)

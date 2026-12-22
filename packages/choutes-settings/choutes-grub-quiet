@@ -1,0 +1,116 @@
+#!/usr/bin/bash
+# ChoutesOS boot menu (GRUB), after every update of GRUB, choutes-settings, choutes-branding,
+# and memtest86+ (choutes-grub-quiet.hook; also run by the installer):
+#   - no "Loading Linux ..." and "Loading initial ramdisk ..." lines before the boot splash;
+#   - the entries are called "ChoutesOS" (not "ChoutesOS", "Choutes Linux" or "Arch Linux");
+#   - the ChoutesOS theme of the menu (choutes-branding), unless another theme was chosen;
+#   - the memory test that fits the computer: memtest86+-efi on UEFI, memtest86+ on BIOS;
+#   - old AMD graphics (GCN 1.0 and 1.1) with the amdgpu driver (kernel command line).
+#   - the Choutes Kernel (linux-choutes) as the first entry (GRUB_TOP_LEVEL), unless the user chose one;
+#   - the menu (GRUB and systemd-boot) hidden with one kernel, shown with several kernels.
+# Then the GRUB menu of an installed system is made again when something changed.
+set -u
+changed=0
+file=/etc/grub.d/10_linux
+if [ -f "${file}" ]; then
+  pattern='^[[:space:]]*echo[[:space:]]+.*\$\(echo "\$message" \| grub_quote\)'
+  if grep -Eq "${pattern}" "${file}"; then
+    sed -i -E "/${pattern}/d" "${file}"
+    changed=1
+  fi
+  if grep -q 'OS="${GRUB_DISTRIBUTOR} Linux"' "${file}"; then
+    sed -i 's/OS="${GRUB_DISTRIBUTOR} Linux"/OS="${GRUB_DISTRIBUTOR}"/' "${file}"
+    changed=1
+  fi
+fi
+grub=/etc/default/grub
+if [ -f "${grub}" ]; then
+  if ! grep -qx "GRUB_DISTRIBUTOR='ChoutesOS'" "${grub}"; then
+    if grep -q '^GRUB_DISTRIBUTOR=' "${grub}"; then
+      sed -i -E "s|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR='ChoutesOS'|" "${grub}"
+    else
+      echo "GRUB_DISTRIBUTOR='ChoutesOS'" >> "${grub}"
+    fi
+    changed=1
+  fi
+  theme=/usr/share/grub/themes/choutes/theme.txt
+  if [ -f "${theme}" ] && ! grep -q '^GRUB_THEME=' "${grub}"; then
+    echo "GRUB_THEME='${theme}'" >> "${grub}"
+    changed=1
+  fi
+  # The Choutes Kernel is the first entry of the menu, the one that starts: GRUB sorts the kernels by
+  # name, and linux-lts would come first (pack 238). The installer wrote linux-lts when the ChoutesOS
+  # kernel was not there yet; a kernel chosen by the user stays while it is installed.
+  top=""
+  for k in linux-choutes linux-choutesproject linux-choutesproject-lts; do
+    if [ -s "/boot/vmlinuz-${k}" ]; then top="/boot/vmlinuz-${k}"; break; fi
+  done
+  cur="$(sed -n 's/^GRUB_TOP_LEVEL=//p' "${grub}" | tail -n 1 | tr -d "'\"")"
+  # A first entry chosen by the user stays while its kernel is there; one whose kernel was removed
+  # (for example XanMod, replaced by the Choutes Kernel) is not a choice any more.
+  chosen=0
+  case "${cur}" in
+    ""|/boot/vmlinuz-linux-choutes|/boot/vmlinuz-linux-choutesproject|/boot/vmlinuz-linux-choutesproject-lts|/boot/vmlinuz-linux-lts) ;;
+    *) [ -s "${cur}" ] && chosen=1 ;;
+  esac
+  if [ "${chosen}" = 0 ]; then
+    if [ -n "${top}" ] && [ "${cur}" != "${top}" ]; then
+      if grep -q '^GRUB_TOP_LEVEL=' "${grub}"; then
+        sed -i -E "s|^GRUB_TOP_LEVEL=.*|GRUB_TOP_LEVEL='${top}'|" "${grub}"
+      else
+        echo "GRUB_TOP_LEVEL='${top}'" >> "${grub}"
+      fi
+      changed=1
+    elif [ -z "${top}" ] && [ -n "${cur}" ] && [ ! -s "${cur}" ]; then
+      sed -i '/^GRUB_TOP_LEVEL=/d' "${grub}"
+      changed=1
+    fi
+  fi
+  # The menu: hidden with one kernel; shown for 5 seconds while several kernels are installed, so that
+  # one can be chosen (pack 238). Another operating system on the computer shows it anyway.
+  mark='# Choutes Project (grub-quiet): the menu is shown while several kernels are installed.'
+  kernels="$(ls /boot/vmlinuz-* 2>/dev/null | wc -l)"
+  if [ "${kernels}" -gt 1 ]; then
+    if ! grep -qxF "${mark}" "${grub}"; then
+      { echo "${mark}"; echo "GRUB_TIMEOUT_STYLE='menu'"; echo "GRUB_TIMEOUT='5'"; } >> "${grub}"
+      changed=1
+    fi
+  elif grep -qxF "${mark}" "${grub}"; then
+    sed -i '/^# Choutes Project (grub-quiet): the menu is shown while several kernels are installed\.$/,+2d' "${grub}"
+    changed=1
+  fi
+  # Old AMD graphics (GCN 1.0 and 1.1) use the amdgpu driver, as with kernel 6.19 and newer: with
+  # the radeon driver the picture of KDE Plasma was garbled on some of them (pack 229).
+  if ! grep -q 'amdgpu.si_support=1' "${grub}"; then
+    echo 'GRUB_CMDLINE_LINUX_DEFAULT="${GRUB_CMDLINE_LINUX_DEFAULT} radeon.si_support=0 amdgpu.si_support=1 radeon.cik_support=0 amdgpu.cik_support=1"' >> "${grub}"
+    changed=1
+  fi
+fi
+# systemd-boot (chosen in the installer): the same rule for its menu, hidden with one kernel and
+# shown for 5 seconds with several kernels or with Windows on the EFI partition (pack 238).
+loader=/boot/efi/loader/loader.conf
+if grep -qsx systemd-boot /etc/choutes/bootloader && [ -f "${loader}" ]; then
+  n="$(ls /boot/efi/EFI/Linux/choutes-*.efi 2>/dev/null | wc -l)"
+  t=0
+  if [ "${n}" -gt 1 ] || [ -d /boot/efi/EFI/Microsoft ]; then t=5; fi
+  if ! grep -qx "timeout ${t}" "${loader}"; then
+    if grep -q '^timeout ' "${loader}"; then sed -i -E "s/^timeout .*/timeout ${t}/" "${loader}"; else echo "timeout ${t}" >> "${loader}"; fi
+  fi
+fi
+# The memory test: only the entry that can start on this computer.
+if [ -d /sys/firmware/efi ]; then on=/etc/grub.d/60_memtest86+-efi; off=/etc/grub.d/60_memtest86+
+else on=/etc/grub.d/60_memtest86+; off=/etc/grub.d/60_memtest86+-efi; fi
+if [ -f "${on}" ] && [ ! -x "${on}" ]; then chmod 755 "${on}"; changed=1; fi
+if [ -f "${off}" ] && [ -x "${off}" ]; then chmod 644 "${off}"; changed=1; fi
+# A menu entry whose kernel is gone (a kernel replaced by another one, for example linux-choutes after
+# linux-choutesproject): the menu is made again, so that the computer never starts a missing kernel.
+if [ -f /boot/grub/grub.cfg ]; then
+  for k in $(grep -oE '/vmlinuz-[A-Za-z0-9._+-]+' /boot/grub/grub.cfg | sort -u); do
+    [ -e "/boot${k}" ] || [ -e "${k}" ] || { changed=1; break; }
+  done
+fi
+(( changed )) || exit 0
+if [ ! -e /run/archiso ] && [ -f /boot/grub/grub.cfg ] && command -v grub-mkconfig >/dev/null 2>&1; then
+  grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || echo "warning: grub-mkconfig failed; run it again manually"
+fi
+exit 0

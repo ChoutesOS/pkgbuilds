@@ -1,0 +1,167 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Applies the choices of the Drivers. Runs as root through pkexec (polkit
+# action org.choutes.driver-install) and handles only driver packages:
+#   driver-install apply [--install PACKAGE]... [--remove PACKAGE]... [--firmware FILE]...
+#       installs and removes at once (with the latest updates, pacman -Syu, as Arch Linux requires)
+#   driver-install prepare [--install PACKAGE]... [--remove PACKAGE]... [--firmware FILE]...
+#       the same at the next restart: checks the names, finds the packages of the firmware, and
+#       downloads everything (system-update offline-prepare drivers); then system-update
+#       offline-arm, and the boot splash shows the installation at the restart
+set -u
+export LC_ALL=C.UTF-8
+
+ALLOWED=(amd-ucode intel-ucode broadcom-wl-dkms linux-headers linux-lts-headers linux-zen-headers hplip
+         mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon vulkan-intel lib32-vulkan-intel
+         vulkan-nouveau lib32-vulkan-nouveau intel-media-driver libva-intel-driver
+         sof-firmware alsa-firmware
+         nvidia-open-dkms nvidia-utils lib32-nvidia-utils nvidia-settings nvidia-prime)
+REMOVABLE=(amd-ucode intel-ucode broadcom-wl-dkms hplip
+           nvidia-open-dkms nvidia-utils lib32-nvidia-utils nvidia-settings nvidia-prime)
+
+fail() { echo "$*"; exit 1; }
+in_list() {
+  local needle="$1" item; shift
+  for item in "$@"; do [[ "${needle}" == "${item}" ]] && return 0; done
+  return 1
+}
+# Drivers that are found with the search of Drivers (the same names as DRIVER_NAME of
+# /usr/lib/choutes/choutes-apps): graphics, Wi-Fi, printers, scanners, controllers, firmware.
+DRIVER_NAME='^(lib32-)?((nvidia|vulkan|xf86-video|xf86-input|libva|intel-media|intel-compute|vpl-gpu|level-zero|opencl|rocm|amdvlk|broadcom-wl|rtl8|rtw8|r8168|r8125|r8152|8812|88x2|sof-|alsa-firmware|openrazer|xpadneo|xone|hplip|gutenprint|foomatic|splix|brlaser|epson-|brother-|cnijfilter|canon-|sane|ipp-usb|bluez-firmware|v4l2loopback)[a-z0-9@._+-]*|[a-z0-9@._+-]*(-dkms|-firmware|-ucode|-driver|-drivers)|mesa|wacomtablet|fprintd|solaar|piper|libratbag|nvidia-prime|game-devices-udev)$'
+# The NVIDIA drivers of the Choutes Kernel, and its headers for DKMS drivers.
+CHOUTES_NVIDIA='^(linux-choutes-nvidia-[0-9]+xx(-open)?-tkg|(lib32-)?nvidia-[0-9]+xx-(utils|settings)-tkg|(lib32-)?opencl-nvidia-[0-9]+xx-tkg)$'
+allowed() {
+  [[ "$1" =~ ^linux-firmware(-[a-z0-9]+)*$ ]] || in_list "$1" "${ALLOWED[@]}" || [[ "$1" =~ ${DRIVER_NAME} ]] \
+    || [[ "$1" == linux-choutes-headers || "$1" =~ ${CHOUTES_NVIDIA} ]]
+}
+removable() {
+  in_list "$1" "${REMOVABLE[@]}" || [[ "$1" =~ ${CHOUTES_NVIDIA} ]] \
+    || [[ "$1" =~ ^((lib32-)?nvidia-580xx-(dkms|utils|settings)|(lib32-)?opencl-nvidia|nvidia-dkms|nvidia-open|nvidia|nvidia-lts|nvidia-open-lts)$ ]]
+}
+
+(( EUID == 0 )) || fail "This helper must run as root."
+# shellcheck source=/dev/null
+. /usr/lib/choutes/pacman-token.sh
+choutes_pacman_token      # the ChoutesOS pacman guard allows the drivers and their updates
+held=0
+action="${1:-}"
+[[ "${action}" == apply || "${action}" == prepare ]] \
+  || fail "Usage: driver-install apply|prepare [--install P] [--remove P] [--firmware F]"
+shift
+install=() remove=() firmware=()
+while (( $# >= 2 )); do
+  case "$1" in
+    --install) allowed "$2" || fail "Not a driver package of ChoutesOS: $2"; install+=("$2") ;;
+    --remove) removable "$2" || fail "This package cannot be removed here: $2"; remove+=("$2") ;;
+    --firmware)
+      [[ "$2" =~ ^[A-Za-z0-9._+-]+(/[A-Za-z0-9._+-]+)*$ && "$2" != *..* ]] || fail "Not a firmware file name: $2"
+      firmware+=("$2") ;;
+    *) fail "Unknown option: $1" ;;
+  esac
+  shift 2
+done
+(( $# == 0 )) || fail "Incomplete option: $1"
+
+if pgrep -x pacman >/dev/null; then
+  fail "Another installation or update is running. Wait until it ends, then try again."
+fi
+
+if [[ "${action}" == prepare ]]; then
+  if (( ${#firmware[@]} > 0 )); then
+    echo "Looking for the packages that contain the firmware…"
+    pacman -Fy --noconfirm >/dev/null 2>&1 || fail "Could not download the package file lists. Try again later."
+    for f in "${firmware[@]}"; do
+      owner=""
+      for ext in "" .zst .xz; do
+        owner="$(pacman -F -q -- "usr/lib/firmware/${f}${ext}" 2>/dev/null | head -n 1)"
+        [[ -n "${owner}" ]] && break
+      done
+      pkg="${owner#*/}"
+      if [[ -n "${pkg}" ]] && { allowed "${pkg}" || [[ "${pkg}" == *-firmware ]]; }; then
+        echo "${f}: ${pkg}"
+        install+=("${pkg}")
+      else
+        echo "${f}: not in any package"
+      fi
+    done
+  fi
+  args=()
+  for p in "${install[@]}"; do args+=(--install "${p}"); done
+  for p in "${remove[@]}"; do args+=(--remove "${p}"); done
+  (( ${#args[@]} > 0 )) || { echo "Done. No package contains these files; the devices usually work without them."; exit 0; }
+  CHOUTES_INHIBITED=1 /usr/lib/choutes/system-update offline-prepare drivers "${args[@]}" || exit 1
+  exec env CHOUTES_INHIBITED=1 /usr/lib/choutes/system-update offline-arm
+fi
+
+# One restore point for these changes (5.5.7); only the newest automatic point stays.
+if [[ -x /usr/lib/choutes/restore-points-auto ]] && /usr/lib/choutes/restore-points-auto; then
+  export SNAP_PAC_SKIP=y
+fi
+
+if (( ${#remove[@]} > 0 )); then
+  echo "Removing ${remove[*]}…"
+  pacman -Rns --noconfirm -- "${remove[@]}" || fail "Could not remove ${remove[*]}; other packages need it."
+fi
+
+if (( ${#install[@]} + ${#firmware[@]} > 0 )); then
+  echo "Connecting to the package repository…"
+  pacman -Sy --noconfirm >/dev/null 2>&1 || fail "Could not reach the package repository. Connect to the internet and try again."
+  # New signing keys first, so that the packages can be verified.
+  pacman -S --needed --noconfirm archlinux-keyring choutes-keyring >/dev/null 2>&1 || true
+  # KDE Plasma updates wait until ChoutesOS releases them (/usr/lib/choutes/plasma-gate): while
+  # one waits, the drivers are installed without the system updates.
+  if [[ -x /usr/lib/choutes/plasma-gate ]] \
+     && [[ "$(/usr/lib/choutes/plasma-gate --brief --cache /var/lib/choutes/plasma-approved.json 2>/dev/null)" == held* ]]; then
+    held=1
+  fi
+fi
+
+if (( ${#firmware[@]} > 0 )); then
+  echo "Looking for the packages that contain the firmware…"
+  pacman -Fy --noconfirm >/dev/null 2>&1 || fail "Could not download the package file lists. Try again later."
+  for f in "${firmware[@]}"; do
+    owner=""
+    for ext in "" .zst .xz; do
+      owner="$(pacman -F -q -- "usr/lib/firmware/${f}${ext}" 2>/dev/null | head -n 1)"
+      [[ -n "${owner}" ]] && break
+    done
+    pkg="${owner#*/}"
+    if [[ -n "${pkg}" ]] && { allowed "${pkg}" || [[ "${pkg}" == *-firmware ]]; }; then
+      echo "${f}: ${pkg}"
+      install+=("${pkg}")
+    else
+      echo "${f}: not in any package"
+    fi
+  done
+fi
+
+# The NVIDIA driver replaces Nouveau at the next start: the boot images are made again, so that
+# they contain the blacklist of Nouveau that comes with nvidia-utils.
+nvidia_changed=0
+for p in "${install[@]}" "${remove[@]}"; do [[ "${p}" == nvidia* || "${p}" == lib32-nvidia* ]] && nvidia_changed=1; done
+remake_images() {
+  if (( nvidia_changed )) && command -v mkinitcpio >/dev/null; then
+    echo "Updating the boot images…"
+    mkinitcpio -P >/dev/null 2>&1 || echo "The boot images could not be updated; run 'sudo mkinitcpio -P' before restarting."
+  fi
+}
+
+if (( ${#install[@]} > 0 )); then
+  mapfile -t install < <(printf '%s\n' "${install[@]}" | sort -u)
+  if (( held )); then
+    echo "Installing ${install[*]}…"
+    pacman -S --needed --noconfirm -- "${install[@]}" \
+      || fail "The installation failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
+  else
+    echo "Installing ${install[*]} and the latest updates…"
+    pacman -Su --needed --noconfirm -- "${install[@]}" \
+      || fail "The installation failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
+  fi
+  remake_images
+  echo "Done. Installed: ${install[*]}"
+elif (( ${#remove[@]} > 0 )); then
+  remake_images
+  echo "Done. Removed: ${remove[*]}"
+else
+  echo "Done. No package contains these files; the devices usually work without them."
+fi

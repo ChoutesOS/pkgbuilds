@@ -1,0 +1,58 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+pkgname=choutes-wallpapers
+pkgver=5.2.0
+pkgrel=1
+pkgdesc='ChoutesOS wallpapers (Choutes Night is the default) and the ChoutesOS login and lock screen backgrounds'
+arch=('any')
+url='https://choutes.com'
+license=('CC-BY-SA-4.0')
+# Earlier name of this package; computers that have it get this one instead.
+conflicts=('choutesos-wallpapers')
+replaces=('choutesos-wallpapers')
+# 5.2.0 (20 Dec 2026, Wafiq's choice): the new ChoutesOS wallpapers replace every earlier one,
+# in the same place on every computer (/usr/share/wallpapers/Choutes-*), and the stock KDE
+# Plasma wallpapers are taken out (choutes-stock-wallpapers.hook). The wallpapers of 5.1.0
+# (14 designs and three KDE ones) stay in git history (choutes-wallpapers-assets-5.1.0.tar.gz).
+source=("${pkgname}-assets-${pkgver}.tar.gz"
+        'choutes-stock-wallpapers'
+        'choutes-stock-wallpapers.hook')
+sha256sums=('bfa2bde81f821a530127dde72a5e90e04e7cf0594da1ca7fbf256c302b935941'
+            '156f170407962201aa7e203f0f907f5204d0cf53f1fd9de668c130ad7e0d81c4'
+            '3d41584e8ddd7e75bb5e0bded1ab7cd0690e4dcf050f39929b8dd7c17aa4125c')
+
+# Desktop wallpapers (Choutes Night is the default) and the login and lock screen backgrounds.
+_wallpapers=(Choutes-Night Choutes-Day Choutes-Stack Choutes-Trace Choutes-Dusk Choutes-Prompt
+             Choutes-Aurora Choutes-Flow Choutes-Orbit Choutes-Night-Lock Choutes-Day-Lock)
+
+package() {
+  local walls="${pkgdir}/usr/share/wallpapers" name
+  install -d "${walls}"
+  for name in "${_wallpapers[@]}"; do
+    cp -r --no-preserve=ownership "${srcdir}/wallpapers/${name}" "${walls}/${name}"
+    [[ -f "${walls}/${name}/metadata.json" ]] || { echo "${name} has no metadata.json" >&2; return 1; }
+    grep -q "\"Id\": \"${name}\"" "${walls}/${name}/metadata.json" \
+      || { echo "${name}: wrong Id in metadata.json" >&2; return 1; }
+    ls "${walls}/${name}"/contents/images/3840x2160.* "${walls}/${name}"/contents/images/1920x1080.* >/dev/null \
+      || { echo "${name} misses a picture size" >&2; return 1; }
+  done
+  find "${walls}" -type d -exec chmod 755 {} +
+  find "${walls}" -type f -exec chmod 644 {} +
+  # Only these wallpapers, nothing else.
+  [[ $(find "${walls}" -mindepth 1 -maxdepth 1 | wc -l) -eq ${#_wallpapers[@]} ]] \
+    || { echo "unexpected folders in /usr/share/wallpapers" >&2; return 1; }
+
+  # The stock KDE Plasma wallpapers are taken out after every install or update.
+  install -Dm755 "${srcdir}/choutes-stock-wallpapers" "${pkgdir}/usr/lib/choutes/stock-wallpapers"
+  install -Dm644 "${srcdir}/choutes-stock-wallpapers.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-stock-wallpapers.hook"
+
+  # Licence and credits: CC-BY-SA-4.0; Choutes Night, Stack, and Trace are adapted from the
+  # "Raye" set by techoraye (credited in their metadata.json).
+  install -Dm644 "${srcdir}/README-wallpapers.txt" "${pkgdir}/usr/share/doc/${pkgname}/README-wallpapers.txt"
+  install -Dm644 "${srcdir}/README-login.txt" "${pkgdir}/usr/share/doc/${pkgname}/README-login.txt"
+  install -d "${pkgdir}/usr/share/licenses/${pkgname}"
+  cat > "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS" <<'CREDITS'
+ChoutesOS wallpapers and login backgrounds, by Choutes Project.
+Licence: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Choutes Night, Choutes Stack and Choutes Trace are adapted from the "Raye" set by techoraye.
+CREDITS
+}

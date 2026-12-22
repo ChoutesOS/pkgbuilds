@@ -1,0 +1,12 @@
+# The weekly cleaning of the system is on after the installation; it can be turned off in
+# Cleaner (or with: systemctl disable --now choutes-cleaner.timer).
+post_install() {
+  systemctl enable choutes-cleaner.timer >/dev/null 2>&1 || true
+  if [ -d /run/systemd/system ]; then
+    systemctl start choutes-cleaner.timer >/dev/null 2>&1 || true
+  fi
+}
+
+pre_remove() {
+  systemctl disable --now choutes-cleaner.timer >/dev/null 2>&1 || true
+}

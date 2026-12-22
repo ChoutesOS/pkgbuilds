@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Gaming</title>
+  <defs>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1A1030" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#1A1030" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A6B"/><stop offset="1" stop-color="#D9306A"/></linearGradient>
+    <linearGradient id="padb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8235A"/><stop offset="1" stop-color="#8A1A48"/></linearGradient>
+    <linearGradient id="dpad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2A6E"/><stop offset="1" stop-color="#241A4A"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="232" rx="92" ry="14" fill="url(#shadow)"/>
+
+  <path d="M70 86 H186 C214 86 230 112 234 150 C238 192 220 212 200 208 C184 205 174 184 160 172 H96 C82 184 72 205 56 208 C36 212 18 192 22 150 C26 112 42 86 70 86 Z" fill="url(#padb)"/>
+  <path d="M70 80 H186 C214 80 230 106 234 144 C238 186 220 204 200 200 C184 197 174 178 160 166 H96 C82 178 72 197 56 200 C36 204 18 186 22 144 C26 106 42 80 70 80 Z" fill="url(#pad)"/>
+  <rect x="56" y="122" width="46" height="16" rx="8" fill="url(#dpad)"/><rect x="71" y="107" width="16" height="46" rx="8" fill="url(#dpad)"/>
+  <circle cx="176" cy="112" r="11" fill="#4FE3B0"/><circle cx="198" cy="134" r="11" fill="#FFD84D"/>
+  <circle cx="154" cy="134" r="11" fill="#7AE7FF"/><circle cx="176" cy="156" r="11" fill="#B98CFF"/>
+  <path d="M60 96 C70 88 84 86 100 86" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.4"/>
+
+</svg>

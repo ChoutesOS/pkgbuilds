@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS: runs once for every user, before Plasma starts (plasma-workspace/env).
+
+1. The favourites of the application menu named the browser and the file manager as
+   "preferred://browser" and "preferred://filemanager". Some systems showed both as Helium, so
+   Helium was there twice and Dolphin was missing. They are replaced by the launchers of
+   Helium and Dolphin themselves, in the same place of the list.
+2. ChoutesOS 2026.11.07: fewer favourites, only what is used every day. A menu that still has
+   only the favourites of ChoutesOS 2026.11.06 gets the new list; a menu that the user changed
+   keeps everything except Konsole and Welcome to ChoutesOS.
+3. ChoutesOS 2026.11.13: ChoutesOS Light has a light panel and light menus, like its
+   windows. The first test images of 2026.11.13 gave it the dark panel; a computer where that
+   happened (it has the mark of that step) gets the light panel back, once. Nothing else is
+   changed."""
+import os
+import sqlite3
+from pathlib import Path
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME", str(HOME / ".local/state"))) / "choutes"
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(HOME / ".config")))
+DATA = Path(os.environ.get("XDG_DATA_HOME", str(HOME / ".local/share")))
+MARKER = STATE / "favorites-fixed"
+MARKER2 = STATE / "favorites-2026.11.07"
+MARKER3 = STATE / "light-panel-2026.11.13"         # the dark panel of the first test images
+MARKER4 = STATE / "light-panel-back-2026.11.13"
+AGENT = "org.kde.plasma.favorites.applications"
+REPLACE = {"preferred://browser": "applications:helium.desktop",
+           "preferred://filemanager": "applications:org.kde.dolphin.desktop"}
+APP = "applications:"
+OLD = {APP + d for d in (
+    "helium.desktop org.kde.dolphin.desktop steam.desktop choutes-store.desktop choutes-welcome.desktop "
+    "systemsettings.desktop org.kde.konsole.desktop org.kde.kate.desktop com.spotify.Client.desktop "
+    "vesktop.desktop com.rtosta.zapzap.desktop org.kde.spectacle.desktop org.kde.gwenview.desktop "
+    "org.kde.okular.desktop org.kde.kcalc.desktop choutes-drivers.desktop").split()} | set(REPLACE)
+NEW = [APP + d for d in (
+    "helium.desktop org.kde.dolphin.desktop choutes-store.desktop steam.desktop vesktop.desktop "
+    "com.spotify.Client.desktop org.kde.kate.desktop systemsettings.desktop").split()]
+DROP = {APP + "org.kde.konsole.desktop", APP + "choutes-welcome.desktop"}
+
+
+def wanted(current):
+    """The new favourites for a list of favourites (in order)."""
+    if current and set(current) <= OLD:
+        return list(NEW)
+    return [item for item in current if item not in DROP]
+
+
+def trim_links(database):
+    """The favourites of every activity (links of the activity manager)."""
+    if not database.is_file():
+        return
+    con = sqlite3.connect(str(database), timeout=10)
+    try:
+        rows = con.execute("SELECT usedActivity, targettedResource FROM ResourceLink WHERE initiatingAgent = ?",
+                           (AGENT,)).fetchall()
+        by_activity = {}
+        for activity, resource in rows:
+            by_activity.setdefault(activity, []).append(resource)
+        for activity, current in by_activity.items():
+            keep = wanted(current)
+            for resource in set(current) - set(keep):
+                con.execute("DELETE FROM ResourceLink WHERE usedActivity = ? AND initiatingAgent = ? "
+                            "AND targettedResource = ?", (activity, AGENT, resource))
+            for resource in set(keep) - set(current):
+                con.execute("INSERT OR IGNORE INTO ResourceLink (usedActivity, initiatingAgent, targettedResource) "
+                            "VALUES (?, ?, ?)", (activity, AGENT, resource))
+        con.commit()
+    finally:
+        con.close()
+
+
+def trim_order(rc):
+    """The order of the favourites (kactivitymanagerd-statsrc)."""
+    if not rc.is_file():
+        return
+    lines = rc.read_text(encoding="utf-8", errors="replace").splitlines()
+    changed = False
+    for i, line in enumerate(lines):
+        if not line.startswith("ordering="):
+            continue
+        current = [item for item in line[len("ordering="):].split(",") if item]
+        if not any(item.startswith(APP) or item.startswith("preferred://") for item in current):
+            continue
+        new = "ordering=" + ",".join(wanted(current))
+        if new != line:
+            lines[i] = new
+            changed = True
+    if changed:
+        tmp = rc.with_name(rc.name + ".choutes")
+        tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tmp.replace(rc)
+
+
+def fix_links(database):
+    """The favourites themselves (links of the activity manager)."""
+    if not database.is_file():
+        return
+    con = sqlite3.connect(str(database), timeout=10)
+    try:
+        rows = con.execute("SELECT usedActivity, targettedResource FROM ResourceLink WHERE initiatingAgent = ?",
+                           (AGENT,)).fetchall()
+        for activity, resource in rows:
+            if resource in REPLACE:
+                con.execute("INSERT OR IGNORE INTO ResourceLink (usedActivity, initiatingAgent, targettedResource) "
+                            "VALUES (?, ?, ?)", (activity, AGENT, REPLACE[resource]))
+                con.execute("DELETE FROM ResourceLink WHERE usedActivity = ? AND initiatingAgent = ? "
+                            "AND targettedResource = ?", (activity, AGENT, resource))
+        con.commit()
+    finally:
+        con.close()
+
+
+def fix_order(rc):
+    """The order of the favourites (kactivitymanagerd-statsrc): same place, no doubles."""
+    if not rc.is_file():
+        return
+    lines = rc.read_text(encoding="utf-8", errors="replace").splitlines()
+    changed = False
+    for i, line in enumerate(lines):
+        if not line.startswith("ordering="):
+            continue
+        items, seen = [], set()
+        for item in line[len("ordering="):].split(","):
+            item = REPLACE.get(item, item)
+            if item and item not in seen:
+                seen.add(item)
+                items.append(item)
+        new = "ordering=" + ",".join(items)
+        if new != line:
+            lines[i] = new
+            changed = True
+    if changed:
+        tmp = rc.with_name(rc.name + ".choutes")
+        tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tmp.replace(rc)
+
+
+def ini_get(path, group, key):
+    """A value of a KDE configuration file ("" when it is not there)."""
+    if not path.is_file():
+        return ""
+    inside = False
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            inside = line == f"[{group}]"
+        elif inside and line.split("=", 1)[0].strip() == key and "=" in line:
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+def ini_set(path, group, key, value):
+    """Sets one value of a KDE configuration file; everything else stays as it is."""
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines() if path.is_file() else []
+    out, inside, done, found_group = [], False, False, False
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("["):
+            if inside and not done:
+                out.append(f"{key}={value}")
+                done = True
+            inside = stripped == f"[{group}]"
+            found_group = found_group or inside
+        elif inside and not done and stripped.split("=", 1)[0].strip() == key and "=" in stripped:
+            out.append(f"{key}={value}")
+            done = True
+            continue
+        out.append(line)
+    if inside and not done:
+        out.append(f"{key}={value}")
+        done = True
+    if not found_group:
+        if out and out[-1].strip():
+            out.append("")
+        out += [f"[{group}]", f"{key}={value}"]
+    tmp = path.with_name(path.name + ".choutes")
+    tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def light_panel_back(config):
+    """ChoutesOS Light with the dark Plasma style of the first test images: the light one."""
+    if not MARKER3.exists():
+        return
+    if ini_get(config / "kdeglobals", "General", "ColorScheme") != "ChoutesLight":
+        return
+    if ini_get(config / "plasmarc", "Theme", "name") != "choutes":
+        return
+    ini_set(config / "plasmarc", "Theme", "name", "default")
+
+
+def run_once(marker, steps):
+    if marker.exists():
+        return 0
+    try:
+        for step, path in steps:
+            step(path)
+    except (OSError, sqlite3.Error) as error:
+        print(f"choutes-favorites-fix: {error}")
+        return 1        # tried again at the next login
+    try:
+        STATE.mkdir(parents=True, exist_ok=True)
+        marker.write_text("done\n")
+    except OSError:
+        pass
+    return 0
+
+
+def main():
+    database = DATA / "kactivitymanagerd/resources/database"
+    rc = CONFIG / "kactivitymanagerd-statsrc"
+    status = run_once(MARKER, [(fix_links, database), (fix_order, rc)])
+    if status == 0:
+        status = run_once(MARKER2, [(trim_links, database), (trim_order, rc)])
+    run_once(MARKER4, [(light_panel_back, CONFIG)])
+    return status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

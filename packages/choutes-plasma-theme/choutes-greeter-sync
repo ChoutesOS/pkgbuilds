@@ -1,0 +1,225 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copies the Plasma settings of every user that the ChoutesOS login screen follows into its
+# configuration (theme.conf.user), so that the login screen looks like the rest of the system
+# for the chosen user:
+#   clock_USER   12, 24, or region: the Digital Clock of the panel ("12-Hour" or "24-Hour"),
+#                otherwise ("Use region defaults") the time format of Region & Language
+#                (LC_TIME), otherwise the language of the system;
+#   scheme_USER  light or dark: the colours of the user (ChoutesOS Light or Dark, or any
+#                other colour scheme, judged by its window background);
+#   accent_USER  the accent colour chosen in System Settings > Colours (#RRGGBB);
+#   locale_USER  the time format of Region & Language (LC_TIME), so that AM and PM are
+#                written as in Plasma (for example PG and PTG in Bahasa Melayu);
+#   face_USER    custom when the user chose a picture (System Settings > Users), otherwise
+#                letter: the first letter of the name, as on the lock screen;
+# plus clockFormat, scheme, and accent of the first user as defaults, and osVersion.
+# The same settings, the computer name, and the version go to the ChoutesOS lock screen
+# (/var/lib/choutes/lockscreen/ChoutesInfo.qml, read by ChoutesLock.qml).
+# Runs as root (choutes-greeter-sync.service): at boot, and through
+# choutes-greeter-sync.path when a user logs in or changes one of these settings (the user
+# service choutes-greeter-notify leaves a note in /run/choutes-greeter), when an account
+# is added, and when the language, region, or name of the computer change.
+set -u
+export LC_ALL=C
+THEME="${CHOUTES_SDDM_THEME:-/usr/share/sddm/themes/choutes}"   # changed only by tests
+CONF="${THEME}/theme.conf.user"
+INFO="${CHOUTES_LOCK_INFO:-/var/lib/choutes/lockscreen/ChoutesInfo.qml}"   # changed only by tests
+REQUESTS="${CHOUTES_GREETER_REQUESTS:-/run/choutes-greeter}"
+# The notes of the users are read now; changes from now on start this again.
+find "${REQUESTS}" -mindepth 1 -maxdepth 1 -type f -delete 2>/dev/null || true
+[[ -d "${THEME}" ]] || exit 0
+
+# Value of KEY in [GROUP] of an INI file.
+ini_value() {
+  awk -v g="[$2]" -v k="$3" '
+    $0 == g { inside = 1; next }
+    /^\[/ { inside = 0 }
+    inside && index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "$1" 2>/dev/null
+}
+
+# 12 or 24 for a locale such as en_US.UTF-8 (24 when the locale is not available).
+region_hours() {
+  local fmt
+  [[ -n "$1" ]] || { echo 24; return; }
+  fmt="$(LC_ALL="$1" locale t_fmt 2>/dev/null)"
+  case "${fmt}" in
+    *%I*|*%l*|*%r*|*%p*) echo 12 ;;
+    *) echo 24 ;;
+  esac
+}
+
+system_locale() {
+  local v
+  v="$(sed -n 's/^LC_TIME=//p' /etc/locale.conf 2>/dev/null | tr -d '"')"
+  [[ -n "${v}" ]] || v="$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null | tr -d '"')"
+  echo "${v}"
+}
+
+# Time display of the Digital Clock in the panel: 0 = 12-Hour, 1 = region, 2 = 24-Hour.
+clock_setting() {
+  awk '
+    /^\[/ { section = $0; next }
+    $0 == "plugin=org.kde.plasma.digitalclock" { clocks[section] = 1 }
+    index($0, "use24hFormat=") == 1 { formats[section] = substr($0, 14) }
+    END {
+      for (s in formats) {
+        base = s
+        sub(/\[Configuration\]\[Appearance\]$/, "", base)
+        if (base in clocks) { print formats[s]; exit }
+      }
+    }' "$1" 2>/dev/null
+}
+
+# "r,g,b" or "#rrggbb" (as in kdeglobals) as #RRGGBB; nothing for anything else.
+to_hex() {
+  local v="${1// /}" r g b
+  if [[ "${v}" =~ ^#?([0-9A-Fa-f]{6})$ ]]; then
+    printf '#%s\n' "${BASH_REMATCH[1]^^}"
+  elif [[ "${v}" =~ ^([0-9]{1,3}),([0-9]{1,3}),([0-9]{1,3})(,[0-9]{1,3})?$ ]]; then
+    r="${BASH_REMATCH[1]}"; g="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"
+    (( r <= 255 && g <= 255 && b <= 255 )) && printf '#%02X%02X%02X\n' "${r}" "${g}" "${b}"
+  fi
+}
+
+# light or dark from a window background "r,g,b" (empty when it is not one).
+light_or_dark() {
+  local bg="${1// /}" r g b
+  [[ "${bg}" =~ ^([0-9]{1,3}),([0-9]{1,3}),([0-9]{1,3}) ]] || return 0
+  r="${BASH_REMATCH[1]}"; g="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"
+  if (( r * 299 + g * 587 + b * 114 >= 128000 )); then echo light; else echo dark; fi
+}
+
+# light or dark: the colour scheme of a kdeglobals file (empty when unknown). The name of the
+# colour scheme decides first: System Settings of Plasma changes the name, but can leave the
+# colours of the earlier scheme in kdeglobals, so the colours of kdeglobals come last.
+scheme_of() {
+  local name home file found
+  name="$(ini_value "$1" General ColorScheme)"
+  case "${name}" in
+    ChoutesLight|BreezeLight|BreezeClassic) echo light; return ;;
+    ChoutesDark|Choutes|BreezeDark) echo dark; return ;;
+  esac
+  if [[ -n "${name}" ]]; then
+    # The window background of the colour scheme file (of the user, else of the system).
+    home="$(dirname "$(dirname "$1")")"
+    for file in "${home}/.local/share/color-schemes/${name}.colors" "/usr/share/color-schemes/${name}.colors"; do
+      [[ -f "${file}" ]] || continue
+      found="$(light_or_dark "$(ini_value "${file}" Colors:Window BackgroundNormal)")"
+      [[ -n "${found}" ]] && { echo "${found}"; return; }
+    done
+  fi
+  found="$(light_or_dark "$(ini_value "$1" Colors:Window BackgroundNormal)")"
+  [[ -n "${found}" ]] && { echo "${found}"; return; }
+  case "${name}" in
+    *Light*|*light*) echo light ;;
+    ?*) echo dark ;;
+  esac
+}
+
+accent_of() {
+  local a
+  a="$(to_hex "$(ini_value "$1" General AccentColor)")"
+  [[ -n "${a}" ]] || a="$(to_hex "$(ini_value "$1" Colors:Selection BackgroundNormal)")"
+  echo "${a}"
+}
+
+# Defaults of the system (ChoutesOS Dark with the ChoutesOS purple).
+system_scheme="$(scheme_of /etc/xdg/kdeglobals)"
+[[ -n "${system_scheme}" ]] || system_scheme=dark
+system_accent="$(accent_of /etc/xdg/kdeglobals)"
+[[ -n "${system_accent}" ]] || system_accent="#9660F8"
+
+lines=""
+info_clocks=""
+info_schemes=""
+info_accents=""
+first=""
+first_scheme=""
+first_accent=""
+first_locale=""
+while IFS=: read -r user _ uid _ _ home _; do
+  (( uid >= 1000 && uid < 60000 )) || continue
+  [[ "${user}" =~ ^[a-z_][a-z0-9_.-]*$ && -d "${home}" ]] || continue
+  hours=""
+  case "$(clock_setting "${home}/.config/plasma-org.kde.plasma.desktop-appletsrc")" in
+    0) hours=12 ;;
+    2) hours=24 ;;
+  esac
+  loc="$(ini_value "${home}/.config/plasma-localerc" Formats LC_TIME)"
+  [[ -n "${loc}" ]] || loc="$(ini_value "${home}/.config/plasma-localerc" Formats LANG)"
+  [[ -n "${loc}" ]] || loc="$(system_locale)"
+  [[ "${loc}" =~ ^[A-Za-z]{2,3}(_[A-Za-z]{2})?([.@][A-Za-z0-9_.@-]+)?$ ]] || loc=""
+  # "Use region defaults": the login screen works it out from locale_USER with Qt, as Plasma
+  # does (glibc may not have that locale), and only falls back to glibc without a locale.
+  if [[ -z "${hours}" ]]; then
+    if [[ -n "${loc}" ]]; then hours=region; else hours="$(region_hours "")"; fi
+  fi
+  scheme="$(scheme_of "${home}/.config/kdeglobals")"
+  [[ -n "${scheme}" ]] || scheme="${system_scheme}"
+  accent="$(accent_of "${home}/.config/kdeglobals")"
+  [[ -n "${accent}" ]] || accent="${system_accent}"
+  lines+="clock_${user}=${hours}"$'\n'"scheme_${user}=${scheme}"$'\n'"accent_${user}=${accent}"$'\n'
+  face=letter
+  for picture in "/var/lib/AccountsService/icons/${user}" "${home}/.face.icon"; do
+    [[ -s "${picture}" && ! -L "${picture}" ]] && face=custom
+  done
+  lines+="face_${user}=${face}"$'\n'
+  info_clocks+="\"${user}\": \"${hours}\", "
+  info_schemes+="\"${user}\": \"${scheme}\", "
+  info_accents+="\"${user}\": \"${accent}\", "
+  [[ -n "${loc}" ]] && lines+="locale_${user}=${loc}"$'\n'
+  if [[ -z "${first}" ]]; then
+    first="${hours}"; first_scheme="${scheme}"; first_accent="${accent}"; first_locale="${loc}"
+  fi
+done < <(if [[ -n "${CHOUTES_PASSWD:-}" ]]; then cat "${CHOUTES_PASSWD}"; else getent passwd; fi)
+[[ -n "${first}" ]] || first="$(region_hours "$(system_locale)")"
+default_locale="${first_locale:-$(system_locale)}"
+[[ "${default_locale}" =~ ^[A-Za-z]{2,3}(_[A-Za-z]{2})?([.@][A-Za-z0-9_.@-]+)?$ ]] && lines+="locale=${default_locale}"$'\n'
+lines+="clockFormat=${first}"$'\n'"scheme=${first_scheme:-${system_scheme}}"$'\n'"accent=${first_accent:-${system_accent}}"$'\n'
+version="$(sed -n 's/^VERSION_ID=//p' /etc/os-release 2>/dev/null | tr -d '"' | head -n 1)"
+[[ "${version}" =~ ^[0-9A-Za-z._-]+$ ]] && lines+="osVersion=${version}"$'\n'
+
+# Keep everything else of theme.conf.user (for example a background chosen in System Settings).
+tmp="$(mktemp)"
+trap 'rm -f "${tmp}" "${tmp}.new"' EXIT
+if [[ -f "${CONF}" ]]; then
+  grep -v -E '^(clock_[^=]*|clockFormat|locale_[^=]*|locale|scheme_[^=]*|scheme|accent_[^=]*|accent|face_[^=]*|osVersion)=' "${CONF}" > "${tmp}" || true
+fi
+if ! grep -qx '\[General\]' "${tmp}"; then
+  { printf '[General]\n'; cat "${tmp}"; } > "${tmp}.new"
+  mv "${tmp}.new" "${tmp}"
+fi
+awk -v add="${lines}" '{ print } $0 == "[General]" && !done { printf "%s", add; done = 1 }' "${tmp}" > "${tmp}.new"
+if ! cmp -s "${tmp}.new" "${CONF}"; then
+  install -m644 "${tmp}.new" "${CONF}"
+fi
+
+# The ChoutesOS lock screen: the same settings for the user who locked the screen, the name
+# of the computer, and the version (only checked values: the file is QML).
+host="$(head -n 1 /etc/hostname 2>/dev/null | tr -d '[:space:]')"
+[[ -n "${host}" ]] || host="$(uname -n)"
+[[ "${host}" =~ ^[A-Za-z0-9][A-Za-z0-9.-]{0,62}$ ]] || host=""
+[[ "${version}" =~ ^[0-9A-Za-z._-]+$ ]] || version=""
+{
+  printf '// Made by /usr/lib/choutes/greeter-sync for the ChoutesOS lock screen; do not edit.\n'
+  printf 'import QtQuick\n\nItem {\n    visible: false\n'
+  printf '    readonly property string hostName: "%s"\n' "${host}"
+  printf '    readonly property string osName: "ChoutesOS"\n'
+  printf '    readonly property string osVersion: "%s"\n' "${version}"
+  printf '    readonly property var clocks: ({ %s })\n' "${info_clocks%, }"
+  printf '    readonly property var schemes: ({ %s })\n' "${info_schemes%, }"
+  printf '    readonly property var accents: ({ %s })\n' "${info_accents%, }"
+  printf '}\n'
+} > "${tmp}.new"
+install -d -m755 "$(dirname "${INFO}")"
+if ! cmp -s "${tmp}.new" "${INFO}"; then
+  install -m644 "${tmp}.new" "${INFO}"
+fi
+
+# The boot splash follows ChoutesOS Light or Dark of the first user, as the login screen
+# (choutes-boot-splash.service of choutes-branding; the boot images are made again in
+# the background only when it changes).
+if [[ -z "${CHOUTES_SDDM_THEME:-}" && "${EUID}" -eq 0 && -d /run/systemd/system ]]; then
+  systemctl start --no-block choutes-boot-splash.service >/dev/null 2>&1 || true
+fi

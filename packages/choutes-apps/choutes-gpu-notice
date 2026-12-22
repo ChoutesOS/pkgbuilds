@@ -1,0 +1,57 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS (Drivers): after login, once for every user, a notification when the graphics card
+was changed (/usr/lib/choutes/gpu-check wrote /var/lib/choutes/gpu-change.json at the start), with
+a button that opens Drivers to check the drivers of the new card. Pack 264."""
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+NOTE = Path("/var/lib/choutes/gpu-change.json")
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "choutes" / "gpu-change-seen"
+MAX_AGE = 14 * 24 * 3600
+
+
+def main():
+    try:
+        data = json.loads(NOTE.read_text())
+        when = int(data.get("time", 0))
+    except (OSError, ValueError, TypeError):
+        return 0
+    if time.time() - when > MAX_AGE:
+        return 0
+    try:
+        seen = int(STATE.read_text().strip() or 0)
+    except (OSError, ValueError):
+        seen = 0
+    if when <= seen:
+        return 0
+    try:
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(f"{when}\n")
+    except OSError:
+        pass
+    if not shutil.which("notify-send"):
+        return 0
+    names = [n for n in data.get("names", []) if isinstance(n, str)][:2]
+    card = " and ".join(names) if names else "a new graphics card"
+    body = (f"ChoutesOS found {card} and prepared the computer for it: new startup files, and the "
+            "shader caches of the old card are deleted (games build them again once). Open Drivers to "
+            "check the drivers of the new card. If the desktop is still slow, restart once more.")
+    try:
+        out = subprocess.run(["notify-send", "--app-name=Drivers", "--icon=choutes-drivers", "--urgency=normal",
+                              "--action=open=Open Drivers", "--wait", "A new graphics card", body],
+                             capture_output=True, text=True, timeout=3600).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return 0
+    if out == "open" and shutil.which("choutes-driver-manager"):
+        subprocess.Popen(["choutes-driver-manager"], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

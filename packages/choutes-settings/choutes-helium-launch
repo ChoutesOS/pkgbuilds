@@ -1,0 +1,106 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Starts Helium with the home page and the new tab page of the user's own search engine.
+
+Before Helium starts, this reads the default search engine of the Helium profile (the one chosen in
+Settings > Search engine) and gives its home page (Google: https://www.google.com/, DuckDuckGo:
+https://duckduckgo.com/, ...; any other engine: the address of its site) to Helium as a recommended
+setting (/usr/lib/choutes/helium-newtab, which needs no password). Recommended settings are only
+defaults: a home page or new tab page that the user sets in Helium stays. Nothing is sent anywhere;
+the only request when a tab opens is to the user's own search engine. A change of the search engine
+is used from the next start of Helium."""
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import urlsplit
+
+HOMES = [
+    (r"(^|\.)google\.[a-z.]+$", "https://www.google.com/"),
+    (r"(^|\.)duckduckgo\.com$", "https://duckduckgo.com/"),
+    (r"(^|\.)bing\.com$", "https://www.bing.com/"),
+    (r"^search\.brave\.com$", "https://search.brave.com/"),
+    (r"(^|\.)startpage\.com$", "https://www.startpage.com/"),
+    (r"(^|\.)ecosia\.org$", "https://www.ecosia.org/"),
+    (r"(^|\.)yahoo\.com$", "https://search.yahoo.com/"),
+    (r"(^|\.)qwant\.com$", "https://www.qwant.com/"),
+    (r"(^|\.)kagi\.com$", "https://kagi.com/"),
+]
+POLICY = Path("/etc/chromium/policies/recommended/choutes-newtab.json")
+
+
+def profile():
+    """The Default profile of Helium, or None."""
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    try:
+        for d in sorted(config.iterdir()):
+            if "helium" in d.name.lower() and (d / "Default" / "Preferences").is_file():
+                return d / "Default"
+    except OSError:
+        pass
+    return None
+
+
+def engine_url(prof):
+    """The search address of the default engine ("{searchTerms}" in it), or ""."""
+    try:
+        prefs = json.loads((prof / "Preferences").read_text(errors="replace"))
+    except (OSError, ValueError):
+        return ""
+    data = (prefs.get("default_search_provider_data") or {}).get("template_url_data") or {}
+    if data.get("url"):
+        return data["url"]
+    guid = (prefs.get("default_search_provider") or {}).get("guid", "")
+    if not guid:
+        return ""
+    # A copy of Web Data: Helium may have the file open.
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "web.db"
+            copy.write_bytes((prof / "Web Data").read_bytes())
+            con = sqlite3.connect(f"file:{copy}?mode=ro", uri=True)
+            row = con.execute("SELECT url FROM keywords WHERE sync_guid = ?", (guid,)).fetchone()
+            con.close()
+            return row[0] if row else ""
+    except (OSError, sqlite3.Error):
+        return ""
+
+
+def home_of(url):
+    url = url.replace("{google:baseURL}", "https://www.google.com/")
+    parts = urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname:
+        return ""
+    host = parts.hostname.lower()
+    for pattern, home in HOMES:
+        if re.search(pattern, host):
+            return home
+    port = f":{parts.port}" if parts.port else ""
+    return f"https://{host}{port}/"
+
+
+def current():
+    try:
+        return json.loads(POLICY.read_text()).get("NewTabPageLocation", "")
+    except (OSError, ValueError):
+        return ""
+
+
+def main():
+    prof = profile()
+    home = home_of(engine_url(prof)) if prof else ""
+    if home and home != current():
+        subprocess.run(["pkexec", "/usr/lib/choutes/helium-newtab", home],
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+    os.execvp("helium-browser", ["helium-browser", *sys.argv[1:]])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        os.execvp("helium-browser", ["helium-browser", *sys.argv[1:]])

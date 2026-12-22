@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: the system information (Fastfetch, /etc/xdg/fastfetch/config.jsonc) when a terminal
+# or a text console opens. Started by /etc/profile.d/choutes-fastfetch.sh (text consoles and other
+# login shells), /etc/fish/conf.d/choutes-fastfetch.fish, and the lines that user-fixes adds to
+# ~/.bashrc and ~/.zshrc. Shown once per terminal (CHOUTES_FASTFETCH_SHOWN), only on a real
+# terminal, and never when the account turned it off:
+#   echo off > ~/.config/choutes-fastfetch      (on again: rm ~/.config/choutes-fastfetch)
+# Exit status 0 when it was shown.
+[ -t 1 ] || exit 1
+[ -n "${CHOUTES_FASTFETCH_SHOWN:-}" ] && exit 1
+command -v fastfetch >/dev/null 2>&1 || exit 1
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/choutes-fastfetch"
+if [ -r "$conf" ] && [ "$(head -n 1 "$conf" 2>/dev/null)" = "off" ]; then
+  exit 1
+fi
+case "${TERM:-}" in dumb|"") exit 1 ;; esac
+fastfetch 2>/dev/null
+exit 0

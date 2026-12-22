@@ -1,0 +1,197 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS keyboard shortcuts: like Windows, on KDE Plasma.
+
+Runs as the user before Plasma starts (/etc/xdg/plasma-workspace/env/choutes-shortcuts.sh), so the
+global shortcut service reads the new shortcuts when it starts. Changed only once for each version
+of this table and each choice:
+  ~/.config/choutes-shortcutsrc  [General] Mode=choutes (default) or Mode=kde
+Rules: a combination that Windows uses gets the Windows action; the KDE action it had moves to
+another combination (it is not removed). A shortcut that the user changed is never touched:
+only entries that still have the value of the other mode are changed.
+
+  choutes-shortcuts            apply the chosen mode (once)
+  choutes-shortcuts --status   print the mode and whether it is applied
+"""
+import os
+import sys
+import time
+from pathlib import Path
+
+TABLE_VERSION = "1"
+HOME = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(HOME / ".config")))
+STATE = Path(os.environ.get("XDG_STATE_HOME", str(HOME / ".local/state"))) / "choutes"
+RC = CONFIG / "kglobalshortcutsrc"
+CHOICE = CONFIG / "choutes-shortcutsrc"
+STAMP = STATE / "shortcuts-applied"
+LOG = STATE / "shortcuts.log"
+T = "\\t"       # several shortcuts for one action, as KConfig writes them
+
+# Actions of components (entry "active,default,description"): (group, key, Choutes, KDE, description)
+ACTIONS = [
+    ("kwin", "Overview", f"Meta+Tab{T}Meta+W", "Meta+W", "Toggle Overview"),
+    ("kwin", "Window Maximize", f"Meta+Up{T}Meta+PgUp", "Meta+PgUp", "Maximize Window"),
+    ("kwin", "Window Minimize", f"Meta+Down{T}Meta+PgDown", "Meta+PgDown", "Minimize Window"),
+    ("kwin", "Window Quick Tile Top", "Meta+Alt+Up", "Meta+Up", "Quick Tile Window to the Top"),
+    ("kwin", "Window Quick Tile Bottom", "Meta+Alt+Down", "Meta+Down", "Quick Tile Window to the Bottom"),
+    ("kwin", "Window Operations Menu", f"Alt+Space{T}Alt+F3", "Alt+F3", "Window Menu"),
+    ("plasmashell", "activate application launcher", f"Meta{T}Alt+F1{T}Ctrl+Esc", f"Meta{T}Alt+F1",
+     "Activate Application Launcher"),
+    ("plasmashell", "manage activities", "Meta+Alt+Q", "Meta+Q", "Show Activity Switcher"),
+    ("plasmashell", "next activity", "Meta+Alt+Tab", "Meta+Tab", "Walk through activities"),
+]
+# Shortcuts of applications (entry "shortcuts" in [services][desktop file]): (desktop file, key, Choutes, KDE)
+SERVICES = [
+    ("org.kde.krunner.desktop", "_launch", f"Meta+S{T}Meta+R{T}Meta+Q{T}Alt+F2{T}Search", f"Alt+Space{T}Alt+F2{T}Search"),
+    ("systemsettings.desktop", "_launch", "Meta+I", ""),
+    ("org.kde.spectacle.desktop", "RectangularRegionScreenShot", f"Meta+Shift+S{T}Meta+Shift+Print", "Meta+Shift+Print"),
+    ("org.kde.spectacle.desktop", "ActiveWindowScreenShot", "Alt+Print", "Meta+Print"),
+    ("org.kde.spectacle.desktop", "FullScreenScreenShot", f"Meta+Print{T}Shift+Print", "Shift+Print"),
+]
+
+
+def log(text):
+    try:
+        STATE.mkdir(parents=True, exist_ok=True)
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M ") + text + "\n")
+    except OSError:
+        pass
+
+
+def mode():
+    try:
+        for line in CHOICE.read_text(encoding="utf-8").splitlines():
+            if line.strip().startswith("Mode="):
+                value = line.split("=", 1)[1].strip()
+                return value if value in ("choutes", "kde") else "choutes"
+    except OSError:
+        pass
+    return "choutes"
+
+
+class Rc:
+    """A KConfig file, changed line by line (everything else stays as it is)."""
+
+    def __init__(self, path):
+        self.path = path
+        try:
+            self.lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            self.lines = []
+
+    def _group(self, group):
+        header = f"[{group}]"
+        start = None
+        for i, line in enumerate(self.lines):
+            if line.strip() == header:
+                start = i
+                break
+        if start is None:
+            return None, None
+        end = len(self.lines)
+        for j in range(start + 1, len(self.lines)):
+            if self.lines[j].startswith("["):
+                end = j
+                break
+        return start, end
+
+    def get(self, group, key):
+        start, end = self._group(group)
+        if start is None:
+            return None
+        for i in range(start + 1, end):
+            if self.lines[i].split("=", 1)[0] == key and "=" in self.lines[i]:
+                return self.lines[i].split("=", 1)[1]
+        return None
+
+    def set(self, group, key, value):
+        start, end = self._group(group)
+        if start is None:
+            if self.lines and self.lines[-1].strip():
+                self.lines.append("")
+            self.lines += [f"[{group}]", f"{key}={value}"]
+            return
+        for i in range(start + 1, end):
+            if self.lines[i].split("=", 1)[0] == key and "=" in self.lines[i]:
+                self.lines[i] = f"{key}={value}"
+                return
+        insert = end
+        while insert > start + 1 and not self.lines[insert - 1].strip():
+            insert -= 1
+        self.lines.insert(insert, f"{key}={value}")
+
+    def save(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".choutes-tmp")
+        tmp.write_text("\n".join(self.lines) + "\n", encoding="utf-8")
+        os.replace(tmp, self.path)
+
+
+def apply(chosen):
+    rc = Rc(RC)
+    if RC.exists():
+        backup = RC.with_name("kglobalshortcutsrc.choutes-backup")
+        if not backup.exists():
+            backup.write_text(RC.read_text(encoding="utf-8"), encoding="utf-8")
+    changed, kept = 0, 0
+    for group, key, ours, kde, name in ACTIONS:
+        want, other = (ours, kde) if chosen == "choutes" else (kde, ours)
+        value = rc.get(group, key)
+        if value is None:
+            rc.set(group, key, f"{want},{kde},{name}")
+            changed += 1
+            continue
+        parts = value.split(",")
+        active = parts[0]
+        if active == want:
+            continue
+        if active != other and not (len(parts) > 1 and active == parts[1]):
+            kept += 1
+            log(f"kept the user's shortcut {group}/{key}: {active}")
+            continue
+        parts[0] = want
+        if len(parts) < 3:
+            parts = [want, kde, name]
+        rc.set(group, key, ",".join(parts))
+        changed += 1
+    for desktop, key, ours, kde in SERVICES:
+        group = f"services][{desktop}"
+        want, other = (ours, kde) if chosen == "choutes" else (kde, ours)
+        value = rc.get(group, key)
+        if value == want or (value is None and want == ""):
+            continue
+        if value is not None and value not in (other, "") and not (value == "none" and other == ""):
+            kept += 1
+            log(f"kept the user's shortcut {desktop}/{key}: {value}")
+            continue
+        rc.set(group, key, want if want else "none")
+        changed += 1
+    rc.save()
+    log(f"mode {chosen}: {changed} changed, {kept} kept as the user set them")
+
+
+def main():
+    chosen = mode()
+    applied = ""
+    try:
+        applied = STAMP.read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+    if "--status" in sys.argv:
+        print(f"mode={chosen} applied={'yes' if applied == f'{TABLE_VERSION} {chosen}' else 'no'}")
+        return 0
+    if applied == f"{TABLE_VERSION} {chosen}":
+        return 0
+    try:
+        apply(chosen)
+        STATE.mkdir(parents=True, exist_ok=True)
+        STAMP.write_text(f"{TABLE_VERSION} {chosen}\n", encoding="utf-8")
+    except Exception as error:          # never stops the login
+        log(f"error: {error}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

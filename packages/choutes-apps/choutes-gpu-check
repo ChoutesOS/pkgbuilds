@@ -1,0 +1,82 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS (Drivers): a graphics card that was changed (pack 264). After a change, for example
+# from a Radeon RX 580 to a Radeon R5 430, the computer kept what was made for the old card and the
+# desktop was slow: the boot images loaded the driver of the old card first, and the shader caches
+# of the old card were used again. At every start this compares the graphics cards with the ones of
+# the last start (/var/lib/choutes/gpu-ids); when they changed it
+#   - makes the boot images again with the driver of the new card first (/usr/lib/choutes/boot-setup);
+#   - makes the boot menu again (with the settings for older AMD cards, /usr/lib/choutes/grub-quiet);
+#   - deletes the shader caches of every account (they are made again for the new card);
+#   - writes /var/lib/choutes/gpu-change.json, which Drivers shows (with the drivers that fit the new
+#     card), and asks for one restart.
+# Run as root by choutes-gpu-check.service; nothing happens when the cards stayed the same.
+set -u
+STATE=/var/lib/choutes/gpu-ids
+NOTE=/var/lib/choutes/gpu-change.json
+LOG=/var/log/choutes-gpu-check.log
+
+cards() {   # "vendor:device" of every display controller, sorted
+  local dev
+  for dev in /sys/bus/pci/devices/*; do
+    [[ "$(cat "${dev}/class" 2>/dev/null)" == 0x03* ]] || continue
+    echo "$(cat "${dev}/vendor" 2>/dev/null):$(cat "${dev}/device" 2>/dev/null)"
+  done | sort -u
+}
+names() {   # the names of the cards (lspci), one line
+  command -v lspci >/dev/null 2>&1 || return 0
+  lspci -mm -d ::0300 2>/dev/null | awk -F'"' '{print $4 " " $6}'
+  lspci -mm -d ::0302 2>/dev/null | awk -F'"' '{print $4 " " $6}'
+  lspci -mm -d ::0380 2>/dev/null | awk -F'"' '{print $4 " " $6}'
+}
+
+now="$(cards)"
+[[ -n "${now}" ]] || exit 0
+install -d -m 755 /var/lib/choutes
+if [[ ! -s "${STATE}" ]]; then
+  # The first start with this check: the cards are noted, and the boot images are checked once
+  # (boot-setup makes them again only when the drivers first in them are not the ones of the cards
+  # of now, for example after a change before this check existed).
+  printf '%s\n' "${now}" > "${STATE}"
+  [[ -x /usr/lib/choutes/boot-setup ]] && /usr/lib/choutes/boot-setup >>"${LOG}" 2>&1
+  exit 0
+fi
+before="$(cat "${STATE}")"
+[[ "${before}" == "${now}" ]] && exit 0
+
+exec >>"${LOG}" 2>&1
+echo "== $(date '+%Y-%m-%d %H:%M:%S') graphics changed: $(tr '\n' ' ' <<<"${before}")-> $(tr '\n' ' ' <<<"${now}")"
+# 1. The shader caches of the old card (Mesa, RADV, NVIDIA, the login screen).
+for home in /home/* /root /var/lib/sddm; do
+  [[ -d "${home}" ]] || continue
+  for c in .cache/mesa_shader_cache .cache/mesa_shader_cache_db .cache/radv_builtin_shaders .cache/nvidia/GLCache \
+           .nv/GLCache .cache/qtshadercache-x86_64-little_endian-lp64 .cache/plasmashell/qmlcache; do
+    [[ -e "${home}/${c}" ]] && rm -rf "${home:?}/${c}" && echo "removed ${home}/${c}"
+  done
+  # The shader caches of Qt have names with the ABI; remove every one of them.
+  rm -rf "${home}"/.cache/qtshadercache-* 2>/dev/null
+done
+# 2. The boot images with the driver of the new card first.
+if [[ -x /usr/lib/choutes/boot-setup ]]; then
+  /usr/lib/choutes/boot-setup || echo "boot-setup failed"
+elif command -v mkinitcpio >/dev/null 2>&1; then
+  mkinitcpio -P || echo "mkinitcpio failed"
+fi
+# 3. The boot menu (the settings for older AMD cards are written by grub-quiet).
+if [[ -x /usr/lib/choutes/grub-quiet ]]; then
+  /usr/lib/choutes/grub-quiet || true
+fi
+if command -v grub-mkconfig >/dev/null 2>&1 && [[ -d /boot/grub ]]; then
+  grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || echo "grub-mkconfig failed"
+fi
+printf '%s\n' "${now}" > "${STATE}"
+# 4. For Drivers: what changed, so that it shows the drivers of the new card and asks for a restart.
+python3 -I - "${NOTE}" "${before}" "${now}" "$(names)" <<'PY'
+import json, sys, time
+path, before, now, names = sys.argv[1:5]
+json.dump({"time": int(time.time()), "before": before.split(), "now": now.split(),
+           "names": [n.strip() for n in names.splitlines() if n.strip()], "restart": True}, open(path, "w"))
+PY
+chmod 644 "${NOTE}"
+echo "done"
+exit 0

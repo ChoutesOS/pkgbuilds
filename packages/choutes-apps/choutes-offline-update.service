@@ -1,0 +1,17 @@
+[Unit]
+Description=Install the ChoutesOS update after a restart (new kernel)
+Documentation=https://help.choutes.com/updates.html
+DefaultDependencies=no
+Requires=sysinit.target dbus.socket
+After=sysinit.target dbus.socket systemd-journald.socket local-fs.target
+Before=shutdown.target system-update.target
+ConditionPathIsSymbolicLink=/system-update
+# If the update itself cannot run, the computer starts normally again.
+FailureAction=reboot
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sh -c '[ "$$(readlink /system-update)" = /var/lib/choutes/offline-update ] || { rm -f /system-update; exit 1; }'
+ExecStart=/usr/lib/choutes/offline-update
+TimeoutStartSec=3h
+StandardOutput=journal+console

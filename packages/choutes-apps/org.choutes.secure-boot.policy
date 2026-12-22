@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Choutes Project</vendor>
+  <vendor_url>https://choutes.com</vendor_url>
+  <action id="org.choutes.secure-boot">
+    <description>Set up Secure Boot</description>
+    <message>Authentication is required to set up Secure Boot (a signing key for this computer, shim, and a boot entry).</message>
+    <icon_name>choutes</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/choutes/secure-boot</annotate>
+  </action>
+</policyconfig>

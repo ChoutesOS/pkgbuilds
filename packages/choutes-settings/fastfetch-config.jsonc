@@ -1,0 +1,40 @@
+// System information of ChoutesOS (fastfetch): the logo, the system, the hardware, and
+// where to find ChoutesOS. The logo is drawn with text characters (logo.txt), in the ChoutesOS
+// purple and white, so it looks the same in every terminal and on a text console.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/choutes/fastfetch/logo.txt",
+    "color": { "1": "38;2;155;107;250", "2": "38;2;228;220;255" },
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "38;2;176;140;255", "title": "38;2;155;107;250", "output": "default" },
+    "key": { "width": 12 },
+    "bar": { "width": 12 }
+  },
+  "modules": [
+    { "type": "title", "format": "{#1;38;2;155;107;250}{user-name}{#0}{#38;2;120;112;150}@{#1;38;2;155;107;250}{host-name}" },
+    { "type": "custom", "format": "{#38;2;155;107;250}━━━━━━━━━━━━━━━━━{#38;2;106;45;235}━━━━━━━━━━━━━━━━━{#38;2;74;56;128}━━━━━━━━━━━━" },
+    { "type": "os", "key": "System", "format": "{pretty-name} {arch}" },
+    { "type": "kernel", "key": "Kernel", "format": "{release}" },
+    { "type": "uptime", "key": "Uptime" },
+    { "type": "packages", "key": "Packages" },
+    { "type": "shell", "key": "Shell" },
+    { "type": "terminal", "key": "Terminal" },
+    { "type": "break" },
+    { "type": "host", "key": "Computer" },
+    { "type": "cpu", "key": "Processor" },
+    { "type": "gpu", "key": "Graphics" },
+    { "type": "memory", "key": "Memory" },
+    { "type": "disk", "key": "Storage", "folders": "/" },
+    { "type": "display", "key": "Display" },
+    { "type": "break" },
+    { "type": "custom", "key": "Website", "format": "https://choutes.com" },
+    { "type": "custom", "key": "Help", "format": "https://help.choutes.com" },
+    { "type": "break" },
+    { "type": "colors", "symbol": "circle", "paddingLeft": 0 }
+  ]
+}

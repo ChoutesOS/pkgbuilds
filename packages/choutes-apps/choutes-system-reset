@@ -1,0 +1,277 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS Reset System: puts the computer back to a fresh ChoutesOS, as it was
+# right after the installation, with the latest updates. Every account, every file in /home,
+# every installed app, and every setting is erased; the first start (Plasma Setup) asks for a
+# new account.
+#
+# How it works (only with the disk layout of the installer: btrfs, the system in the
+# subvolume @, and the factory copy @factory that the installer keeps):
+#   prepare   (root, from the Reset System app): checks the computer, downloads every update
+#             that the factory copy needs (the internet is needed only when there are updates
+#             that are not downloaded yet), and arms the reset for the next start. The app
+#             then restarts the computer.
+#   run       (root, at the start, from choutes-offline-update.service of
+#             system-update.target): the boot splash shows "Resetting ChoutesOS" and the
+#             progress. A new system is made from the factory copy and brought up to date with
+#             the downloaded packages. Only when that worked, the new system and an empty
+#             /home take the place of the old ones; the old ones are kept until the new system
+#             has started (cleanup). When anything fails, nothing is changed and the old system
+#             starts again.
+#   cleanup   (root, at every start, choutes-reset-cleanup.service): deletes the old system
+#             and the old /home of a finished reset.
+#   status    prints whether Reset System is possible on this computer (JSON, no root needed).
+set -u
+export LC_ALL=C.UTF-8
+STATE=/var/lib/choutes/reset
+FACTORY_MARK=/var/lib/choutes/factory-image
+RESULT=/var/lib/choutes/offline-update/result.json
+LOG=/var/log/choutes-system-reset.log
+TOP=/run/choutes-reset/top
+
+fail_msg() { echo "error: $*" >&2; exit 1; }
+
+# The btrfs device of the system, when the system is in the subvolume @ ("" otherwise).
+system_device() {
+  [[ "$(findmnt -no FSTYPE /)" == btrfs ]] || return 0
+  [[ "$(findmnt -no FSROOT /)" == /@ ]] || return 0
+  findmnt -no SOURCE / | sed 's/\[.*\]$//'
+}
+
+mount_top() {   # the whole btrfs file system (all subvolumes) at ${TOP}
+  local dev="$1"
+  mkdir -p "${TOP}"
+  mountpoint -q "${TOP}" || mount -o subvolid=5 "${dev}" "${TOP}"
+}
+umount_top() {
+  mountpoint -q "${TOP}" && umount "${TOP}"
+  rmdir "${TOP}" 2>/dev/null
+  return 0
+}
+
+case "${1:-}" in
+status)
+  # {"possible": true|false, "reason": "...", "factory": "date of the factory copy"}
+  dev="$(system_device)"
+  factory=""
+  [[ -f "${FACTORY_MARK}" ]] && factory="$(head -n 1 "${FACTORY_MARK}" | tr -d '"\\')"
+  if [[ -z "${dev}" ]]; then
+    printf '{"possible": false, "reason": "layout", "factory": "%s"}\n' "${factory}"
+  elif [[ -z "${factory}" ]]; then
+    printf '{"possible": false, "reason": "factory", "factory": ""}\n'
+  else
+    printf '{"possible": true, "reason": "", "factory": "%s"}\n' "${factory}"
+  fi
+  exit 0
+  ;;
+
+prepare)
+  [[ ${EUID} -eq 0 ]] || fail_msg "must run as root"
+  dev="$(system_device)"
+  [[ -n "${dev}" ]] || fail_msg "Reset System needs the disk layout of the ChoutesOS installer (btrfs)."
+  mount_top "${dev}" || fail_msg "the disk could not be opened"
+  trap umount_top EXIT
+  [[ -d "${TOP}/@factory" ]] || fail_msg "This computer has no factory copy of ChoutesOS (it was installed before Reset System existed)."
+  # Room for the new system next to the old one (they share what is the same).
+  free_kb="$(df -k --output=avail / | tail -n 1 | tr -d ' ')"
+  (( free_kb > 6 * 1024 * 1024 )) || fail_msg "Not enough free space: Reset System needs at least 6 GB free on the disk."
+
+  echo "Checking for the newest versions…"
+  # A copy of the package database of the factory copy, with the package lists of now: what
+  # the factory copy needs to be up to date. The packages go to the normal package cache
+  # (the subvolume @cache, which the reset keeps).
+  # shellcheck source=/dev/null
+  . /usr/lib/choutes/pacman-token.sh
+  choutes_pacman_token
+  pacman -Sy || echo "Could not check for newer versions (offline?): using the lists of the last check."
+  rm -rf "${STATE}" && install -d -m 755 "${STATE}/db"
+  cp -a "${TOP}/@factory/var/lib/pacman/local" "${STATE}/db/local" || fail_msg "the factory copy could not be read"
+  cp -a /var/lib/pacman/sync "${STATE}/db/sync"
+  echo "Downloading the updates for the fresh system…"
+  if ! pacman --dbpath "${STATE}/db" -Suw --noconfirm; then
+    rm -rf "${STATE}"
+    fail_msg "The updates could not be downloaded. Connect to the internet and try again."
+  fi
+  rm -rf "${STATE}/db"
+  # Armed: the next start resets (an update that waits is dropped).
+  rm -rf /var/lib/choutes/offline-update/sync /var/lib/choutes/offline-update/plan 2>/dev/null
+  date '+%Y-%m-%d %H:%M:%S' > "${STATE}/armed"
+  ln -sfn /var/lib/choutes/offline-update /system-update
+  install -d /var/lib/choutes/offline-update
+  sync
+  echo "Ready. The computer restarts and resets now."
+  exit 0
+  ;;
+
+cancel)
+  [[ ${EUID} -eq 0 ]] || fail_msg "must run as root"
+  rm -rf "${STATE}"
+  [[ -L /system-update ]] && [[ ! -e /var/lib/choutes/offline-update/sync ]] && rm -f /system-update
+  echo "Reset System is cancelled."
+  exit 0
+  ;;
+
+cleanup)
+  [[ ${EUID} -eq 0 ]] || exit 0
+  [[ -f /var/lib/choutes/reset-cleanup ]] || exit 0
+  dev="$(system_device)"
+  [[ -n "${dev}" ]] || { rm -f /var/lib/choutes/reset-cleanup; exit 0; }
+  mount_top "${dev}" || exit 0
+  for old in "${TOP}"/@reset-old-* "${TOP}"/@home-reset-old-*; do
+    [[ -d "${old}" ]] || continue
+    # Nested subvolumes first (for example of containers), then the old system itself.
+    btrfs subvolume list -o "${old}" 2>/dev/null | awk '{print $NF}' | sort -r | while read -r nested; do
+      btrfs subvolume delete "${TOP}/${nested}" >/dev/null 2>&1
+    done
+    btrfs subvolume delete "${old}" >/dev/null 2>&1 && echo "deleted ${old##*/}"
+  done
+  umount_top
+  rm -f /var/lib/choutes/reset-cleanup
+  exit 0
+  ;;
+
+run)
+  ;;
+*)
+  echo "usage: system-reset status|prepare|cancel|run|cleanup" >&2
+  exit 2
+  ;;
+esac
+
+# ---- run: at the start, in system-update.target ----
+rm -f /system-update
+exec > >(tee -a "${LOG}") 2>&1
+echo "== ChoutesOS Reset System, $(date '+%Y-%m-%d %H:%M:%S')"
+NEW=""
+STAMP="$(date +%Y%m%d-%H%M%S)"
+MOUNTS=()
+
+have_plymouth() { command -v plymouth >/dev/null 2>&1 && plymouth --ping 2>/dev/null; }
+say() {
+  echo "${1}"
+  have_plymouth && plymouth display-message --text="${1:0:96}" 2>/dev/null
+  return 0
+}
+progress() {
+  have_plymouth || return 0
+  plymouth system-update --progress="$1" 2>/dev/null
+  plymouth update --status="choutes-progress-$1" 2>/dev/null
+  return 0
+}
+result() {   # result ok|failed TEXT: shown after the next login (choutes-update-result)
+  install -d "$(dirname "${RESULT}")"
+  python3 -I - "${RESULT}" "$1" "$2" <<'PY'
+import json, sys, time
+path, state, text = sys.argv[1:4]
+with open(path, "w") as out:
+    json.dump({"state": state, "text": text, "detail": "", "old": "", "new": "", "time": int(time.time())}, out)
+PY
+  chmod 644 "${RESULT}"
+}
+unbind() {
+  local i
+  for (( i=${#MOUNTS[@]}-1; i>=0; i-- )); do umount -l "${MOUNTS[$i]}" 2>/dev/null; done
+  MOUNTS=()
+}
+abort() {   # nothing is changed: the new system is thrown away, the old one starts again
+  say "$1"
+  unbind
+  [[ -n "${NEW}" && -d "${NEW}" ]] && btrfs subvolume delete "${NEW}" >/dev/null 2>&1
+  umount_top
+  rm -rf "${STATE}"
+  result failed "Reset System did not finish, and nothing was changed: $1"
+  say "Nothing was changed. Restarting in 20 seconds."
+  sleep 20
+  systemctl reboot
+  exit 0
+}
+bind() {   # bind SOURCE TARGET
+  mkdir -p "$2"
+  mount --bind "$1" "$2" && MOUNTS+=("$2")
+}
+
+if have_plymouth; then
+  plymouth change-mode --updates 2>/dev/null
+  plymouth update --status=choutes-reset 2>/dev/null
+fi
+progress 1
+say "Getting ready to reset…"
+[[ -f "${STATE}/armed" ]] || abort "the reset was not prepared"
+rm -f "${STATE}/armed"
+dev="$(system_device)"
+[[ -n "${dev}" ]] || abort "the disk layout is not the one of the installer"
+mount_top "${dev}" || abort "the disk could not be opened"
+[[ -d "${TOP}/@factory" ]] || abort "the factory copy is missing"
+
+# 1. A fresh system from the factory copy.
+say "Making a fresh system…"
+NEW="${TOP}/@reset-new"
+[[ -d "${NEW}" ]] && btrfs subvolume delete "${NEW}" >/dev/null 2>&1
+btrfs subvolume snapshot "${TOP}/@factory" "${NEW}" >/dev/null || { NEW=""; abort "the fresh system could not be made"; }
+progress 8
+
+# 2. Up to date, with the packages downloaded before the restart (no internet needed). The key
+#    of the pacman guard lets this update through (the guard of the fresh system sees /run).
+say "Bringing the fresh system up to date…"
+# shellcheck source=/dev/null
+. /usr/lib/choutes/pacman-token.sh
+choutes_pacman_token
+cp -a /etc/pacman.conf "${NEW}/etc/pacman.conf"
+cp -a /etc/pacman.d/. "${NEW}/etc/pacman.d/"          # mirrors and the keys of now
+rm -rf "${NEW}/var/lib/pacman/sync" && cp -a /var/lib/pacman/sync "${NEW}/var/lib/pacman/sync"
+# The fresh system is a mount point of its own, as arch-chroot does it: pacman checks the free
+# space of the mount point of its root, and without one it cannot find it and stops with "not
+# enough free disk space" (pack 176; it is unmounted last).
+bind "${NEW}" "${NEW}" || abort "the fresh system could not be prepared"
+bind /proc "${NEW}/proc"
+bind /sys "${NEW}/sys"
+bind /dev "${NEW}/dev"
+bind /dev/pts "${NEW}/dev/pts"
+bind /run "${NEW}/run"
+bind /var/cache "${NEW}/var/cache"
+[[ -d /sys/firmware/efi ]] && mountpoint -q /boot/efi && bind /boot/efi "${NEW}/boot/efi"
+total="$(chroot "${NEW}" pacman -Qu 2>/dev/null | wc -l)"
+(( total < 1 )) && total=1
+done_count=0
+lines=/run/choutes-reset.lines
+: > "${lines}"
+# --overwrite: the fresh copy has files of an earlier version that a newer package now owns
+# (for example /etc/pacman.d/choutes-snapshot, copied above); the package version wins.
+chroot "${NEW}" pacman -Su --noconfirm --disable-download-timeout --overwrite '*' 2>&1 | while IFS= read -r line; do
+  echo "${line}" | tee -a "${lines}"
+  if [[ "${line}" =~ ^\([[:space:]]*([0-9]+)/([0-9]+)\)\ (upgrading|installing|reinstalling|downgrading) ]]; then
+    n="${BASH_REMATCH[1]}"; m="${BASH_REMATCH[2]}"
+    progress $(( 10 + 75 * n / m ))
+    say "Updating ${n} of ${m}…"
+  fi
+done
+code="${PIPESTATUS[0]}"
+if [[ "${code}" != 0 ]]; then
+  why="$(grep -E '^error: ' "${lines}" | tail -n 1 | cut -c1-80)"
+  abort "the update of the fresh system failed${why:+ (${why})}"
+fi
+progress 88
+
+# 3. The fresh system and an empty /home take the place of the old ones (kept until the
+#    fresh system has started).
+say "Putting the fresh system in place…"
+unbind
+mkdir -p "${NEW}/var/lib/choutes"
+echo "${STAMP}" > "${NEW}/var/lib/choutes/reset-cleanup"
+sync
+mv "${TOP}/@" "${TOP}/@reset-old-${STAMP}" || abort "the old system could not be put aside"
+if ! mv "${NEW}" "${TOP}/@"; then
+  mv "${TOP}/@reset-old-${STAMP}" "${TOP}/@"
+  abort "the fresh system could not be put in place"
+fi
+NEW=""
+if [[ -d "${TOP}/@home" ]]; then
+  mv "${TOP}/@home" "${TOP}/@home-reset-old-${STAMP}" && btrfs subvolume create "${TOP}/@home" >/dev/null
+fi
+sync
+progress 100
+say "ChoutesOS is like new. Restarting…"
+umount_top
+sleep 4
+systemctl reboot
+exit 0

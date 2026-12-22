@@ -1,0 +1,20 @@
+[Unit]
+Description=First start of ChoutesOS (account of this computer)
+ConditionPathExists=/var/lib/choutes/first-start
+After=systemd-user-sessions.service plymouth-start.service systemd-logind.service dbus.service choutes-check-system.service
+Before=display-manager.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/plymouth quit --retain-splash
+ExecStart=/usr/bin/xinit /usr/lib/choutes/first-start/session -- /usr/bin/Xorg :0 vt1 -nolisten tcp -keeptty -background none
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=infinity
+RemainAfterExit=no
+
+[Install]
+WantedBy=graphical.target

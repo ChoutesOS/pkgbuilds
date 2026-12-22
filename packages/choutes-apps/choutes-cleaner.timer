@@ -1,0 +1,11 @@
+[Unit]
+Description=Cleaner, once a week
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=3h
+OnBootSec=30min
+
+[Install]
+WantedBy=timers.target

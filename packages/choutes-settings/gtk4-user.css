@@ -1,0 +1,4 @@
+/* ChoutesOS: GTK 4 and libadwaita applications use the window buttons of the Plasma
+   window decoration. Plasma writes window_decorations.css and colors.css next to this file. */
+@import 'window_decorations.css';
+@import 'colors.css';

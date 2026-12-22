@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=System Update
+Comment=Install the ChoutesOS updates in Software
+Exec=choutes-update
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;
+NoDisplay=true

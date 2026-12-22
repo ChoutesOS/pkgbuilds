@@ -1,0 +1,34 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Automatic login for the user who asks (Welcome > Sign-in; through pkexec, polkit action
+# org.choutes.autologin): /etc/sddm.conf.d/50-choutes-autologin.conf.
+#   autologin on     this user signs in by itself at the start (KDE Plasma, Wayland)
+#   autologin off    the login screen asks again
+set -u
+FILE=/etc/sddm.conf.d/50-choutes-autologin.conf
+fail() { echo "$*"; exit 1; }
+uid="${PKEXEC_UID:-}"
+[[ "${uid}" =~ ^[0-9]+$ ]] || fail "Welcome must ask for this."
+(( uid >= 1000 )) || fail "Only a normal user account can sign in by itself."
+user="$(getent passwd "${uid}" | cut -d: -f1)"
+[[ "${user}" =~ ^[a-z_][a-z0-9_.-]*$ ]] || fail "The user name could not be read."
+session=plasma
+[[ -f /usr/share/wayland-sessions/plasma.desktop ]] || session=plasmax11
+case "${1:-}" in
+  on)
+    install -d -m 755 /etc/sddm.conf.d
+    printf '# Automatic login, set in Welcome by %s. Remove this file to turn it off.\n[Autologin]\nUser=%s\nSession=%s\nRelogin=false\n' \
+      "${user}" "${user}" "${session}" > "${FILE}.tmp" && chmod 644 "${FILE}.tmp" && mv -f "${FILE}.tmp" "${FILE}" \
+      || fail "Automatic login could not be turned on."
+    echo "Done. ${user} signs in by itself at the next start."
+    ;;
+  off)
+    rm -f "${FILE}"
+    # An automatic login set in Settings > Login Screen goes too.
+    for f in /etc/sddm.conf /etc/sddm.conf.d/kde_settings.conf; do
+      [[ -f "${f}" ]] && sed -i '/^\[Autologin\]/,/^\[/{s/^User=.*/User=/;s/^Session=.*/Session=/}' "${f}"
+    done
+    echo "Done. The login screen asks for the password again."
+    ;;
+  *) fail "Usage: autologin on|off" ;;
+esac

@@ -1,0 +1,215 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS: one administrator password for 20 minutes, for Software and Driver
+Manager together (also after they are closed and opened again).
+
+Started as root by "system-update session" (pkexec, the password is asked once). It listens on
+/run/choutes/session-UID.sock, a socket that only the user who gave the password (and root)
+can open, runs the tasks of Software and Drivers one after the other, and
+ends 20 minutes after the last task. Only these tasks exist:
+  update ARGUMENTS   /usr/lib/choutes/system-update ARGUMENTS (it checks them itself)
+  driver ARGUMENTS   /usr/lib/choutes/driver-install ARGUMENTS (it checks them itself)
+A request is one line: ID, task, arguments, separated by tabs. The answer is the output of the
+task, then a line with the byte 0x1E, "CHOUTES-DONE", the ID, and the exit code.
+A task can be stopped while it downloads: the line ID, "cancel", and the ID of the task (of the
+same window) sends it Ctrl+C (pacman stops a download cleanly; Software offers this only before
+anything is installed).
+When a session of this user is already running, nothing new is started."""
+import os
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+IDLE = 20 * 60
+RUN = "/run/choutes"
+TOOLS = {"update": "/usr/lib/choutes/system-update", "driver": "/usr/lib/choutes/driver-install",
+         "reset": "/usr/lib/choutes/system-reset"}
+
+
+def main():
+    if os.geteuid() != 0:
+        print("This helper must run as root.")
+        return 1
+    uid_text = os.environ.get("PKEXEC_UID", "")
+    if not uid_text.isdigit() or int(uid_text) == 0:
+        print("Software must start this.")
+        return 1
+    uid = int(uid_text)
+    path = f"{RUN}/session-{uid}.sock"
+    os.makedirs(RUN, exist_ok=True)
+    os.chown(RUN, 0, 0)
+    os.chmod(RUN, 0o755)
+
+    # A session of this user is already running: it is used.
+    probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        probe.connect(path)
+        probe.close()
+        print("CHOUTES-SESSION-READY", flush=True)
+        return 0
+    except OSError:
+        probe.close()
+    try:
+        if os.path.lexists(path):
+            os.unlink(path)
+    except OSError:
+        pass
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    old = os.umask(0o177)
+    try:
+        server.bind(path)
+    finally:
+        os.umask(old)
+    os.chown(path, uid, 0)
+    os.chmod(path, 0o600)
+    server.listen(8)
+
+    # Software goes on as soon as the socket is ready; this keeps running alone.
+    if os.fork() > 0:
+        print("CHOUTES-SESSION-READY", flush=True)
+        os._exit(0)
+    os.setsid()
+    devnull = os.open(os.devnull, os.O_RDWR)
+    for fd in (0, 1, 2):
+        os.dup2(devnull, fd)
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
+
+    lock = threading.Lock()
+    state = {"last": time.time(), "active": 0}
+    running = {}            # (process id of the window, ID of the task): the running task
+    running_lock = threading.Lock()
+
+    def stop(proc):
+        """Ctrl+C to the task and everything it started; ended for good after 10 seconds."""
+        try:
+            os.killpg(proc.pid, signal.SIGINT)
+        except OSError:
+            return
+
+        def later():
+            if proc.poll() is None:
+                try:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                except OSError:
+                    pass
+        timer = threading.Timer(10, later)
+        timer.daemon = True
+        timer.start()
+    state_lock = threading.Lock()
+
+    def send(conn, data):
+        try:
+            conn.sendall(data)
+            return True
+        except OSError:
+            return False        # the window was closed; the task still ends normally
+
+    def handle(conn):
+        with state_lock:
+            state["active"] += 1
+        try:
+            pid, peer, _gid = struct.unpack("3i", conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+            if peer not in (uid, 0):
+                return
+            conn.settimeout(30)
+            data = b""
+            while not data.endswith(b"\n") and len(data) < 65536:
+                chunk = conn.recv(4096)
+                if not chunk:
+                    return
+                data += chunk
+            conn.settimeout(None)
+            parts = data.decode("utf-8", "replace").rstrip("\n").split("\t")
+            ident = parts[0] if parts and parts[0].isdigit() and len(parts[0]) < 10 else ""
+            if ident and len(parts) == 3 and parts[1] == "cancel":
+                with running_lock:
+                    proc = running.get((pid, parts[2]))
+                if proc is not None:
+                    stop(proc)
+                send(conn, f"\x1eCHOUTES-DONE {ident} {0 if proc is not None else 1}\n".encode())
+                return
+            if not ident or len(parts) < 2 or parts[1] not in TOOLS:
+                send(conn, b"Unknown request.\n\x1eCHOUTES-DONE 0 2\n")
+                return
+            if not lock.acquire(blocking=False):
+                send(conn, b"Waiting for another task of ChoutesOS to finish...\n")
+                lock.acquire()
+            try:
+                env = {"PATH": "/usr/bin", "LANG": "C.UTF-8", "PKEXEC_UID": str(uid), "HOME": "/root"}
+                try:
+                    # A process group of its own, so that Cancel reaches pacman too.
+                    proc = subprocess.Popen([TOOLS[parts[1]], *parts[2:]], stdin=subprocess.DEVNULL,
+                                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
+                                            start_new_session=True)
+                except OSError as error:
+                    send(conn, f"{error}\n\x1eCHOUTES-DONE {ident} 1\n".encode())
+                    return
+                with running_lock:
+                    running[(pid, ident)] = proc
+                listening = True
+                while True:
+                    chunk = proc.stdout.read1(65536)
+                    if not chunk:
+                        break
+                    if listening:
+                        listening = send(conn, chunk)
+                code = proc.wait()
+                with running_lock:
+                    running.pop((pid, ident), None)
+                send(conn, f"\n\x1eCHOUTES-DONE {ident} {code}\n".encode())
+            finally:
+                with state_lock:
+                    state["last"] = time.time()
+                lock.release()
+        except OSError:
+            pass
+        finally:
+            with state_lock:
+                state["active"] -= 1
+                state["last"] = time.time()
+            try:
+                conn.close()
+            except OSError:
+                pass
+
+    threads = []
+    server.settimeout(20)
+    while True:
+        try:
+            conn, _ = server.accept()
+        except socket.timeout:
+            with state_lock:
+                if state["active"] == 0 and time.time() - state["last"] > IDLE:
+                    break
+            continue
+        except OSError:
+            break
+        thread = threading.Thread(target=handle, args=(conn,), daemon=True)
+        thread.start()
+        threads.append(thread)
+    # 20 minutes without a task: no new requests; the ones already waiting are still done.
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+    server.settimeout(0.5)
+    while True:
+        try:
+            conn, _ = server.accept()
+        except OSError:
+            break
+        thread = threading.Thread(target=handle, args=(conn,), daemon=True)
+        thread.start()
+        threads.append(thread)
+    server.close()
+    for thread in threads:
+        thread.join()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

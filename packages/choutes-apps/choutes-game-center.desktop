@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Game Center
+Comment=Your games, launchers, Proton, and the performance overlay
+Exec=/usr/bin/choutes-game-center
+Icon=choutes-game-center
+Terminal=false
+Categories=Game;
+Keywords=games;steam;proton;mangohud;gamemode;fps;
+StartupNotify=true
+StartupWMClass=choutes-game-center

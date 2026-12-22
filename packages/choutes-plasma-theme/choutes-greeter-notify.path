@@ -1,0 +1,13 @@
+[Unit]
+Description=Watch the clock format, colours, accent colour, and picture of the user for the ChoutesOS login and lock screens
+
+[Path]
+TriggerLimitIntervalSec=0
+PathChanged=%h/.config/plasma-localerc
+PathChanged=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+PathChanged=%h/.config/kdeglobals
+PathChanged=%h/.face.icon
+Unit=choutes-greeter-notify.service
+
+[Install]
+WantedBy=default.target

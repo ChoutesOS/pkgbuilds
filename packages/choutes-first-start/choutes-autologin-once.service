@@ -1,0 +1,13 @@
+[Unit]
+Description=Automatic login of the first start of ChoutesOS
+ConditionPathExists=/var/lib/choutes/autologin-once
+ConditionPathExists=!/var/lib/choutes/first-start
+ConditionPathExists=!/var/lib/choutes/check-system
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/first-start/autologin-once
+
+[Install]
+WantedBy=graphical.target

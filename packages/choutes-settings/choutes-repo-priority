@@ -1,0 +1,98 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS packages come first.
+
+Moves the [choutes] section of /etc/pacman.conf before the Arch repositories, so that a
+ChoutesOS package always takes the place of an Arch package with the same name (for example
+plasma-setup, which ChoutesOS builds with its own first-start screen). Otherwise a newer Arch
+package with that name would replace the ChoutesOS one at an update, and its changes would be
+lost. Runs after every change of /etc/pacman.conf or of this file (choutes-repo-priority.hook).
+Changes nothing when the order is already right or the file is not as expected.
+"""
+import os
+import re
+import sys
+from pathlib import Path
+
+CONF = Path(os.environ.get("CHOUTES_PACMAN_CONF", "/etc/pacman.conf"))     # changed only by tests
+HEADER = re.compile(r"^\s*\[([^\]]+)\]\s*$")
+NOTE = "# ChoutesOS first: its packages take the place of packages with the same name."
+# The note and the name of the section before the packages were renamed (choutesos -> choutes).
+OLD_NOTES = {"# ChoutesOS first: its packages take the place of packages with the same name."}
+OLD_SECTION = "choutesos"
+
+
+def main():
+    try:
+        lines = CONF.read_text().splitlines()
+    except OSError as error:
+        print(f"repo-priority: {error}")
+        return 0
+    sections = [(i, HEADER.match(l).group(1)) for i, l in enumerate(lines) if HEADER.match(l)]
+    names = [n for _, n in sections]
+    old_list = f"/etc/pacman.d/{OLD_SECTION}-mirrorlist"
+    if (OLD_SECTION in names and "choutes" not in names) or any(old_list in l for l in lines):
+        # The repository gets its current name (the server has it under both names), and its
+        # list of servers the current file (the earlier one went with the earlier package).
+        if OLD_SECTION in names and "choutes" not in names:
+            i = next(i for i, n in sections if n == OLD_SECTION)
+            lines[i] = lines[i].replace(f"[{OLD_SECTION}]", "[choutes]")
+        lines = [NOTE if l.strip() in OLD_NOTES else l.replace(old_list, "/etc/pacman.d/choutes-mirrorlist")
+                 for l in lines]
+        text = "\n".join(lines) + "\n"
+        try:
+            backup = CONF.with_name(CONF.name + ".choutes-bak")
+            if not backup.exists():
+                backup.write_text(CONF.read_text())
+            tmp = CONF.with_name(CONF.name + ".choutes-tmp")
+            tmp.write_text(text)
+            os.chmod(tmp, 0o644)
+            tmp.replace(CONF)
+        except OSError as error:
+            print(f"repo-priority: {error}")
+            return 0
+        print("The ChoutesOS repository now has its current name in pacman.conf.")
+        sections = [(i, HEADER.match(l).group(1)) for i, l in enumerate(lines) if HEADER.match(l)]
+        names = [n for _, n in sections]
+    if "choutes" not in names:
+        return 0
+    repos = [(i, n) for i, n in sections if n != "options"]
+    if repos and repos[0][1] == "choutes":
+        return 0                       # already first
+    start = next(i for i, n in sections if n == "choutes")
+    following = [i for i, _ in sections if i > start]
+    end = following[0] if following else len(lines)
+    block = lines[start:end]
+    while block and not block[-1].strip():
+        block.pop()
+    # A comment line right above [choutes] belongs to it.
+    head = start
+    while head > 0 and lines[head - 1].lstrip().startswith("#") and not HEADER.match(lines[head - 1]):
+        head -= 1
+    block = [l for l in lines[head:start] if l.strip() != NOTE and l.strip() not in OLD_NOTES] + block
+    rest = lines[:head] + lines[end:]
+    while rest and not rest[-1].strip():
+        rest.pop()
+    first = next(i for i, l in enumerate(rest) if HEADER.match(l) and HEADER.match(l).group(1) != "options")
+    new = rest[:first] + [NOTE] + block + [""] + rest[first:]
+    text = "\n".join(new) + "\n"
+    if sum(1 for l in new if HEADER.match(l)) != len(sections):
+        print("repo-priority: unexpected pacman.conf; not changed")
+        return 0
+    backup = CONF.with_name(CONF.name + ".choutes-bak")
+    try:
+        if not backup.exists():
+            backup.write_text(CONF.read_text())
+        tmp = CONF.with_name(CONF.name + ".choutes-tmp")
+        tmp.write_text(text)
+        os.chmod(tmp, 0o644)
+        tmp.replace(CONF)
+    except OSError as error:
+        print(f"repo-priority: {error}")
+        return 0
+    print("ChoutesOS packages now come before the Arch packages.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

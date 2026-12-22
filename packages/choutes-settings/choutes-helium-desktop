@@ -1,0 +1,19 @@
+#!/bin/sh
+# Keeps the ChoutesOS copy of the Helium launcher in step with the Helium package.
+# The copy only changes the program that the main entry starts, so that Helium opens
+# https://choutes.com on its first start (see choutes-helium-launch). It lives in a
+# directory that is listed first in XDG_DATA_DIRS (see /usr/lib/environment.d), so the
+# files of the Helium package stay untouched.
+set -eu
+src=/usr/share/applications/helium.desktop
+dir=/var/lib/choutes/xdg/applications
+dst="${dir}/helium.desktop"
+
+if [ ! -f "${src}" ] || ! grep -qx 'Exec=helium-browser %U' "${src}"; then
+  # Helium is not installed, or its launcher changed: use the original launcher.
+  rm -f "${dst}"
+  exit 0
+fi
+mkdir -p "${dir}"
+sed 's|^Exec=helium-browser %U$|Exec=/usr/lib/choutes/helium-launch %U|' "${src}" > "${dst}.new"
+mv "${dst}.new" "${dst}"

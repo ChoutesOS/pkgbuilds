@@ -1,0 +1,14 @@
+#!/bin/sh
+# X session of the first start: only the setup window, full size, without a desktop.
+export QT_QPA_PLATFORM=xcb
+export XCURSOR_THEME=Bibata-Modern-Classic
+export XCURSOR_SIZE=24
+export HOME=/root
+xsetroot -solid '#0b0a13' -cursor_name left_ptr 2>/dev/null || true
+# Open again if the window closes before the account exists.
+tries=0
+while [ -e /var/lib/choutes/first-start ] && [ "${tries}" -lt 20 ]; do
+  /usr/lib/choutes/first-start/first-start && break
+  tries=$((tries + 1))
+  sleep 1
+done

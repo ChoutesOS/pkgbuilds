@@ -1,0 +1,142 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS default applications for computers installed with an older image.
+
+A new ChoutesOS image can bring a new default application (Flatpak). Computers installed with an
+older image get it once with this, when they are online (choutes-default-apps.timer, a few
+minutes after start, and after the update that brings a new entry). Each application is installed
+only once: when it is removed later, it is not installed again. Computers whose image already had
+it are left alone (the version of the image is the first choutes-release in the pacman log).
+
+Packages that ChoutesOS no longer offers (WITHDRAWN) are removed again, with what only they needed.
+Applications that are part of ChoutesOS (KEPT: Mission Center, the Task Manager) are installed
+again whenever they are missing (pack 264).
+"""
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+# (first image that has it, Flatpak application ID)
+DEFAULTS = [
+    ("2026.11.07", "org.gnome.Boxes"),
+    ("2026.11.13", "org.onlyoffice.desktopeditors"),
+    ("2026.11.13", "org.qbittorrent.qBittorrent"),
+    ("2026.11.20", "org.gnome.Showtime"),
+]
+# (first image that has it, package of Arch Linux)
+NATIVE = [
+    ("2026.11.14", "fwupd"),
+]
+# ChoutesOS packages that were offered for a short time and are withdrawn (LXQt on X11).
+WITHDRAWN = ["choutes-x11-session"]
+# Flatpak applications replaced by another default (removed once the new one is installed):
+# (replaced application, the one that replaces it).
+REPLACED_FLATPAKS = [("org.kde.haruna", "org.gnome.Showtime")]
+# Flatpak applications that are part of ChoutesOS: installed again when they are missing.
+KEPT = ["io.missioncenter.MissionCenter"]
+DONE = Path("/var/lib/choutes/default-apps.done")
+ENV = {"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C", "LANG": "C"}
+FLATHUB = "https://dl.flathub.org/repo/flathub.flatpakrepo"
+
+
+def run(args, timeout=3600):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=timeout, env=ENV)
+    except (OSError, subprocess.SubprocessError) as error:
+        return subprocess.CompletedProcess(args, 1, "", str(error))
+
+
+def image_version():
+    """The ChoutesOS version this computer was installed with, or ""."""
+    try:
+        with open("/var/log/pacman.log", encoding="utf-8", errors="replace") as log:
+            for line in log:
+                match = re.search(r"\] installed choutes-release \(([^)]+)\)", line)
+                if match:
+                    return match.group(1)
+    except OSError:
+        pass
+    return ""
+
+
+def newer_or_same(a, b):
+    out = run(["vercmp", a, b], timeout=10).stdout.strip()
+    return out.lstrip("-").isdigit() and int(out) >= 0
+
+
+def main():
+    if os.geteuid() != 0:
+        print("default-apps: run as root", file=sys.stderr)
+        return 2
+    for name in WITHDRAWN:
+        if run(["pacman", "-Q", name], timeout=30).returncode == 0 and not os.path.exists("/var/lib/pacman/db.lck"):
+            result = run(["pacman", "-Rns", "--noconfirm", name])
+            print(f"default-apps: {name} " + ("removed" if result.returncode == 0 else "not removed yet"))
+    for app in KEPT:
+        if run(["flatpak", "info", "--system", app], timeout=60).returncode == 0:
+            continue
+        if run(["flatpak", "info", "--user", app], timeout=60).returncode == 0:
+            continue
+        run(["flatpak", "remote-add", "--system", "--if-not-exists", "flathub", FLATHUB], timeout=120)
+        result = run(["flatpak", "install", "--system", "--noninteractive", "-y", "flathub", app])
+        print(f"default-apps: {app} " + ("installed again" if result.returncode == 0 else "not installed yet (offline?)"))
+    try:
+        done = set(DONE.read_text().split())
+    except OSError:
+        done = set()
+    todo = [(v, a) for v, a in DEFAULTS if f"{v}:{a}" not in done]
+    native = [(v, p) for v, p in NATIVE if f"{v}:{p}" not in done]
+    if not todo and not native and all(f"replaced:{o}" in done for o, _ in REPLACED_FLATPAKS):
+        return 0
+    image = image_version()
+    added = []
+    for version, package in native:
+        key = f"{version}:{package}"
+        if (image and newer_or_same(image, version)) or run(["pacman", "-Q", package], timeout=30).returncode == 0:
+            added.append(key)
+            continue
+        if os.path.exists("/var/lib/pacman/db.lck"):
+            continue                      # an update is running; next time
+        result = run(["pacman", "-S", "--needed", "--noconfirm", package])
+        if result.returncode == 0:
+            print(f"default-apps: installed {package}")
+            added.append(key)
+        else:
+            print(f"default-apps: {package} not installed yet (offline?)")
+    for version, app in todo:
+        key = f"{version}:{app}"
+        if image and newer_or_same(image, version):
+            added.append(key)            # the image had it; a removed application stays removed
+            continue
+        if run(["flatpak", "info", "--system", app], timeout=60).returncode == 0:
+            added.append(key)
+            continue
+        run(["flatpak", "remote-add", "--system", "--if-not-exists", "flathub", FLATHUB], timeout=120)
+        result = run(["flatpak", "install", "--system", "--noninteractive", "-y", "flathub", app])
+        if result.returncode == 0:
+            print(f"default-apps: installed {app}")
+            added.append(key)
+        else:
+            print(f"default-apps: {app} not installed yet (offline?): "
+                  + (result.stderr.strip().splitlines() or ["error"])[-1])
+    for old, new in REPLACED_FLATPAKS:
+        key = f"replaced:{old}"
+        if key in done or run(["flatpak", "info", "--system", new], timeout=60).returncode != 0:
+            continue
+        if run(["flatpak", "info", "--system", old], timeout=60).returncode == 0:
+            result = run(["flatpak", "uninstall", "--system", "--noninteractive", "-y", old])
+            if result.returncode != 0:
+                continue
+            print(f"default-apps: {old} replaced by {new}")
+        added.append(key)
+    if added:
+        DONE.parent.mkdir(parents=True, exist_ok=True)
+        with DONE.open("a") as out:
+            out.write("".join(k + "\n" for k in added))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

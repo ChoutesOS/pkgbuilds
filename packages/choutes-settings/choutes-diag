@@ -1,0 +1,33 @@
+#!/usr/bin/bash
+# Prints the facts needed to check a ChoutesOS installation: system, memory, services,
+# desktop defaults, file associations, boot parameters, and graphics driver status.
+out="${HOME}/choutes-diag.txt"
+{
+echo "== System =="
+grep -E '^(PRETTY_NAME|BUILD_ID)=' /etc/os-release
+uname -r
+uptime -p
+echo; echo "== Boot =="
+cat /proc/cmdline
+echo; echo "== Memory =="
+free -m
+echo "-- largest processes (RSS in MiB):"
+ps -eo rss=,comm= --sort=-rss | head -12 | awk '{printf "%7.1f  %s\n", $1/1024, $2}'
+echo "-- running system services: $(systemctl list-units --type=service --state=running --no-legend | wc -l)"
+echo; echo "== Desktop defaults =="
+for key in "Icons Theme" "General ColorScheme"; do
+  set -- ${key}; printf '%s/%s = %s\n' "$1" "$2" "$(kreadconfig6 --file kdeglobals --group "$1" --key "$2" 2>/dev/null)"
+done
+grep -h -E '^(Image|wallpaperplugin)=' "${HOME}/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null | head -3
+echo; echo "== File associations =="
+for t in inode/directory text/plain application/x-desktop x-scheme-handler/https; do
+  printf '%-28s %s\n' "$t" "$(xdg-mime query default "$t" 2>/dev/null)"
+done
+echo; echo "== Graphics =="
+lspci -k 2>/dev/null | grep -A3 -E 'VGA|3D|Display'
+command -v vulkaninfo >/dev/null && vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|driverName' | head -4
+command -v glxinfo >/dev/null && glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer|OpenGL version'
+echo; echo "== Fastfetch =="
+fastfetch --pipe 2>/dev/null | head -20
+} 2>&1 | tee "${out}"
+echo; echo "Saved to ${out}"

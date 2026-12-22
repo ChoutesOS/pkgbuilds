@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Restore Points: the changes that need the password (polkit action org.choutes.restore-points.change):
+# restore the system to a restore point at the next start, or delete a restore point.
+[[ "$(id -u)" == 0 ]] || { echo "Run this through Restore Points."; exit 1; }
+case "${1:-}" in
+  restore|delete|cancel) CHOUTES_RP_CHANGE=1 exec /usr/lib/choutes/restore-points "$@" ;;
+  *) echo "Usage: restore-points-change restore NUMBER | delete NUMBER | cancel"; exit 1 ;;
+esac

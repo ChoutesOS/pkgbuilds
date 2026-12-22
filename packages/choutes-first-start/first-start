@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""First start of ChoutesOS: creates the account of this computer, sets the administrator
+(root) password and the computer name, then restarts. Runs as root before the login screen,
+started by choutes-first-start.service, only while /var/lib/choutes/first-start exists."""
+import os
+import pwd
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+STATE = Path("/var/lib/choutes")
+MARK = STATE / "first-start"
+CHECK = STATE / "check-system"
+AUTOLOGIN_ONCE = STATE / "autologin-once"
+AUTOLOGIN_CONF = Path("/etc/sddm.conf.d/zz-choutes-autologin.conf")
+QML = Path(os.environ.get("CHOUTES_FIRST_START_QML") or "/usr/lib/choutes/first-start/FirstStart.qml")
+GROUPS = ["users", "wheel", "audio", "video", "storage", "optical", "input", "lp", "gamemode", "network", "rfkill"]
+RESERVED = {"root", "bin", "daemon", "mail", "ftp", "http", "nobody", "dbus", "systemd", "sddm", "polkitd",
+            "avahi", "colord", "git", "rtkit", "uuidd", "flatpak", "admin", "administrator", "user", "liveuser"}
+TEST = os.environ.get("CHOUTES_FIRST_START_TEST") == "1"   # no changes to the system
+
+
+def group_exists(name):
+    try:
+        import grp
+        grp.getgrnam(name)
+        return True
+    except KeyError:
+        return False
+
+
+def user_exists(name):
+    try:
+        pwd.getpwnam(name)
+        return True
+    except KeyError:
+        return False
+
+
+def check_username(name):
+    if not name:
+        return "Enter a user name."
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", name):
+        return "Use small letters, numbers, - and _ only, starting with a letter."
+    if name in RESERVED:
+        return "This name is used by the system. Choose another one."
+    if user_exists(name):
+        return "This user name already exists."
+    return ""
+
+
+def check_hostname(name):
+    if not re.fullmatch(r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?", name or ""):
+        return "Use letters, numbers, and - only (up to 63)."
+    return ""
+
+
+def run(args, data=None):
+    if TEST:
+        print("TEST:", " ".join(args), file=sys.stderr)
+        return ""
+    result = subprocess.run(args, input=data, capture_output=True, text=True)
+    if result.returncode != 0:
+        return (result.stderr or result.stdout or f"{args[0]} failed").strip()
+    return ""
+
+
+def create(full_name, username, password, root_password, hostname, autologin):
+    """Returns an error message, or "" when everything is done."""
+    error = check_username(username) or check_hostname(hostname)
+    if error:
+        return error
+    if not root_password:
+        return "Enter the administrator password."
+    groups = ",".join(g for g in GROUPS if group_exists(g))
+    comment = re.sub(r"[:,\n]", " ", full_name).strip()
+    error = run(["useradd", "--create-home", "--shell", "/bin/bash", "--groups", groups,
+                 "--comment", comment, username])
+    if error:
+        return f"The account could not be created: {error}"
+    if password:
+        error = run(["chpasswd"], f"{username}:{password}\n")
+    else:
+        error = run(["passwd", "--delete", username])
+    if error:
+        return f"The password could not be set: {error}"
+    error = run(["chpasswd"], f"root:{root_password}\n")
+    if error:
+        return f"The administrator password could not be set: {error}"
+    if TEST:
+        return ""
+    Path("/etc/hostname").write_text(hostname + "\n", encoding="utf-8")
+    hosts = Path("/etc/hosts")
+    try:
+        text = hosts.read_text(encoding="utf-8")
+    except OSError:
+        text = ""
+    if hostname not in text.split():
+        with open(hosts, "a", encoding="utf-8") as f:
+            f.write(f"127.0.1.1\t{hostname}.localdomain\t{hostname}\n")
+    # Automatic login: always without a password; with a password only at the first start.
+    AUTOLOGIN_CONF.parent.mkdir(parents=True, exist_ok=True)
+    AUTOLOGIN_CONF.write_text(f"[Autologin]\nUser={username}\nSession=choutes.desktop\nRelogin=false\n",
+                              encoding="utf-8")
+    if password and not autologin:
+        AUTOLOGIN_ONCE.write_text("armed\n", encoding="utf-8")
+    else:
+        AUTOLOGIN_ONCE.unlink(missing_ok=True)
+    CHECK.write_text("after first start\n", encoding="utf-8")
+    MARK.unlink(missing_ok=True)
+    os.sync()
+    return ""
+
+
+def main():
+    from PySide6.QtCore import QObject, QTimer, QUrl, Slot
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6.QtQuickControls2 import QQuickStyle
+
+    class Backend(QObject):
+        @Slot(str, result=str)
+        def checkUsername(self, name):
+            return check_username(name)
+
+        @Slot(str, result=str)
+        def checkHostname(self, name):
+            return check_hostname(name)
+
+        @Slot(str, result=str)
+        def suggestUsername(self, full_name):
+            first = (full_name.strip().split() or [""])[0].lower()
+            name = re.sub(r"[^a-z0-9_-]", "", first)
+            if name and not re.match(r"[a-z_]", name):
+                name = "u" + name
+            return name[:32]
+
+        @Slot(str, str, str, str, str, bool, result=str)
+        def finish(self, full_name, username, password, root_password, hostname, autologin):
+            return create(full_name, username, password, root_password, hostname, autologin)
+
+        @Slot()
+        def restart(self):
+            if TEST:
+                QGuiApplication.quit()
+                return
+            subprocess.Popen(["systemctl", "reboot"])
+
+    QQuickStyle.setStyle("Basic")
+    app = QGuiApplication(sys.argv)
+    app.setApplicationName("ChoutesOS Setup")
+    backend = Backend()
+    engine = QQmlApplicationEngine()
+    engine.rootContext().setContextProperty("backend", backend)
+    engine.rootContext().setContextProperty("testMode", TEST)
+    engine.load(QUrl.fromLocalFile(str(QML)))
+    if not engine.rootObjects():
+        return 1
+    if os.environ.get("CHOUTES_FIRST_START_SMOKE") == "1":   # opens and closes (for checks)
+        QTimer.singleShot(1500, app.quit)
+    return app.exec()
+
+
+if __name__ == "__main__":
+    if os.geteuid() != 0 and not TEST:
+        print("first-start: must run as root", file=sys.stderr)
+        sys.exit(1)
+    sys.exit(main())

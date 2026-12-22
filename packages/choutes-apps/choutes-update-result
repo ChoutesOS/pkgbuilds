@@ -1,0 +1,109 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS: after login, the result of an update that was installed at a restart
+(/usr/lib/choutes/offline-update writes /var/lib/choutes/offline-update/result.json), once for
+every user: the window What's New (choutes-apps --app whatsnew --once), with what changed. Only
+when that window cannot be opened, a notification tells the result instead. The time of the
+last result seen is kept in ~/.local/state/choutes/offline-update-seen."""
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+RESULT = Path("/var/lib/choutes/offline-update/result.json")
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "choutes" / "offline-update-seen"
+MAX_AGE = 14 * 24 * 3600         # an older result is not shown any more
+LOG = "/var/log/choutes-offline-update.log"
+APPS_PROGRAM = "/usr/lib/choutes/apps/choutes-apps"
+
+
+def kernels(text):
+    """{"linux-xanmod-x64v3": "7.3.3-1", ...} from "name version,name version"."""
+    out = {}
+    for part in (text or "").split(","):
+        bits = part.split()
+        if len(bits) == 2:
+            out[bits[0]] = bits[1]
+    return out
+
+
+def main():
+    try:
+        data = json.loads(RESULT.read_text())
+        when = int(data.get("time", 0))
+    except (OSError, ValueError, TypeError):
+        return 0
+    if time.time() - when > MAX_AGE:
+        return 0
+    try:
+        seen = int(STATE.read_text().strip() or 0)
+    except (OSError, ValueError):
+        seen = 0
+    if when <= seen:
+        return 0
+    try:      # shown once, also when the notification is closed without a click
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(f"{when}\n")
+    except OSError:
+        pass
+
+    # What's New, the window with every change (choutes-app-base).
+    if os.access(APPS_PROGRAM, os.X_OK) and (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+        try:
+            subprocess.Popen([sys.executable, APPS_PROGRAM, "--app", "whatsnew", "--once"], start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return 0
+        except OSError:
+            pass
+
+    old, new = kernels(data.get("old")), kernels(data.get("new"))
+    changed = [name for name in new if old.get(name) != new[name] and not name.endswith("-headers")]
+    if data.get("state") == "ok":
+        title = "ChoutesOS is up to date"
+        if changed:
+            name = changed[0]
+            base = new[name].split(":")[-1].rsplit("-", 1)[0]       # 7.3.3 of 7.3.3-1
+            if base and platform.release().startswith(base):
+                body = (f"The new kernel {base} is installed and running ({name}). "
+                        "Your files and settings are as they were.")
+            else:
+                body = (f"The new kernel {base} ({name}) is installed. This computer started with "
+                        f"{platform.release()}; choose the new kernel in the boot menu, or restart once more.")
+            title = "The kernel was updated"
+        else:
+            body = "The update was installed at the restart. Your files and settings are as they were."
+        urgency, icon = "normal", "choutes-store"
+    else:
+        title = "The update was not installed"
+        body = data.get("text") or "The update could not be installed."
+        reason = (data.get("detail") or "").strip().splitlines()
+        if reason:
+            body += f"\n\nReason: {reason[-1][:200]}"
+        body += f"\n\nThe details are in {LOG}."
+        urgency, icon = "critical", "dialog-warning"
+
+    if not shutil.which("notify-send"):
+        return 0
+    command = ["notify-send", "--app-name=Software", f"--icon={icon}",
+               "--hint=string:desktop-entry:choutes-store", f"--urgency={urgency}", "--expire-time=0",
+               "--action=default=Open Software", "--action=open=Open Software",
+               title, body]
+    try:
+        answer = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=6 * 3600).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return 0
+    if answer in ("default", "open") and shutil.which("choutes-store"):
+        # the Updates page of Software
+        subprocess.Popen(["choutes-store", "--app", "update"], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return 0
+
+
+if __name__ == "__main__":
+    if "--delay" in sys.argv:       # at login: after the notifications of Plasma are ready
+        time.sleep(6)
+    sys.exit(main())

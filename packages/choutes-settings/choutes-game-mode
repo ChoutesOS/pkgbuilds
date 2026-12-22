@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS performance mode (a user service, choutes-game-mode.service).
+
+The mode is chosen in Welcome (~/.config/choutes/performance.conf, [Performance] mode=):
+  everyday  balanced power, and nothing else changes;
+  gaming    the computer always runs at full power, and games get GameMode;
+  automatic (the default) balanced power; while a game runs, gaming mode switches on by
+            itself (GameMode: priority for the game, full power) and off when the game ends.
+
+Games are found without any setting in the game: Steam games (also with Proton), Windows
+games and programs (Wine, Proton, umu, Faugus Launcher, Lutris, Heroic), and Gamescope.
+Nothing leaves this computer: the service only looks at the programs of this user.
+"""
+import configparser
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+CONF = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "choutes" / "performance.conf"
+STATE = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "choutes-game-mode"
+MODES = ("everyday", "gaming", "automatic")
+UID = os.getuid()
+SELF = os.getpid()
+LAUNCHERS = {"steam", "steamwebhelper", "steam-runtime", "pressure-vessel", "reaper", "srt-bwrap",
+             "faugus-launcher", "lutris", "heroic", "wineserver", "services.exe", "winedevice.exe",
+             "plugplay.exe", "explorer.exe", "rpcss.exe", "svchost.exe", "tabtip.exe", "conhost.exe",
+             "start.exe", "winedbg", "wine", "steamerrorreporter.exe", "umu-run", "python3", "bash", "sh"}
+
+
+def mode():
+    cp = configparser.ConfigParser()
+    try:
+        cp.read(CONF)
+    except configparser.Error:
+        return "automatic"
+    value = cp.get("Performance", "mode", fallback="automatic").strip().lower()
+    return value if value in MODES else "automatic"
+
+
+def power_profile(name):
+    if shutil.which("powerprofilesctl"):
+        subprocess.run(["powerprofilesctl", "set", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+
+
+def notify(title, body):
+    if shutil.which("notify-send"):
+        subprocess.Popen(["notify-send", "--app-name=ChoutesOS", "--icon=input-gaming",
+                          "--hint=string:desktop-entry:choutes-welcome", "--expire-time=4000", title, body],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def gamemode(method, pid):
+    if not shutil.which("gdbus"):
+        return
+    subprocess.run(["gdbus", "call", "--session", "--dest", "com.feralinteractive.GameMode",
+                    "--object-path", "/com/feralinteractive/GameMode",
+                    "--method", f"com.feralinteractive.GameMode.{method}", str(SELF), str(pid)],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+
+
+def environ(pid):
+    try:
+        raw = Path(f"/proc/{pid}/environ").read_bytes()
+    except OSError:
+        return {}
+    env = {}
+    for item in raw.split(b"\0"):
+        key, _, value = item.partition(b"=")
+        if key in (b"SteamAppId", b"SteamGameId", b"STEAM_COMPAT_APP_ID", b"WINEPREFIX", b"UMU_ID",
+                   b"LUTRIS_GAME_UUID", b"HEROIC_APP_NAME", b"FAUGUS_LOG"):
+            env[key.decode()] = value.decode(errors="replace")
+    return env
+
+
+def games():
+    """Process IDs of the games that run now (one process for every game)."""
+    found = {}
+    for entry in os.scandir("/proc"):
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        try:
+            if entry.stat().st_uid != UID:
+                continue
+            comm = Path(f"/proc/{pid}/comm").read_text().strip()
+            cmdline = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+            ppid = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            continue
+        name = comm.lower()
+        if name in LAUNCHERS:
+            continue
+        first = cmdline[0].decode(errors="replace").lower() if cmdline and cmdline[0] else ""
+        is_game = False
+        if name == "gamescope" or name.startswith("gamescope"):
+            is_game = True
+        else:
+            env = environ(pid)
+            app = env.get("SteamAppId") or env.get("SteamGameId") or env.get("STEAM_COMPAT_APP_ID") or ""
+            if app and app != "0" and app != "769":     # 769: the Steam client itself
+                is_game = True
+            elif (first.endswith(".exe") or name.endswith(".exe")) and (
+                    "WINEPREFIX" in env or "UMU_ID" in env or "FAUGUS_LOG" in env or "LUTRIS_GAME_UUID" in env
+                    or "HEROIC_APP_NAME" in env or "\\" in first or "/" in first):
+                is_game = True
+        if is_game:
+            found[pid] = ppid
+    # Only the top process of every game (its parent is not a game process).
+    return {pid for pid, ppid in found.items() if ppid not in found}
+
+
+def main():
+    STATE.mkdir(parents=True, exist_ok=True)
+    current = None
+    active = set()
+    on = False
+    idle_since = 0.0
+    while True:
+        wanted = mode()
+        if wanted != current:
+            current = wanted
+            power_profile("performance" if wanted == "gaming" else "balanced")
+            for pid in list(active):
+                gamemode("UnregisterGameByPID", pid)
+            active.clear()
+            on = False
+        if current in ("gaming", "automatic"):
+            running = games()
+            for pid in running - active:
+                gamemode("RegisterGameByPID", pid)
+            for pid in active - running:
+                gamemode("UnregisterGameByPID", pid)
+            active = running
+            if current == "automatic":
+                if active and not on:
+                    on = True
+                    power_profile("performance")
+                    idle_since = 0.0      # no notification; GameMode works without telling
+                elif active:
+                    idle_since = 0.0
+                elif on:
+                    idle_since = idle_since or time.monotonic()
+                    if time.monotonic() - idle_since >= 15:
+                        on = False
+                        idle_since = 0.0
+                        power_profile("balanced")
+        (STATE / "mode").write_text(f"{current} {'game' if active else 'idle'}\n")
+        time.sleep(3)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

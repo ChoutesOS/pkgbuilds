@@ -1,0 +1,14 @@
+[Unit]
+Description=ChoutesOS: prepare the computer for a graphics card that was changed
+Documentation=https://help.choutes.com/drivers.html
+After=local-fs.target systemd-udev-settle.service
+ConditionPathExists=/usr/bin/mkinitcpio
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/gpu-check
+Nice=5
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,37 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+pkgname=choutes-first-start
+pkgver=5.0.0
+pkgrel=3
+pkgdesc='First start of ChoutesOS: the account, the administrator password, and a check of the system files'
+arch=('any')
+url='https://choutes.com'
+license=('custom')
+# Earlier name of this package; computers that have it get this one instead.
+conflicts=('choutesos-first-start')
+replaces=('choutesos-first-start')
+depends=('choutes-branding>=5.2.0-2' 'choutes-plasma-theme' 'inter-font' 'pacman' 'plymouth' 'pyside6' 'python' 'qt6-declarative'
+         'sddm' 'shadow' 'systemd' 'xorg-server' 'xorg-xinit' 'xorg-xsetroot')
+source=('first-start' 'FirstStart.qml' 'session' 'check-system' 'autologin-once'
+        'choutes-first-start.service' 'choutes-check-system.service' 'choutes-autologin-once.service')
+sha256sums=('791ca8c9e0a40ab97ea2c933df02d9bed6ab6933e2e1ab7eea8605c3b2839430'
+            'e3c4c7325a7b7f50644d7cbfe023ffe6673f03b71c815ce8468f2ab0aac1d112'
+            '007e7d57c005b56a40202598f5b3152b71abc66871f91d4881133eee2da4576f'
+            '6e57f2a83422ccdf4c56a2c1214d3fa7002aefcbc710f6266d4ce11670b4732d'
+            '5197de31b63d49685cefb3e86b226d99717ad6bb962e804fc0b271f7c0fc141d'
+            'f405f4cc40addfc1b284c7db664f913b6311fa43fd050e7c47106a4b16e5cebb'
+            '7d2a9f5e33ae25076eff07f9c0d239d8333bf7a2660daea9de4bb8e3b89ecf23'
+            '55773c0e45b6e871ed1e09eca85491e862345d5aa44994773674e7cba64cba07')
+
+package() {
+  local lib="${pkgdir}/usr/lib/choutes/first-start"
+  install -Dm755 first-start "${lib}/first-start"
+  install -Dm644 FirstStart.qml "${lib}/FirstStart.qml"
+  install -Dm755 session "${lib}/session"
+  install -Dm755 check-system "${lib}/check-system"
+  install -Dm755 autologin-once "${lib}/autologin-once"
+  local unit
+  for unit in choutes-first-start choutes-check-system choutes-autologin-once; do
+    install -Dm644 "${unit}.service" "${pkgdir}/usr/lib/systemd/system/${unit}.service"
+  done
+  install -dm755 "${pkgdir}/var/lib/choutes"
+}

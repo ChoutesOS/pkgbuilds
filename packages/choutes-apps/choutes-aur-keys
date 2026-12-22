@@ -1,0 +1,70 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: gets the signing keys that AUR packages need, then runs paru with the same options.
+#   aur-keys PARU-OPTIONS...              (as the user; Software and Drivers use it)
+#   aur-keys --keys-only PARU-OPTIONS...  only the keys, paru is not run
+# Many AUR packages check the signature of what they download (validpgpkeys in the PKGBUILD,
+# for example the key of Linus Torvalds for the XanMod kernel). paru asks gpg for a missing key
+# on the default keyserver, keys.openpgp.org, which gives keys without a name when their owner
+# did not confirm the e-mail address there; gpg then refuses them ("failed to run: gpg
+# --recv-keys"). This gets them first from keyserver.ubuntu.com, then keys.openpgp.org, then the
+# web key directory of kernel.org. The PKGBUILD is only read as text, never run. Nothing here
+# stops paru: when a key cannot be found, paru reports it as before.
+set -u
+export LC_ALL=C
+only=0
+[[ "${1:-}" == --keys-only ]] && { only=1; shift; }
+# Keys of kernel.org developers, also published in the web key directory of kernel.org.
+declare -A WKD=(
+  [ABAF11C65A2970B130ABE3C479BE3E4300411886]=torvalds@kernel.org
+  [647F28654894E3BD457199BE38DBBDC86092693E]=gregkh@kernel.org
+)
+
+packages=()
+mode=""
+skip=0
+for a in "$@"; do
+  if (( skip )); then skip=0; continue; fi
+  case "${a}" in
+    --sudo|--sudoflags|--mflags|--makepkg|--bottomup|--topdown) skip=1 ;;
+    -Sua|-Syua|-Suya|-Su|-Syu) mode=updates ;;
+    -S|-Sy) mode=install ;;
+    -*) ;;
+    *) [[ "${a}" =~ ^[a-z0-9@._+-]+$ ]] && packages+=("${a}") ;;
+  esac
+done
+if [[ "${mode}" == updates ]]; then
+  mapfile -t packages < <(timeout 120 paru -Qua 2>/dev/null | awk '!/\[ignored\]/ {print $1}' | grep -E '^[a-z0-9@._+-]+$')
+fi
+
+keys=()
+for p in "${packages[@]}"; do
+  pkgbuild="$(timeout 60 paru -Gp -- "${p}" 2>/dev/null)" || continue
+  while read -r k; do
+    k="${k^^}"
+    [[ " ${keys[*]} " == *" ${k} "* ]] || keys+=("${k}")
+  done < <(tr '\n' ' ' <<<"${pkgbuild}" | grep -oE 'validpgpkeys=\([^)]*\)' | grep -oE '[0-9A-Fa-f]{40}|[0-9A-Fa-f]{16}')
+done
+
+told=0
+for k in "${keys[@]}"; do
+  if gpg --batch --list-keys -- "${k}" >/dev/null 2>&1; then
+    (( only )) && echo "Signing key ${k}: ready"
+    continue
+  fi
+  (( told )) || { echo "Getting the signing keys of the AUR packages…"; told=1; }
+  for server in hkps://keyserver.ubuntu.com hkps://keys.openpgp.org; do
+    timeout 60 gpg --batch --keyserver "${server}" --recv-keys -- "${k}" >/dev/null 2>&1 \
+      && gpg --batch --list-keys -- "${k}" >/dev/null 2>&1 && break
+  done
+  if ! gpg --batch --list-keys -- "${k}" >/dev/null 2>&1 && [[ -n "${WKD[${k}]:-}" ]]; then
+    timeout 60 gpg --batch --auto-key-locate clear,nodefault,wkd --locate-external-keys "${WKD[${k}]}" >/dev/null 2>&1
+  fi
+  if gpg --batch --list-keys -- "${k}" >/dev/null 2>&1; then
+    echo "Signing key ${k}: ready"
+    else
+      echo "Signing key ${k}: could not be downloaded (check the internet connection)"
+    fi
+done
+(( only )) && exit 0
+exec paru "$@"

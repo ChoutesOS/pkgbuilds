@@ -1,0 +1,11 @@
+[Unit]
+Description=Cleaner: weekly cleaning of the package cache, unused Flatpak runtimes, and old logs
+Documentation=https://help.choutes.com/cleaner.html
+ConditionACPower=true
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/cleaner weekly
+Nice=19
+IOSchedulingClass=idle
+CPUSchedulingPolicy=idle

@@ -1,0 +1,15 @@
+[Unit]
+Description=Delete the old system after Reset System
+Documentation=file:///usr/lib/choutes/system-reset
+# Only after a reset, when the fresh system has started.
+ConditionPathExists=/var/lib/choutes/reset-cleanup
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/system-reset cleanup
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

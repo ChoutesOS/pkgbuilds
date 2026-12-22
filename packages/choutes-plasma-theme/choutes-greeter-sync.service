@@ -1,0 +1,13 @@
+[Unit]
+Description=Copy the Plasma settings of the users to the ChoutesOS login screen
+# Changing the global theme writes the settings many times in a few seconds: without a start
+# limit the watch keeps working (with the limit of systemd it stopped until the next start).
+StartLimitIntervalSec=0
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/greeter-sync
+
+[Install]
+WantedBy=multi-user.target

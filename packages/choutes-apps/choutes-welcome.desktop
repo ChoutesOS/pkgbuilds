@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+GenericName=Your computer at a glance
+Comment=Updates, storage, ChoutesOS tools, your apps and games, and help
+Exec=choutes-welcome
+Icon=choutes-welcome
+Terminal=false
+Categories=System;
+Keywords=welcome;start;help;drivers;

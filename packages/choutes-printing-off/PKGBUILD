@@ -1,0 +1,19 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+# The Gaming profile without printing and scanning: this package takes the place of choutes-printing
+# (Usage Profile > Gaming), so that the print server, the printer drivers, and the scanner tools can
+# be removed. Daily Use and Both install choutes-printing again.
+pkgname=choutes-printing-off
+pkgver=1.0.0
+pkgrel=2
+pkgdesc='ChoutesOS without printing and scanning (the Gaming profile)'
+arch=('any')
+url='https://choutes.com'
+license=('GPL-3.0-or-later')
+provides=('choutes-printing')
+conflicts=('choutes-printing')
+
+package() {
+  install -d "${pkgdir}/usr/share/choutes"
+  printf '%s\n' "Printing and scanning are off (Usage Profile: Gaming). Daily Use or Both turn them on again." \
+    > "${pkgdir}/usr/share/choutes/printing-off"
+}

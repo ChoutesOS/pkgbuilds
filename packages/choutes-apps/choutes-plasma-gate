@@ -1,0 +1,204 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS Plasma gate: KDE Plasma updates wait until ChoutesOS releases them.
+
+ChoutesOS tests every KDE Plasma version with its own desktop before users get it. The version
+that is released for ChoutesOS is published next to the package repository as
+choutes-plasma.json ({"plasma": "6.8.2"}). While Arch has a newer Plasma than that, the
+system updates wait (installing a newer Qt or KDE Frameworks without the matching Plasma could
+break the desktop); ChoutesOS packages, Flatpak applications, and the AUR keep updating.
+When a held Plasma version is 14 days old, the wait ends by itself, so that security fixes
+are never held back for long.
+
+Usage: plasma-gate [--config FILE] [--dbpath DIR] [--cache FILE] [--brief]
+  Reads the pending updates of the given package databases (fresh package lists are needed).
+  Prints JSON: held, packages, approved, available, until (epoch), expired.
+  --brief prints one line instead: "held VERSION YYYY-MM-DD" or "free".
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+APPROVAL_FILE = "choutes-plasma.json"
+HOLD_DAYS = 14
+DAY = 24 * 60 * 60
+VERSION = re.compile(r"^\d+(\.\d+){1,3}$")
+ENV = {**os.environ, "LC_ALL": "C"}
+
+
+def run(args, timeout=60):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=timeout, env=ENV).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def plain(version):
+    """1:6.8.3-2 -> 6.8.3"""
+    return version.split(":", 1)[-1].rsplit("-", 1)[0]
+
+
+def vercmp(a, b):
+    out = run(["vercmp", a, b], timeout=10).strip()
+    return int(out) if re.fullmatch(r"-?\d+", out) else 0
+
+
+def server():
+    """The ChoutesOS repository address (first Server of the ChoutesOS mirror list)."""
+    try:
+        for line in Path("/etc/pacman.d/choutes-mirrorlist").read_text().splitlines():
+            match = re.match(r"^\s*Server\s*=\s*(\S+)", line)
+            if match:
+                return match.group(1).replace("$arch", "x86_64").replace("$repo", "choutes")
+    except OSError:
+        pass
+    return ""
+
+
+def valid(data):
+    return isinstance(data, dict) and isinstance(data.get("plasma"), str) and VERSION.match(data["plasma"])
+
+
+def approval(cache):
+    """The released Plasma version: downloaded, else the last downloaded copy, else {}."""
+    address = server()
+    if address.startswith("https://"):
+        try:
+            with urllib.request.urlopen(f"{address}/{APPROVAL_FILE}", timeout=10) as answer:
+                data = json.loads(answer.read(64 * 1024).decode("utf-8"))
+            if valid(data):
+                if cache:
+                    try:
+                        cache.parent.mkdir(parents=True, exist_ok=True)
+                        tmp = cache.with_suffix(".tmp")
+                        tmp.write_text(json.dumps(data))
+                        os.chmod(tmp, 0o644)
+                        tmp.replace(cache)
+                    except OSError:
+                        pass
+                return data
+        except (OSError, ValueError):
+            pass
+    if cache:
+        try:
+            data = json.loads(cache.read_text())
+            if valid(data):
+                return data
+        except (OSError, ValueError):
+            pass
+    return {}
+
+
+def build_dates(names, opts):
+    """Build dates (epoch) of the new versions of these packages in the package lists."""
+    dates, name = {}, None
+    for line in run(["pacman", "-Si", *opts, "--", *names], timeout=60).splitlines():
+        key, _, value = line.partition(":")
+        key, value = key.strip(), value.strip()
+        if key == "Name":
+            name = value
+        elif key == "Build Date" and name and name not in dates:
+            try:
+                dates[name] = int(time.mktime(time.strptime(value, "%a %b %d %H:%M:%S %Y")))
+            except ValueError:
+                pass
+    return dates
+
+
+def check(config=None, dbpath=None, cache=None):
+    opts = []
+    if config:
+        opts += ["--config", config]
+    if dbpath:
+        opts += ["--dbpath", dbpath]
+    result = {"held": False, "packages": [], "approved": "", "available": "", "until": 0, "expired": False}
+
+    pending = {}
+    for line in run(["pacman", "-Qu", *opts]).splitlines():
+        match = re.match(r"^(\S+)\s+(\S+)\s+->\s+(\S+)", line)
+        if match and "[ignored]" not in line:
+            pending[match.group(1)] = (match.group(2), match.group(3))
+    if not pending:
+        return result
+    ours = set(run(["pacman", "-Slq", *opts, "choutes"]).split())
+    group = set(run(["pacman", "-Sgq", *opts, "plasma"]).split())
+    workspace = pending.get("plasma-workspace")
+
+    plasma = {}
+    for name, (old, new) in pending.items():
+        if name in ours:
+            continue      # ChoutesOS's own packages (plasma-setup) are released by ChoutesOS itself
+        same_release = workspace and plain(old) == plain(workspace[0]) and plain(new) == plain(workspace[1])
+        if name in group or same_release:
+            plasma[name] = new
+    if not plasma:
+        return result
+
+    data = approval(cache)
+    approved = data.get("plasma", "")
+    if not approved:
+        # Nothing could be read: the Plasma of this computer is the released one.
+        installed = run(["pacman", "-Q", *opts, "plasma-workspace"]).split()
+        approved = plain(installed[1]) if len(installed) == 2 else ""
+    result["approved"] = approved
+    if data.get("hold") is False or not approved:
+        return result
+
+    held = sorted(n for n, new in plasma.items() if vercmp(plain(new), approved) > 0)
+    if not held:
+        return result
+    available = ""
+    for name in held:
+        if not available or vercmp(plain(plasma[name]), available) > 0:
+            available = plain(plasma[name])
+    dates = build_dates(held, opts)
+    released = min(dates.values()) if dates else int(time.time())
+    result.update({"packages": held, "available": available, "until": released + HOLD_DAYS * DAY})
+    if time.time() >= result["until"]:
+        result["expired"] = True      # 14 days: the wait ends by itself
+        return result
+    result["held"] = True
+    return result
+
+
+def main(argv):
+    config = dbpath = cache = None
+    brief = False
+    args = list(argv)
+    while args:
+        a = args.pop(0)
+        if a in ("--config", "--dbpath", "--cache") and args:
+            value = args.pop(0)
+            if a == "--config":
+                config = value
+            elif a == "--dbpath":
+                dbpath = value
+            else:
+                cache = Path(value)
+        elif a == "--brief":
+            brief = True
+        else:
+            print(__doc__.strip(), file=sys.stderr)
+            return 2
+    try:
+        result = check(config, dbpath, cache)
+    except Exception as error:      # never stop the updates because of the gate itself
+        print(f"plasma-gate: {error}", file=sys.stderr)
+        result = {"held": False, "packages": [], "approved": "", "available": "", "until": 0, "expired": False}
+    if brief:
+        if result["held"]:
+            print(f"held {result['available']} {time.strftime('%Y-%m-%d', time.localtime(result['until']))}")
+        else:
+            print("free")
+    else:
+        print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

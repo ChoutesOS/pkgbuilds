@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Drivers</title>
+  <defs>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1A1030" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#1A1030" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A4BD8"/><stop offset="1" stop-color="#1C1F6E"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4F6BFF"/><stop offset="1" stop-color="#2A2FA8"/></linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE07A"/><stop offset="1" stop-color="#E8A93A"/></linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4A8"/><stop offset="1" stop-color="#FFB938"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="232" rx="92" ry="14" fill="url(#shadow)"/>
+
+  <g fill="url(#pin)">
+    <rect x="80" y="40" width="14" height="30" rx="6"/><rect x="121" y="40" width="14" height="30" rx="6"/><rect x="162" y="40" width="14" height="30" rx="6"/>
+    <rect x="80" y="186" width="14" height="30" rx="6"/><rect x="121" y="186" width="14" height="30" rx="6"/><rect x="162" y="186" width="14" height="30" rx="6"/>
+    <rect x="40" y="80" width="30" height="14" rx="6"/><rect x="40" y="121" width="30" height="14" rx="6"/><rect x="40" y="162" width="30" height="14" rx="6"/>
+    <rect x="186" y="80" width="30" height="14" rx="6"/><rect x="186" y="121" width="30" height="14" rx="6"/><rect x="186" y="162" width="30" height="14" rx="6"/>
+  </g>
+  <rect x="58" y="62" width="140" height="140" rx="30" fill="url(#chip)"/>
+  <rect x="58" y="56" width="140" height="138" rx="30" fill="url(#top)"/>
+  <rect x="76" y="74" width="104" height="102" rx="20" fill="#16185A" opacity="0.55"/>
+  <circle cx="128" cy="125" r="40" fill="#7AE7FF" opacity="0.25"/>
+  <path d="M138 84 L102 132 H126 L116 168 L156 116 H131 Z" fill="url(#bolt)"/>
+  <ellipse cx="88" cy="70" rx="18" ry="6" fill="#FFFFFF" opacity="0.3"/>
+
+</svg>

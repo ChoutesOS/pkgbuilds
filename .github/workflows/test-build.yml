@@ -1,0 +1,48 @@
+# Builds the compiled packages (plasma-setup) of a test branch, without signing or publishing
+# anything. The built packages are kept for 7 days as a download of the run, for test images:
+#   gh run download <run> -R Choutes-Project/choutes-pkgs -n compiled-packages
+name: Test build
+
+on:
+  push:
+    branches: [v5-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git
+      - uses: actions/checkout@v4
+      - name: Build dependencies
+        run: |
+          mapfile -t deps < <(bash scripts/build-deps.sh | sed 's/[<>=].*//' | sort -u)
+          pacman -S --noconfirm --needed "${deps[@]}"
+      - name: Build
+        run: |
+          useradd -m builder
+          mkdir -p /tmp/out
+          chown -R builder: "${GITHUB_WORKSPACE}" /tmp/out
+          for pkgbuild in packages/*/PKGBUILD; do
+            dir="$(dirname "${pkgbuild}")"
+            grep -Eq "^arch=\('any'\)" "${pkgbuild}" && continue
+            runuser -u builder -- bash -c "cd '${dir}' && PKGDEST=/tmp/out makepkg --nodeps --force --noconfirm --clean"
+          done
+          ls -l /tmp/out
+          (cd /tmp/out && sha256sum *.pkg.tar.zst)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compiled-packages
+          path: /tmp/out/*.pkg.tar.zst
+          retention-days: 7
+          if-no-files-found: error

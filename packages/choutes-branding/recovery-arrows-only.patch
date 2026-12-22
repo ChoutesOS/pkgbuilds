@@ -1,0 +1,28 @@
+diff -ru a/lib/lib.sh b/lib/lib.sh
+--- a/lib/lib.sh	2026-12-17 05:50:07.327617578 +0000
++++ b/lib/lib.sh	2026-12-17 05:50:07.339792387 +0000
+@@ -85,12 +85,13 @@
+ cr_msg() { plymouth display-message --text="$1" 2>/dev/null; }
+ 
+ # ---- papan kekunci: "plymouth watch-keystroke" menghantar setiap kekunci ke key-forward -------------------
+-# key-forward menulis satu token setiap baris (1 2 3 j k h [ A B ENTER) ke FIFO (jika read -t ada) atau fail keybuf.
++# key-forward menulis satu token setiap baris ([ A B ENTER) ke FIFO (jika read -t ada) atau fail keybuf.
++# ChoutesOS: hanya anak panah atas/bawah dan Enter memilih; kekunci nombor dan huruf tidak lagi digunakan.
+ # Plymouth 24: kekunci anak panah dari konsol datang sekali gus (ESC [ A / ESC [ B), jadi senarai kekunci ada
+ # urutan penuh itu (juga dua berturut-turut, untuk tekanan laju). Enter tidak pernah datang sebagai kekunci:
+ # Plymouth menghantar baris yang ditaip setakat ini kepada pemerhati yang kekuncinya ada LF, jadi Enter ada
+ # pemerhati sendiri (CR_ENTER_KEYS).
+-CR_KEYS="$(printf '123jkh[AB\033[A\033[A\033[A\033[A\033[B\033[B\033[B\033[B\033[A')"
++CR_KEYS="$(printf '[AB\033[A\033[A\033[A\033[A\033[B\033[B\033[B\033[B\033[A')"
+ CR_ENTER_KEYS='
+ '
+ 
+@@ -170,8 +171,6 @@
+     case $k in
+         '[') CR_ACT=skip ;;
+         A) CR_ACT=up ;; B) CR_ACT=down ;;
+-        1) CR_ACT=sel0 ;; 2) CR_ACT=sel1 ;; 3) CR_ACT=sel2 ;;
+-        j) CR_ACT=down ;; k) CR_ACT=up ;; h) CR_ACT=back ;;
+         ENTER) CR_ACT=enter ;;
+     esac
+     return 0

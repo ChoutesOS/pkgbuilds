@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ChoutesOS update result
+Comment=Tells once, after login, how the update installed at the last restart went
+Exec=/usr/lib/choutes/update-result --delay
+Icon=choutes-store
+Terminal=false
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

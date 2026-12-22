@@ -1,0 +1,34 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Software: what paru calls instead of sudo while Software builds AUR
+packages. It passes the request (pacman with its arguments) to Software that
+started paru, which runs it as root with the password already given (one password for 20
+minutes). It works only for Software that started paru (its socket and key)."""
+import json
+import os
+import socket
+import sys
+
+args = sys.argv[1:]
+while args and args[0].startswith("-"):      # options for sudo itself
+    args.pop(0)
+if args in (["true"], ["/usr/bin/true"]):
+    sys.exit(0)
+path = os.environ.get("CHOUTES_STORE_SOCKET", "")
+key = os.environ.get("CHOUTES_STORE_KEY", "")
+if not args or not path or not key:
+    print("AUR packages are installed in Software.")
+    sys.exit(1)
+try:
+    conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    conn.connect(path)
+    conn.sendall(json.dumps({"key": key, "argv": args}).encode("utf-8") + b"\n")
+    stream = conn.makefile("rb")
+    for line in stream:
+        if line.startswith(b"\x1eEXIT "):
+            sys.exit(int(line[6:].strip() or 1))
+        sys.stdout.buffer.write(line)
+        sys.stdout.flush()
+except (OSError, ValueError) as error:
+    print(f"Software could not install this: {error}")
+sys.exit(1)

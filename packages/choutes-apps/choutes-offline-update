@@ -1,0 +1,251 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: installs an update after a restart, before anyone logs in (systemd offline update:
+# /system-update points to /var/lib/choutes/offline-update; choutes-offline-update.service of
+# system-update.target). Used for the system updates of Software and the drivers of Drivers:
+# they download and build everything first, while the computer is online; the update is
+# installed at the next start (Restart Now, or whenever the computer is restarted later).
+#
+# The boot splash shows "Updating ChoutesOS", the progress, and the last lines of the update. The
+# power button, restart, and shut down are held until it is done. Then the computer restarts by
+# itself into the new kernel, and a notification tells the result after login.
+set -u
+export LC_ALL=C.UTF-8
+DIR=/var/lib/choutes/offline-update
+LOG=/var/log/choutes-offline-update.log
+RESULT="${DIR}/result.json"
+export OFFLINE_LINES=/run/choutes-offline-update.lines     # the lines of pacman, for the reason of a failure
+
+# Reset System uses the same start (system-update.target): it has its own helper.
+if [[ -f /var/lib/choutes/reset/armed && -x /usr/lib/choutes/system-reset ]]; then
+  exec /usr/lib/choutes/system-reset run
+fi
+# Restore Points uses it too: the system goes back to a restore point before anyone logs in.
+if [[ -f /var/lib/choutes/restore-points/armed && -x /usr/lib/choutes/restore-points ]]; then
+  exec /usr/lib/choutes/restore-points run
+fi
+
+# The update runs once: the link goes first, so that a failure never starts it again.
+rm -f /system-update
+exec > >(tee -a "${LOG}") 2>&1
+echo "== ChoutesOS offline update, $(date '+%Y-%m-%d %H:%M:%S')"
+
+have_plymouth() { command -v plymouth >/dev/null 2>&1 && plymouth --ping 2>/dev/null; }
+say() {      # a line on the screen (the boot splash) and in the log
+  local text="${1:0:96}"
+  echo "${1}"
+  have_plymouth && plymouth display-message --text="${text}" 2>/dev/null
+  return 0
+}
+progress() {   # the bar of the boot splash: 0 to 100 (also as a status, for older Plymouth versions)
+  have_plymouth || return 0
+  plymouth system-update --progress="$1" 2>/dev/null
+  plymouth update --status="choutes-progress-$1" 2>/dev/null
+  return 0
+}
+finish() {   # finish ok|failed TEXT: the result for the notification, then the restart
+  local state="$1" text="$2" kernel detail=""
+  kernel="$(kernel_versions)"
+  # The reason of a failure: the last error lines of pacman.
+  [[ "${state}" == failed ]] && detail="$(grep -E '^(error|warning): |could not|failed|invalid|corrupted' "${OFFLINE_LINES}" 2>/dev/null \
+                                          | grep -v '^warning: .* is up to date' | tail -n 3 | cut -c1-200)"
+  python3 -I - "${RESULT}" "${state}" "${text}" "${old_kernels}" "${kernel}" "${detail}" "${DIR}/before.list" <<'PY'
+import json, subprocess, sys, time
+path, state, text, old, new, detail, before_list = sys.argv[1:8]
+# Every package that changed (for What's New): the list before the update against the one now.
+def packages(lines):
+    found = {}
+    for line in lines:
+        bits = line.split()
+        if len(bits) == 2:
+            found[bits[0]] = bits[1]
+    return found
+changes = []
+try:
+    before = packages(open(before_list).read().splitlines())
+    after = packages(subprocess.run(["pacman", "-Q"], capture_output=True, text=True, errors="replace", timeout=120).stdout.splitlines())
+    if state == "ok" and before and after:
+        for name in sorted(set(before) | set(after)):
+            if before.get(name) != after.get(name):
+                changes.append({"name": name, "old": before.get(name, ""), "new": after.get(name, "")})
+except (OSError, subprocess.SubprocessError):
+    pass
+with open(path, "w") as out:
+    json.dump({"state": state, "text": text, "detail": detail, "old": old, "new": new,
+               "changes": changes, "time": int(time.time())}, out)
+PY
+  chmod 644 "${RESULT}"
+  rm -rf "${DIR}/aur" "${DIR}/sync" "${DIR}/plan" "${DIR}/install" "${DIR}/remove" "${DIR}/kind" "${DIR}/boot-images" "${DIR}/before.list" "${DIR}/kernel"
+  if [[ "${state}" == failed ]]; then
+    # The screen of the boot screen for a failed update (v10 recovery screens): not enough space,
+    # or another reason.
+    if [[ -x /usr/lib/choutes/recovery/choutes-recovery-ctl ]] && have_plymouth; then
+      reason=other
+      grep -qiE 'not enough free disk space|No space left' "${OFFLINE_LINES}" 2>/dev/null && reason=space
+      /usr/lib/choutes/recovery/choutes-recovery-ctl update-failed "${reason}" >/dev/null 2>&1 || true
+    fi
+    [[ -n "${detail}" ]] && say "$(tail -n 1 <<<"${detail}")"
+    say "${text}"
+    say "Nothing was changed. Restarting in 20 seconds."
+    sleep 20
+  else
+    say "${text}"
+    progress 100
+    sleep 4
+  fi
+  say "Restarting…"
+  sync
+  systemctl reboot
+  exit 0
+}
+kernel_versions() {   # the installed kernel packages and their versions
+  pacman -Q 2>/dev/null | awk '$1 ~ /^(linux|linux-lts|linux-zen|linux-hardened|linux-xanmod.*|linux-choutes)$/ {print $1" "$2}' \
+    | tr '\n' ',' | sed 's/,$//'
+}
+
+[[ -d "${DIR}" ]] || { echo "nothing to install"; systemctl reboot; exit 0; }
+have_plymouth && plymouth change-mode --updates 2>/dev/null
+progress 0
+say "Getting everything ready…"
+old_kernels="$(kernel_versions)"
+pacman -Q > "${DIR}/before.list" 2>/dev/null || : > "${DIR}/before.list"   # for What's New
+
+# shellcheck source=/dev/null
+. /usr/lib/choutes/pacman-token.sh
+choutes_pacman_token
+rm -f /var/lib/pacman/db.lck     # nothing else runs now; a lock is left from before the restart
+
+# pacman with its lines on the screen; progress from "(3/12) upgrading foo" between FROM and TO.
+run_pacman() {   # run_pacman FROM TO ARGUMENTS...
+  local from="$1" to="$2" line n m
+  shift 2
+  pacman "$@" 2>&1 | while IFS= read -r line; do
+    line="${line//$'\r'/}"
+    [[ -n "${line// /}" ]] || continue
+    if [[ "${line}" =~ ^\(\ *([0-9]+)/([0-9]+)\)\ (installing|upgrading|reinstalling|downgrading|removing) ]]; then
+      n="${BASH_REMATCH[1]}"; m="${BASH_REMATCH[2]}"
+      (( m > 0 )) && progress $(( from + (to - from) * n / m ))
+    fi
+    [[ "${line}" == *"#"*"%"* ]] && continue     # the progress bars of pacman
+    echo "${line}" >> "${OFFLINE_LINES}"
+    say "${line}"
+  done
+  return "${PIPESTATUS[0]}"
+}
+
+# Hold the power button and the system power actions while the update runs. Before login
+# (system-update.target) systemd-logind normally does not run: then nothing handles the power
+# button or the lid at all, and systemd-inhibit could not start pacman, so it is not used.
+inhibit=()
+if systemctl -q is-active systemd-logind.service 2>/dev/null; then
+  inhibit=(systemd-inhibit --what=shutdown:sleep:idle:handle-power-key:handle-suspend-key:handle-hibernate-key:handle-reboot-key:handle-lid-switch
+           --who="ChoutesOS" --why="Installing an update" --mode=block)
+fi
+echo "logind: $(systemctl is-active systemd-logind.service 2>/dev/null); holding the power keys: $(( ${#inhibit[@]} > 0 ))"
+
+# pacman needs its keyring in the classic format here (keyboxd does not work before login; the
+# Software repairs the keyring before it prepares an update).
+g=/etc/pacman.d/gnupg
+if grep -qs '^[[:space:]]*use-keyboxd' "${g}/common.conf" || [[ ! -s "${g}/pubring.gpg" ]]; then
+  ls -la "${g}" 2>&1 | head -n 20
+  finish failed "The package signing keys need a repair. Open Software and start the update again; it repairs them first."
+fi
+
+# One restore point for the whole update (5.5.7): the one made before the restart when it is less
+# than an hour old, otherwise a new one; the older automatic points are deleted. pacman then
+# runs with SNAP_PAC_SKIP=y (no pair of snapper snapshots for each run of pacman).
+if [[ -x /usr/lib/choutes/restore-points-auto ]]; then
+  say "Making a restore point…"
+  /usr/lib/choutes/restore-points-auto >> "${LOG}" 2>&1 && export SNAP_PAC_SKIP=y
+fi
+
+# 0. Drivers that are replaced (for example the NVIDIA driver by another one).
+if [[ -f "${DIR}/remove" ]]; then
+  remove="$(grep -E '^[a-z0-9@._+-]+$' "${DIR}/remove" | tr '\n' ' ')"
+  if [[ -n "${remove// /}" ]]; then
+    say "Removing ${remove% }…"
+    if ! "${inhibit[@]}" bash -c "$(declare -f run_pacman say progress have_plymouth); run_pacman 2 5 -Rns --noconfirm -- ${remove}"; then
+      finish failed "The previous driver stayed in place, so nothing was changed. Open Drivers to try again."
+    fi
+  fi
+fi
+
+# 1. The packages of Arch Linux and ChoutesOS, downloaded before the restart (with the
+#    new drivers of Drivers).
+if [[ -f "${DIR}/sync" ]]; then
+  if [[ "$(cat "${DIR}/kind" 2>/dev/null)" == drivers ]]; then
+    say "Setting up your new drivers…"
+  else
+    say "Putting the new versions in place…"
+  fi
+  if [[ "$(head -n 1 "${DIR}/sync")" == all ]]; then
+    sync_args="-Su --needed --noconfirm"
+    [[ -f "${DIR}/install" ]] && sync_args+=" -- $(grep -E '^[a-z0-9@._+-]+$' "${DIR}/install" | tr '\n' ' ')"
+  else      # while KDE Plasma waits for ChoutesOS: only the ChoutesOS packages
+    sync_args="-S --needed --noconfirm -- $(grep -E '^[a-z0-9@._+-]+$' "${DIR}/sync" | tr '\n' ' ')"
+  fi
+  if ! "${inhibit[@]}" bash -c "$(declare -f run_pacman say progress have_plymouth); run_pacman 5 70 ${sync_args}"; then
+    # A package was not downloaded before the restart: the internet is needed for it.
+    say "A few files are still missing. Going online to fetch them…"
+    systemctl start NetworkManager.service 2>/dev/null
+    systemctl -q is-enabled systemd-resolved.service 2>/dev/null && systemctl start systemd-resolved.service 2>/dev/null
+    if command -v nm-online >/dev/null 2>&1; then
+      for i in $(seq 1 30); do
+        nm-online -q -t 10 && break
+        say "No connection yet. Plug in a network cable, or use a Wi-Fi network that is shared with all users."
+      done
+    fi
+    if ! "${inhibit[@]}" bash -c "$(declare -f run_pacman say progress have_plymouth); run_pacman 5 70 ${sync_args}"; then
+      finish failed "The update did not go through, so nothing was changed. Start it again from Software."
+    fi
+  fi
+fi
+
+# 2. AUR packages (for example the XanMod kernel), built before the restart.
+shopt -s nullglob
+files=()
+for f in "${DIR}"/aur/*.pkg.tar.*; do
+  [[ "${f}" == *.sig ]] && continue
+  # XanMod from the AUR is replaced by the ChoutesOS kernel in this update.
+  [[ -f "${DIR}/kernel" && "$(basename "${f}")" == linux-xanmod* ]] && continue
+  files+=("${f}")
+done
+if (( ${#files[@]} > 0 )); then
+  say "Adding the packages built from the AUR…"
+  if ! "${inhibit[@]}" bash -c "$(declare -f run_pacman say progress have_plymouth); run_pacman 70 98 -U --noconfirm --needed -- $(printf '%q ' "${files[@]}")"; then
+    finish failed "One AUR package was left out; everything else is in place. Start the update again from Software."
+  fi
+fi
+
+# 3. The Choutes Kernel (downloaded before the restart). The other kernels
+#    are removed only when the new one is complete and in the boot menu; otherwise they stay.
+if [[ -f "${DIR}/kernel" && -x /usr/lib/choutes/kernel ]]; then
+  say "Setting up the Choutes Kernel…"
+  progress 98
+  if ! "${inhibit[@]}" /usr/lib/choutes/kernel apply "$(head -n 1 "${DIR}/kernel")" >> "${OFFLINE_LINES}" 2>&1; then
+    say "The new kernel was not set up; the current kernel stays."
+    tail -n 3 "${OFFLINE_LINES}" 2>/dev/null
+  fi
+fi
+
+# 4. Only the Choutes Kernel stays: every other kernel goes (the installer of 2026.11.28 left
+#    linux-lts or a second kernel). The computer restarts next, so the kernel that runs now goes too.
+if [[ "$(cat "${DIR}/kind" 2>/dev/null)" != drivers && -x /usr/lib/choutes/kernel ]]; then
+  if ! CHOUTES_KERNEL_RESTART=1 "${inhibit[@]}" /usr/lib/choutes/kernel tidy >> "${OFFLINE_LINES}" 2>&1; then
+    say "The other kernels stay for now."
+  fi
+fi
+
+# The NVIDIA driver replaces Nouveau (or the other way round): the boot images are made again,
+# so that they contain the blacklist of Nouveau of nvidia-utils.
+if [[ -f "${DIR}/boot-images" ]] && command -v mkinitcpio >/dev/null 2>&1; then
+  say "Refreshing the startup files…"
+  progress 98
+  "${inhibit[@]}" mkinitcpio -P >> "${OFFLINE_LINES}" 2>&1 || say "The startup files could not be refreshed."
+fi
+
+new_kernels="$(kernel_versions)"
+if [[ "${new_kernels}" != "${old_kernels}" ]]; then
+  finish ok "All done, including the new kernel. Restarting now."
+fi
+finish ok "All done. Restarting now."

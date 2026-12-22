@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Comment=See and end running applications (Ctrl+Shift+Esc)
+Exec=/usr/lib/choutes/task-manager
+Icon=io.missioncenter.MissionCenter
+Categories=System;Monitor;
+# Only the keyboard shortcut: Mission Center is the entry of the application menu.
+NoDisplay=true
+X-KDE-Shortcuts=Ctrl+Shift+Esc
+StartupNotify=true

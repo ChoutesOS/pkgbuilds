@@ -1,0 +1,10 @@
+# Window animations of ChoutesOS: windows open and close with Scale, minimise with Squash,
+# and pop-ups slide in. KWin turns animations off by itself when the computer has no graphics
+# acceleration (for example a virtual machine without 3D).
+[Plugins]
+scaleEnabled=true
+squashEnabled=true
+magiclampEnabled=false
+slidingpopupsEnabled=true
+maximizeEnabled=true
+fadingpopupsEnabled=true

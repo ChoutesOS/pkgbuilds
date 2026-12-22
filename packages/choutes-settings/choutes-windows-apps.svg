@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Windows App Support</title>
+  <defs>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1A1030" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#1A1030" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE7FF"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset="1" stop-color="#3A5BDB"/></linearGradient>
+    <linearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0426E"/><stop offset="1" stop-color="#9E1F45"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F0FF"/><stop offset="1" stop-color="#C9C2EE"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="232" rx="92" ry="14" fill="url(#shadow)"/>
+
+  <rect x="34" y="50" width="160" height="128" rx="16" fill="url(#win)"/>
+  <path d="M34 66 C34 57 41 50 50 50 H178 C187 50 194 57 194 66 V80 H34 Z" fill="url(#bar)"/>
+  <circle cx="54" cy="65" r="6" fill="#FF6A5C"/><circle cx="72" cy="65" r="6" fill="#FFB020"/><circle cx="90" cy="65" r="6" fill="#2FC48D"/>
+  <rect x="54" y="98" width="60" height="10" rx="5" fill="#B9C8F5"/><rect x="54" y="118" width="96" height="10" rx="5" fill="#D3DDF8"/><rect x="54" y="138" width="78" height="10" rx="5" fill="#D3DDF8"/>
+  <path d="M164 108 H226 C226 140 214 158 195 158 C176 158 164 140 164 108 Z" fill="url(#glass)"/>
+  <path d="M168 124 H222 C220 144 210 154 195 154 C180 154 170 144 168 124 Z" fill="url(#wine)"/>
+  <rect x="191" y="156" width="8" height="44" fill="url(#glass)"/>
+  <ellipse cx="195" cy="204" rx="26" ry="7" fill="url(#glass)"/>
+  <path d="M172 114 C172 112 174 110 176 110" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+
+</svg>

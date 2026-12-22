@@ -1,0 +1,26 @@
+# Test of the Games and Applications folders (choutes-apps 5.5.11): the update for an existing
+# account, a new account, the colour of the icons in every accent theme, and screenshots of Dolphin.
+name: Games and Applications folders test
+
+on:
+  push:
+    branches: [games-folder, games-apps-folders]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, update an account, check the colours, screenshots
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/games-folder-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: games-folder-test
+          path: out/
+          retention-days: 14

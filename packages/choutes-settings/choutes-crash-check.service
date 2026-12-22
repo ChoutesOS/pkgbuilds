@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep the report of a crash of the last start for the user
+After=systemd-pstore.service
+ConditionDirectoryNotEmpty=/var/lib/systemd/pstore
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/crash-check
+
+[Install]
+WantedBy=multi-user.target

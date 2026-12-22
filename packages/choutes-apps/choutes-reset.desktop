@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Reset System
+GenericName=Start over with a fresh system
+Comment=Erase everything and put back a fresh, up-to-date ChoutesOS
+Exec=choutes-reset
+Icon=choutes-reset
+Terminal=false
+Categories=System;Settings;
+Keywords=reset;factory;reinstall;erase;fresh;restore;start over;
+StartupNotify=true

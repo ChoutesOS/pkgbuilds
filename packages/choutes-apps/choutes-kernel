@@ -1,0 +1,250 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The ChoutesOS kernel: linux-choutes, the Choutes Kernel (one kernel for every x86-64 processor,
+# with NVIDIA drivers built for it and Secure Boot support). ChoutesOS has one kernel: every computer
+# moves to it once, and every other kernel (linux, linux-lts, linux-zen, the earlier ChoutesOS
+# kernels and any other) is removed, with its headers and NVIDIA modules, only after linux-choutes
+# is in place with its startup files, its NVIDIA driver and its boot menu entry.
+#   kernel status            what is installed (key=value lines)
+#   kernel plan              the kernel the update installs: choutes, or none (linux-choutes is
+#                            already there, or Secure Boot is on)
+#   kernel download TARGET   download it with the update (before the restart)
+#   kernel apply TARGET      install linux-choutes (from the download if there is one), then remove
+#                            the earlier kernels and make the boot menu again (also at the restart)
+#   kernel switch TARGET     the same, online (choutes-update in a terminal)
+#   kernel tidy              every other kernel goes once linux-choutes is complete; the
+#                            kernel that runs now stays, unless the computer restarts
+#                            next (CHOUTES_KERNEL_RESTART=1, the offline update)
+# TARGET is "choutes" ("lts", from an update prepared before the Choutes Kernel, means the same).
+# Runs as root: system-update kernel ..., the offline update, or choutes-update.
+set -u
+export LC_ALL=C.UTF-8
+fail() { echo "$*"; exit 1; }
+[[ "$(id -u)" == 0 ]] || fail "Run this as the administrator."
+
+K=linux-choutes
+OTHERS='^(linux|linux-lts|linux-zen|linux-hardened|linux-rt|linux-rt-lts|linux-xanmod.*|linux-cachyos.*|linux-choutesproject|linux-choutesproject-lts|linux-choutes)(-headers)?$'
+# Every kernel but linux-choutes, with its headers and NVIDIA module packages: all of them go.
+EARLIER='^(linux|linux-lts|linux-zen|linux-hardened|linux-rt|linux-rt-lts|linux-xanmod.*|linux-cachyos.*|linux-choutesproject|linux-choutesproject-lts)(-headers)?$|^linux-choutesproject(-lts)?-nvidia-.*-tkg$'
+
+secure_boot() {
+  local f
+  for f in /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c; do
+    [[ -r "${f}" ]] && [[ "$(od -An -t u1 -j 4 -N 1 "${f}" 2>/dev/null | tr -d ' ')" == 1 ]] && return 0
+  done
+  return 1
+}
+# Secure Boot set up in Software: every kernel in /boot is signed with this computer's key after it
+# is installed (95-choutes-secure-boot.hook), so linux-choutes starts like the kernel before it.
+sb_ready() { [[ -x /usr/lib/choutes/secure-boot ]] && /usr/lib/choutes/secure-boot ready; }
+installed() { pacman -Qq 2>/dev/null | grep -E "${OTHERS}"; }
+release_of() {   # release_of PACKAGE: the module directory (uname -r) of an installed kernel
+  local f
+  for f in /usr/lib/modules/*/pkgbase; do
+    [[ -r "${f}" && "$(cat "${f}")" == "$1" ]] && { basename "$(dirname "${f}")"; return 0; }
+  done
+  return 1
+}
+complete_kernel() {   # its startup files and modules are there
+  [[ -s "/boot/vmlinuz-${K}" && -s "/boot/initramfs-${K}.img" ]] && release_of "${K}" >/dev/null
+}
+nvidia_in_use() {   # an NVIDIA driver (its user-space part) is installed
+  pacman -Qq 2>/dev/null | grep -qE '^nvidia(-[0-9]+xx)?-utils(-tkg)?$'
+}
+nvidia_ready() {    # the NVIDIA kernel module is there for linux-choutes
+  local r; r="$(release_of "${K}")" || return 1
+  modinfo -k "${r}" -F filename nvidia >/dev/null 2>&1
+}
+wanted() {   # the packages of linux-choutes for this computer
+  echo "${K}"
+  pacman -Qq dkms >/dev/null 2>&1 && echo "${K}-headers"
+  # NVIDIA modules of the earlier ChoutesOS kernels: the same driver, built for linux-choutes.
+  pacman -Qq 2>/dev/null | sed -nE 's/^linux-choutesproject(-lts)?-(nvidia-.*-tkg)$/linux-choutes-\2/p' | sort -u
+}
+make_menu() {   # the boot menu, with linux-choutes first
+  command -v grub-mkconfig >/dev/null 2>&1 && [[ -d /boot/grub ]] || return 0
+  echo "Making the boot menu…"
+  [[ -x /usr/lib/choutes/grub-quiet ]] && /usr/lib/choutes/grub-quiet >/dev/null 2>&1
+  grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || return 1
+  return 0
+}
+
+case "${1:-}" in
+  status)
+    echo "running=$(uname -r)"
+    echo "secureboot=$(secure_boot && echo yes || echo no)"
+    echo "installed=$(installed | grep -v -- '-headers$' | tr '\n' ' ' | sed 's/ $//')"
+    v="$(pacman -Si "${K}" 2>/dev/null | awk -F': ' '/^Version/ {print $2; exit}')"
+    echo "available_linux_choutes=${v}"
+    exit 0
+    ;;
+  plan)
+    if pacman -Qq "${K}" >/dev/null 2>&1; then echo none; exit 0; fi
+    # Secure Boot on: a kernel that this computer has not signed would not start. The kernel stays
+    # until Secure Boot is set up in Software (which signs every kernel) or turned off.
+    if secure_boot && ! sb_ready; then echo none; exit 0; fi
+    pacman -Si "${K}" >/dev/null 2>&1 || { echo none; exit 0; }
+    echo choutes
+    exit 0
+    ;;
+  tidy)
+    if ! complete_kernel; then
+      echo "tidy: ${K} is not installed or not complete; every kernel stays"
+      exit 0
+    fi
+    if nvidia_in_use && ! nvidia_ready; then
+      echo "tidy: the NVIDIA driver is not ready for ${K}; every kernel stays"
+      exit 0
+    fi
+    # DKMS drivers (NVIDIA, Wi-Fi) build for linux-choutes only with its headers.
+    if pacman -Qq dkms >/dev/null 2>&1 && ! pacman -Qq "${K}-headers" >/dev/null 2>&1 \
+       && pacman -Qq 2>/dev/null | grep -qE "${EARLIER}"; then
+      # shellcheck source=/dev/null
+      . /usr/lib/choutes/pacman-token.sh
+      choutes_pacman_token
+      pacman -S --needed --noconfirm -- "${K}-headers" >/dev/null 2>&1 \
+        || { echo "tidy: ${K}-headers could not be installed; every kernel stays"; exit 0; }
+    fi
+    running="$(cat "/usr/lib/modules/$(uname -r)/pkgbase" 2>/dev/null)"
+    gone=()
+    while read -r k; do
+      [[ -n "${k}" ]] || continue
+      case "${k}" in
+        *-nvidia-*) gone+=("${k}"); continue ;;     # modules of an earlier kernel that goes too
+        *-headers) continue ;;
+      esac
+      if [[ "${k}" == "${running}" && -z "${CHOUTES_KERNEL_RESTART:-}" ]]; then
+        echo "tidy: ${k} runs now; it is removed with the next update after a restart"
+        continue
+      fi
+      gone+=("${k}")
+      pacman -Qq "${k}-headers" >/dev/null 2>&1 && gone+=("${k}-headers")
+    done < <(pacman -Qq 2>/dev/null | grep -E "${EARLIER}")
+    # NVIDIA modules whose kernel stays (it runs now) stay too.
+    keep=()
+    for g in "${gone[@]}"; do
+      if [[ "${g}" == *-nvidia-* ]]; then
+        base="${g%%-nvidia-*}"
+        if pacman -Qq "${base}" >/dev/null 2>&1 && ! printf '%s\n' "${gone[@]}" | grep -qxF -- "${base}"; then
+          continue
+        fi
+      fi
+      keep+=("${g}")
+    done
+    gone=("${keep[@]}")
+    if (( ${#gone[@]} == 0 )); then
+      pacman -Qq 2>/dev/null | grep -qE "${EARLIER}" && echo "tidy: the other kernels go after a restart" || echo "tidy: only ${K} is installed"
+      exit 0
+    fi
+    pgrep -x pacman >/dev/null && { echo "tidy: another installation runs; next time"; exit 0; }
+    # shellcheck source=/dev/null
+    . /usr/lib/choutes/pacman-token.sh
+    choutes_pacman_token
+    echo "Removing the other kernels: ${gone[*]}…"
+    pacman -Rdd --noconfirm -- "${gone[@]}" || fail "The other kernels could not be removed; ${K} stays the first in the boot menu."
+    for o in "${gone[@]}"; do
+      [[ "${o}" == *-headers || "${o}" == *-nvidia-* ]] && continue
+      rm -f "/boot/vmlinuz-${o}" "/boot/initramfs-${o}.img" "/boot/initramfs-${o}-fallback.img" "/etc/mkinitcpio.d/${o}.preset"
+    done
+    make_menu || fail "The boot menu could not be made. Do not restart; send this log on the ChoutesOS Discord server."
+    echo "Done. Only ${K} is installed."
+    exit 0
+    ;;
+esac
+
+target="${2:-}"
+[[ "${target}" == choutes || "${target}" == lts ]] || fail "Choose choutes."
+mapfile -t pkgs < <(wanted)
+# shellcheck source=/dev/null
+. /usr/lib/choutes/pacman-token.sh
+choutes_pacman_token
+
+case "${1:-}" in
+  download)
+    echo "Downloading the Choutes Kernel…"
+    pacman -Sw --noconfirm -- "${pkgs[@]}" || fail "The kernel could not be downloaded."
+    echo "Done. The kernel is downloaded."
+    exit 0
+    ;;
+  apply|switch)
+    ;;
+  *)
+    fail "Usage: kernel status | plan | download TARGET | apply TARGET | switch TARGET | tidy"
+    ;;
+esac
+
+if secure_boot && ! sb_ready; then
+  fail "Secure Boot is on: the kernel stays as it is, so that the computer keeps starting. Set up Secure Boot in Software, or turn it off in the firmware settings, first."
+fi
+pgrep -x pacman >/dev/null && fail "Another installation or update is running. Wait until it ends, then try again."
+had=0; pacman -Qq "${K}" >/dev/null 2>&1 && had=1
+
+# Something went wrong before anything was removed: linux-choutes goes again if this run installed
+# it, so that the computer starts as before, and the boot menu is made again.
+undo() {
+  echo "$*"
+  if (( ! had )) && pacman -Qq "${K}" >/dev/null 2>&1; then
+    mapfile -t ours < <(pacman -Qq 2>/dev/null | grep -E "^${K}(-headers|-nvidia-.*-tkg)?$")
+    pacman -Rdd --noconfirm -- "${ours[@]}" >/dev/null 2>&1 || true
+  fi
+  make_menu || true
+  fail "The other kernels stay. Send this log on the ChoutesOS Discord server."
+}
+
+echo "Installing ${K}…"
+if ! pacman -S --needed --noconfirm -- "${pkgs[@]}"; then
+  [[ "$1" == apply && -z "${ONLINE:-}" ]] && fail "The kernel was not downloaded, so the current kernel stays."
+  pacman -Sy --noconfirm >/dev/null 2>&1 || fail "Could not reach the package repositories. Connect to the internet and try again."
+  pacman -S --needed --noconfirm -- "${pkgs[@]}" || undo "${K} could not be installed. The current kernel stays."
+fi
+
+# A kernel package without its startup files (installed without its hooks): install it again (pack 235).
+if [[ ! -s "/boot/vmlinuz-${K}" ]]; then
+  echo "Installing ${K} again (its startup files are missing)…"
+  pacman -S --noconfirm -- "${K}" || undo "${K} could not be installed again. The current kernel stays."
+fi
+
+# Drivers built for the standard Arch kernel only: their DKMS version works with every kernel.
+for p in nvidia nvidia-open nvidia-lts; do
+  if pacman -Qq "${p}" >/dev/null 2>&1; then
+    d="${p%-lts}-dkms"
+    echo "Replacing ${p} by ${d} (it works with every kernel)…"
+    pacman -S --needed --noconfirm --ask=4 -- "${d}" "${K}-headers" || undo "${d} could not be installed."
+  fi
+done
+
+# linux-choutes must be complete, with its NVIDIA driver, before anything is removed.
+ok=1
+[[ -s "/boot/vmlinuz-${K}" ]] || { echo "Missing: /boot/vmlinuz-${K}"; ok=0; }
+[[ -s "/boot/initramfs-${K}.img" ]] || { echo "Missing: /boot/initramfs-${K}.img"; ok=0; }
+release_of "${K}" >/dev/null || { echo "Missing: the modules of ${K}"; ok=0; }
+if nvidia_in_use && ! nvidia_ready; then echo "Missing: the NVIDIA driver for ${K}"; ok=0; fi
+# With Secure Boot on, the new kernel must be signed for this computer, or it would not start.
+if secure_boot; then
+  /usr/lib/choutes/secure-boot refresh >/dev/null 2>&1 || true
+  sbverify --cert /var/lib/choutes-secureboot/mok/MOK.pem "/boot/vmlinuz-${K}" >/dev/null 2>&1 \
+    || { echo "Not signed for Secure Boot: /boot/vmlinuz-${K}"; ok=0; }
+fi
+(( ok )) || undo "${K} is not complete."
+
+# Every other kernel, with its headers and NVIDIA modules (the kernel that runs now included: the
+# computer restarts into linux-choutes).
+mapfile -t old < <(pacman -Qq 2>/dev/null | grep -E "${EARLIER}")
+if (( ${#old[@]} > 0 )); then
+  echo "Removing the other kernels: ${old[*]}…"
+  pacman -Rdd --noconfirm -- "${old[@]}" || echo "The other kernels could not be removed; ${K} is still the first in the boot menu."
+  # Their startup files, when a package left them behind.
+  for o in "${old[@]}"; do
+    [[ "${o}" == *-headers || "${o}" == *-nvidia-* ]] && continue
+    rm -f "/boot/vmlinuz-${o}" "/boot/initramfs-${o}.img" "/boot/initramfs-${o}-fallback.img"
+    rm -f "/etc/mkinitcpio.d/${o}.preset"
+  done
+fi
+
+if command -v grub-mkconfig >/dev/null 2>&1 && [[ -d /boot/grub ]]; then
+  make_menu || fail "The boot menu could not be made. Do not restart; send this log on the ChoutesOS Discord server."
+  grep -q "vmlinuz-${K}" /boot/grub/grub.cfg || fail "The boot menu does not have the new kernel. Do not restart; send this log on the ChoutesOS Discord server."
+fi
+install -d -m 755 /var/lib/choutes
+echo choutes > /var/lib/choutes/kernel
+echo "Done. ${K} is installed. Restart to use it."

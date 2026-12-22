@@ -1,0 +1,62 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The look chosen on the Make It Yours page of Plasma Setup (dark or light, the accent colour, and
+# the cursor), kept in /var/lib/choutes/setup/appearance.conf:
+#   first-appearance            for a new account, once: before its first desktop starts
+#                               (plasma-workspace/env), else at the first login (autostart);
+#   first-appearance --preview  in the setup session itself, every time the choice changes
+#                               (choutes-setup-preview.path), so the choice shows at once.
+# The folders then follow the accent colour (/usr/lib/choutes/accent-folders). All can be
+# changed later in System Settings (Colours & Themes).
+# Pack 264: the choice is noted as done only when the account really has it (before, a first try
+# before the desktop that did not go through was never tried again, so ChoutesOS Light
+# and the light cursor left the desktop and the login screen dark); the cursor is applied too.
+set -u
+CONF=/var/lib/choutes/setup/appearance.conf
+DONE="${XDG_STATE_HOME:-${HOME}/.local/state}/choutes/first-appearance"
+PREVIEW=0
+[[ "${1:-}" == --preview ]] && PREVIEW=1
+[[ -f "${CONF}" ]] || exit 0
+if (( PREVIEW == 0 )); then
+  [[ -e "${DONE}" ]] && exit 0
+fi
+
+# A value of the settings file (QSettings writes it under [General], sometimes in quotes).
+value() { sed -n "s/^$1=//p" "${CONF}" | head -n 1 | tr -d '"' | tr -d '[:space:]'; }
+scheme="$(value scheme)"
+accent="$(value accent)"
+cursor="$(value cursor)"
+globals="${XDG_CONFIG_HOME:-${HOME}/.config}/kdeglobals"
+scheme_now() { sed -n '/^\[General\]/,/^\[/ s/^ColorScheme=//p' "${globals}" 2>/dev/null | head -n 1; }
+current="$(scheme_now)"
+apply() { timeout 60 "$@" >/dev/null 2>&1 || true; }
+
+if [[ "${scheme}" == light && "${current}" != *Light* ]]; then
+  apply plasma-apply-lookandfeel --apply org.choutes.light.desktop
+  # Before the desktop runs the global theme may not go through: at least the colours.
+  [[ "$(scheme_now)" == *Light* ]] || apply plasma-apply-colorscheme ChoutesLight
+elif [[ "${scheme}" == dark && "${current}" == *Light* ]]; then
+  apply plasma-apply-lookandfeel --apply org.choutes.desktop
+  [[ "$(scheme_now)" != *Light* ]] || apply plasma-apply-colorscheme ChoutesDark
+fi
+if [[ "${cursor}" == Choutes-Cursors || "${cursor}" == Choutes-Cursors-Light ]] && [[ -d "/usr/share/icons/${cursor}" ]]; then
+  if [[ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme 2>/dev/null)" != "${cursor}" ]]; then
+    apply kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "${cursor}"
+    apply plasma-apply-cursortheme "${cursor}"
+  fi
+fi
+if [[ "${accent}" =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+  # A new account keeps the purple of ChoutesOS without an accent of its own.
+  if (( PREVIEW == 1 )) || [[ "${accent^^}" != "#9660F8" ]]; then
+    apply plasma-apply-colorscheme --accent-color "${accent}"
+  fi
+fi
+[[ -x /usr/lib/choutes/accent-folders ]] && apply /usr/lib/choutes/accent-folders
+if (( PREVIEW == 0 )); then
+  now="$(scheme_now)"
+  if [[ "${scheme}" != light && "${scheme}" != dark ]] || { [[ "${scheme}" == light ]] && [[ "${now}" == *Light* ]]; } \
+     || { [[ "${scheme}" == dark ]] && [[ "${now}" != *Light* ]]; }; then
+    mkdir -p "$(dirname "${DONE}")" && touch "${DONE}"
+  fi
+fi
+exit 0

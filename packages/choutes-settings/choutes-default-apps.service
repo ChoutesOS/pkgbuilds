@@ -1,0 +1,10 @@
+[Unit]
+Description=ChoutesOS default applications for computers installed with an older image
+Documentation=https://help.choutes.com/applications.html
+ConditionPathExists=/usr/bin/flatpak
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/default-apps
+Nice=10
+IOSchedulingClass=idle

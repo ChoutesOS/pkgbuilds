@@ -1,0 +1,29 @@
+# ChoutesOS printing: the services and settings that printing needs, on new and on updated
+# computers. Existing printers and the files of /etc/cups are never changed.
+_choutes_printing() {
+  # The print server (started when an application prints) and the discovery of network printers.
+  systemctl enable cups.socket avahi-daemon.service >/dev/null 2>&1 || true
+  # Names of network printers (*.local): mDNS before the normal name lookup (Arch Wiki, Avahi).
+  local ns=/etc/nsswitch.conf
+  if [ -f "${ns}" ] && ! grep -q 'mdns_minimal' "${ns}"; then
+    [ -e "${ns}.choutes-bak" ] || cp -a "${ns}" "${ns}.choutes-bak"
+    sed -i -E '/^hosts:/ s/ (resolve|dns)( |$)/ mdns_minimal [NOTFOUND=return] \1\2/' "${ns}"
+  fi
+  # The firewall lets printer discovery (mDNS) and printer announcements (IPP) in.
+  if command -v firewall-offline-cmd >/dev/null 2>&1; then
+    firewall-offline-cmd --add-service=mdns >/dev/null 2>&1 || true
+    firewall-offline-cmd --add-service=ipp-client >/dev/null 2>&1 || true
+    if systemctl is-active --quiet firewalld.service 2>/dev/null; then
+      firewall-cmd --reload >/dev/null 2>&1 || true
+    fi
+  fi
+  return 0
+}
+
+post_install() {
+  _choutes_printing
+}
+
+post_upgrade() {
+  _choutes_printing
+}

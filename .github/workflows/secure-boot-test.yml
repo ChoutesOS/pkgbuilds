@@ -1,0 +1,110 @@
+# Tests the Secure Boot setup of ChoutesOS in OVMF with Microsoft's keys: shim -> GRUB -> Choutes Kernel.
+# Only throw-away test keys are used; nothing is signed for real and nothing is published.
+name: Secure Boot test
+
+on:
+  push:
+    branches: [secure-boot, secure-boot-password, secure-boot-all-pcs, secure-boot-installer-grub]
+    paths: ["scripts/secure-boot-test/**", "packages/choutes-apps/choutes-grub-image",
+            "packages/choutes-apps/grub-sbat.csv", "packages/shim-signed/**", ".github/workflows/secure-boot-test.yml",
+            "packages/choutes-apps/choutes-secure-boot", "packages/choutes-apps/DriverManager.qml", "packages/choutes-apps/SecureBootCard.qml", "packages/choutes-apps/Store.qml", "packages/choutes-apps/choutes-apps",
+            "packages/choutes-apps/PKGBUILD"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: secure-boot-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ovmf qemu-system-x86 sbsigntool busybox-static cpio libarchive-tools python3-venv dosfstools mtools mokutil
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q virt-firmware
+          echo /tmp/venv/bin >> "$GITHUB_PATH"
+          sudo chmod 666 /dev/kvm || true
+          ls /usr/share/OVMF/
+      - name: Shim of Fedora (signed by Microsoft)
+        run: |
+          W=/tmp/sb; mkdir -p $W/shim
+          if [ -f packages/shim-signed/PKGBUILD ]; then
+            . <(grep -E '^(pkgver|_fedrel|_url)=' packages/shim-signed/PKGBUILD)
+          fi
+          scripts/secure-boot-test/discover.sh $W/discover | tee $W/discover.txt
+          find $W/discover/x -name 'shimx64.efi' -exec cp {} $W/shim/ \;
+          find $W/discover/x -name 'mmx64.efi' -exec cp {} $W/shim/ \;
+          ls -l $W/shim
+          objcopy -O binary --only-section=.sbatlevel $W/shim/shimx64.efi $W/sbatlevel.bin 2>/dev/null && strings $W/sbatlevel.bin | head -20 || true
+          objcopy -O binary --only-section=.sbat $W/shim/shimx64.efi $W/shim-sbat.bin 2>/dev/null && cat $W/shim-sbat.bin || true
+      - name: GRUB for shim (Arch Linux GRUB)
+        run: |
+          W=/tmp/sb; cp packages/choutes-apps/choutes-grub-image $W/
+          sb=""; [ -f packages/choutes-apps/grub-sbat.csv ] && { cp packages/choutes-apps/grub-sbat.csv $W/; sb=/w/grub-sbat.csv; }
+          docker run --rm -v $W:/w archlinux:latest bash -c "$(cat scripts/secure-boot-test/build-grub-arch.sh)" _ /w "$sb"
+          objcopy -O binary --only-section=.sbat $W/grubx64.efi $W/grub-sbat.bin && echo "GRUB SBAT:" && cat $W/grub-sbat.bin
+      - name: Choutes Kernel and a test initramfs
+        run: |
+          W=/tmp/sb; cd $W
+          curl -fsSL -o k.pkg.tar.zst https://github.com/ChoutesOS/packages/releases/download/repo-x86_64/linux-choutes-7.3.8-2-x86_64.pkg.tar.zst
+          mkdir k && bsdtar -xf k.pkg.tar.zst -C k 'usr/lib/modules/*/vmlinuz' && cp k/usr/lib/modules/*/vmlinuz vmlinuz
+          mkdir -p ir/bin ir/proc ir/sys ir/dev && cp /bin/busybox ir/bin/busybox
+          cat > ir/init <<'INIT'
+          #!/bin/busybox sh
+          /bin/busybox --install -s /bin
+          mount -t proc p /proc; mount -t sysfs s /sys
+          mount -t securityfs s /sys/kernel/security 2>/dev/null; mount -t efivarfs e /sys/firmware/efi/efivars 2>/dev/null
+          echo "CHOUTES-TEST: booted"
+          if dmesg | grep -q "Secure boot enabled"; then sb=1; elif dmesg | grep -q "Secure boot disabled"; then sb=0; fi
+          dmesg | grep -iE "secure ?boot|lockdown" | head -5
+          echo "CHOUTES-TEST: secureboot=${sb:-none}"
+          echo "CHOUTES-TEST: lockdown=$(cat /sys/kernel/security/lockdown 2>/dev/null)"
+          poweroff -f
+          INIT
+          sed -i 's/^          //' ir/init; chmod +x ir/init
+          (cd ir && find . | cpio -o -H newc --quiet) > initramfs.img
+      - name: Secure Boot setup of the Drivers app (in Arch Linux)
+        run: |
+          W=/tmp/sb
+          cp packages/choutes-apps/choutes-secure-boot packages/choutes-apps/choutes-grub-image scripts/secure-boot-test/helper-test.sh $W/
+          # The helper of Software 5.5.5 (before the installer's entry went through shim), for the upgrade test of helper-test.sh.
+          git fetch -q --depth=1 origin ba2020e6a4369b3e93324d4dfc2039ee40667e5c && git show FETCH_HEAD:packages/choutes-apps/choutes-secure-boot > $W/old-secure-boot || rm -f $W/old-secure-boot
+          git fetch -q --depth=1 origin 05dfa6fb2011915c8bbbdac4ba781d551fe61eb8 && git show FETCH_HEAD:packages/choutes-apps/choutes-secure-boot > $W/old556-secure-boot || rm -f $W/old556-secure-boot
+          docker run --rm -v $W:/tmp/sb archlinux:latest bash /tmp/sb/helper-test.sh /tmp/sb
+          cat $W/helper-results.txt
+          ! grep -q '^FAIL' $W/helper-results.txt
+      - name: Boot tests
+        run: |
+          scripts/secure-boot-test/shim-chain-test.sh /tmp/sb
+          ! grep -q '^FAIL' /tmp/sb/results.txt
+      - name: Key enrollment in MokManager with the ChoutesOS password
+        run: |
+          cp packages/choutes-apps/choutes-secure-boot /tmp/sb/
+          scripts/secure-boot-test/mokmanager-test.sh /tmp/sb
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: secure-boot-test
+          path: |
+            /tmp/sb/results.txt
+            /tmp/sb/discover.txt
+            /tmp/sb/logs/
+            /tmp/sb/mokmanager-results.txt
+            /tmp/sb/mok-e2e/logs/
+          retention-days: 14
+
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build choutes-apps and check every window (Drivers with the Secure Boot card)
+        run: docker run --rm -v "$PWD:/src:ro" archlinux:latest bash /src/scripts/secure-boot-test/qml-test.sh /src

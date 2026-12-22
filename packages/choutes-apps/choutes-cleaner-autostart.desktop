@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cleaner
+Comment=Cleans the caches of this user once a week and tells how much space was freed
+Exec=choutes-cleaner --weekly
+Icon=choutes-cleaner
+Terminal=false
+NoDisplay=true
+X-KDE-autostart-phase=2

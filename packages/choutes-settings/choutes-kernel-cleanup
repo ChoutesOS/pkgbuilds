@@ -1,0 +1,30 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: removes the files of kernels that were replaced by an update, after the computer
+# started with the new kernel (choutes-kernel-cleanup.timer, a few minutes after start).
+# A kernel update replaces the kernel package, but files that the system made for the old kernel
+# stay in /usr/lib/modules (module lists of depmod, DKMS modules, the copy kept for the running
+# kernel). They are removed only when all of this is true:
+#   - the folder belongs to no package (the kernel package that made it was replaced),
+#   - it is not the kernel that runs now,
+#   - the kernel that runs now is installed by a package (the computer started with a kernel
+#     that the system knows, not a broken one),
+#   - the folder has no kernel image (vmlinuz) in it.
+# Otherwise nothing is removed. The kernels themselves, GRUB, and the boot images are not touched.
+set -u
+modules=/usr/lib/modules
+running="$(uname -r)"
+[[ -d "${modules}/${running}" ]] || { echo "kernel-cleanup: the running kernel ${running} has no modules folder; nothing removed"; exit 0; }
+pacman -Qqo "${modules}/${running}/vmlinuz" >/dev/null 2>&1 \
+  || { echo "kernel-cleanup: the running kernel ${running} belongs to no package; nothing removed"; exit 0; }
+removed=0
+for dir in "${modules}"/*/; do
+  dir="${dir%/}"
+  name="$(basename "${dir}")"
+  [[ "${name}" == "${running}" ]] && continue
+  [[ -e "${dir}/vmlinuz" ]] && continue
+  pacman -Qqo "${dir}" >/dev/null 2>&1 && continue
+  rm -rf --one-file-system -- "${dir}" && { echo "kernel-cleanup: removed the files of the old kernel ${name}"; removed=1; }
+done
+(( removed )) || echo "kernel-cleanup: no old kernel files"
+exit 0

@@ -1,0 +1,26 @@
+# choutes-release: the package mirror address (pack 284). repo.choutes.com closes on 14 December 2026;
+# packages.choutes.com is the same mirror. A mirror list that was changed on this computer is not
+# replaced by pacman (it gets a .pacnew file), so the address is changed in it here too.
+_choutes_mirror_address() {
+    local f
+    for f in /etc/pacman.conf /etc/pacman.d/*; do
+        [ -f "$f" ] || continue
+        case "$f" in *.pacsave|*.bak) continue ;; esac
+        if grep -q -e 'repo\.choutes\.com' -e 'github\.com/Choutes-Project/' "$f" 2>/dev/null; then
+            sed -i -e 's#repo\.choutes\.com#packages.choutes.com#g' -e 's#github\.com/Choutes-Project/#github.com/ChoutesOS/#g' "$f"
+        fi
+    done
+    # A .pacnew that is now the same as the file in use is not needed.
+    for f in /etc/pacman.d/*.pacnew /etc/pacman.conf.pacnew; do
+        [ -f "$f" ] && cmp -s "$f" "${f%.pacnew}" && rm -f "$f"
+    done
+    return 0
+}
+
+post_install() {
+    _choutes_mirror_address
+}
+
+post_upgrade() {
+    _choutes_mirror_address
+}

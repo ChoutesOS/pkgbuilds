@@ -1,0 +1,586 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS: small changes for every account, once per version of this list, before Plasma
+starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user chose is replaced.
+  1. The Projects folder and its place in Dolphin get the purple Projects icon (was the blue one).
+  2. The ChoutesOS window decoration (dark or light with the colours), fixed in pack 175: an
+     account with the Breeze decoration of pack 171 (or the Breeze default) gets it back, with its
+     1 pixel border (BorderSize Tiny) unless the user chose a border size. Pack 181: the buttons
+     of the new decoration sit in one capsule (minimize, maximize, close on the right, the window
+     menu on the left); buttons that are still the KDE default get this order, buttons the user
+     arranged stay.
+  3. Discord instead of Vesktop in the favourites of the application menu and the task bar.
+  4. The new application launcher icon on the menu button (when it still has a ChoutesOS icon).
+  5. Horizon is the look of new accounts since 0.15.0; an account that exists keeps its look, so
+     the look, colours and animations it had are written into its own files when they are not there.
+  7. (Pack 185) Every application with the ChoutesOS window decoration: Helium uses the title
+     bar of the system (at every sign-in, unless the user turned "Use system title bar" off), and
+     the GTK and libadwaita applications (which always draw their own title bar) get the buttons in
+     one capsule with the purple close button; Flatpak applications may read these styles.
+  8. (Pack 212) The window buttons of GTK and libadwaita applications always show their symbols
+     (KDE gives them a transparent colour; GNOME Disks had empty buttons). Fastfetch when a
+     terminal opens (a few lines at the end of ~/.bashrc and ~/.zshrc, once).
+  9. (Pack 215) The window decoration is Breeze (the KDE decoration): accounts with the old
+     ChoutesOS design go back to Breeze; GTK applications get the Breeze buttons again.
+  10. (Pack 264) The
+     wallpapers of the desktop and the lock screen that point to pictures that are no longer there
+     (computers updated from 2026.11.21) become the ChoutesOS wallpaper again.
+  11. (choutes-apps 5.5.11) The Games and Applications folders in the home, each with its own
+     folder icon (in the accent colour like the other folders); Projects and Games & Applications
+     are no longer pinned in Places of Dolphin, and the empty Games & Applications folder of 5.5.8
+     goes away; once per account. Faugus and winboat folders (made by Faugus Launcher and WinBoat)
+     get their own folder icon at every sign-in when they are there.
+  0. Horizon was removed (pack 169): an account on Horizon goes back to Classic (first step).
+  6. (Before pack 169) Horizon of pack 164 (with the Icons-only Task Manager): Plasma makes the new Horizon panels
+     (Choutes Dock, the active application in the top bar). The panels before are kept in
+     ~/.local/state/choutes/layout-horizon-164.bak."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+VERSION = "264"
+HOME = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(HOME / ".config")))
+DATA = Path(os.environ.get("XDG_DATA_HOME", str(HOME / ".local/share")))
+STATE = Path(os.environ.get("XDG_STATE_HOME", str(HOME / ".local/state"))) / "choutes"
+STAMP = STATE / "user-fixes"
+
+
+def log(text):
+    try:
+        STATE.mkdir(parents=True, exist_ok=True)
+        with (STATE / "user-fixes.log").open("a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M ") + text + "\n")
+    except OSError:
+        pass
+
+
+def edit(path, change):
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    new = change(text)
+    if new != text:
+        tmp = path.with_name(path.name + ".choutes-tmp")
+        tmp.write_text(new, encoding="utf-8")
+        os.replace(tmp, path)
+        return True
+    return False
+
+
+def kread(file, group, key):
+    try:
+        return subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key],
+                              capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def kwrite(file, group, key, value):
+    try:
+        subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, value],
+                       capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def projects():
+    directory = HOME / "Projects" / ".directory"
+    if edit(directory, lambda t: t.replace("Icon=folder-development", "Icon=folder-projects")):
+        log("Projects folder: purple icon")
+    places = DATA / "user-places.xbel"
+    uri = (HOME / "Projects").as_uri()
+
+    def change(text):
+        pattern = re.compile(r'(<bookmark href="' + re.escape(uri) + r'">.*?<bookmark:icon name=")folder-development(")', re.S)
+        return pattern.sub(r"\1folder-projects\2", text, count=1)
+    if edit(places, change):
+        log("Projects in Places: purple icon")
+
+
+OWN_FOLDERS = (("Games", "folder-games"), ("Applications", "folder-appimage"))
+OLD_GAMES = "Games & Applications"           # the one folder of choutes-apps 5.5.8
+OLD_GAMES_DIRECTORY = "[Desktop Entry]\nIcon=folder-games\n"
+PINNED = ("choutes-projects", "choutes-games")   # IDs of the places that ChoutesOS added
+# Folders that applications make in the home (Faugus Launcher, WinBoat): their own icon when they are
+# there, checked at every sign-in, so a folder made later gets it at the next sign-in.
+APP_FOLDERS = (("Faugus", "folder-wine"), ("winboat", "folder-vbox"), ("WinBoat", "folder-vbox"))
+
+
+def folder_icon(folder, icon, make=True):
+    """Makes folder if it is not there (with make), and gives it icon unless its .directory already
+    names one (the rest of the .directory stays)."""
+    if make:
+        folder.mkdir(exist_ok=True)
+    elif not folder.is_dir() or folder.is_symlink():
+        return False
+    directory = folder / ".directory"
+    try:
+        text = directory.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        text = ""
+    if re.search(r"(?m)^Icon=", text):
+        return False
+    if re.search(r"(?m)^\[Desktop Entry\]$", text):
+        text = re.sub(r"(?m)^\[Desktop Entry\]$", "[Desktop Entry]\nIcon=" + icon, text, count=1)
+    else:
+        text = f"[Desktop Entry]\nIcon={icon}\n" + (("\n" + text) if text else "")
+    directory.write_text(text, encoding="utf-8")
+    return True
+
+
+def own_folders():
+    """(choutes-apps 5.5.11) Once per account: the Games and Applications folders, each with its own
+    folder icon of the ChoutesOS icons (folder-games and folder-appimage, which follow the accent
+    colour like the other folders); a folder that already has an icon keeps it. The places that
+    ChoutesOS pinned in Dolphin (Projects, Games & Applications) are taken away; places that the
+    user pinned stay. The Games & Applications folder of 5.5.8 goes away only when nothing is in it."""
+    stamp = STATE / "own-folders"
+    if stamp.exists():
+        return
+    for name, icon in OWN_FOLDERS:
+        try:
+            if folder_icon(HOME / name, icon):
+                log(f"{name} folder: own icon")
+        except OSError as error:
+            log(f"{name} folder: {error}")
+
+    def unpin(text):
+        def keep(match):
+            block = match.group(0)
+            return "" if any(f"<ID>{ident}</ID>" in block for ident in PINNED) else block
+        return re.sub(r'[ \t]*<bookmark href="[^"]*">(?:(?!<bookmark[ >]).)*?</bookmark>[ \t]*\n?', keep, text, flags=re.S)
+    if edit(DATA / "user-places.xbel", unpin):
+        log("Projects and Games & Applications no longer pinned in Places")
+    old = HOME / OLD_GAMES
+    try:
+        inside = list(old.iterdir()) if old.is_dir() and not old.is_symlink() else None
+        if inside is not None and all(f.name == ".directory" for f in inside):
+            directory = old / ".directory"
+            if not inside or directory.read_text(encoding="utf-8") == OLD_GAMES_DIRECTORY:
+                directory.unlink(missing_ok=True)
+                old.rmdir()
+                log("empty Games & Applications folder removed")
+    except OSError as error:
+        log(f"Games & Applications folder: {error}")
+    STATE.mkdir(parents=True, exist_ok=True)
+    stamp.write_text("5.5.11\n")
+
+
+def decoration():
+    """Breeze, the window decoration of KDE (pack 215, the maintainer's choice): an account with the
+    old ChoutesOS design (Aurorae ChoutesDark or ChoutesLight) goes back to Breeze, and the
+    border size and buttons that ChoutesOS wrote (Tiny, M, IAX) go back to the KDE default.
+    A decoration, border size, or button order that the user chose stays."""
+    rc = CONFIG / "kwinrc"
+    group = "org.kde.kdecoration2"
+    library = own_value(rc, group, "library") or ""
+    theme = own_value(rc, group, "theme") or ""
+    if not (library == "org.kde.kwin.aurorae" and theme.startswith("__aurorae__svg__Choutes")):
+        return
+    for key in ("library", "theme"):
+        kdelete("kwinrc", group, key)
+    if own_value(rc, group, "BorderSize") == "Tiny" and own_value(rc, group, "BorderSizeAuto") == "false":
+        kdelete("kwinrc", group, "BorderSize")
+        kdelete("kwinrc", group, "BorderSizeAuto")
+    for key, ours in (("ButtonsOnLeft", "M"), ("ButtonsOnRight", "IAX")):
+        if own_value(rc, group, key) == ours:
+            kdelete("kwinrc", group, key)
+    log("window decoration: Breeze")
+
+
+def kdelete(file, group, key):
+    try:
+        subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--delete"],
+                       capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def favourites():
+    applets = CONFIG / "plasma-org.kde.plasma.desktop-appletsrc"
+    has_discord = any(Path(p).exists() for p in ("/usr/share/applications/discord.desktop",))
+
+    def change(text):
+        if has_discord:
+            text = text.replace("applications:vesktop.desktop", "applications:discord.desktop")
+            text = re.sub(r"(?m)^(favorites=.*?)\bvesktop\.desktop", r"\1discord.desktop", text)
+        else:
+            text = re.sub(r",?applications:vesktop\.desktop", "", text)
+        # The launcher button: the new launcher icon instead of a ChoutesOS logo.
+        text = re.sub(r"(?m)^icon=(choutes|choutes-project|choutesos|start-here-choutes)$", "icon=choutes-menu", text)
+        return text
+    if edit(applets, change):
+        log("menu favourites and launcher icon")
+
+
+def own_value(path, group, key):
+    """The value in the file of this account only (not the defaults of the system), or None."""
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    inside = False
+    for line in lines:
+        line = line.strip()
+        if line.startswith("["):
+            inside = line == f"[{group}]"
+        elif inside and line.split("=", 1)[0].strip() == key and "=" in line:
+            return line.split("=", 1)[1].strip()
+    return None
+
+
+def keep_look():
+    if not (CONFIG / "plasma-org.kde.plasma.desktop-appletsrc").exists():
+        return      # a new account: Horizon
+    globals_ = CONFIG / "kdeglobals"
+    scheme = own_value(globals_, "General", "ColorScheme")
+    light = bool(scheme) and "light" in scheme.lower()
+    if scheme is None:
+        kwrite("kdeglobals", "General", "ColorScheme", "ChoutesDark")
+    if own_value(globals_, "KDE", "LookAndFeelPackage") is None:
+        kwrite("kdeglobals", "KDE", "LookAndFeelPackage", "org.choutes.light.desktop" if light else "org.choutes.desktop")
+    if own_value(globals_, "KDE", "DefaultDarkLookAndFeel") is None:
+        kwrite("kdeglobals", "KDE", "DefaultDarkLookAndFeel", "org.choutes.desktop")
+    if own_value(globals_, "KDE", "DefaultLightLookAndFeel") is None:
+        kwrite("kdeglobals", "KDE", "DefaultLightLookAndFeel", "org.choutes.light.desktop")
+    kwin = CONFIG / "kwinrc"
+    horizon = "horizon" in (own_value(globals_, "KDE", "LookAndFeelPackage") or "")
+    if own_value(kwin, "Plugins", "magiclampEnabled") is None:
+        kwrite("kwinrc", "Plugins", "magiclampEnabled", "true" if horizon else "false")
+    if own_value(kwin, "Plugins", "squashEnabled") is None:
+        kwrite("kwinrc", "Plugins", "squashEnabled", "false" if horizon else "true")
+    log("look kept")
+
+
+def horizon_panels():
+    look = own_value(CONFIG / "kdeglobals", "KDE", "LookAndFeelPackage") or ""
+    applets = CONFIG / "plasma-org.kde.plasma.desktop-appletsrc"
+    try:
+        text = applets.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return
+    if "horizon" in look and "plugin=org.kde.plasma.kickerdash" in text and "plugin=org.kde.plasma.icontasks" in text \
+            and "plugin=org.choutes.dock" not in text:
+        STATE.mkdir(parents=True, exist_ok=True)
+        os.replace(applets, STATE / "layout-horizon-164.bak")
+        log("Horizon: the new panels are made by Plasma")
+
+
+def horizon_off():
+    """Horizon is no longer part of ChoutesOS: an account that uses it goes back to Classic,
+    with the panels it had before Horizon when they were saved (otherwise the Classic panels)."""
+    globals_ = CONFIG / "kdeglobals"
+    look = own_value(globals_, "KDE", "LookAndFeelPackage") or ""
+    scheme = own_value(globals_, "General", "ColorScheme") or ""
+    if "horizon" not in look and not scheme.startswith("Horizon"):
+        return
+    light = "light" in look or scheme == "HorizonLight"
+    classic = "org.choutes.light.desktop" if light else "org.choutes.desktop"
+    applets = CONFIG / "plasma-org.kde.plasma.desktop-appletsrc"
+    backup = STATE / "layout-backup"
+    STATE.mkdir(parents=True, exist_ok=True)
+    if (backup / applets.name).exists():
+        for name in (applets.name, "plasmashellrc"):
+            if (backup / name).exists():
+                shutil.copy2(backup / name, CONFIG / name)
+        shutil.rmtree(backup, ignore_errors=True)
+        log("Horizon off: the panels from before Horizon")
+    elif applets.exists():
+        os.replace(applets, STATE / "layout-horizon.bak")
+        log("Horizon off: the Classic panels are made by Plasma")
+    kwrite("kdeglobals", "KDE", "LookAndFeelPackage", classic)
+    kwrite("kdeglobals", "General", "ColorScheme", "ChoutesLight" if light else "ChoutesDark")
+    kwrite("kdeglobals", "KDE", "DefaultDarkLookAndFeel", "org.choutes.desktop")
+    kwrite("kdeglobals", "KDE", "DefaultLightLookAndFeel", "org.choutes.light.desktop")
+    kwrite("kwinrc", "Plugins", "magiclampEnabled", "false")
+    kwrite("kwinrc", "Plugins", "squashEnabled", "true")
+
+
+WALLPAPER = "file:///usr/share/wallpapers/Choutes/"
+
+
+def wallpapers():
+    """Pack 264: a desktop or lock screen whose wallpaper (or slideshow folder) is a picture that is no
+    longer installed showed a black or empty background (computers updated from 2026.11.21). Those
+    get the ChoutesOS wallpaper (light and dark); wallpapers that exist are never changed."""
+    if not Path("/usr/share/wallpapers/Choutes/metadata.json").exists():
+        return
+
+    def gone(value):
+        value = value.strip()
+        path = value[7:] if value.startswith("file://") else value
+        return path.startswith("/") and not os.path.exists(path)
+
+    def change(text):
+        out = []
+        for line in text.splitlines(True):
+            end = line[len(line.rstrip("\r\n")):]
+            body = line[:len(line) - len(end)]
+            if body.startswith("Image=") and body[6:] and gone(body[6:]):
+                line = "Image=" + WALLPAPER + end
+            elif body.startswith("SlidePaths="):
+                items = [v for v in body[11:].split(",") if v.strip()]
+                kept = [v for v in items if not gone(v)]
+                if len(kept) != len(items):
+                    line = "SlidePaths=" + ",".join(kept or ["/usr/share/wallpapers/"]) + end
+            out.append(line)
+        return "".join(out)
+    for name in ("plasma-org.kde.plasma.desktop-appletsrc", "kscreenlockerrc"):
+        if edit(CONFIG / name, change):
+            log(f"wallpaper that was no longer installed: {name}")
+
+
+def discord_activity():
+    """Flatpak games may reach the socket of Discord (only that), so that Discord shows what is played.
+    Not when the user turned it off in Game Center (~/.config/choutes-discord-status: off)."""
+    try:
+        if (CONFIG / "choutes-discord-status").read_text().strip() == "off":
+            return
+    except OSError:
+        pass
+    if not shutil.which("flatpak"):
+        return
+    for app in ("org.vinegarhq.Sober", "org.prismlauncher.PrismLauncher", "io.github.Faugus.faugus-launcher",
+                "com.heroicgameslauncher.hgl", "net.lutris.Lutris", "com.usebottles.bottles"):
+        if subprocess.run(["flatpak", "info", app], capture_output=True, timeout=20).returncode == 0:
+            subprocess.run(["flatpak", "override", "--user", "--filesystem=xdg-run/discord-ipc-0", app],
+                           capture_output=True, timeout=30)
+    log("Discord activity for the Flatpak games")
+
+
+def helium_frame():
+    """Helium (Chromium) draws its own title bar by default; with the system title bar it gets the
+    ChoutesOS window decoration. Only when the user never chose (the key is absent)."""
+    for folder in CONFIG.iterdir():
+        if "helium" not in folder.name.lower() or not (folder / "Local State").exists():
+            continue
+        for prefs in list(folder.glob("*/Preferences")):
+            try:
+                data = json.loads(prefs.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            browser = data.setdefault("browser", {})
+            if "custom_chrome_frame" in browser:
+                continue
+            browser["custom_chrome_frame"] = False
+            tmp = prefs.with_name(prefs.name + ".choutes-tmp")
+            tmp.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+            os.replace(tmp, prefs)
+            log(f"Helium {prefs.parent.name}: system title bar")
+
+
+GTK_CSS = """/* ChoutesOS: the window buttons of GTK and libadwaita applications like the ChoutesOS
+   window decoration (minimize, maximize, close in one capsule, close as its purple end).
+   KDE draws these buttons with pictures and a transparent text colour; these rules draw the
+   symbols of the icon theme instead, in every state, so that no button is ever empty (pack 212).
+   Delete the @import line in gtk.css to go back. */
+windowcontrols { border-radius: 11px; background-color: alpha(currentColor, 0.07); margin: 0; padding: 0; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close,
+windowcontrols > button.close.close.close.close.close.close,
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize,
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize {
+  min-width: 28px; min-height: 22px; margin: 0; padding: 0; border-radius: 0; box-shadow: none; border: none;
+  background-repeat: no-repeat; background-position: center; background-size: 16px 16px; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close,
+windowcontrols > button.close.close.close.close.close.close {
+  background-image: -gtk-icontheme("window-close-symbolic"); background-color: #8B5CF6; color: #FFFFFF; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close:hover,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close:hover,
+windowcontrols > button.close.close.close.close.close.close:hover {
+  background-image: -gtk-icontheme("window-close-symbolic"); background-color: #E5484D; color: #FFFFFF; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close:active,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close:active,
+windowcontrols > button.close.close.close.close.close.close:active {
+  background-image: -gtk-icontheme("window-close-symbolic"); background-color: #C4373C; color: #FFFFFF; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close:backdrop,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close:backdrop,
+windowcontrols > button.close.close.close.close.close.close:backdrop {
+  background-image: -gtk-icontheme("window-close-symbolic"); background-color: #8B5CF6; color: #FFFFFF; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close:backdrop:hover,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close:backdrop:hover,
+windowcontrols > button.close.close.close.close.close.close:backdrop:hover {
+  background-image: -gtk-icontheme("window-close-symbolic"); background-color: #E5484D; color: #FFFFFF; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize {
+  background-image: -gtk-icontheme("window-minimize-symbolic"); background-color: transparent; color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize:hover,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize:hover,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize:hover {
+  background-image: -gtk-icontheme("window-minimize-symbolic"); background-color: alpha(@theme_fg_color, 0.12); color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize:active,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize:active,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize:active {
+  background-image: -gtk-icontheme("window-minimize-symbolic"); background-color: alpha(@theme_fg_color, 0.18); color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize:backdrop,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize:backdrop,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize:backdrop {
+  background-image: -gtk-icontheme("window-minimize-symbolic"); background-color: transparent; color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize:backdrop:hover,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize:backdrop:hover,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize:backdrop:hover {
+  background-image: -gtk-icontheme("window-minimize-symbolic"); background-color: alpha(@theme_fg_color, 0.12); color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize {
+  background-image: -gtk-icontheme("window-maximize-symbolic"); background-color: transparent; color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:hover,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:hover,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:hover {
+  background-image: -gtk-icontheme("window-maximize-symbolic"); background-color: alpha(@theme_fg_color, 0.12); color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:active,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:active,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:active {
+  background-image: -gtk-icontheme("window-maximize-symbolic"); background-color: alpha(@theme_fg_color, 0.18); color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:backdrop,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:backdrop,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:backdrop {
+  background-image: -gtk-icontheme("window-maximize-symbolic"); background-color: transparent; color: @theme_fg_color; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:backdrop:hover,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:backdrop:hover,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:backdrop:hover {
+  background-image: -gtk-icontheme("window-maximize-symbolic"); background-color: alpha(@theme_fg_color, 0.12); color: @theme_fg_color; }
+window.maximized headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize,
+window.maximized .titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize,
+window.maximized windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize,
+window.maximized headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:hover,
+window.maximized .titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:hover,
+window.maximized windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:hover,
+window.maximized headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:active,
+window.maximized .titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:active,
+window.maximized windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:active,
+window.maximized headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:backdrop,
+window.maximized .titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:backdrop,
+window.maximized windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:backdrop,
+window.maximized headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:backdrop:hover,
+window.maximized .titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize:backdrop:hover,
+window.maximized windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:backdrop:hover {
+  background-image: -gtk-icontheme("window-restore-symbolic"); }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close > image,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close > image,
+windowcontrols > button.close.close.close.close.close.close > image,
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize > image,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize > image,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize > image,
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize > image,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize > image,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize > image { opacity: 0; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize,
+windowcontrols > button.close.close.close.close.close.close:first-child,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize:first-child,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:first-child { border-radius: 11px 0 0 11px; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.close.close,
+windowcontrols > button.close.close.close.close.close.close:last-child,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize:last-child,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:last-child { border-radius: 0 11px 11px 0; }
+windowcontrols > button.close.close.close.close.close.close:only-child,
+windowcontrols > button.minimize.minimize.minimize.minimize.minimize.minimize:only-child,
+windowcontrols > button.maximize.maximize.maximize.maximize.maximize.maximize:only-child { border-radius: 11px; }
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.minimize.minimize,
+headerbar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize,
+.titlebar button.titlebutton.titlebutton.titlebutton.titlebutton.maximize.maximize { background-color: alpha(@theme_fg_color, 0.07); }
+"""
+
+
+def gtk_buttons():
+    """Pack 215: the window decoration is Breeze again, so GTK and libadwaita applications use the
+    Breeze buttons that KDE gives them; the stylesheet of the ChoutesOS buttons is removed."""
+    line = "@import 'choutes-window-buttons.css';"
+    for version in ("gtk-3.0", "gtk-4.0"):
+        folder = CONFIG / version
+        try:
+            (folder / "choutes-window-buttons.css").unlink()
+        except OSError:
+            pass
+        edit(folder / "gtk.css", lambda text: "".join(l for l in text.splitlines(True) if l.strip() != line))
+    log("GTK applications: the Breeze window buttons of KDE")
+
+
+SHELL_BLOCK = """
+# ChoutesOS: the system information when a terminal opens (Fastfetch).
+# To turn it off: echo off > ~/.config/choutes-fastfetch
+if [[ $- == *i* && -z ${CHOUTES_FASTFETCH_SHOWN-} && -x /usr/lib/choutes/fastfetch-greeting ]]; then
+  /usr/lib/choutes/fastfetch-greeting && export CHOUTES_FASTFETCH_SHOWN=1
+fi
+"""
+
+
+def fastfetch_shell():
+    """Fastfetch when a terminal opens (pack 212): a few lines at the end of ~/.bashrc (and of
+    ~/.zshrc when the account has one), once; lines that the user deleted are not added again.
+    Text consoles and fish have it from the system (/etc/profile.d, /etc/fish/conf.d)."""
+    stamp = STATE / "fastfetch-added"
+    if stamp.exists():
+        return
+    for name, make in ((".bashrc", True), (".zshrc", False)):
+        rc = HOME / name
+        try:
+            text = rc.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            if not make:
+                continue
+            text = ""
+        except OSError:
+            continue
+        if "fastfetch-greeting" in text:
+            continue
+        rc.write_text(text + ("" if not text or text.endswith("\n") else "\n") + SHELL_BLOCK, encoding="utf-8")
+        log(f"Fastfetch when a terminal opens ({name})")
+    STATE.mkdir(parents=True, exist_ok=True)
+    stamp.write_text("212\n")
+
+
+def main():
+    # The setup session of Plasma Setup (user plasma-setup) is left exactly as Plasma Setup makes it.
+    if os.environ.get("USER") == "plasma-setup" or HOME.name == "plasma-setup":
+        return 0
+    try:
+        helium_frame()             # at every sign-in (Helium makes its profile at its first start)
+    except Exception as error:
+        log(f"helium_frame: {error}")
+    try:
+        own_folders()              # once per account, with its own mark (not the version of this list)
+    except Exception as error:
+        log(f"own_folders: {error}")
+    for name, icon in APP_FOLDERS:  # at every sign-in
+        try:
+            if folder_icon(HOME / name, icon, make=False):
+                log(f"{name} folder: own icon")
+        except Exception as error:
+            log(f"{name} folder: {error}")
+    try:
+        if STAMP.read_text().strip() == VERSION:
+            return 0
+    except OSError:
+        pass
+    for step in (horizon_off, projects, decoration, favourites, keep_look, discord_activity, gtk_buttons, fastfetch_shell,
+                 wallpapers):
+        try:
+            step()
+        except Exception as error:      # never stops the login
+            log(f"{step.__name__}: {error}")
+    try:
+        STATE.mkdir(parents=True, exist_ok=True)
+        STAMP.write_text(VERSION + "\n")
+    except OSError:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

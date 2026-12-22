@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Reset System</title>
+  <defs>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1A1030" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#1A1030" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A5F7A"/><stop offset="1" stop-color="#2E3148"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB24D"/><stop offset="1" stop-color="#FF5E3A"/></linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9CDE0"/><stop offset="1" stop-color="#8F94AE"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="232" rx="92" ry="14" fill="url(#shadow)"/>
+
+  <rect x="44" y="48" width="168" height="120" rx="16" fill="url(#body)"/>
+  <rect x="54" y="58" width="148" height="100" rx="10" fill="url(#screen)"/>
+  <path d="M158 108 A30 30 0 1 1 146 84" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <path d="M138 70 L162 78 L148 98 Z" fill="#FFFFFF"/>
+  <path d="M26 174 H230 L218 196 C214 202 208 204 200 204 H56 C48 204 42 202 38 196 Z" fill="url(#base)"/>
+  <rect x="106" y="176" width="44" height="7" rx="3.5" fill="#6E7390"/>
+  <path d="M66 70 L100 70" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+
+</svg>

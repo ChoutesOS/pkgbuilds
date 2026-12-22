@@ -1,0 +1,22 @@
+
+# Rounded corners for every window (choutes-rounded-corners, pack 212): the bottom corners are as
+# round as the top corners of the ChoutesOS window decoration (9 pixels), without an outline;
+# the shadow is the one of the decoration. Maximized, tiled, and full-screen windows (games) keep
+# square corners.
+[Plugins]
+kwin4_effect_shapecornersEnabled=true
+
+[Round-Corners]
+Size=9
+InactiveCornerRadius=9
+UseSquircleShape=false
+UseNativeDecorationShadows=true
+OutlineThickness=0
+InactiveOutlineThickness=0
+SecondOutlineThickness=0
+InactiveSecondOutlineThickness=0
+OuterOutlineThickness=0
+InactiveOuterOutlineThickness=0
+DisableRoundTile=true
+DisableRoundMaximize=true
+DisableRoundFullScreen=true

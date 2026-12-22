@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# At login: when the last start of the computer ended with a crash, tells the user once, with
+# Get Help (help.choutes.com) and Save the Report (a text file in the home folder, to attach
+# to a question). Nothing is sent anywhere.
+set -u
+REPORT=/var/lib/choutes/crash/report.txt
+SEEN="${XDG_STATE_HOME:-${HOME}/.local/state}/choutes/crash-seen"
+[[ -f "${REPORT}" ]] || exit 0
+[[ -f "${SEEN}" && ! "${REPORT}" -nt "${SEEN}" ]] && exit 0
+mkdir -p "$(dirname "${SEEN}")" && touch "${SEEN}"
+sleep 8
+answer="$(notify-send --app-name="ChoutesOS" --icon=choutes --urgency=normal --expire-time=0 \
+  --action=help="Get Help" --action=save="Save the Report" \
+  "ChoutesOS restarted after a problem" \
+  "The last session stopped because of a system error, and the computer restarted by itself. If this happens again, save the report and ask on help.choutes.com." 2>/dev/null)"
+case "${answer}" in
+  help) xdg-open "https://help.choutes.com" >/dev/null 2>&1 & ;;
+  save)
+    target="${HOME}/ChoutesOS-crash-report-$(date '+%Y-%m-%d-%H%M').txt"
+    cp "${REPORT}" "${target}" && xdg-open "$(dirname "${target}")" >/dev/null 2>&1 &
+    ;;
+esac
+exit 0

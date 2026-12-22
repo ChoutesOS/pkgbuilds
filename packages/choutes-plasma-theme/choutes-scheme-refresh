@@ -1,0 +1,44 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: after a change between light and dark (ChoutesOS Dark and Light,
+# Automatic, or any colour scheme), the panel is drawn again from scratch. Plasma keeps the
+# icons of the panel (sound, network, clipboard, notifications, ...) drawn in the colours of
+# before in its picture cache, so they stayed dark on a dark panel (or light on a light one)
+# until the next login. Run as the user by choutes-greeter-notify.service whenever the
+# settings of Plasma change; does nothing when light or dark did not change.
+set -u
+config="${XDG_CONFIG_HOME:-${HOME}/.config}/kdeglobals"
+state="${XDG_STATE_HOME:-${HOME}/.local/state}/choutes/last-scheme"
+cache="${XDG_CACHE_HOME:-${HOME}/.cache}"
+
+current_kind() {
+  local scheme
+  scheme="$(sed -n '/^\[General\]/,/^\[/ s/^ColorScheme=//p' "${config}" 2>/dev/null | head -n 1)"
+  [[ -n "${scheme}" ]] || scheme="$(sed -n '/^\[General\]/,/^\[/ s/^ColorScheme=//p' /etc/xdg/kdeglobals 2>/dev/null | head -n 1)"
+  [[ "${scheme,,}" == *light* ]] && echo light || echo dark
+}
+# A change of the global theme writes the settings several times over a few seconds, and the
+# colours may come last: the answer counts only once it stayed the same for 3 seconds (at most
+# 20 seconds of waiting).
+kind="$(current_kind)" same=0
+for _ in $(seq 20); do
+  sleep 1
+  now="$(current_kind)"
+  if [[ "${now}" == "${kind}" ]]; then
+    same=$((same + 1))
+    (( same >= 3 )) && break
+  else
+    kind="${now}" same=0
+  fi
+done
+last="$(cat "${state}" 2>/dev/null)"
+mkdir -p "$(dirname "${state}")"
+echo "${kind}" > "${state}"
+# The first time only notes the current one; nothing changed: nothing to do.
+[[ -z "${last}" || "${last}" == "${kind}" ]] && exit 0
+
+rm -f "${cache}"/plasma_theme_*.kcache "${cache}"/plasma-svgelements* "${cache}"/plasmashell/qmlcache/*.qmlc 2>/dev/null
+rm -rf "${cache}"/icon-cache.kcache 2>/dev/null
+# Only a running panel is restarted (never one of the first start, which has none).
+systemctl --user try-restart plasma-plasmashell.service 2>/dev/null || true
+exit 0

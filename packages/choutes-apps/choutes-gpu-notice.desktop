@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ChoutesOS graphics card notice
+Comment=Tells once, after login, that a new graphics card was found and prepared
+Exec=/usr/lib/choutes/gpu-notice
+Icon=choutes-drivers
+Terminal=false
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

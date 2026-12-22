@@ -1,0 +1,6 @@
+# ChoutesOS package repository.
+# First the ChoutesOS mirror (packages.choutes.com, Cloudflare R2); the same signed packages and
+# the repository database are also published as assets of the repo-x86_64 release of
+# https://github.com/ChoutesOS/packages, the fallback.
+Server = https://packages.choutes.com/$arch
+Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch

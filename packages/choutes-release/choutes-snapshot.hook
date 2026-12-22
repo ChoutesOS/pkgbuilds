@@ -1,0 +1,13 @@
+# ChoutesOS: the Arch repositories read one fixed date (see /usr/lib/choutes/snapshot).
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = etc/pacman.conf
+Target = etc/pacman.d/choutes-snapshot
+Target = usr/lib/choutes/snapshot
+
+[Action]
+Description = Keeping the Arch repositories at the date of this ChoutesOS version...
+When = PostTransaction
+Exec = /usr/lib/choutes/snapshot

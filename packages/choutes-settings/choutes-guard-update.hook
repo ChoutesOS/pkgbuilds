@@ -1,0 +1,12 @@
+# ChoutesOS: updates are installed in Software (see /usr/lib/choutes/pacman-guard).
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = *
+
+[Action]
+Description = Checking that this update comes from Software...
+When = PreTransaction
+Exec = /usr/lib/choutes/pacman-guard update
+NeedsTargets
+AbortOnFail

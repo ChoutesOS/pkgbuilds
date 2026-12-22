@@ -1,0 +1,15 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Sets the recommended home page and new tab page of Helium to the home page of the user's search
+# engine (run by /usr/lib/choutes/helium-launch through pkexec, action org.choutes.helium-newtab,
+# no password). Only an https address of a site (scheme, host, optional port, "/") is accepted.
+# Recommended settings are defaults: what the user sets in Helium stays.
+set -eu
+url="${1:-}"
+[[ "${url}" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/$ ]] || { echo "helium-newtab: not a site address" >&2; exit 2; }
+dir=/etc/chromium/policies/recommended
+mkdir -p "${dir}"
+tmp="$(mktemp "${dir}/.choutes-newtab.XXXXXX")"
+printf '{\n  "HomepageIsNewTabPage": true,\n  "NewTabPageLocation": "%s"\n}\n' "${url}" > "${tmp}"
+chmod 644 "${tmp}"
+mv "${tmp}" "${dir}/choutes-newtab.json"

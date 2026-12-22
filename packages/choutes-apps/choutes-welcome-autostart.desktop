@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to ChoutesOS
+Comment=Opens the ChoutesOS welcome window at login until it is turned off
+Exec=choutes-welcome --autostart
+Icon=choutes-welcome
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

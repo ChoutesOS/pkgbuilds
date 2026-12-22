@@ -1,0 +1,2 @@
+# The look chosen in Plasma Setup (Make It Yours page), read at the first login of the account.
+d /var/lib/choutes/setup 0755 plasma-setup plasma-setup -

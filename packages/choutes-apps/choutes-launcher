@@ -1,0 +1,24 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Starts a ChoutesOS application by the name it is called with: choutes-store,
+choutes-driver-manager, choutes-cleaner, choutes-reset, or choutes-welcome. All of them are run by one
+program, /usr/lib/choutes/apps/choutes-apps (package choutes-app-base). Options are
+passed on unchanged, for example: choutes-store --background. (A Python file, so that
+"python3 /usr/bin/choutes-welcome ..." of older versions keeps working.)"""
+import os
+import sys
+
+APPS = "/usr/lib/choutes/apps/choutes-apps"
+NAMES = {"choutes-store": "store", "choutes-driver-manager": "drivers",
+         "choutes-cleaner": "cleaner", "choutes-reset": "reset",
+         "choutes-game-center": "games",
+         "choutes-restore-points": "restore", "choutes-system-health": "health"}
+
+args = sys.argv[1:]
+name = os.path.basename(sys.argv[0])
+if not args and name in NAMES:
+    args = ["--app", NAMES[name]]
+elif name == "choutes-store" and len(args) == 1 and not args[0].startswith("-"):
+    # An AppImage opened with Software in the file manager (pack 267).
+    args = ["--app", "store", "--appimage", args[0][7:] if args[0].startswith("file://") else args[0]]
+os.execv(sys.executable, [sys.executable, APPS] + args)

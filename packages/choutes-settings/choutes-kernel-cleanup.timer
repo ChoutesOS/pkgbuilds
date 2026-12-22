@@ -1,0 +1,8 @@
+[Unit]
+Description=Remove the files of replaced kernels a few minutes after the computer started
+
+[Timer]
+OnBootSec=4min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,92 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: "pacman" as typed in a terminal (/usr/local/bin comes before /usr/bin, also for
+# sudo, paru, and yay). System updates and fresh package lists (pacman -Syu, -Syyu, -Sy,
+# -Su, paru, yay) are stopped here, before anything is downloaded: ChoutesOS is updated in the
+# Software only. Everything else goes to /usr/bin/pacman unchanged, also installing
+# and removing applications. Updates that reach /usr/bin/pacman in another way are still
+# stopped by the pacman guard (/usr/lib/choutes/pacman-guard) before they change anything.
+# Software, Driver Manager, and installer pass with their one-time key.
+REAL=/usr/bin/pacman
+DISCORD="https://discord.gg/nYdsKv7Fra"
+
+allowed() {
+  local key="${CHOUTES_PACMAN_TOKEN:-}" dir=/run/choutes/pacman-tokens
+  [[ "${key}" =~ ^[0-9a-f]{64}$ ]] || return 1
+  [[ "$(stat -c '%u %a' "${dir}" 2>/dev/null)" == "0 700" ]] || return 1
+  [[ -f "${dir}/${key}" && ! -L "${dir}/${key}" ]] || return 1
+  [[ "$(stat -c '%u %a' "${dir}/${key}" 2>/dev/null)" == "0 600" ]]
+}
+
+sync=0 refresh=0 upgrade=0 other_db=0 next_is_db=0
+for arg in "$@"; do
+  if (( next_is_db )); then
+    [[ "${arg}" -ef /var/lib/pacman || "${arg%/}" == /var/lib/pacman || "${arg}" -ef / ]] || other_db=1
+    next_is_db=0
+    continue
+  fi
+  case "${arg}" in
+    --) break ;;
+    --sync) sync=1 ;;
+    --refresh) refresh=1 ;;
+    --sysupgrade) upgrade=1 ;;
+    --dbpath|--root|-b|-r) next_is_db=1 ;;
+    --dbpath=*|--root=*) [[ "${arg#*=}" -ef /var/lib/pacman || "${arg#*=}" == / ]] || other_db=1 ;;
+    --*) ;;
+    -*)
+      letters="${arg#-}"
+      [[ "${letters}" == *S* ]] && sync=1
+      if [[ "${letters}" == *[br]* ]]; then
+        # -b/-r with the path in the next argument (or right after the letter).
+        rest="${letters#*[br]}"
+        if [[ -n "${rest}" ]]; then other_db=1; else next_is_db=1; fi
+        letters="${letters%%[br]*}"
+      fi
+      [[ "${letters}" == *y* ]] && refresh=1
+      [[ "${letters}" == *u* ]] && upgrade=1
+      ;;
+  esac
+done
+
+# The guards of ChoutesOS cannot be switched off from here (pack 212): no other hook folder on
+# the command line, and no hook of the same name in a hook folder of pacman.conf (it would hide a guard).
+if ! allowed; then
+  for arg in "$@"; do
+    case "${arg}" in
+      --hookdir|--hookdir=*)
+        echo "  pacman --hookdir is not used on ChoutesOS (it could switch off its guards). Nothing was changed." >&2
+        exit 1 ;;
+    esac
+  done
+  hookdirs=(/etc/pacman.d/hooks)
+  while read -r d; do [[ -n "${d}" ]] && hookdirs+=("${d}"); done \
+    < <(sed -n 's/^[[:space:]]*HookDir[[:space:]]*=[[:space:]]*//p' /etc/pacman.conf 2>/dev/null)
+  for d in "${hookdirs[@]}"; do
+    for h in "${d%/}"/00-choutes-guard-*.hook; do
+      if [[ -e "${h}" || -L "${h}" ]]; then
+        echo "  ${h} hides a guard of ChoutesOS; remove it first (sudo rm ${h}). Nothing was changed." >&2
+        exit 1
+      fi
+    done
+  done
+fi
+
+if (( sync && (refresh || upgrade) && ! other_db )) && ! allowed; then
+  cat >&2 <<TEXT
+
+  ChoutesOS updates are installed in Software, not with pacman, paru, or yay.
+
+  Software installs every update of ChoutesOS together, the tested way, with a
+  snapshot before and after on Btrfs. Updating a part of the system from a terminal can
+  break ChoutesOS, so it is stopped here. Nothing was changed.
+
+  Open Software and choose Updates, or type: choutes upgrade
+  If an update fails in Software, choose Copy Log and send it on the
+  ChoutesOS Discord server: ${DISCORD}
+
+  Installing a new application stays possible, for example: choutes install name
+
+TEXT
+  exit 1
+fi
+exec "${REAL}" "$@"

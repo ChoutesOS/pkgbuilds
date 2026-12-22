@@ -1,0 +1,57 @@
+# ChoutesOS: no other desktop environment or window manager (see /usr/lib/choutes/pacman-guard).
+[Trigger]
+Type = Package
+Operation = Install
+Target = gnome-shell
+Target = gnome-session
+Target = mutter
+Target = cinnamon
+Target = cinnamon-session
+Target = muffin
+Target = mate-session-manager
+Target = marco
+Target = xfce4-session
+Target = xfwm4
+Target = lxqt-session
+Target = lxsession
+Target = lxde-common
+Target = budgie-desktop
+Target = budgie-session
+Target = magpie-wm
+Target = enlightenment
+Target = cosmic-session
+Target = cosmic-comp
+Target = gala
+Target = pantheon-session
+Target = hyprland
+Target = sway
+Target = swayfx
+Target = niri
+Target = river
+Target = i3-wm
+Target = i3-gaps
+Target = awesome
+Target = bspwm
+Target = openbox
+Target = fluxbox
+Target = icewm
+Target = jwm
+Target = herbstluftwm
+Target = qtile
+Target = xmonad
+Target = wayfire
+Target = labwc
+Target = dwm
+Target = spectrwm
+Target = fvwm3
+Target = deepin-session-shell
+Target = deepin-kwin
+Target = ukui-session-manager
+Target = liri-shell
+
+[Action]
+Description = Checking that ChoutesOS keeps its own desktop...
+When = PreTransaction
+Exec = /usr/lib/choutes/pacman-guard desktop
+NeedsTargets
+AbortOnFail

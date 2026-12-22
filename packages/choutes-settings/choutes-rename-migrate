@@ -1,0 +1,265 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS: moves settings and state from the earlier package names to the current ones.
+
+The packages, folders, themes, and services of ChoutesOS were renamed from "choutesos"
+to "choutes". A computer that had the earlier packages gets the renamed ones at an update
+(replaces); this keeps what it had:
+
+  --system  (choutes-rename-migrate.service at the start of the computer, and the update at a
+            restart, as root) /var/lib/choutesos -> /var/lib/choutes, the /system-update link,
+            and the services that were switched on, then what --settings does. Not during an
+            update: the update may still be using those folders and services.
+  --settings  (choutes-settings.install, as root, after the update) the login screen theme in
+            /etc/sddm.conf.d and the settings of every user (as --user does, keeping the owner
+            of every file).
+  --user    (/etc/xdg/plasma-workspace/env/00-choutes-rename.sh, before Plasma starts)
+            the settings of this user: the global theme, colours, icons, Plasma style, splash,
+            sounds, wallpaper, Konsole profile, favourites of the menu, autostart entries,
+            and the folders of ChoutesOS in ~/.config, ~/.local, and ~/.cache.
+
+Only files that still name the earlier names are changed; running it again changes nothing.
+"""
+import os
+import re
+import sqlite3
+import stat
+import sys
+from pathlib import Path
+
+OLD = "choutesos"              # the earlier name, in its three spellings
+OLD_CAP = "ChoutesOS"
+OLD_UP = "CHOUTESOS"
+NEW = "choutes"
+ROOT = Path(os.environ.get("CHOUTES_MIGRATE_ROOT", "/"))     # changed only by tests
+TEXT_MAX = 4 * 1024 * 1024
+
+RULES = [
+    (re.compile(OLD_UP), "CHOUTES"),
+    (re.compile(OLD), NEW),
+    # In settings, the earlier capitalised name is always a name of a theme (icons, colours,
+    # Konsole profile), never a sentence: ChoutesOSLight -> ChoutesLight, ChoutesOS -> Choutes.
+    (re.compile(OLD_CAP), "Choutes"),
+]
+
+
+def convert(text):
+    for rx, rep in RULES:
+        text = rx.sub(rep, text)
+    return text
+
+
+def new_name(name):
+    return name.replace(OLD, NEW).replace(OLD_CAP, "Choutes").replace(OLD_UP, "CHOUTES")
+
+
+def has_old(name):
+    return OLD in name or OLD_CAP in name or OLD_UP in name
+
+
+def rewrite(path):
+    """Changes the text of a file in place (same file, same owner); True when it changed."""
+    try:
+        st = path.lstat()
+        if not stat.S_ISREG(st.st_mode) or st.st_size > TEXT_MAX:
+            return False
+        data = path.read_bytes()
+    except OSError:
+        return False
+    if b"\x00" in data[:65536] or not any(t.encode() in data for t in (OLD, OLD_CAP, OLD_UP)):
+        return False
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    new = convert(text).encode("utf-8")
+    if new == data:
+        return False
+    try:
+        with open(path, "r+b") as handle:
+            handle.write(new)
+            handle.truncate()
+    except OSError:
+        return False
+    return True
+
+
+def move(src, dst):
+    """Moves src to dst; when dst exists already, moves what dst does not have yet."""
+    if not (src.exists() or src.is_symlink()):
+        return
+    if not (dst.exists() or dst.is_symlink()):
+        try:
+            os.rename(src, dst)
+        except OSError:
+            pass
+        return
+    if src.is_dir() and not src.is_symlink() and dst.is_dir():
+        for child in list(src.iterdir()):
+            move(child, dst / child.name)
+        try:
+            src.rmdir()
+        except OSError:
+            pass
+
+
+def relink(link, owner=None):
+    """A symbolic link with an earlier name or target gets the current ones."""
+    try:
+        target = os.readlink(link)
+    except OSError:
+        return
+    if not (has_old(link.name) or has_old(target)):
+        return
+    new_link = link.with_name(new_name(link.name))
+    new_target = new_name(target)
+    try:
+        if not new_link.is_symlink() and not new_link.exists():
+            os.symlink(new_target, new_link)
+            if owner is not None:
+                os.lchown(new_link, *owner)
+        if new_link != link:
+            link.unlink()
+        elif target != new_target:
+            link.unlink()
+            os.symlink(new_target, link)
+            if owner is not None:
+                os.lchown(link, *owner)
+    except OSError:
+        pass
+
+
+def rename_entries(folder):
+    """Files and links in folder (not below) with an earlier name get the current name."""
+    if not folder.is_dir():
+        return
+    for entry in list(folder.iterdir()):
+        if entry.is_symlink():
+            relink(entry, owner=(entry.lstat().st_uid, entry.lstat().st_gid))
+        elif has_old(entry.name):
+            move(entry, entry.with_name(new_name(entry.name)))
+
+
+def migrate_user(home):
+    """The settings of one user (home folder); run as that user or as root."""
+    home = Path(home)
+    if not home.is_dir():
+        return
+    config, share, state, cache = home / ".config", home / ".local/share", home / ".local/state", home / ".cache"
+    # Folders of ChoutesOS (markers of the one-time steps, caches, state).
+    for base in (config, share, state, cache):
+        move(base / OLD, base / NEW)
+    # Settings files: the files of ~/.config itself and the folders where KDE, GTK, and the
+    # autostart entries keep theirs. Large folders of other programs are not read.
+    folders = [config, config / "autostart", config / "kdedefaults", config / "gtk-3.0", config / "gtk-4.0",
+               config / "xsettingsd", config / "plasma-workspace/env", share / "konsole",
+               share / "applications", share / "plasma-systemmonitor"]
+    for folder in folders:
+        rename_entries(folder)
+        if folder.is_dir():
+            for entry in folder.iterdir():
+                if entry.is_file() and not entry.is_symlink():
+                    rewrite(entry)
+    rewrite(home / ".gtkrc-2.0")
+    # Services this user switched on (for example performance mode).
+    units = config / "systemd/user"
+    if units.is_dir():
+        for wants in [units, *[d for d in units.iterdir() if d.is_dir()]]:
+            rename_entries(wants)
+    # Favourites of the application menu (activity manager).
+    database = share / "kactivitymanagerd/resources/database"
+    if database.is_file():
+        try:
+            con = sqlite3.connect(str(database), timeout=10)
+            try:
+                rows = con.execute("SELECT usedActivity, initiatingAgent, targettedResource FROM ResourceLink "
+                                   "WHERE targettedResource LIKE ?", (f"%{OLD}%",)).fetchall()
+                for activity, agent, resource in rows:
+                    con.execute("INSERT OR IGNORE INTO ResourceLink (usedActivity, initiatingAgent, targettedResource) "
+                                "VALUES (?, ?, ?)", (activity, agent, new_name(resource)))
+                    con.execute("DELETE FROM ResourceLink WHERE usedActivity = ? AND initiatingAgent = ? "
+                                "AND targettedResource = ?", (activity, agent, resource))
+                con.commit()
+            finally:
+                con.close()
+        except sqlite3.Error:
+            pass
+
+
+def migrate_settings():
+    # Login screen theme chosen in System Settings.
+    for conf in [ROOT / "etc/sddm.conf", *sorted((ROOT / "etc/sddm.conf.d").glob("*.conf"))]:
+        rewrite(conf)
+    # Every user with a home folder (owner kept: files are changed in place).
+    homes = ROOT / "home"
+    if homes.is_dir():
+        for home in homes.iterdir():
+            if home.is_dir() and not home.is_symlink():
+                migrate_user(home)
+    migrate_user(ROOT / "root")
+
+
+def migrate_system():
+    var_old, var_new = ROOT / "var/lib" / OLD, ROOT / "var/lib" / NEW
+    if var_old.is_dir() and not var_old.is_symlink():
+        var_new.mkdir(parents=True, exist_ok=True)
+        move(var_old, var_new)
+    # The update at the next restart (or Reset System) waits behind /system-update.
+    update = ROOT / "system-update"
+    if update.is_symlink() and has_old(os.readlink(update)):
+        target = new_name(os.readlink(update))
+        update.unlink()
+        os.symlink(target, update)
+    # Services that were switched on: links with the earlier names, to the units of today.
+    for base in (ROOT / "etc/systemd/system", ROOT / "etc/systemd/user"):
+        if base.is_dir():
+            for wants in [base, *[d for d in base.iterdir() if d.is_dir() and not d.is_symlink()]]:
+                for entry in list(wants.iterdir()):
+                    if entry.is_symlink() and (has_old(entry.name) or has_old(os.readlink(entry))):
+                        target = new_name(os.readlink(entry))
+                        unit_dirs = (ROOT / "usr/lib/systemd/system", ROOT / "usr/lib/systemd/user", ROOT / "etc/systemd/system")
+                        if target != "/dev/null" and not any((d / Path(target).name).exists() for d in unit_dirs):
+                            entry.unlink()        # the unit is gone: only the dead link is removed
+                            continue
+                        relink(entry)
+    migrate_settings()
+
+
+def still_to_move(home=None):
+    """True while the earlier names may still be in settings: /var/lib/choutesos is still there,
+    or this user still has folders of the earlier names. --system moves the settings of every
+    user together with /var/lib/choutesos. Otherwise nothing is read again, because "ChoutesOS"
+    is the name of the system today and stays as it is in settings."""
+    if (ROOT / "var/lib" / OLD).exists():
+        return True
+    if home is not None:
+        home = Path(home)
+        for base in (".config", ".local/share", ".local/state", ".cache"):
+            if (home / base / OLD).exists():
+                return True
+    return False
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "--user"
+    try:
+        if mode == "--system":
+            migrate_system()
+        elif mode == "--settings":
+            if still_to_move():
+                migrate_settings()
+        else:
+            # Once for every user: later logins start with the current names already.
+            state = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / NEW
+            marker = state / "renamed"
+            if not marker.exists() and still_to_move(Path.home()):
+                migrate_user(Path.home())
+                state.mkdir(parents=True, exist_ok=True)
+                marker.touch()
+    except Exception as error:      # never stops an update or a login
+        print(f"rename-migrate: {error}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
