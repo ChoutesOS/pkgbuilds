@@ -119,6 +119,14 @@ mkdir -p "${OUT}/modules" /tmp/xdg-builder
 chmod 777 "${OUT}/modules"
 chown builder /tmp/xdg-builder
 chmod 700 /tmp/xdg-builder
+# Does KWin start at all here?
+set +e
+runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder /tmp/kwin-test --version; echo "rc=$?"
+timeout 40 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q QT_QUICK_BACKEND=software \
+    dbus-run-session -- /tmp/kwin-test --virtual --no-lockscreen --no-global-shortcuts --socket wl-probe \
+    --exit-with-session "env QT_QPA_PLATFORM=wayland systemsettings --selftest-module kcm_mouse /tmp" 2>&1 | tail -n 40
+echo "rc=${PIPESTATUS[0]}"
+set -e
 fails=0
 for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
   timeout 90 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q \
