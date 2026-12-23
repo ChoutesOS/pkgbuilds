@@ -129,7 +129,8 @@ for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
       > "/tmp/${k}.log" 2>&1 || true
   if ! grep -q "^module ${k}: ok" "/tmp/${k}.log"; then
     fails=$((fails + 1))
-    grep -v "dbus-daemon\|portal\|Gtk-WARN\|fuse\|^$" "/tmp/${k}.log" | tail -n 25
+    if [ "${fails}" = 1 ]; then head -n 80 "/tmp/${k}.log"; fi
+    { grep -v "dbus-daemon\|portal\|Gtk-WARN\|fuse\|^$" "/tmp/${k}.log" || true; } | tail -n 25
     # Where it stopped, if it crashed.
     timeout 90 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q \
         QT_QUICK_BACKEND=software dbus-run-session -- \
