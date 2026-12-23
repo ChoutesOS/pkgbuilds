@@ -1,0 +1,211 @@
+diff --git a/src/dolphinmainwindow.cpp b/src/dolphinmainwindow.cpp
+index 6d644da..01d3f05 100644
+--- a/src/dolphinmainwindow.cpp
++++ b/src/dolphinmainwindow.cpp
+@@ -873,6 +873,13 @@ void DolphinMainWindow::createDirectory()
+             return;
+         }
+ 
++        // ChoutesOS: like Windows, a "New folder" in the open folder, its name ready to type.
++        const QUrl here = activeViewContainer()->url();
++        if (here.isLocalFile() && QFileInfo(here.toLocalFile()).isWritable() && !activeViewContainer()->isShowingPage()) {
++            choutesCreateItem(i18ndc("choutes-files", "@item the name of a new folder", "New folder"), QString(), QByteArray(), true);
++            return;
++        }
++
+         m_newFileMenu->setWorkingDirectory(targetDirectory);
+         m_newFileMenu->createDirectory();
+     }
+@@ -1502,6 +1509,11 @@ void DolphinMainWindow::openTerminalJob(const QUrl &url)
+ 
+ void DolphinMainWindow::editSettings()
+ {
++    // ChoutesOS: Files' own Folder options, the same as Options in the "..." menu.
++    if (QAction *options = actionCollection()->action(QStringLiteral("choutes_folder_options"))) {
++        options->trigger();
++        return;
++    }
+     if (!m_settingsDialog) {
+         DolphinViewContainer *container = activeViewContainer();
+         container->view()->writeSettings();
+diff --git a/src/dolphinmainwindow.h b/src/dolphinmainwindow.h
+index a1244fb..5f33716 100644
+--- a/src/dolphinmainwindow.h
++++ b/src/dolphinmainwindow.h
+@@ -706,7 +706,7 @@ private:
+     void choutesActiveViewChanged(DolphinViewContainer *container);
+     void choutesUpdateShell();
+     void choutesShowRightPane();
+-    void choutesCreateItem(const QString &baseName, const QString &suffix, const QByteArray &content);
++    void choutesCreateItem(const QString &baseName, const QString &suffix, const QByteArray &content, bool makeFolder = false);
+ 
+     /**
+      * Initializes or re-initializes the KFileItemActions instance.
+diff --git a/src/dolphinmainwindow_choutes.cpp b/src/dolphinmainwindow_choutes.cpp
+index d153a3c..eb04491 100644
+--- a/src/dolphinmainwindow_choutes.cpp
++++ b/src/dolphinmainwindow_choutes.cpp
+@@ -39,6 +39,7 @@
+ #include "choutes/window/statusbar.h"
+ 
+ #include <KActionCollection>
++#include <KIO/MkdirJob>
+ #include <KIO/SimpleJob>
+ #include <KIO/StoredTransferJob>
+ #include <KJobWidgets>
+@@ -90,7 +91,7 @@ QString quotedPaths(const KFileItemList &items, const QUrl &folder)
+ }
+ }
+ 
+-void DolphinMainWindow::choutesCreateItem(const QString &baseName, const QString &suffix, const QByteArray &content)
++void DolphinMainWindow::choutesCreateItem(const QString &baseName, const QString &suffix, const QByteArray &content, bool makeFolder)
+ {
+     if (!m_activeViewContainer || m_activeViewContainer->isShowingPage()) {
+         return;
+@@ -107,7 +108,7 @@ void DolphinMainWindow::choutesCreateItem(const QString &baseName, const QString &s
+         }
+         target = QUrl::fromLocalFile(dir + QLatin1Char('/') + name);
+     }
+-    KIO::StoredTransferJob *job = KIO::storedPut(content, target, -1, KIO::HideProgressInfo);
++    KIO::Job *job = makeFolder ? static_cast<KIO::Job *>(KIO::mkdir(target)) : static_cast<KIO::Job *>(KIO::storedPut(content, target, -1, KIO::HideProgressInfo));
+     KJobWidgets::setWindow(job, this);
+     QPointer<DolphinMainWindow> self(this);
+     connect(job, &KJob::result, this, [self, target](KJob *job) {
+diff --git a/src/panels/folders/treeviewcontextmenu.cpp b/src/panels/folders/treeviewcontextmenu.cpp
+index ec1ccb4..1a23c74 100644
+--- a/src/panels/folders/treeviewcontextmenu.cpp
++++ b/src/panels/folders/treeviewcontextmenu.cpp
+@@ -14,6 +14,7 @@
+ #include <KFileItemListProperties>
+ #include <KIO/CopyJob>
+ #include <KIO/DeleteOrTrashJob>
++#include <KIO/JobUiDelegateFactory>
+ #include <KIO/Paste>
+ #include <KIO/PasteJob>
+ #include <KJobWidgets>
+@@ -191,6 +192,8 @@ void TreeViewContextMenu::moveToTrash()
+ {
+     using Iface = KIO::AskUserActionInterface;
+     auto *deleteJob = new KIO::DeleteOrTrashJob(QList{m_fileItem.url()}, Iface::Trash, Iface::DefaultConfirmation, m_parent);
++    // ChoutesOS: give the job Files' own delegate, so Files asks its own question, not KDE's.
++    deleteJob->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoErrorHandlingEnabled, m_parent));
+     deleteJob->start();
+ }
+ 
+@@ -198,6 +201,8 @@ void TreeViewContextMenu::deleteItem()
+ {
+     using Iface = KIO::AskUserActionInterface;
+     auto *deleteJob = new KIO::DeleteOrTrashJob(QList{m_fileItem.url()}, Iface::Delete, Iface::DefaultConfirmation, m_parent);
++    // ChoutesOS: give the job Files' own delegate, so Files asks its own question, not KDE's.
++    deleteJob->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoErrorHandlingEnabled, m_parent));
+     deleteJob->start();
+ }
+ 
+diff --git a/src/choutes/commandbar/commandbar.cpp b/src/choutes/commandbar/commandbar.cpp
+index b3ed997..8ed2cb6 100644
+--- a/src/choutes/commandbar/commandbar.cpp
++++ b/src/choutes/commandbar/commandbar.cpp
+@@ -920,6 +920,12 @@ void CommandBar::fillNewExtras()
+     QAction *createDir = sourceAction(QStringLiteral("create_dir"));
+     if (!current.isEmpty() && createDir && !createDir->shortcut().isEmpty() && current.first()->shortcut() == createDir->shortcut()) {
+         current.first()->setText(i18nc("@action:inmenu a new folder", "Folder"));
++    } else if (createDir) {
++        // ChoutesOS: KDE's menu can come without it (no templates yet); Folder is always first.
++        auto *p = new QAction(themeIcon(QStringLiteral("folder-new")), i18nc("@action:inmenu a new folder", "Folder"), m_newMenu);
++        connect(p, &QAction::triggered, createDir, &QAction::trigger);
++        m_newMenu->insertAction(current.isEmpty() ? nullptr : current.first(), p);
++        m_newExtras << p;
+     }
+     QAction *text = sourceAction(name(Ids::newText));
+     if (text) {
+diff --git a/src/choutes/navpane/navigationmodel.cpp b/src/choutes/navpane/navigationmodel.cpp
+index b20a0ed..dcb849d 100644
+--- a/src/choutes/navpane/navigationmodel.cpp
++++ b/src/choutes/navpane/navigationmodel.cpp
+@@ -329,7 +329,8 @@ void NavigationModel::reloadDrives()
+     if (m_drives) {
+         const QList<NavPane::Drive> list = m_drives->drives();
+         for (const NavPane::Drive &d : list) {
+-            auto node = makeNode(Drive, d.url, d.name, d.iconName.isEmpty() ? QStringLiteral("drive-harddisk") : d.iconName);
++            // ChoutesOS: a partition with no label still gets a name, as on Windows.
++            auto node = makeNode(Drive, d.url, d.name.isEmpty() ? i18nc("@item a drive with no label", "Local Disk") : d.name, d.iconName.isEmpty() ? QStringLiteral("drive-harddisk") : d.iconName);
+             node->driveId = d.id;
+             node->removable = d.removable;
+             node->usage = d.usage;
+diff --git a/src/choutes/navpane/navigationpane.cpp b/src/choutes/navpane/navigationpane.cpp
+index f42d736..b97ceef 100644
+--- a/src/choutes/navpane/navigationpane.cpp
++++ b/src/choutes/navpane/navigationpane.cpp
+@@ -578,6 +578,8 @@ void NavigationPane::contextMenuEvent(QContextMenuEvent *event)
+         menu.addAction(QIcon::fromTheme(QStringLiteral("trash-empty")), i18nc("@action:inmenu", "Empty Recycle Bin"), this, [this] {
+             using Ask = KIO::AskUserActionInterface;
+             auto *job = new KIO::DeleteOrTrashJob(QList<QUrl>{}, Ask::EmptyTrash, Ask::DefaultConfirmation, window());
++            // ChoutesOS: Files' own question, not KDE's.
++            job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoErrorHandlingEnabled, window()));
+             job->start();
+         });
+     }
+diff --git a/src/choutes/ui/tokentable.h b/src/choutes/ui/tokentable.h
+index da52fea..6f4c9d1 100644
+--- a/src/choutes/ui/tokentable.h
++++ b/src/choutes/ui/tokentable.h
+@@ -16,7 +16,7 @@
+ // CHOUTES_TOKEN(name, night, day)
+ CHOUTES_TOKEN(acrylicTaskbar, 0xdb131217, 0xdbf5f4f7)
+ CHOUTES_TOKEN(acrylicTaskbarSolid, 0xff131217, 0xfff5f4f7)
+-CHOUTES_TOKEN(acrylicTint, 0xcc1b1a20, 0xd1fafafb)
++CHOUTES_TOKEN(acrylicTint, 0xeb1b1a20, 0xedfafafb) // ChoutesOS: readable also where nothing blurs behind
+ CHOUTES_TOKEN(acrylicTintSolid, 0xff1a191e, 0xfff9f9fa)
+ CHOUTES_TOKEN(bgBase, 0xff141318, 0xfff5f4f7)
+ CHOUTES_TOKEN(bgCard, 0x0dffffff, 0xd9ffffff)
+diff --git a/src/trash/dolphintrash.cpp b/src/trash/dolphintrash.cpp
+index ae3f1e2..1faf86d 100644
+--- a/src/trash/dolphintrash.cpp
++++ b/src/trash/dolphintrash.cpp
+@@ -10,6 +10,7 @@
+ #include <KConfig>
+ #include <KConfigGroup>
+ #include <KIO/DeleteOrTrashJob>
++#include <KIO/JobUiDelegateFactory>
+ #include <KLocalizedString>
+ #include <KNotification>
+ #include <Solid/Device>
+@@ -80,6 +81,8 @@ void Trash::empty(QWidget *window)
+ {
+     using Iface = KIO::AskUserActionInterface;
+     auto *emptyJob = new KIO::DeleteOrTrashJob(QList<QUrl>{}, Iface::EmptyTrash, Iface::DefaultConfirmation, window);
++    // ChoutesOS: give the job Files' own delegate, so Files asks its own question, not KDE's.
++    emptyJob->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoErrorHandlingEnabled, window));
+     QObject::connect(emptyJob, &KIO::Job::result, emptyJob, [emptyJob] {
+         if (!emptyJob->error()) {
+             notifyEmptied();
+diff --git a/src/views/dolphinview.cpp b/src/views/dolphinview.cpp
+index 02d0b72..12b6582 100644
+--- a/src/views/dolphinview.cpp
++++ b/src/views/dolphinview.cpp
+@@ -50,6 +50,7 @@
+ #include <KFormat>
+ #include <KIO/CopyJob>
+ #include <KIO/DeleteOrTrashJob>
++#include <KIO/JobUiDelegateFactory>
+ #include <KIO/DropJob>
+ #include <KIO/JobUiDelegate>
+ #include <KIO/Paste>
+@@ -840,6 +841,8 @@ void DolphinView::trashSelectedItems()
+ 
+     using Iface = KIO::AskUserActionInterface;
+     auto *trashJob = new KIO::DeleteOrTrashJob(list, Iface::Trash, Iface::DefaultConfirmation, this);
++    // ChoutesOS: give the job Files' own delegate, so Files asks its own question, not KDE's.
++    trashJob->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoErrorHandlingEnabled, this));
+     connect(trashJob, &KJob::result, this, &DolphinView::slotTrashFileFinished);
+     m_selectNextItem = true;
+     trashJob->start();
+@@ -851,6 +854,8 @@ void DolphinView::deleteSelectedItems()
+ 
+     using Iface = KIO::AskUserActionInterface;
+     auto *trashJob = new KIO::DeleteOrTrashJob(list, Iface::Delete, Iface::DefaultConfirmation, this);
++    // ChoutesOS: give the job Files' own delegate, so Files asks its own question, not KDE's.
++    trashJob->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoErrorHandlingEnabled, this));
+     Choutes::Jobs::AdminAccess::remember(trashJob, {Choutes::Jobs::AdminAccess::Kind::Delete, list, {}});
+     connect(trashJob, &KJob::result, this, &DolphinView::slotDeleteFileFinished);
+     m_selectNextItem = true;

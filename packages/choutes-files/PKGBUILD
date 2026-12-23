@@ -1,0 +1,114 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+#
+# Files of ChoutesOS: the file manager with tabs in the title bar, a Home page with Quick
+# access, and a modern command bar. Built from the upstream Files sources in source=() (a GPL
+# fork of KDE's Dolphin, release of 26 Nov 2026; authors and licence notices kept in the code)
+# with its archive library. It takes the place of Dolphin: the same program name, the same
+# settings and Dolphin's own translations, with the ChoutesOS colours (from the colour scheme),
+# icons and logo. The source archive (see NAMES.md in it) is published under this repository's
+# releases; ChoutesOS changes on top of it are the *.patch files here.
+# libdolphinvcs (Dolphin's version control interface, for the Git and other Dolphin plugins)
+# is built from the KDE Dolphin release in the repositories (dolphinvcs.cmake).
+pkgname=choutes-files
+pkgver=25.12.3.r20261126
+pkgrel=1
+_src=choutes-files-src-20261126                           # Files and its archive library, 26 Nov 2026
+_dolphin=26.12.0                                          # KDE Dolphin, for libdolphinvcs
+pkgdesc='ChoutesOS Files: file manager with tabs in the title bar, Home and Quick access (based on Dolphin)'
+arch=('x86_64')
+url='https://choutes.com'
+license=('GPL-2.0-or-later' 'GPL-3.0-or-later' 'LGPL-2.0-or-later')
+depends=('baloo' 'baloo-widgets' 'brotli' 'bzip2' 'gcc-libs' 'glibc' 'kbookmarks' 'kcmutils'
+         'kcodecs' 'kcolorscheme' 'kcompletion' 'kconfig' 'kcoreaddons' 'kcrash' 'kdbusaddons'
+         'kfilemetadata' 'kguiaddons' 'ki18n' 'kiconthemes' 'kio' 'kio-extras' 'kirigami' 'knewstuff'
+         'knotifications' 'kparts' 'kservice' 'ktextwidgets' 'kuserfeedback' 'kwallet' 'kwidgetsaddons'
+         'kwindowsystem' 'lz4' 'openssl' 'packagekit-qt6' 'qt6-base' 'qt6-declarative'
+         'qt6-multimedia' 'solid' 'xz' 'zlib' 'zstd')
+makedepends=('cmake' 'extra-cmake-modules' 'kdoctools' 'ninja' 'plasma-wayland-protocols'
+             'python' 'qt6-tools' 'qt6-wayland')
+optdepends=('dolphin-plugins: Git, Subversion and other version control in Files'
+            'ffmpegthumbs: video previews' 'kdegraphics-thumbnailers: PDF and picture previews'
+            'konsole: terminal panel')
+provides=("dolphin=${_dolphin}")
+conflicts=('dolphin')
+replaces=('dolphin')
+source=("${_src}.tar.xz::https://github.com/ChoutesOS/pkgbuilds/releases/download/${_src}/${_src}.tar.bin"
+        "https://download.kde.org/stable/release-service/${_dolphin}/src/dolphin-${_dolphin}.tar.xz"
+        'dolphinvcs.cmake'
+        '0001-choutesos-logo.patch'
+        '0002-breeze-hides-title-bar.patch'
+        '0003-sidebar-colour-icons.patch'
+        '0004-rust-glass.patch'
+        '0005-small-icons-in-colour.patch'
+        '0006-no-kde-dialogs.patch'
+        '0007-classic-menu-recycle-bin-drives.patch'
+        '0008-choutesos-names.patch'
+        'choutes-files-drive.svg'
+        'choutes-files-usb.svg')
+sha256sums=('d64d3516f5f648f8963ec351ad7b8cf3d4ce426f70a2fa54232e20996a4d91dd'
+            '9183717f72c2a937fead2a5819b5d6f400c38b1345e73fa389a456d20d586a16'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP')
+
+prepare() {
+  local p
+  for p in "${srcdir}"/0*.patch; do
+    patch -d files -p1 --forward < "${p}"
+  done
+  # libdolphinvcs on its own, from KDE's sources.
+  rm -rf vcs && mkdir vcs
+  cp dolphinvcs.cmake vcs/CMakeLists.txt
+  cp "dolphin-${_dolphin}/src/views/versioncontrol/kversioncontrolplugin."{h,cpp} vcs/
+  cp "dolphin-${_dolphin}/DolphinVcsConfig.cmake.in" vcs/
+}
+
+build() {
+  local stage="${srcdir}/stage"
+  rm -rf "${stage}"
+  cmake -S archive -B build-archive -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None \
+    -DBUILD_TESTING=OFF
+  cmake --build build-archive
+  DESTDIR="${stage}" cmake --install build-archive
+
+  cmake -S vcs -B build-vcs -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None \
+    -DDOLPHIN_VERSION="${_dolphin}"
+  cmake --build build-vcs
+  DESTDIR="${stage}" cmake --install build-vcs
+
+  # Files finds both in the staging folder; they are installed to /usr by package().
+  PKG_CONFIG_SYSROOT_DIR="${stage}" PKG_CONFIG_PATH="${stage}/usr/lib/pkgconfig" \
+  cmake -S files -B build-files -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None \
+    -DBUILD_TESTING=OFF -DCMAKE_PREFIX_PATH="${stage}/usr" \
+    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -I${stage}/usr/include" \
+    -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS} -L${stage}/usr/lib" \
+    -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS} -L${stage}/usr/lib -Wl,-rpath-link,${stage}/usr/lib" \
+    -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS} -L${stage}/usr/lib -Wl,-rpath-link,${stage}/usr/lib"
+  PKG_CONFIG_SYSROOT_DIR="${stage}" cmake --build build-files
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build-archive
+  DESTDIR="${pkgdir}" cmake --install build-vcs
+  DESTDIR="${pkgdir}" cmake --install build-files
+  # ChoutesOS: Files' own drive icons (This PC, the side bar).
+  install -Dm644 -t "${pkgdir}/usr/share/icons/hicolor/scalable/devices" \
+    "${srcdir}/choutes-files-drive.svg" "${srcdir}/choutes-files-usb.svg"
+  # The archive library's headers, tools and pkg-config file are for building, not for users.
+  rm -rf "${pkgdir}/usr/include/choutes-archive" "${pkgdir}/usr/lib/pkgconfig/choutes-archive.pc"
+  # Kept out for now: Files as the Open and Save dialog of every app, and the rule that hides
+  # system partitions; each changes the whole system, not only the file manager.
+  rm -f "${pkgdir}/usr/lib/environment.d/60-choutes-file-dialogs.conf" \
+        "${pkgdir}/etc/xdg/xdg-desktop-portal/portals.conf"
+  rm -f "${pkgdir}"/usr/lib/udev/rules.d/90-choutes-hide-system.rules
+  rmdir -p --ignore-fail-on-non-empty "${pkgdir}/etc/xdg/xdg-desktop-portal" "${pkgdir}/usr/lib/environment.d" \
+    "${pkgdir}/usr/lib/udev/rules.d" 2>/dev/null || true
+}
