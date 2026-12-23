@@ -7,6 +7,12 @@ on:
   push:
     branches: [v5-test]
   workflow_dispatch:
+    inputs:
+      packages:
+        description: "Package folders to build, separated by spaces (empty: every compiled package)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -29,6 +35,8 @@ jobs:
           mapfile -t deps < <(bash scripts/build-deps.sh | sed 's/[<>=].*//' | sort -u)
           pacman -S --noconfirm --needed "${deps[@]}"
       - name: Build
+        env:
+          ONLY: ${{ inputs.packages }}
         run: |
           useradd -m builder
           mkdir -p /tmp/out
@@ -36,6 +44,8 @@ jobs:
           for pkgbuild in packages/*/PKGBUILD; do
             dir="$(dirname "${pkgbuild}")"
             grep -Eq "^arch=\('any'\)" "${pkgbuild}" && continue
+            # with packages given, only those folders (a broken source elsewhere does not stop them)
+            if [[ -n "${ONLY}" ]] && [[ " ${ONLY} " != *" $(basename "${dir}") "* ]]; then continue; fi
             runuser -u builder -- bash -c "cd '${dir}' && PKGDEST=/tmp/out makepkg --nodeps --force --noconfirm --clean"
           done
           ls -l /tmp/out
