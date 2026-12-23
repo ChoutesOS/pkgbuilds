@@ -9,7 +9,7 @@ pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
 pkgver=5.5.17
-pkgrel=1
+pkgrel=2
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -176,7 +176,7 @@ sha256sums=('7de243f12da1bf646bc0fedb95b3e738124eed9e1f320b05d20df665cec05332'
             '29ca7df431d86072220215ec031d78281c060f9d215ea8e06acb8544a2359a24'
             'be32e3bfdcf66012a358d69e53dc2e2cc46afc2ee90e7d95934700216dac5a41'
             '41273f9e2e3d52f3a0ce66dc1e53fba5f651a0f07b8b0ab730180eba181b4dd7'
-            'f3e9907afd6af509f4468673c8c8a8d00d69b4b942878f7d176d184b2065b391'
+            'fd85d78fdd03b80f2854ad4b3607465de8c2085ea5b3e903ac7b07ceb9a7f5fd'
             '06b4122db53e9c710662a2a4b362d4f67341f7cb7f5a371c8b9847d60658d7ce'
             'b635911da9716d7a729773cb1fd533d78b45ea217385aca5f918408ae15370c2'
             '2d49d9569695ca0f4d3a77e1933f21c87e7e20b93dc2f4145b6dbbd3102655d3'
