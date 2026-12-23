@@ -141,7 +141,7 @@ for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
 done
 kill "${weston_pid}" || true
 # A few pictures into the log, to look at without the artifact.
-for k in kcm_mouse kcm_keys kcm_users kcm_fonts kcm_clock kcm_filetypes kcm_networkmanagement kcm_spellchecking; do
+for k in kcm_users kcm_fonts kcm_clock kcm_keys kcm_notifications kcm_colors kcm_spellchecking kcm_filetypes; do
   [ -f "${OUT}/modules/${k}.png" ] || continue
   QT_QPA_PLATFORM=offscreen python3 -c 'import sys
 from PyQt6.QtGui import QGuiApplication, QImage
