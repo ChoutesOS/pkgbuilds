@@ -38,7 +38,7 @@ SettingsPage {
         return device.concat(system).map(r => r[0] + ": " + r[1]).join("\n");
     }
 
-    // The computer, with its name, as Raye Settings shows it.
+    // The computer, with its name.
     Rectangle {
         width: parent.width
         height: 96

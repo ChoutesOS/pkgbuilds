@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test of Settings (choutes-system-settings), in an Arch Linux container: a ChoutesOS system with
+# Test of Settings (choutes-system-settings), in a container: a ChoutesOS system with
 # KDE Plasma and KDE System Settings gets the update the way Software installs it (pacman -Su with
 # the one-time key of Software, past the remove guard); KDE System Settings must go, nothing may
 # break (kinfocenter, plasma-desktop, plasma-meta keep their dependency), and every way that
