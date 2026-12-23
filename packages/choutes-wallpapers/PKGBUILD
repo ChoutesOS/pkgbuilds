@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-wallpapers
-pkgver=5.2.0
-pkgrel=2
+pkgver=5.3.0
+pkgrel=1
 pkgdesc='ChoutesOS wallpapers (Choutes Night is the default) and the ChoutesOS login and lock screen backgrounds'
 arch=('any')
 url='https://choutes.com'
@@ -13,10 +13,11 @@ replaces=('choutesos-wallpapers')
 # in the same place on every computer (/usr/share/wallpapers/Choutes-*), and the stock KDE
 # Plasma wallpapers are taken out (choutes-stock-wallpapers.hook). The wallpapers of 5.1.0
 # (14 designs and three KDE ones) stay in git history (choutes-wallpapers-assets-5.1.0.tar.gz).
+# 5.3.0 (23 Dec 2026): new Choutes Night, Choutes Stack and Choutes Trace, drawn for ChoutesOS.
 source=("${pkgname}-assets-${pkgver}.tar.gz"
         'choutes-stock-wallpapers'
         'choutes-stock-wallpapers.hook')
-sha256sums=('76adfd98717a4ab6851d65dcac1c22819cf53e3b0323aa32bbb1ee378c743301'
+sha256sums=('d5a67ccbe0b5eeb03c66c2190a9cd220cbdd101f51dd99cb300c99c7924bbb53'
             '156f170407962201aa7e203f0f907f5204d0cf53f1fd9de668c130ad7e0d81c4'
             '3d41584e8ddd7e75bb5e0bded1ab7cd0690e4dcf050f39929b8dd7c17aa4125c')
 
@@ -45,14 +46,12 @@ package() {
   install -Dm755 "${srcdir}/choutes-stock-wallpapers" "${pkgdir}/usr/lib/choutes/stock-wallpapers"
   install -Dm644 "${srcdir}/choutes-stock-wallpapers.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-stock-wallpapers.hook"
 
-  # Licence and credits: CC-BY-SA-4.0; Choutes Night, Stack, and Trace are adapted from work by
-  # techoraye (credited in their metadata.json).
+  # Licence: CC-BY-SA-4.0.
   install -Dm644 "${srcdir}/README-wallpapers.txt" "${pkgdir}/usr/share/doc/${pkgname}/README-wallpapers.txt"
   install -Dm644 "${srcdir}/README-login.txt" "${pkgdir}/usr/share/doc/${pkgname}/README-login.txt"
   install -d "${pkgdir}/usr/share/licenses/${pkgname}"
   cat > "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS" <<'CREDITS'
 ChoutesOS wallpapers and login backgrounds, by Choutes Project.
 Licence: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
-Choutes Night, Choutes Stack and Choutes Trace are adapted from work by techoraye.
 CREDITS
 }
