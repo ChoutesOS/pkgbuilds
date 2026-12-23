@@ -1,0 +1,242 @@
+/*
+    Settings of ChoutesOS: the settings of the computer in one window, in the design of Raye
+    Settings (Raye Linux) with the light and the springs of rust-glass. It takes the place of KDE
+    System Settings; the settings that have no page here open in their own small window (the KDE
+    module, through kcmshell6).
+    SPDX-License-Identifier: GPL-3.0-or-later
+*/
+import QtQuick
+import QtQuick.Window
+import QtQuick.Controls as Controls
+
+Window {
+    id: settings
+    width: 1180
+    height: 760
+    minimumWidth: 820
+    minimumHeight: 560
+    visible: true
+    color: theme.c.sidebar
+    title: qsTr("Settings")
+
+    property string page: backend.startPage
+    property string query: ""
+    property var user: backend.get("user") || ({})
+    readonly property bool wide: page === "home" && query === ""    // Home: no menu
+
+    function go(name) {
+        query = "";
+        navSearch.text = "";
+        page = name;
+    }
+    Connections {
+        target: backend
+        function onPageRequested(name) { settings.go(name) }
+    }
+
+    // Every setting, for the pages and for "Find a setting". s: the page it is on; page, kcm or
+    // app: what it opens; k: other words people search for.
+    readonly property var pages: [
+        { id: "system", t: qsTr("System"), d: qsTr("Display, sound, notifications, power"), g: "monitor" },
+        { id: "bluetooth", t: qsTr("Bluetooth & devices"), d: qsTr("Bluetooth, mouse, keyboard, printers"), g: "bluetooth" },
+        { id: "network", t: qsTr("Network & internet"), d: qsTr("Wi-Fi, Ethernet, VPN, proxy"), g: "wifi" },
+        { id: "personalization", t: qsTr("Personalization"), d: qsTr("Background, colours, themes, lock screen"), g: "palette" },
+        { id: "apps", t: qsTr("Apps"), d: qsTr("Installed apps, default apps, startup"), g: "apps" },
+        { id: "accounts", t: qsTr("Accounts"), d: qsTr("Your info, password, other users"), g: "user" },
+        { id: "time", t: qsTr("Time & language"), d: qsTr("Date and time, region, typing"), g: "globe" },
+        { id: "accessibility", t: qsTr("Accessibility"), d: qsTr("Text size, zoom, screen reader"), g: "access" },
+        { id: "privacy", t: qsTr("Privacy & security"), d: qsTr("Screen lock, firewall, recent files"), g: "shield" }
+    ]
+    readonly property var index: [
+        { s: "system", t: qsTr("Display"), d: qsTr("Brightness, night light, scale, resolution"), g: "monitor", page: "display", k: "screen monitor refresh rate hz orientation" },
+        { s: "system", t: qsTr("Sound"), d: qsTr("Volume, speakers, microphone"), g: "audio", page: "sound", k: "audio output input headphones" },
+        { s: "system", t: qsTr("Notifications"), d: qsTr("Alerts from apps and the system, do not disturb"), g: "bell", kcm: "kcm_notifications" },
+        { s: "system", t: qsTr("Power"), d: qsTr("Power mode, battery, screen and sleep"), g: "power", page: "power", k: "battery sleep suspend energy" },
+        { s: "system", t: qsTr("Storage"), d: qsTr("Free up space with Cleaner"), g: "drive", app: "cleaner", k: "disk space clean" },
+        { s: "system", t: qsTr("Multitasking"), d: qsTr("Virtual desktops"), g: "layers", kcm: "kcm_kwin_virtualdesktops", k: "workspace desktops" },
+        { s: "system", t: qsTr("Screen edges"), d: qsTr("Actions when the pointer reaches a corner"), g: "window", kcm: "kcm_kwinscreenedges" },
+        { s: "system", t: qsTr("Restore points"), d: qsTr("Go back to how the system was before"), g: "history", app: "restore", k: "snapshot backup recovery" },
+        { s: "system", t: qsTr("About"), d: qsTr("Device specifications, ChoutesOS version"), g: "info", page: "about", k: "info center system information version kernel hardware" },
+        { s: "bluetooth", t: qsTr("Add a Bluetooth device"), d: qsTr("Pair headphones, controllers, speakers"), g: "bluetooth", kcm: "kcm_bluetooth", k: "pair" },
+        { s: "bluetooth", t: qsTr("Mouse"), d: qsTr("Pointer speed, buttons, scrolling"), g: "mouse", kcm: "kcm_mouse" },
+        { s: "bluetooth", t: qsTr("Touchpad"), d: qsTr("Taps, gestures, scrolling"), g: "mouse", kcm: "kcm_touchpad" },
+        { s: "bluetooth", t: qsTr("Keyboard"), d: qsTr("Layouts, repeat, NumLock"), g: "keyboard", kcm: "kcm_keyboard", k: "language layout" },
+        { s: "bluetooth", t: qsTr("Game controllers"), d: qsTr("Test buttons and sticks"), g: "gamepad", kcm: "kcm_gamecontroller", k: "joystick gamepad" },
+        { s: "bluetooth", t: qsTr("Drawing tablet"), d: qsTr("Pen buttons and screen area"), g: "tablet", kcm: "kcm_tablet" },
+        { s: "bluetooth", t: qsTr("Printers"), d: qsTr("Add and manage printers"), g: "printer", kcm: "kcm_printer_manager" },
+        { s: "bluetooth", t: qsTr("Drivers"), d: qsTr("Graphics and other drivers in Driver Manager"), g: "chip", app: "drivers", k: "nvidia amd gpu" },
+        { s: "network", t: qsTr("Advanced network settings"), d: qsTr("Ethernet, Wi-Fi details, VPN, hotspot"), g: "network", kcm: "kcm_networkmanagement", k: "vpn ethernet ip dns hotspot" },
+        { s: "network", t: qsTr("Proxy"), d: qsTr("Proxy server for the internet"), g: "globe", kcm: "kcm_proxy" },
+        { s: "personalization", t: qsTr("Themes"), d: qsTr("Global themes of the desktop"), g: "sparkles", kcm: "kcm_lookandfeel", k: "global theme look and feel" },
+        { s: "personalization", t: qsTr("Colours"), d: qsTr("Colour schemes in detail"), g: "palette", kcm: "kcm_colors", k: "color scheme" },
+        { s: "personalization", t: qsTr("Window decorations"), d: qsTr("Title bars and window buttons"), g: "window", kcm: "kcm_kwindecoration" },
+        { s: "personalization", t: qsTr("Lock screen"), d: qsTr("Picture and when the screen locks"), g: "lock", kcm: "kcm_screenlocker" },
+        { s: "personalization", t: qsTr("Fonts"), d: qsTr("Fonts and their size"), g: "font", kcm: "kcm_fonts" },
+        { s: "personalization", t: qsTr("Icons"), d: qsTr("Icon theme"), g: "image", kcm: "kcm_icons" },
+        { s: "personalization", t: qsTr("Cursors"), d: qsTr("Pointer theme and size"), g: "cursor", kcm: "kcm_cursortheme", k: "mouse pointer" },
+        { s: "personalization", t: qsTr("System sounds"), d: qsTr("Sounds the system plays"), g: "audio", kcm: "kcm_soundtheme" },
+        { s: "personalization", t: qsTr("Splash screen"), d: qsTr("What shows while the desktop starts"), g: "rocket", kcm: "kcm_splashscreen" },
+        { s: "personalization", t: qsTr("Login screen"), d: qsTr("The sign-in screen (SDDM)"), g: "user", kcm: "kcm_sddm" },
+        { s: "apps", t: qsTr("Installed apps"), d: qsTr("Apps, AppImages and updates in Software"), g: "store", app: "store", k: "uninstall remove programs" },
+        { s: "apps", t: qsTr("Default apps"), d: qsTr("Web browser, email, file manager"), g: "check", kcm: "kcm_componentchooser", k: "browser" },
+        { s: "apps", t: qsTr("Startup"), d: qsTr("Apps that open when you sign in"), g: "rocket", kcm: "kcm_autostart", k: "autostart" },
+        { s: "apps", t: qsTr("File types"), d: qsTr("Which app opens which kind of file"), g: "library", kcm: "kcm_filetypes", k: "open with" },
+        { s: "apps", t: qsTr("Shortcuts"), d: qsTr("Keyboard shortcuts of the desktop and apps"), g: "keyboard", kcm: "kcm_keys", k: "hotkey" },
+        { s: "accounts", t: qsTr("Your info"), d: qsTr("Name, picture, password"), g: "user", kcm: "kcm_users", k: "avatar password" },
+        { s: "accounts", t: qsTr("Other users"), d: qsTr("Add or remove people on this computer"), g: "users", kcm: "kcm_users", k: "family add user" },
+        { s: "accounts", t: qsTr("Online accounts"), d: qsTr("Accounts used by apps"), g: "globe", kcm: "kcm_kaccounts" },
+        { s: "time", t: qsTr("Region & language"), d: qsTr("Language, formats of dates and numbers"), g: "globe", kcm: "kcm_regionandlang", k: "locale format" },
+        { s: "time", t: qsTr("Keyboard layouts"), d: qsTr("Languages you type in"), g: "keyboard", kcm: "kcm_keyboard" },
+        { s: "time", t: qsTr("Spell check"), d: qsTr("Dictionaries and checking"), g: "pencil", kcm: "kcm_spellchecking" },
+        { s: "accessibility", t: qsTr("Accessibility"), d: qsTr("Bell, sticky keys, mouse keys, screen reader"), g: "access", kcm: "kcm_access", k: "screen reader orca" },
+        { s: "accessibility", t: qsTr("Text size"), d: qsTr("Bigger or smaller text"), g: "font", kcm: "kcm_fonts" },
+        { s: "accessibility", t: qsTr("Desktop effects"), d: qsTr("Zoom, magnifier, colour blindness"), g: "sparkles", kcm: "kcm_kwin_effects", k: "magnifier zoom" },
+        { s: "accessibility", t: qsTr("Animations"), d: qsTr("Animation speed and other behaviour"), g: "bolt", kcm: "kcm_workspace" },
+        { s: "privacy", t: qsTr("Screen lock"), d: qsTr("Lock after a while, password on wake"), g: "lock", kcm: "kcm_screenlocker" },
+        { s: "privacy", t: qsTr("Firewall"), d: qsTr("Block connections from the network"), g: "shield", kcm: "kcm_firewall" },
+        { s: "privacy", t: qsTr("Recent files"), d: qsTr("What the system remembers you opened"), g: "history", kcm: "kcm_recentFiles", k: "activity history" },
+        { s: "privacy", t: qsTr("File search"), d: qsTr("Which folders are searched"), g: "search", kcm: "kcm_baloofile", k: "index baloo" },
+        { s: "privacy", t: qsTr("Remote desktop"), d: qsTr("Use this computer from another one"), g: "monitor", kcm: "kcm_krdpserver" }
+    ]
+    function titleOf(id) {
+        for (const p of pages) if (p.id === id) return p.t;
+        for (const e of index) if (e.page === id) return e.t;
+        return "";
+    }
+    function sectionOf(id) {
+        for (const e of index) if (e.page === id) return e.s;
+        return "";
+    }
+    function entries(section) {
+        return index.filter(e => e.s === section && (!e.kcm || backend.hasModule(e.kcm)));
+    }
+    function search(text) {
+        const q = text.trim().toLowerCase();
+        if (q === "") return [];
+        const all = pages.map(p => ({ s: "", t: p.t, d: p.d, g: p.g, page: p.id, k: "" })).concat(index);
+        return all.filter(e => (!e.kcm || backend.hasModule(e.kcm))
+                          && (e.t + " " + e.d + " " + (e.k || "")).toLowerCase().indexOf(q) >= 0);
+    }
+    readonly property var nav: [{ id: "home", t: qsTr("Home"), g: "home" }].concat(pages)
+
+    // ---------------------------------------------------------------------------------------
+    // Home (the whole window) or a page with the menu on the left.
+
+    Item {
+        id: menu
+        visible: !settings.wide
+        width: 280
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+
+        Row {
+            id: profile
+            x: 16; y: 16
+            spacing: 12
+            Avatar { size: 52; anchors.verticalCenter: parent.verticalCenter }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                Text { text: settings.user.name || ""; color: theme.c.text; font.pixelSize: 15; font.weight: Font.DemiBold }
+                Text { text: settings.user.login ? settings.user.login + "@" + settings.user.host : ""; color: theme.c.textMuted; font.pixelSize: 12 }
+            }
+        }
+        SettingsSearch {
+            id: navSearch
+            x: 12; y: profile.y + 52 + 18
+            width: parent.width - 24
+            onTextChanged: settings.query = text
+        }
+        ListView {
+            id: navList
+            anchors.top: navSearch.bottom
+            anchors.topMargin: 12
+            anchors.bottom: parent.bottom
+            x: 8
+            width: parent.width - 16
+            model: settings.nav
+            spacing: 2
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            footer: Item {
+                width: navList.width; height: 40
+                Rectangle {
+                    anchors.fill: parent; anchors.topMargin: 2; radius: 6
+                    color: upArea.containsMouse ? theme.c.surfaceHover : "transparent"
+                    SettingsTile { glyph: "refresh"; size: 18; x: 12; anchors.verticalCenter: parent.verticalCenter }
+                    Text { x: 42; text: qsTr("ChoutesOS Update"); color: theme.c.text; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                    MouseArea { id: upArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: backend.openApp("updates") }
+                }
+            }
+            delegate: Rectangle {
+                id: item
+                required property var modelData
+                readonly property bool current: settings.query === "" && (settings.page === modelData.id || settings.sectionOf(settings.page) === modelData.id)
+                width: navList.width
+                height: 38
+                radius: 6
+                color: current ? theme.c.surfaceHover : itemArea.containsMouse ? theme.c.surfaceAlt : "transparent"
+                Behavior on color { ColorAnimation { duration: 120 } }
+                // The mark of the open page grows in with the spring of rust-glass.
+                Rectangle {
+                    width: 3; radius: 2
+                    height: item.current ? 16 : 0
+                    color: theme.c.accent
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Behavior on height { SpringAnimation { spring: 5; damping: 0.55; epsilon: 0.3 } }
+                }
+                SettingsTile { glyph: item.modelData.g; size: 18; x: 12; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    x: 42
+                    text: item.modelData.t
+                    color: theme.c.text
+                    font.pixelSize: 13
+                    font.weight: item.current ? Font.DemiBold : Font.Normal
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                MouseArea { id: itemArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: settings.go(item.modelData.id) }
+            }
+        }
+    }
+
+    Rectangle {
+        id: panel
+        anchors.left: settings.wide ? parent.left : menu.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: settings.wide ? 0 : 8
+        anchors.bottom: parent.bottom
+        color: theme.c.bg
+        radius: settings.wide ? 0 : 10
+        border.width: settings.wide ? 0 : 1
+        border.color: theme.c.border
+        // The rounded corner only at the top left.
+        Rectangle { visible: !settings.wide; width: 12; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right; color: theme.c.bg }
+        Rectangle { visible: !settings.wide; height: 12; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; color: theme.c.bg }
+
+        Loader {
+            id: home
+            anchors.fill: parent
+            active: settings.wide
+            sourceComponent: HomePage { }
+        }
+        Loader {
+            anchors.fill: parent
+            anchors.margins: 1
+            active: settings.page !== "home" && settings.query === ""
+            source: !active ? "" : ["display", "sound", "power", "about", "bluetooth", "network", "personalization", "time"]
+                .indexOf(settings.page) >= 0 ? "pages/" + settings.page.charAt(0).toUpperCase() + settings.page.slice(1) + ".qml" : "pages/List.qml"
+        }
+        Loader {
+            anchors.fill: parent
+            active: settings.query !== ""
+            source: active ? "pages/Search.qml" : ""
+        }
+    }
+
+    // What is typed in the search box of Home moves to the box above the menu, where the results show.
+    function startSearch(text) {
+        navSearch.text = text;
+        navSearch.focusEnd();
+    }
+}

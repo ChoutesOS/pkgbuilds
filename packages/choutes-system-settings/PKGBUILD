@@ -1,0 +1,83 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+pkgname=choutes-system-settings
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Settings of ChoutesOS: display, sound, network, Bluetooth, personalization and more in one window, in place of KDE System Settings'
+arch=('any')
+url='https://choutes.com'
+license=('GPL-3.0-or-later')
+# Settings takes the place of KDE System Settings (Wafiq, 23 Dec 2026): it is /usr/bin/systemsettings
+# and systemsettings.desktop, so the Settings entry, the taskbar, Meta+I, "Configure..." in the
+# panel, the KDE settings modules (their .desktop files run "systemsettings kcm_..."), and Info
+# Center (kinfocenter is a link to systemsettings) open it. The modules themselves stay in their
+# own packages (plasma-desktop, plasma-workspace, kscreen, ...): those that have no page here open
+# in their own window with kcmshell6 (kcmutils). kinfocenter, plasma-desktop and plasma-meta need
+# "systemsettings": this package provides it. The version given is high, so that a later
+# "systemsettings>=..." of KDE is still met.
+provides=('systemsettings=99')
+conflicts=('systemsettings')
+replaces=('systemsettings')
+depends=('choutes-app-base'      # colours and system information of the ChoutesOS applications
+         'kcmutils'              # kcmshell6
+         'libkscreen'            # kscreen-doctor
+         'libpulse'              # pactl
+         'networkmanager'        # nmcli
+         'python'
+         'python-pyqt6'
+         'qt6-declarative'
+         'systemd')              # timedatectl, busctl
+optdepends=('bluez-utils: Bluetooth on the Bluetooth & devices page'
+            'power-profiles-daemon: power modes on the Power page')
+source=('systemsettings' 'systemsettings.desktop' 'kdesystemsettings.desktop'
+        'Settings.qml' 'HomePage.qml' 'HomeCard.qml' 'SchemePreview.qml' 'Avatar.qml'
+        'SettingsPage.qml' 'SettingsRow.qml' 'SettingsLink.qml' 'SettingsSection.qml'
+        'SettingsDropdown.qml' 'SettingsSlider.qml' 'SettingsSwitch.qml' 'SettingsButton.qml'
+        'SettingsSearch.qml' 'SettingsTile.qml' 'SettingsSheen.qml' 'SettingsGlyph.qml'
+        'pages/List.qml' 'pages/Search.qml' 'pages/Related.qml' 'pages/Display.qml'
+        'pages/Sound.qml' 'pages/Power.qml' 'pages/About.qml' 'pages/Bluetooth.qml'
+        'pages/Network.qml' 'pages/Personalization.qml' 'pages/Time.qml')
+sha256sums=('4056048a035de8afa1b01752f0fa2ae509c117a0b79e263cc8a04a561dd84917'
+            '2abd6f0f1bdcea33fee202a2f9b811cab41ab2903b114e04c00c1ac917f4741f'
+            '541846c832eb29b8f41902b8626c42cc2def3b7479379f745c5de17ee6fe7a3b'
+            '619d746da425e2e7bf75899f6ed5ed3e0288c5573d4d79b946e4c6a604415f27'
+            '5415502bee6ab52ce67b812b8a1d84111943c186610fdd7c6341a5a8ca2bb47f'
+            'a86bd24fdbb25f12be12eda83b01a3548239e5d80b0a457dfc164b966779771f'
+            '95a32b78a3595d34b85eb43335dfadeadc5f2b5bf53863b7876d0ccbe09bf896'
+            '01b6eb06ab553fc4e63cd843dd4180144158d88efa25270edb4f359c862f740a'
+            '303ec01a284fa955a157d9eded28c18f713647e767e5fabc79b5b32bb2973470'
+            '3307df1b94049fe1b98a89b1defa894693cccf66bcc2ee73704cc97a522b1c13'
+            'ad2be3ece206754b0c209ea0d7e3fc58d00fa148ff59ece48adc00e1e8f9c045'
+            '282a6fca62a677e4adba7aecfe176fe0aa03533c8969008eb46d5ebf5c6b47be'
+            'ca6a2da0fb9192c1d9fb5e0daf3761bd8beeb8443396e0de1dcf94f8a7e52422'
+            '1d1b07f83ce2e91e056244e117c15dfac27be6a5b5f81c86e51f4f65c51cdb70'
+            'fda84f44b0df678e3d213c5fba4bee73778fe8419e8820a04ed470bec08c42fa'
+            'fbec6fd1be9a79884a9b0090903e87304566096e435b5189f4525000d355fcbf'
+            '9808e64043f169a15f5e64cab3b0f4bfb1226c3e48b7ccb49abaf944904f1997'
+            '8ed016d36de7a30edc757c55c8cb4bb04d089a3c71bb7aff334665f9afa61772'
+            '399a71c63d7f1d8b3d47381198281e468fc848d250bf91b225b9493e4e688fd6'
+            '756f8c61760a4142ca34e0860f69d9b0a41672f6d69318d60715290bee5ba1cc'
+            'd793884347b62d1d5b42e26a4afd76d8f279ede61f45079c927cfefb4e29f82f'
+            'dcb8f97ad149ddce110ee68db3b3bd43994ab0184bfbc4486edc5ce9d813b59b'
+            '38d4de348c5f59b46a99ef49a5754e7b276b344b15de99db5897d2f77d604bfb'
+            '6bda4e86dd3a3c78b516d54cbc8fc935e5846a5c3f2eea5057c60eea3e9851ca'
+            'e7d700adeb5aa4225a049a8c5af9f82d4088390996dba5680ee7a43c17c2e2d7'
+            '4653d7efd4894dd130724dfabfc0f65ceb0503863bf9ea7999b9aede5f1042c1'
+            '5f2c80afcafeea8c20418a63ac866be46ac1de80e021078f9c5115130adb1a3f'
+            '035d0645b80df418ff2ce0afe49089380ca2c4a7288faca0e4e7f6eb43c063d2'
+            'db6bff86987d29876ea08b67708ccf1dd83318a1a329b476d12e19196d60efb7'
+            '267ec41ea82c3cd5f60f663341b21d546a5bb247ef0d42b326602d396858c5d5'
+            'ba04e87653310f22788c6d8f066a34c13d19206417fbcabd41f82e3ba052263e')
+
+package() {
+  local share="${pkgdir}/usr/share/choutes/settings" f
+  install -Dm755 systemsettings "${pkgdir}/usr/bin/systemsettings"
+  install -Dm644 systemsettings.desktop "${pkgdir}/usr/share/applications/systemsettings.desktop"
+  install -Dm644 kdesystemsettings.desktop "${pkgdir}/usr/share/applications/kdesystemsettings.desktop"
+  # Meta+I, as KDE System Settings had it.
+  install -d "${pkgdir}/usr/share/kglobalaccel"
+  ln -s ../applications/systemsettings.desktop "${pkgdir}/usr/share/kglobalaccel/systemsettings.desktop"
+  for f in "${source[@]}"; do
+    [[ "${f}" == *.qml ]] || continue
+    install -Dm644 "${srcdir}/$(basename "${f}")" "${share}/${f}"
+  done
+}
