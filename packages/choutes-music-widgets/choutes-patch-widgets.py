@@ -6,9 +6,10 @@ music plays, and is hidden completely while a video plays. In edit mode the
 widgets stay visible, so they can be moved or removed as usual.
 
 ChoutesOS 1.1.0 also gives them the look of the ChoutesOS desktop (rust-glass): the lyrics
-line and the music player card sit on the same glass pane as the clock and weather widget,
-the card shows the album art blurred behind it and has round buttons, and the lyrics card
-shows only while the song has lyrics. The visualizer colours are set by
+music player card sits on the same glass pane as the clock and weather widget, shows the
+album art blurred behind it and has round buttons, and the lyrics line shows only while the
+song has lyrics. Since 1.2.0 the lyrics line has no pane (choutes-music-widgets-1.2.0.js);
+a user who turns the pane on in its settings gets the glass pane. The visualizer colours are set by
 choutes-music-widgets.js.
 
 Every change must match the upstream file exactly; if it does not, the build

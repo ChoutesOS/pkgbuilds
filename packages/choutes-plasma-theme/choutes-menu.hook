@@ -1,0 +1,12 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = plasma-workspace
+Target = plasma-desktop
+Target = choutes-plasma-theme
+
+[Action]
+Description = Checking the ChoutesOS menu...
+When = PostTransaction
+Exec = /usr/lib/choutes/menu-check
