@@ -140,6 +140,17 @@ for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
   grep "^module " "/tmp/${k}.log" || echo "module ${k}: no answer"
 done
 kill "${weston_pid}" || true
+# A few pictures into the log, to look at without the artifact.
+for k in kcm_mouse kcm_keys kcm_users kcm_fonts kcm_clock kcm_filetypes kcm_networkmanagement kcm_spellchecking; do
+  [ -f "${OUT}/modules/${k}.png" ] || continue
+  QT_QPA_PLATFORM=offscreen python3 -c 'import sys
+from PyQt6.QtGui import QGuiApplication, QImage
+from PyQt6.QtCore import Qt
+app = QGuiApplication([])
+img = QImage(sys.argv[1]).scaledToWidth(900, Qt.TransformationMode.SmoothTransformation)
+img.save(sys.argv[2], "JPG", 72)' "${OUT}/modules/${k}.png" "/tmp/${k}.jpg" 2>/dev/null || continue
+  echo "IMAGE-BEGIN ${k}"; base64 -w 0 "/tmp/${k}.jpg"; echo; echo "IMAGE-END"
+done
 echo "modules that did not open: ${fails}"
 [ "${fails}" = 0 ]
 
