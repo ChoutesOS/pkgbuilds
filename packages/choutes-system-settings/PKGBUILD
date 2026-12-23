@@ -1,6 +1,6 @@
 # Maintainer: ChoutesOS <admin@choutes.com>
 pkgname=choutes-system-settings
-pkgver=1.0.0
+pkgver=5.5.19
 pkgrel=1
 pkgdesc='Settings of ChoutesOS: display, sound, network, Bluetooth, personalization and more in one window, in place of KDE System Settings'
 arch=('x86_64')
@@ -17,7 +17,7 @@ license=('GPL-3.0-or-later')
 provides=('systemsettings=99')
 conflicts=('systemsettings')
 replaces=('systemsettings')
-depends=('choutes-app-base>=5.5.16'      # colours and system information of the ChoutesOS applications
+depends=('choutes-app-base>=5.5.19'      # colours and system information of the ChoutesOS applications
          'kcmutils'              # the KDE settings modules shown inside Settings (KcmView)
          'kcoreaddons'
          'qt6-base'

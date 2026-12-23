@@ -34,8 +34,13 @@ cp -r "${SRC}/packages/choutes-system-settings" /tmp/build
 chown -R builder: /tmp/build
 runuser -u builder -- bash -c "cd /tmp/build && makepkg --nodeps --force --noconfirm --clean" >/tmp/build.log 2>&1 \
   || { tail -60 /tmp/build.log; exit 1; }
+# The ChoutesOS applications of this checkout too (Settings needs that version of choutes-app-base).
+cp -r "${SRC}/packages/choutes-apps" /tmp/build-apps
+chown -R builder: /tmp/build-apps
+runuser -u builder -- bash -c "cd /tmp/build-apps && makepkg --nodeps --force --noconfirm --clean" >/tmp/build-apps.log 2>&1 \
+  || { tail -60 /tmp/build-apps.log; exit 1; }
 mkdir -p /srv/test-repo
-cp /tmp/build/*.pkg.tar.zst /srv/test-repo/
+cp /tmp/build/*.pkg.tar.zst /tmp/build-apps/*.pkg.tar.zst /srv/test-repo/
 repo-add -q /srv/test-repo/settingstest.db.tar.gz /srv/test-repo/*.pkg.tar.zst
 sed -i 's/^\[choutes\]$/[settingstest]\nSigLevel = Optional TrustAll\nServer = file:\/\/\/srv\/test-repo\n\n[choutes]/' /etc/pacman.conf
 pacman -Qlp /srv/test-repo/*.pkg.tar.zst | tee "${OUT}/files.txt"
