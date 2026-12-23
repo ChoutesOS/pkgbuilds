@@ -1,7 +1,7 @@
 // ChoutesOS default desktop: the ChoutesOS wallpaper Choutes Night (choutes-wallpapers 5.2.0,
-// the same on every computer), the clock and weather widget (above) and one floating bottom
-// panel: the menu and the search bar on the left, the apps in the middle, the tray and the clock
-// on the right.
+// the same on every computer), the clock and weather widget (above) and the taskbar: three
+// round floating bars, the menu and the search bar on the left, the apps in the middle, the tray
+// and the clock on the right.
 
 var wallpaper = "file:///usr/share/wallpapers/Choutes-Night/";
 var desktopsArray = desktopsForActivity(currentActivity());
@@ -13,19 +13,10 @@ for (var i = 0; i < desktopsArray.length; i++) {
     choutesWeather(desktop);
 }
 
-var panel = new Panel;
-panel.location = "bottom";
-panel.floating = true;
-// The panel follows the size of the screen (in logical pixels, after scaling), so that it is
-// never too large on small screens and laptops: 40 up to 800 pixels high, 42 up to 1080
-// (1080p, and 1440p scaled by 1.25 or more), 44 up to 1440, and 48 above.
-var screenHeight = 1080;
-try {
-    screenHeight = screenGeometry(panel.screen).height;
-} catch (error) {
-    print("ChoutesOS: " + error);
-}
-panel.height = screenHeight <= 800 ? 40 : screenHeight <= 1080 ? 42 : screenHeight <= 1440 ? 44 : 48;
+// The three round bars of the taskbar (choutes-taskbar.js).
+var left = choutesBar("left", "bottom");
+var middle = choutesBar("center", "bottom", left.screen, left.height);
+var right = choutesBar("right", "bottom", left.screen, left.height);
 
 // The web browser of this computer (chosen in the installer, pack 265): Helium unless another one.
 var browser = "helium.desktop";
@@ -42,28 +33,27 @@ try {
     print("ChoutesOS: " + error);
 }
 
-// The purple ChoutesOS logo on the menu button, and the favourites of the menu.
-var launcher = panel.addWidget("org.kde.plasma.kickoff");
+// The ChoutesOS menu button and the favourites of the menu, then the search bar, on the left.
+var launcher = left.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
-launcher.writeConfig("icon", "choutes-menu");
+launcher.writeConfig("icon", choutesMenuIcon);
 launcher.writeConfig("favorites", browser + ",org.kde.dolphin.desktop,choutes-store.desktop,steam.desktop,"
     + "vesktop.desktop,com.spotify.Client.desktop,org.kde.kate.desktop,systemsettings.desktop");
 
-// The search bar next to the menu, then the pinned and open apps in the middle of the taskbar.
-panel.addWidget("org.choutes.search");
-panel.addWidget("org.kde.plasma.panelspacer");
-var tasks = panel.addWidget("org.kde.plasma.icontasks");
+left.addWidget("org.choutes.search");
+
+// The pinned and open apps in the middle.
+var tasks = middle.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:" + browser + ",applications:steam.desktop,applications:choutes-store.desktop,applications:systemsettings.desktop");
 tasks.writeConfig("fill", "false");
-panel.addWidget("org.kde.plasma.panelspacer");
 
 // The tray (with the battery), the clock and Show Desktop on the right.
-panel.addWidget("org.kde.plasma.systemtray");
+right.addWidget("org.kde.plasma.systemtray");
 
-var clock = panel.addWidget("org.kde.plasma.digitalclock");
+var clock = right.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", "true");
 clock.writeConfig("dateDisplayFormat", "BelowTime");
 
-panel.addWidget("org.kde.plasma.showdesktop");
+right.addWidget("org.kde.plasma.showdesktop");

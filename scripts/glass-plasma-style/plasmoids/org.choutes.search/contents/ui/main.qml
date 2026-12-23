@@ -37,7 +37,7 @@ PlasmoidItem {
         id: area
         hoverEnabled: true
         activeFocusOnTab: true
-        Layout.minimumWidth: root.vertical ? -1 : Kirigami.Units.gridUnit * 12
+        Layout.minimumWidth: root.vertical ? -1 : Kirigami.Units.gridUnit * 14
         Layout.preferredWidth: Layout.minimumWidth
         Layout.minimumHeight: root.vertical ? Kirigami.Units.gridUnit * 2 : -1
         Accessible.role: Accessible.Button
@@ -48,40 +48,88 @@ PlasmoidItem {
         Keys.onEnterPressed: root.open()
         Keys.onSpacePressed: root.open()
 
-        // The glass pill of the ChoutesOS taskbar.
+        // rust-glass motion: the bar sinks a little under the finger and springs back.
+        scale: area.pressed ? 0.96 : 1
+        Behavior on scale { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutBack } }
+
+        // The glow of the ChoutesOS purple around the bar while the pointer is on it.
+        Rectangle {
+            anchors.fill: pill
+            anchors.margins: -2
+            radius: height / 2
+            color: "transparent"
+            border.width: 3
+            border.color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g,
+                                  Kirigami.Theme.highlightColor.b, 0.22)
+            opacity: area.containsMouse || area.activeFocus ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+        }
+
+        // The glass bar: lighter at the top, like the rest of the ChoutesOS desktop.
         Rectangle {
             id: pill
             anchors.fill: parent
-            anchors.topMargin: Math.round(parent.height * 0.16)
+            anchors.topMargin: Math.round(parent.height * 0.14)
             anchors.bottomMargin: anchors.topMargin
             radius: height / 2
-            color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b,
-                           area.pressed ? 0.18 : area.containsMouse ? 0.13 : 0.08)
-            border.width: area.activeFocus ? 2 : 1
-            border.color: area.activeFocus ? Kirigami.Theme.highlightColor
-                : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.14)
-            Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
+            readonly property color ink: Kirigami.Theme.textColor
+            property real lift: area.pressed ? 0.20 : area.containsMouse ? 0.15 : 0.09
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(pill.ink.r, pill.ink.g, pill.ink.b, pill.lift + 0.05) }
+                GradientStop { position: 1; color: Qt.rgba(pill.ink.r, pill.ink.g, pill.ink.b, pill.lift - 0.03) }
+            }
+            border.width: 1
+            border.color: area.containsMouse || area.activeFocus
+                ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.7)
+                : Qt.rgba(pill.ink.r, pill.ink.g, pill.ink.b, 0.16)
+            Behavior on border.color { ColorAnimation { duration: Kirigami.Units.longDuration } }
+            Behavior on lift { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: root.vertical ? 0 : pill.height * 0.42
-                anchors.rightMargin: anchors.leftMargin
-                spacing: Kirigami.Units.smallSpacing * 1.5
+                anchors.leftMargin: root.vertical ? 0 : pill.height * 0.36
+                anchors.rightMargin: root.vertical ? 0 : pill.height * 0.18
+                spacing: Kirigami.Units.smallSpacing * 2
 
+                // The search glass in the ChoutesOS purple; it turns a little on hover.
                 Kirigami.Icon {
                     Layout.alignment: root.vertical ? Qt.AlignCenter : Qt.AlignVCenter
                     Layout.fillWidth: root.vertical
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
                     source: "search"
-                    opacity: 0.8
+                    isMask: true
+                    color: Kirigami.Theme.highlightColor
+                    rotation: area.containsMouse ? -12 : 0
+                    scale: area.containsMouse ? 1.12 : 1
+                    Behavior on rotation { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutBack } }
+                    Behavior on scale { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutBack } }
                 }
                 PlasmaComponents3.Label {
                     visible: !root.vertical
                     Layout.fillWidth: true
-                    text: i18n("Search")
-                    opacity: 0.65
+                    text: i18n("Search apps and files")
+                    font.weight: Font.Medium
+                    font.letterSpacing: 0.2
+                    opacity: area.containsMouse ? 0.9 : 0.7
                     elide: Text.ElideRight
+                    Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
+                }
+                // The keys that open the same search from anywhere (KRunner).
+                Rectangle {
+                    visible: !root.vertical
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: keys.implicitWidth + Kirigami.Units.smallSpacing * 3
+                    implicitHeight: pill.height - Kirigami.Units.smallSpacing * 2
+                    radius: height / 2
+                    color: Qt.rgba(pill.ink.r, pill.ink.g, pill.ink.b, 0.10)
+                    PlasmaComponents3.Label {
+                        id: keys
+                        anchors.centerIn: parent
+                        text: i18nc("keyboard shortcut", "Alt Space")
+                        font: Kirigami.Theme.smallFont
+                        opacity: 0.6
+                    }
                 }
             }
         }
