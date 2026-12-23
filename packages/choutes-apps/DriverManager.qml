@@ -16,7 +16,7 @@ Window {
     minimumWidth: 820
     minimumHeight: 600
     visible: true
-    // As in Raye Linux (Fluent): a darker window with lighter cards on it.
+    // The ChoutesOS look (Fluent): a darker window with lighter cards on it.
     color: theme.c.sidebar
     title: qsTr("Drivers")
 
@@ -183,7 +183,7 @@ Window {
         pending = plan();
     }
 
-    // The navigation pane of Raye Linux Settings (5.5.14): this computer, the updates, and every
+    // The navigation pane of ChoutesOS Settings (5.5.14): this computer, the updates, and every
     // kind of device. Choosing a kind shows its drivers, as the shortcuts did before.
     readonly property int navCurrent: {
         if (root.category !== "") {
@@ -222,7 +222,7 @@ Window {
         }
     }
 
-    // The breadcrumb title of Raye Linux Settings.
+    // The breadcrumb title of ChoutesOS Settings.
     Column {
         id: pageTitle
         anchors.left: navPane.right
@@ -648,7 +648,7 @@ Window {
 
             Rectangle {
                 width: parent.width
-                // The search field of Raye Linux (Fluent): a line at the bottom turns accent.
+                // The ChoutesOS search field (Fluent): a line at the bottom turns accent.
                 height: 38
                 radius: 10
                 color: driverSearch.activeFocus ? theme.c.codeBg : driverSearchHover.hovered ? theme.c.btnHover : theme.c.btnBg

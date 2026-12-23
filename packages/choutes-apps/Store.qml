@@ -233,7 +233,7 @@ Window {
     readonly property bool done: backend.taskResult.indexOf("ok: ") === 0
     readonly property bool failed: backend.taskResult.indexOf("error: ") === 0
 
-    // The pages before, for Back (as in the Raye Linux store).
+    // The pages before, for Back of Software).
     property var trail: []
     function remember() {
         root.trail = root.trail.concat([{ view: root.view, category: root.categoryId, key: root.detailKey }]).slice(-40);
@@ -416,7 +416,7 @@ Window {
         }
     }
 
-    // One application, as a card of the Raye Linux store and the store of Windows (pack 222, design
+    // One application, as a card of Software, like the store of Windows (pack 222, design
     // 3): the icon on a softly tinted tile at the top; the name, the developer and two lines of
     // summary under it; the source (or Installed) and Get or Open at the bottom. It gives a little
     // under the pointer and springs back (rust-glass). Installed > Select: a click chooses it.
@@ -656,7 +656,7 @@ Window {
         topPadding: 8
     }
 
-    // The large title of a page and its line, as in the Raye Linux store.
+    // The large title of a page and its line, as everywhere in Software.
     component PageHeader: Column {
         property string title
         property string line
@@ -716,7 +716,7 @@ Window {
         }
     }
 
-    // The large card at the top of Home, Apps, and Games, as in the Raye Linux store: the icon, name,
+    // The large card at the top of Home, Apps, and Games, in Software: the icon, name,
     // and line of an application with Get, and its screenshot on the right. It turns to the next
     // pick by itself; the dots under it choose one.
     component HeroCard: Rectangle {
@@ -1556,7 +1556,7 @@ Window {
         { view: "appimages", category: "", title: qsTr("AppImages"), glyph: "package", c1: "#FFC86B", c2: "#C26A12" }
     ]
 
-    // Places of Software, as in the Raye Linux store: Home, Apps, Games, then Library (installed,
+    // Places of Software: Home, Apps, Games, then Library (installed,
     // updates, AppImages) and Settings.
     readonly property var railTop: [
         { slot: "home", view: "home", title: qsTr("Home"), glyph: "home" },
@@ -1577,7 +1577,7 @@ Window {
         if (v === "settings") return "settings";
         return "";
     }
-    // The navigation pane of every ChoutesOS application (ChoutesNavPane), as in Raye Linux: the
+    // The navigation pane of every ChoutesOS application (ChoutesNavPane): the
     // icon and name of Software, then Home, Apps, Games, Library, and Settings. The selection is
     // glass that slides with the rust-glass spring.
     readonly property var railAll: root.railTop.concat(root.railBottom)
@@ -1610,7 +1610,7 @@ Window {
         anchors.top: parent.top
         height: 56
         color: "transparent"
-        // Back to the page before, as in the Raye Linux store.
+        // Back to the page before.
         Rectangle {
             id: backButton
             x: 16
@@ -1906,7 +1906,7 @@ Window {
     }
 
     // Content --------------------------------------------------------------------------------
-    // As in the Raye Linux store: the pages sit on a layer a step lighter than the window, its top
+    // The pages sit on a layer a step lighter than the window, its top
     // left corner rounded where it meets the navigation pane and the search bar.
     Rectangle {
         id: contentLayer
@@ -1957,7 +1957,7 @@ Window {
                 target: root
                 function onViewChanged() { focusIn.restart(); }
             }
-            // Cards of applications stand side by side like in the Raye Linux store; the wider
+            // Cards of applications stand side by side; the wider
             // cards (AppImages) keep two or three to a row.
             readonly property int columns: Math.max(2, Math.floor((width + 12) / 196))
             readonly property real cardWidth: (width - (columns - 1) * 12) / columns
@@ -2018,7 +2018,7 @@ Window {
                 }
             }
 
-            // Library, as in the Raye Linux store: what is on this computer, its updates, and AppImages.
+            // Library: what is on this computer, its updates, and AppImages.
             Column {
                 width: parent.width
                 visible: root.view === "installed" || root.view === "updates" || root.view === "appimages"
@@ -2463,7 +2463,7 @@ Window {
                 visible: (root.view === "category" || root.view === "search" || root.view === "installed")
                          && (backend.storeState === "ready" || root.view !== "category")
                 spacing: 14
-                // Apps and Games, as in the Raye Linux store: the title, a large pick with its screenshot,
+                // Apps and Games: the title, a large pick with its screenshot,
                 // the kinds as chips, then every application of the chosen kind.
                 readonly property bool games: root.gameKinds.indexOf(root.categoryId) >= 0
                 readonly property var kinds: games
