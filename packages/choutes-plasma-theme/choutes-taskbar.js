@@ -1,51 +1,120 @@
-// The ChoutesOS taskbar (choutes-plasma-theme 0.19.6): the menu and the search bar on the left,
-// the pinned and open apps in the middle, the tray (with the battery) and the clock on the
-// right. A taskbar that is not the ChoutesOS one (no menu or no task manager, or spacers the
-// user added) stays as it is.
-function choutesTaskbar(panel) {
-    var widgets = panel.widgets();
-    var menu = null, tasks = null, search = null, spacers = 0;
-    for (var w = 0; w < widgets.length; w++) {
-        var type = widgets[w].type;
-        if (type === "org.kde.plasma.kickoff" && menu === null)
-            menu = widgets[w];
-        else if ((type === "org.kde.plasma.icontasks" || type === "org.kde.plasma.taskmanager") && tasks === null)
-            tasks = widgets[w];
-        else if (type === "org.choutes.search")
-            search = widgets[w];
-        else if (type === "org.kde.plasma.panelspacer")
-            spacers++;
+// The ChoutesOS taskbar (choutes-plasma-theme 0.19.6): three round glass bars along the bottom
+// of the screen, each as long as what it holds. On the left the menu and the search bar, in the
+// middle the pinned and open apps, on the right the tray (with the battery), the clock and Show
+// Desktop.
+
+// The height of the bars follows the size of the screen (in logical pixels, after scaling), so
+// that they are never too large on small screens and laptops: 40 up to 800 pixels high, 42 up to
+// 1080 (1080p, and 1440p scaled by 1.25 or more), 44 up to 1440, and 48 above.
+function choutesBarHeight(panel) {
+    var screenHeight = 1080;
+    try {
+        screenHeight = screenGeometry(panel.screen).height;
+    } catch (error) {
+        print("ChoutesOS: " + error);
     }
-    if (menu === null || tasks === null || search !== null || spacers > 0)
+    return screenHeight <= 800 ? 40 : screenHeight <= 1080 ? 42 : screenHeight <= 1440 ? 44 : 48;
+}
+
+// One round floating bar at the given place ("left", "center" or "right"), as long as its widgets.
+function choutesBar(alignment, location, screen, height, hiding) {
+    var bar = new Panel;
+    if (screen !== undefined && screen >= 0)
+        bar.screen = screen;
+    bar.location = location;
+    bar.floating = true;
+    bar.lengthMode = "fit";
+    bar.alignment = alignment;
+    bar.height = height > 0 ? height : choutesBarHeight(bar);
+    if (hiding)
+        bar.hiding = hiding;
+    return bar;
+}
+
+// Copies the settings of one widget to the same kind of widget on another bar.
+function choutesCopyConfig(from, to, group, keys) {
+    var none = "\u0000";
+    from.currentConfigGroup = [group];
+    to.currentConfigGroup = [group];
+    for (var k = 0; k < keys.length; k++) {
+        var value = from.readConfig(keys[k], none);
+        if (value !== none)
+            to.writeConfig(keys[k], value);
+    }
+}
+
+// The menu button of the ChoutesOS taskbar.
+var choutesMenuIcon = "choutes-start";
+
+// Splits the one long ChoutesOS taskbar of earlier versions into the three bars. The bar itself
+// keeps the menu (and its favourites) on the left; the apps, keeping the pinned ones, and the
+// tray and the clock move to two new bars. A taskbar that is not the ChoutesOS one (not along the
+// top or bottom, already split, without the menu or the apps, or with widgets the user added)
+// stays as it is.
+function choutesTaskbar(panel) {
+    if ((panel.location !== "bottom" && panel.location !== "top") || panel.lengthMode === "fit")
+        return;
+    var widgets = panel.widgets();
+    var menu = null, search = null, tasks = null, tray = null, clock = null, desktop = null, extra = [];
+    for (var w = 0; w < widgets.length; w++) {
+        var widget = widgets[w], type = widget.type;
+        if (type === "org.kde.plasma.kickoff" && menu === null)
+            menu = widget;
+        else if (type === "org.choutes.search" && search === null)
+            search = widget;
+        else if ((type === "org.kde.plasma.icontasks" || type === "org.kde.plasma.taskmanager") && tasks === null)
+            tasks = widget;
+        else if (type === "org.kde.plasma.systemtray" && tray === null)
+            tray = widget;
+        else if (type === "org.kde.plasma.digitalclock" && clock === null)
+            clock = widget;
+        else if (type === "org.kde.plasma.showdesktop" && desktop === null)
+            desktop = widget;
+        else if (type === "org.kde.plasma.panelspacer" || type === "org.kde.plasma.marginsseparator")
+            extra.push(widget);
+        else
+            return;     // a widget the user added: leave the taskbar alone
+    }
+    if (menu === null || tasks === null)
         return;
 
-    search = panel.addWidget("org.choutes.search");
-    var before = panel.addWidget("org.kde.plasma.panelspacer");
-    var after = panel.addWidget("org.kde.plasma.panelspacer");
-    // The task manager no longer fills the taskbar, so the two spacers keep it in the middle.
-    tasks.currentConfigGroup = ["General"];
-    tasks.writeConfig("fill", "false");
+    var height = panel.height, screen = panel.screen, hiding = panel.hiding;
 
-    // The order: menu, search, spacer, apps, spacer, then everything else as it was.
-    panel.currentConfigGroup = ["General"];
-    var saved = String(panel.readConfig("AppletOrder", "")).split(";");
-    var ids = [];
-    for (var s = 0; s < saved.length; s++) {
-        if (saved[s] !== "")
-            ids.push(parseInt(saved[s], 10));
+    var middle = choutesBar("center", panel.location, screen, height, hiding);
+    var apps = middle.addWidget(tasks.type);
+    choutesCopyConfig(tasks, apps, "General", ["launchers", "groupingStrategy", "groupedTaskVisualization",
+        "sortingStrategy", "separateLaunchers", "showOnlyCurrentDesktop", "showOnlyCurrentActivity",
+        "showOnlyCurrentScreen", "showOnlyMinimized", "middleClickAction", "wheelEnabled",
+        "highlightWindows", "indicateAudioStreams", "iconSpacing", "maxStripes"]);
+    apps.currentConfigGroup = ["General"];
+    apps.writeConfig("fill", "false");
+
+    var right = choutesBar("right", panel.location, screen, height, hiding);
+    if (tray !== null)
+        right.addWidget("org.kde.plasma.systemtray");
+    if (clock !== null) {
+        var time = right.addWidget("org.kde.plasma.digitalclock");
+        choutesCopyConfig(clock, time, "Appearance", ["showDate", "dateDisplayFormat", "dateFormat",
+            "customDateFormat", "use24hFormat", "showSeconds", "displayTimezoneFormat", "showLocalTimezone",
+            "selectedTimeZones", "lastSelectedTimezone", "wheelChangesTimezone", "firstDayOfWeek",
+            "autoFontAndSize", "fontFamily", "boldText", "italicText", "fontSize", "fontWeight"]);
     }
-    widgets = panel.widgets();
-    for (var n = 0; n < widgets.length; n++) {
-        if (ids.indexOf(widgets[n].id) < 0)
-            ids.push(widgets[n].id);
+    if (desktop !== null)
+        right.addWidget("org.kde.plasma.showdesktop");
+
+    var moved = [tasks, tray, clock, desktop].concat(extra);
+    for (var m = 0; m < moved.length; m++) {
+        if (moved[m] !== null)
+            moved[m].remove();
     }
-    var first = [menu.id, search.id, before.id, tasks.id, after.id];
-    var order = first.slice();
-    for (var i = 0; i < ids.length; i++) {
-        if (first.indexOf(ids[i]) < 0)
-            order.push(ids[i]);
-    }
-    panel.writeConfig("AppletOrder", order.join(";"));
-    menu.index = 0;     // the panel takes the order above
-    print("ChoutesOS: taskbar " + order.join(";"));
+    if (search === null)
+        search = panel.addWidget("org.choutes.search");
+    panel.alignment = "left";
+    panel.lengthMode = "fit";
+    panel.floating = true;
+
+    menu.currentConfigGroup = ["General"];
+    if (String(menu.readConfig("icon", "")) === "choutes-menu")
+        menu.writeConfig("icon", choutesMenuIcon);
+    print("ChoutesOS: taskbar split into three bars " + panel.id + ", " + middle.id + ", " + right.id);
 }

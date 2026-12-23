@@ -31,6 +31,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'dark-preview.png'
         'dark-fullscreenpreview.jpg'
         'choutes-menu.svg'
+        'choutes-start.svg'
         'sddm-background-light.jpg'
         'sddm-background-light-blur.jpg'
         'sddm-Main.qml'
@@ -104,6 +105,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'f4bb18a10f10be7aae622a453b6d5faf663ff35a5cd867a6bf6810ff72958be0'
             '1b909f1f3030348f84bf67b057fb3774cfa6fa0e8303ae8b43807a33c397a077'
             '1c0e906ca29f2ed65d28326f09a409ed63de349ed901a5624a4798f62fd7ebe9'
+            '6ad9f8a9f221b43be3fb4aa90c6c13d27cba54638b31b6163d1fd1c41dfa6039'
             '9cb526ad674c2ea1844f87c754276f9d1a22f5770ff6285871be1738def72419'
             '93cb71e783ce38b62e7827ef9272324ed5a9bc7066990574a1fcbfa001ee2f76'
             '8448343f8e46e0cb6b84091dadbdf77a4b8ae6d92706f3c0596b7e2342ffe003'
@@ -132,11 +134,11 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            '3e0fdd180ef1143200a162268490b622765d198fb2f42dac12de646ecb1e8921'
+            'a604885b9b8268d604293e26f6b386d0f6c811a1d54ae19ed0cc5354d7dd61b5'
             '804312c1af57fef6b4358293acb3297b5f9c9acfd03402d19699e3c65f21ca1f'
-            'c7de105205990dad87246bbe66bcf0a4511471680834e833cf813719506cbe49'
-            '656a32058e167f71fd076d5b011ca77e3ea53f819221b3a1774769a10d62fd9d'
-            '9adf72ae1cdb660e78a1537e79a7537c11cc42df977f7568c5ffdaebc9d67c10'
+            '53a1910331491398332790217e212ed7b922a8ce1e4b1b9f3906570de48b097d'
+            '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
+            'b8337ebb0cf13a901080ee2434e14a19678ca90f23973f4a55bd288824e5a16c'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
             'f5537389a9cdc77bdb2dd5c8faf7aa00cfaf2fd5bf46eb3f56f2a6f80cc348ba'
@@ -486,6 +488,8 @@ EOF
   install -m644 "${srcdir}/choutes-menu.svg" "${menu_logo}"
   install -m644 "${srcdir}/choutes-menu.svg" "${light_icons}/scalable/apps/choutes-menu.svg"
   grep -q '#6A2DEB' "${menu_logo}" || { echo "the start menu logo is not the purple logo" >&2; return 1; }
+  # 0.19.6: the menu button of the taskbar, four round glass tiles in the ChoutesOS purple.
+  install -m644 "${srcdir}/choutes-start.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-start.svg"
 
   # Global themes: "ChoutesOS Dark" (the existing theme) and "ChoutesOS Light". Both are
   # complete themes of their own; Plasma's day and night switching uses them as well.
