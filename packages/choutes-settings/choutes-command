@@ -141,10 +141,6 @@ case "${cmd}" in
     (( ${#args[@]} )) || { echo "choutes remove NAME..."; exit 2; }
     pkgs=()
     for n in "${args[@]}"; do
-      if [[ "${n}" == io.missioncenter.MissionCenter ]]; then
-        echo "${n} (Mission Center) is the Task Manager of ChoutesOS and stays."
-        continue
-      fi
       if flatpak_id "${n}"; then
         flatpak info "${n}" >/dev/null 2>&1 || { echo "${n} is not installed."; exit 1; }
         ask "Remove ${n} (your files in ~/.var stay)?" || continue
