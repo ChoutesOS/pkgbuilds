@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=37
+pkgrel=38
 pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
@@ -10,7 +10,7 @@ license=('GPL-3.0-or-later')
 conflicts=('choutesos-settings')
 replaces=('choutesos-settings')
 backup=('var/lib/flatpak/overrides/global')
-depends=('flatpak' 'zram-generator' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd')
+depends=('flatpak' 'zram-generator' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2')
 install=choutes-settings.install
 source=('60-choutes-xdg.conf'
         '69-choutes-ioscheduler.rules'
@@ -54,6 +54,8 @@ source=('60-choutes-xdg.conf'
         'choutes-repo-priority.hook'
         'choutes-rename-migrate'
         'choutes-rename.sh'
+        'choutes-automount.sh'
+        'choutes-udisks-mount-options.conf'
         'choutes-rename-migrate.service'
         'choutes-default-apps'
         'choutes-default-apps.service'
@@ -133,6 +135,8 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             'c45d392a0de6fdfa2c3ff4b8977f3bef6f751098b2d6baa15c371bdc15634252'
             'b785376322d6185bb0ee57854c7bfc9a4cf03e24744e9b30f9a71b3581c7c11c'
             '139ad820baebd4bb051cc594f0b667a738cdb4311675e37bb3e894fd0d1c1520'
+            '5487361145458f36c0ec41de3f591650fcd4265ad7ea9da5267cdf910210d0c0'
+            '9090ed60cb94c6b562a9143d46fac62924058b57fa8abfead26f50dbb6ff7e5a'
             '0131fc460a9d50d5b9d1b1efeaf1a7acfbf60788331d424236e5370ce2126671'
             '07931d75a3f7ff62c169206a4298a390a22b0dff1ed82e5c0c9d296d867fbccd'
             'd16131e5caa2b08d0875f38216cb7830c789b69fd44b5be3d0fee6d710dac638'
@@ -247,6 +251,9 @@ package() {
   # for the system after an update (choutes-settings.install), for every user at login.
   install -Dm755 choutes-rename-migrate "${pkgdir}/usr/lib/choutes/rename-migrate"
   install -Dm644 choutes-rename.sh "${pkgdir}/etc/xdg/plasma-workspace/env/00-choutes-rename.sh"
+  # Plugged-in drives mount by themselves and belong to the user (NTFS with ntfs-3g).
+  install -Dm644 choutes-automount.sh "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-automount.sh"
+  install -Dm644 choutes-udisks-mount-options.conf "${pkgdir}/etc/udisks2/mount_options.conf"
   install -Dm644 choutes-rename-migrate.service "${pkgdir}/usr/lib/systemd/system/choutes-rename-migrate.service"
   for target in sysinit system-update; do
     install -d "${pkgdir}/usr/lib/systemd/system/${target}.target.wants"
