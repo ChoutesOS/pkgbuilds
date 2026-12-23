@@ -18,6 +18,9 @@ provides=('systemsettings=99')
 conflicts=('systemsettings')
 replaces=('systemsettings')
 depends=('choutes-app-base>=5.5.20'      # colours and system information of the ChoutesOS applications
+         'choutes-store>=5.5.20'         # Secure Boot page
+         'choutes-driver-manager>=5.5.20' # Drivers page
+         'choutes-cleaner>=5.5.20'       # Cleaner page
          'kcmutils'              # the KDE settings modules shown inside Settings (KcmView)
          'kcoreaddons'
          'qt6-base'

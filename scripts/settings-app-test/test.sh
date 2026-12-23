@@ -115,6 +115,8 @@ grep -ohE 'kcm: "kcm_[A-Za-z0-9_-]+"' /usr/share/choutes/settings/*.qml /usr/sha
 
 echo "== every shown module opens inside Settings (in a Wayland session without a screen)"
 pacman -S --noconfirm --needed gdb weston >/dev/null
+# The login script of choutes-settings turns on the device automounter for each user.
+runuser -u builder -- env HOME="$(getent passwd builder | cut -d: -f6)" sh /etc/xdg/plasma-workspace/env/choutes-automount.sh
 mkdir -p "${OUT}/modules" /tmp/xdg-builder
 chmod 777 "${OUT}/modules"
 chown builder /tmp/xdg-builder
