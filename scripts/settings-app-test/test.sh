@@ -14,7 +14,7 @@ while IFS=: read -r fpr _; do
   [[ -n "${fpr}" && "${fpr}" != \#* ]] && pacman-key --lsign-key "${fpr}" >/dev/null 2>&1
 done < "${SRC}/packages/choutes-keyring/choutes-trusted"
 # ChoutesOS has multilib on (choutes-settings needs lib32 packages for Steam and Wine).
-sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf
+grep -q '^\[multilib\]' /etc/pacman.conf || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
 cat >> /etc/pacman.conf <<'CONF'
 
 [choutes]
