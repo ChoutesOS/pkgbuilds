@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-wallpapers
 pkgver=5.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='ChoutesOS wallpapers (Choutes Night is the default) and the ChoutesOS login and lock screen backgrounds'
 arch=('any')
 url='https://choutes.com'
@@ -16,7 +16,7 @@ replaces=('choutesos-wallpapers')
 source=("${pkgname}-assets-${pkgver}.tar.gz"
         'choutes-stock-wallpapers'
         'choutes-stock-wallpapers.hook')
-sha256sums=('bfa2bde81f821a530127dde72a5e90e04e7cf0594da1ca7fbf256c302b935941'
+sha256sums=('76adfd98717a4ab6851d65dcac1c22819cf53e3b0323aa32bbb1ee378c743301'
             '156f170407962201aa7e203f0f907f5204d0cf53f1fd9de668c130ad7e0d81c4'
             '3d41584e8ddd7e75bb5e0bded1ab7cd0690e4dcf050f39929b8dd7c17aa4125c')
 
@@ -45,14 +45,14 @@ package() {
   install -Dm755 "${srcdir}/choutes-stock-wallpapers" "${pkgdir}/usr/lib/choutes/stock-wallpapers"
   install -Dm644 "${srcdir}/choutes-stock-wallpapers.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-stock-wallpapers.hook"
 
-  # Licence and credits: CC-BY-SA-4.0; Choutes Night, Stack, and Trace are adapted from the
-  # "Raye" set by techoraye (credited in their metadata.json).
+  # Licence and credits: CC-BY-SA-4.0; Choutes Night, Stack, and Trace are adapted from work by
+  # techoraye (credited in their metadata.json).
   install -Dm644 "${srcdir}/README-wallpapers.txt" "${pkgdir}/usr/share/doc/${pkgname}/README-wallpapers.txt"
   install -Dm644 "${srcdir}/README-login.txt" "${pkgdir}/usr/share/doc/${pkgname}/README-login.txt"
   install -d "${pkgdir}/usr/share/licenses/${pkgname}"
   cat > "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS" <<'CREDITS'
 ChoutesOS wallpapers and login backgrounds, by Choutes Project.
 Licence: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
-Choutes Night, Choutes Stack and Choutes Trace are adapted from the "Raye" set by techoraye.
+Choutes Night, Choutes Stack and Choutes Trace are adapted from work by techoraye.
 CREDITS
 }
