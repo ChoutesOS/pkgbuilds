@@ -1,6 +1,6 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.19.6
+pkgver=0.21.0
 pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
@@ -20,11 +20,11 @@ makedepends=('git' 'gtk-update-icon-cache')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
         'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'
         'etc/xdg/plasma_workspace.notifyrc' 'etc/sddm.conf.d/10-choutes.conf' 'etc/sddm.conf.d/20-choutes-sessions.conf')
-_whitesur_commit=73d8040da51a9ed74e47c7366e7e9ff437601a5c  # WhiteSur-icon-theme 2026-09-10
+_fluent_commit=c8a244f571ef8fb47812bdc9dbce76546cedce69  # Fluent-icon-theme 2026-08-31
 source=("${pkgname}-assets-${_assets}.tar.gz"
         "${pkgname}-extras-${_extras}.tar.gz"
         'kwinrc'
-        "WhiteSur-icon-theme::git+https://github.com/vinceliuice/WhiteSur-icon-theme.git#commit=${_whitesur_commit}"
+        "Fluent-icon-theme::git+https://github.com/vinceliuice/Fluent-icon-theme.git#commit=${_fluent_commit}"
         'ChoutesLight.colors'
         'light-preview.png'
         'light-fullscreenpreview.jpg'
@@ -94,7 +94,8 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-accent-folders'
         'choutes-scheme-refresh'
         'choutes-plasma-theme-overlay-0.18.0.tar.gz'
-        'choutes-rounded-corners.kwinrc')
+        'choutes-rounded-corners.kwinrc'
+        'choutes-app-icons.py')
 sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '9e97e11e572ed24700ad47779405c19c89c9447e52538553a5c9fdaab5c1b27e'
             '15aa9e0e21e53f8f4cccd93865434d62a339a27b1a78066b812b8e1e62b5415f'
@@ -168,7 +169,8 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '9bb14741f305c0f58c3800a18d2c8fca8da477cbb80122d59711ed26678f872a'
             '66df6985c6b495e28b3afe1d513f390a6cb09cfeda56aff2ca58d196058b729e'
             'bbe5925c3f1d5a7f2ae6727f20fad441757a24a8ed2ef7b0ab7bf58a2e004eb8'
-            '27ed0c00ec1ac0ee69beb00dd226ca96102eaf64277699174d36e323397609a5')
+            '27ed0c00ec1ac0ee69beb00dd226ca96102eaf64277699174d36e323397609a5'
+            '1cef176e9d2e504fec7024df0f0891a926a11e816ca51e41d41798b8838eef6a')
 
 package() {
   # 0.18.0: window decoration (1 pixel border), start splash, sounds, launcher icon, Projects place icon, login and lock screen backgrounds (install-overlay.sh, at the end)
@@ -387,75 +389,62 @@ d  /var/lib/sddm/.config                   0755 sddm sddm -
 L+ /var/lib/sddm/.config/kcminputrc        -   -    -    - /usr/share/choutes/sddm/kcminputrc
 EOF
 
-  # Icon theme: WhiteSur (dark) with folders in the ChoutesOS purple.
-  # The WhiteSur installer builds the purple variant (Choutes-purple, its dark companion,
-  # and its light companion with dark panel icons); its folder colour is then replaced by
-  # the ChoutesOS purple. The theme
-  # "ChoutesOS" on top of it only changes Dolphin's application icon, which keeps the
-  # ChoutesOS violet folder instead of the macOS-style file manager icon of WhiteSur.
+  # Icon theme (0.21.0): Fluent, rounded and modern, with folders in the ChoutesOS purple, and
+  # ChoutesOS's own application icons (choutes-app-icons.py) for the ChoutesOS apps and the
+  # everyday KDE apps: each a rounded tile with a glass light and a symbol for what the app does. Until 0.20
+  # the base was WhiteSur (macOS style). The Fluent installer builds the purple variant
+  # (Choutes-purple, its dark companion, and its light companion with dark panel icons, on the
+  # hidden shared bases .Choutes-base, .Choutes-dark-base and .Choutes-light-base); its folder
+  # colour is then replaced by the ChoutesOS purple. The theme names stay the same, so the
+  # settings of every account keep working.
   local icons="${pkgdir}/usr/share/icons"
   install -d "${icons}"
-  bash "${srcdir}/WhiteSur-icon-theme/install.sh" -d "${icons}" -n Choutes -t purple
-  # Applications keep their own icons where WhiteSur would replace them with an unrelated one.
+  bash "${srcdir}/Fluent-icon-theme/install.sh" -d "${icons}" -n Choutes purple
+  # Applications keep their own icons where Fluent would replace them with an unrelated one.
   find "${icons}" \( -name 'io.github.kolunmi.Bazaar.svg' -o -name 'Bazaar.svg' -o -name 'bazaar.svg' \) -delete
   find "${icons}" -name icon-theme.cache -delete
-  # Folder icons only as folders (0.19.5-2): WhiteSur also has some folder names as application
-  # icons (folder-wine is the blue Wine file manager). Plasma looks in apps before places, so the
-  # Faugus folder (folder-wine) was blue with the purple accent. The application copy of a name
-  # that is also a folder goes.
+  local variant base="${icons}/Choutes-purple/scalable/places"
+  [[ -d "${base}" && -d "${icons}/Choutes-purple-dark" && -d "${icons}/Choutes-purple-light" ]] \
+    || { echo "the Fluent installer did not make the purple icons" >&2; return 1; }
+  # The Applications folder (folder-appimage, choutes-apps 5.5.11): Fluent's Applications folder.
+  [[ -f "$(readlink -f "${base}/folder-applications.svg")" ]] || { echo "no Applications folder" >&2; return 1; }
+  [[ -e "${base}/folder-appimage.svg" ]] || ln -s folder-applications.svg "${base}/folder-appimage.svg"
+  # The Faugus folder (folder-wine): Fluent has it only as the Wine file manager application;
+  # as a folder it is the Games folder, so it follows the accent colour too.
+  [[ -e "${base}/folder-wine.svg" ]] || ln -s folder-games.svg "${base}/folder-wine.svg"
+  # Folder icons only as folders (0.19.5-2): an icon theme may also have some folder names as
+  # application icons; Plasma looks in apps before places, so such a folder would not follow
+  # the accent colour. The application copy of a name that is also a folder goes.
   local icon
   while IFS= read -r -d '' icon; do
-    if [[ -e "${icon%/apps/*}/places/scalable/${icon##*/}" ]]; then
+    if [[ -e "${icon%/apps/*}/places/${icon##*/}" ]]; then
       rm -f "${icon}"
       echo "folder only as a folder: ${icon#"${icons}/"}"
     fi
-  done < <(find "${icons}" -path '*/apps/*' -name 'folder*.svg' -print0)
-  # The Applications folder (0.19.4-2, with choutes-apps 5.5.11): WhiteSur has its AppImage
-  # folder (folder-appimage) only in blue; it is made again from the purple folder with the
-  # AppImage symbol, so it is purple and follows the accent colour like the other folders.
-  python - "${icons}" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-for variant in ("Choutes-purple", "Choutes-purple-dark"):
-    places = Path(sys.argv[1]) / variant / "places/scalable"
-    blue = (places / "folder-appimage.svg").read_text(encoding="utf-8")
-    symbol = re.search(r"</g>\s*(<path [^>]*/>)\s*</svg>", blue)
-    folder = (places / "folder.svg").resolve().read_text(encoding="utf-8")
-    if not symbol or "#e791f3" not in folder.lower():
-        sys.exit(f"{variant}: no AppImage symbol or no purple folder")
-    target = places / "folder-appimage.svg"
-    target.unlink()
-    target.write_text(folder.replace("</svg>", symbol.group(1) + "</svg>", 1), encoding="utf-8")
-PY
-
-  local variant
-  for variant in Choutes-purple Choutes-purple-dark; do
-    [[ -d "${icons}/${variant}/places/scalable" ]] || { echo "missing ${variant}" >&2; return 1; }
-    find "${icons}/${variant}/places/scalable" -type f -name '*.svg' -exec \
-      sed -i -e 's/#e791f3/#9660f8/gI' -e 's/#f299ff/#b391ff/gI' -e 's/#c75cd6/#7c46f3/gI' {} +
+  done < <(find "${icons}" -path '*/scalable/apps/*' -name 'folder*.svg' -print0)
+  # The ChoutesOS purple instead of Fluent's pink purple (the dark variant shares these folders).
+  grep -rqi '#dc63ee' "${base}" || { echo "Fluent's purple folders are missing" >&2; return 1; }
+  find "${base}" -type f -name '*.svg' -exec sed -i -e 's/#dc63ee/#9660f8/gI' {} +
+  for variant in Choutes-purple Choutes-purple-dark Choutes-purple-light; do
     sed -i -e '/^Hidden=/d' -e '/^\[Icon Theme\]/a Hidden=true' "${icons}/${variant}/index.theme"
   done
   sed -i 's/^Name=.*/Name=Choutes Base/' "${icons}/Choutes-purple/index.theme"
   sed -i 's/^Name=.*/Name=Choutes Base Dark/' "${icons}/Choutes-purple-dark/index.theme"
-  # Choutes-purple-light: the same icons with dark status and panel icons (network,
-  # sound, battery) for light panels; the base of ChoutesOS Light. Its other folders are
-  # links to Choutes-purple.
+  # Choutes-purple-light: the same icons with dark panel icons (network, sound, battery) for
+  # light panels; the base of ChoutesOS Light.
   local base_light="${icons}/Choutes-purple-light"
-  [[ -d "${base_light}/status/22" ]] || { echo "missing Choutes-purple-light" >&2; return 1; }
-  sed -i -e '/^Hidden=/d' -e '/^\[Icon Theme\]/a Hidden=true' -e 's/^Name=.*/Name=Choutes Base Light/' \
-    "${base_light}/index.theme"
-  if grep -rlqi '#f2f2f2' "${base_light}"/status/{16,22,24}; then
+  [[ -d "${base_light}/22/panel" ]] || { echo "missing Choutes-purple-light" >&2; return 1; }
+  sed -i 's/^Name=.*/Name=Choutes Base Light/' "${base_light}/index.theme"
+  if grep -rlqi '#dedede' "${base_light}"/{16,22,24}/panel/; then
     echo "Choutes-purple-light still has white panel icons" >&2; return 1
   fi
 
   local theme="${icons}/Choutes"
   install -d "${theme}/scalable/apps"
-  cat > "${theme}/index.theme" <<'EOF'
+  cat > "${theme}/index.theme" <<'EOT'
 [Icon Theme]
 Name=Choutes
-Comment=Choutes icon theme, based on WhiteSur with ChoutesOS purple folders
+Comment=Choutes icon theme, based on Fluent with ChoutesOS purple folders and ChoutesOS app icons
 Inherits=Choutes-purple-dark,Papirus-Dark,breeze-dark,hicolor
 Example=folder
 Directories=scalable/apps
@@ -466,23 +455,32 @@ Size=48
 MinSize=16
 MaxSize=512
 Type=Scalable
-EOF
+EOT
+  python "${srcdir}/choutes-app-icons.py" "${theme}/scalable/apps"
   local name
+  # Dolphin is the purple folder (the accent themes give it the folder of their colour).
   for name in org.kde.dolphin system-file-manager; do
-    ln -s /usr/share/icons/Papirus/64x64/places/folder-violet.svg "${theme}/scalable/apps/${name}.svg"
+    ln -s ../../../Choutes-purple/scalable/places/folder.svg "${theme}/scalable/apps/${name}.svg"
   done
-  install -Dm644 "${srcdir}/WhiteSur-icon-theme/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING.WhiteSur"
+  install -Dm644 "${srcdir}/Fluent-icon-theme/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING.Fluent"
+  # What's New (choutes-apps) reads the Discord icon from the old WhiteSur path; keep it working.
+  install -d "${icons}/Choutes-purple/apps/scalable"
+  ln -s ../../scalable/apps/discord.svg "${icons}/Choutes-purple/apps/scalable/discord.svg"
+  [[ -e "${icons}/Choutes-purple/apps/scalable/discord.svg" ]] || { echo "the Discord icon for What's New is missing" >&2; return 1; }
 
-  # ChoutesOS Light icons: the light WhiteSur variant with the same purple folders.
+  # ChoutesOS Light icons: the light Fluent variant with the same purple folders and app icons.
   local light_icons="${icons}/Choutes-Light"
   install -d "${light_icons}/scalable/apps"
   sed -e 's/^Name=Choutes$/Name=Choutes Light/' \
-      -e 's/^Comment=.*/Comment=Choutes light icon theme, based on WhiteSur with ChoutesOS purple folders/' \
+      -e 's/^Comment=.*/Comment=Choutes light icon theme, based on Fluent with ChoutesOS purple folders and ChoutesOS app icons/' \
       -e 's/^Inherits=.*/Inherits=Choutes-purple-light,Choutes-purple,Papirus,breeze,hicolor/' \
     "${theme}/index.theme" > "${light_icons}/index.theme"
-  for name in org.kde.dolphin system-file-manager; do
-    ln -s /usr/share/icons/Papirus/64x64/places/folder-violet.svg "${light_icons}/scalable/apps/${name}.svg"
+  local file
+  for file in "${theme}"/scalable/apps/*.svg; do
+    ln -s "../../../Choutes/scalable/apps/${file##*/}" "${light_icons}/scalable/apps/${file##*/}"
   done
+  [[ -f "${light_icons}/scalable/apps/choutes-store.svg" && -f "${light_icons}/scalable/apps/org.kde.dolphin.svg" ]] \
+    || { echo "the light icons have no ChoutesOS app icons" >&2; return 1; }
   # The start menu logo: the purple ChoutesOS logo, the same on dark and light panels.
   local menu_logo="${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-menu.svg"
   install -m644 "${srcdir}/choutes-menu.svg" "${menu_logo}"
@@ -547,8 +545,8 @@ EOF
   [[ -f "${dark}/contents/previews/splash.png" && -f "${light}/contents/previews/splash.png" ]] || { echo "missing splash preview" >&2; return 1; }
 
   # Fail the build instead of shipping blue folders.
-  local dark="${icons}/Choutes-purple-dark/places/scalable" target
-  for name in folder inode-directory user-home user-desktop folder-documents folder-download folder-games folder-appimage folder-projects; do
+  local dark="${icons}/Choutes-purple-dark/scalable/places" target
+  for name in folder inode-directory user-home user-desktop folder-documents folder-download folder-games folder-appimage folder-projects folder-wine folder-vbox; do
     target="$(readlink -f "${dark}/${name}.svg")"
     [[ -f "${target}" ]] && grep -qi '#9660f8' "${target}" || { echo "${name} is not ChoutesOS purple" >&2; return 1; }
   done
@@ -574,9 +572,9 @@ EOF
   sed -i 's/^Name=Choutes Light$/Name=ChoutesOS Light/' "${pkgdir}/usr/share/color-schemes/ChoutesLight.colors"
   sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Description=Choutes$/Description=ChoutesOS/' \
     "${pkgdir}/usr/share/konsole/Choutes.colorscheme" "${pkgdir}/usr/share/konsole/Choutes.profile"
-  sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Comment=Choutes icon theme.*/Comment=ChoutesOS icon theme, based on WhiteSur with purple folders/' \
+  sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Comment=Choutes icon theme.*/Comment=ChoutesOS icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \
     "${icons}/Choutes/index.theme"
-  sed -i -e 's/^Name=Choutes Light$/Name=ChoutesOS Light/' -e 's/^Comment=Choutes light icon theme.*/Comment=ChoutesOS light icon theme, based on WhiteSur with purple folders/' \
+  sed -i -e 's/^Name=Choutes Light$/Name=ChoutesOS Light/' -e 's/^Comment=Choutes light icon theme.*/Comment=ChoutesOS light icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \
     "${icons}/Choutes-Light/index.theme"
   sed -i 's/^Name=Choutes Base/Name=ChoutesOS Base/' \
     "${icons}/Choutes-purple/index.theme" "${icons}/Choutes-purple-dark/index.theme" "${icons}/Choutes-purple-light/index.theme"
@@ -593,8 +591,8 @@ import sys
 from pathlib import Path
 
 icons = Path(sys.argv[1])
-src = icons / "Choutes-purple/places/scalable"
-# key: (main colour, Papirus folder colour of the Dolphin icon)
+src = icons / "Choutes-purple/scalable/places"
+# key: (main colour, Papirus folder colour; until 0.20 the Dolphin icon was a Papirus folder)
 ACCENTS = {"blue": ("#3d8bfd", "blue"), "teal": ("#14b8a6", "teal"), "green": ("#22c55e", "green"),
            "yellow": ("#f5a524", "yellow"), "orange": ("#f97316", "orange"), "red": ("#ef4444", "red"),
            "pink": ("#ec4899", "pink")}
@@ -664,7 +662,7 @@ def small_places(chain):
                 if name == "Icon Theme" and key.strip() in ("Directories", "ScaledDirectories"):
                     dirs += [d.strip() for d in value.split(",") if d.strip()]
         for d in dirs:
-            if (d.startswith("places/") and "scalable" not in d and d not in found
+            if ("places" in d.split("/") and not d.startswith("scalable") and d not in found
                     and (icons / base / d).is_dir() and d in sections):
                 found[d] = (base, "\n".join(l for l in sections[d] if l.strip()))
     return found
@@ -690,7 +688,8 @@ for key, (main, papirus) in ACCENTS.items():
         apps = theme / "scalable/apps"
         apps.mkdir(parents=True)
         for app in ("org.kde.dolphin", "system-file-manager"):
-            os.symlink(f"/usr/share/icons/Papirus/64x64/places/folder-{papirus}.svg", apps / f"{app}.svg")
+            # Dolphin: the folder of this colour.
+            os.symlink(f"/usr/share/icons/Choutes-accent-{key}/places/scalable/folder.svg", apps / f"{app}.svg")
         text = INDEX.format(name=f"{label} ({key})", key=key, inherits=inherits)
         chain = ("Choutes-purple-dark",) if theme == dark else ("Choutes-purple-light", "Choutes-purple")
         small = small_places(chain)
@@ -713,13 +712,14 @@ PY
     grep -qi '#f97316' "${icons}/Choutes-accent-orange/places/scalable/${name}.svg" \
       || { echo "${name} does not follow the accent colour" >&2; return 1; }
   done
-  if find -L "${icons}" -path '*/apps/*' \( -name 'folder-wine.svg' -o -name 'folder-vbox.svg' \) | grep -q .; then
+  # Fluent's hidden .Choutes-*-base folders are only link targets, not themes, so they are not looked at.
+  if find -L "${icons}" -path '*/apps/*' -not -path "${icons}/.*" \( -name 'folder-wine.svg' -o -name 'folder-vbox.svg' \) | grep -q .; then
     echo "a folder icon is still an application icon" >&2; return 1
   fi
   # Small sizes (Show Desktop in the panel, side bars) keep the monochrome icons of the base.
-  if grep -q '^Directories=.*places/22' "${icons}/Choutes-purple-dark/index.theme" 2>/dev/null; then
-    grep -q '^Directories=.*places/22' "${icons}/Choutes-accent-orange/index.theme" \
-      && [[ -e "${icons}/Choutes-Light-accent-orange/places/22" ]] \
+  if grep -q '^Directories=.*22/places' "${icons}/Choutes-purple-dark/index.theme" 2>/dev/null; then
+    grep -q '^Directories=.*22/places' "${icons}/Choutes-accent-orange/index.theme" \
+      && [[ -e "${icons}/Choutes-Light-accent-orange/22/places" ]] \
       || { echo "the accent icons have no small places icons" >&2; return 1; }
   fi
 
@@ -733,6 +733,14 @@ PY
   done
 
   printf '\n[Keyboard]\nNumLock=0\n' >> "${pkgdir}/etc/xdg/kcminputrc"
+  # 0.21.0: the Projects place icon of the overlay goes into the Fluent layout (size/places instead
+  # of WhiteSur's places/size); the accent themes link their small places to these bases.
+  sed -i -e 's|"${t}places/scalable/folder-projects.svg"|"${t}scalable/places/folder-projects.svg"|' \
+         -e 's|"${t}places/16/folder-|"${t}16/places/folder-|g' \
+         -e 's|"places/${size}" "places@2x/${size}"|"${size}/places" "${size}@2x/places"|' \
+         -e 's|"${t}places/symbolic|"${t}symbolic/places|g' "${srcdir}/plasma-theme-overlay/install-overlay.sh"
+  grep -q '"${t}16/places/folder-projects.svg"' "${srcdir}/plasma-theme-overlay/install-overlay.sh" \
+    || { echo "the Projects icon step of the overlay was not moved to the Fluent layout" >&2; return 1; }
   bash "${srcdir}/plasma-theme-overlay/install-overlay.sh" "${pkgdir}"
   rm -rf "${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.horizon.desktop" "${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.horizon.light.desktop" "${pkgdir}/usr/share/color-schemes/HorizonDark.colors" "${pkgdir}/usr/share/color-schemes/HorizonLight.colors"
   # Pack 212: rounded corners for every window (choutes-rounded-corners) with the radius of the window

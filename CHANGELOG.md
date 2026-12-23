@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### ChoutesOS, 23 December 2026
 
+- `choutes-plasma-theme` 0.21.0: new icons everywhere: a fresh, modern icon set for folders, files, the panel and the menus, and new app icons for the ChoutesOS applications and the common KDE applications, each a rounded tile with a symbol for what the application does. Folders still follow the accent colour, and the theme names stay the same, so your settings keep working.
 - `choutes-apps` 5.5.18-3: Cleaner, Welcome, Reset System, Restore Points, What's New and Windows App Support open again. The window parts `ChoutesFrame` and `ChoutesNavPane` were missing from `choutes-app-base` since 5.5.16, so those windows stopped with "ChoutesFrame is not a type". Building the package now fails when a window uses a part that is not installed.
 - `choutes-apps` 5.5.18-2: the list of the parts of ChoutesOS matches the current image. The names of the earlier desktop are gone; KDE Plasma, the ChoutesOS packages and the applications of the image are on it. Software and `choutes remove` keep these, and `choutes list` leaves them out.
 - `choutes-task-manager` 1.0.0, `choutes-apps` 5.5.18 and `choutes-settings` 0.19.0-37: the new ChoutesOS Task Manager replaces Mission Center. Ctrl+Shift+Esc opens it: processes, performance, startup apps, users, details and services. Mission Center is removed by itself once the new Task Manager is installed.
