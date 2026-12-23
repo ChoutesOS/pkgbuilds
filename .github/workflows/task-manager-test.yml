@@ -1,0 +1,26 @@
+# Test of the Task Manager of ChoutesOS (choutes-task-manager, replaces Mission Center): build, the
+# Ctrl+Shift+Esc start, the removal of Mission Center, and a picture of every page.
+name: Task Manager test
+
+on:
+  push:
+    branches: [task-manager-test, task-manager-test-2, task-manager-test-3]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, install, start, pictures
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/task-manager-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: task-manager-test
+          path: out/
+          retention-days: 14
