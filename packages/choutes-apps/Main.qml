@@ -19,8 +19,10 @@ Window {
     minimumWidth: 900
     minimumHeight: 620
     visible: true
-    color: theme.c.bg
+    color: theme.c.sidebar
     title: qsTr("Welcome to ChoutesOS")
+
+    ChoutesBackdrop { }
 
     // Kept for the package check (it draws the window once per old step).
     property int page: 0
@@ -74,27 +76,35 @@ Window {
         property string action
         signal activated()
         height: 168
-        radius: 18
+        radius: 16
         color: statusArea.containsMouse && status.action !== "" ? theme.c.surfaceHover : theme.c.surface
         border.width: 1
         border.color: theme.c.border
+        scale: statusArea.pressed ? 0.98 : 1
+        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+        ChoutesSheen {
+            radius: parent.radius
+            hovered: statusArea.containsMouse
+            pointerX: statusArea.mouseX
+            pointerY: statusArea.mouseY
+            rim: false
+        }
         Rectangle {
             id: statusIcon
             x: 18
             y: 18
             width: 40
             height: 40
-            radius: 12
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: status.c1 }
-                GradientStop { position: 1.0; color: status.c2 }
-            }
+            radius: 16
+            color: Qt.rgba(status.c2.r, status.c2.g, status.c2.b, theme.dark ? 0.18 : 0.1)
+            border.width: 1
+            border.color: Qt.rgba(status.c2.r, status.c2.g, status.c2.b, theme.dark ? 0.35 : 0.25)
             ChoutesGlyph {
                 anchors.centerIn: parent
                 name: status.glyph
                 size: 20
-                lineWidth: 2.2
-                color: "#FFFFFF"
+                lineWidth: 1.8
+                color: theme.dark ? status.c1 : status.c2
             }
         }
         Text {
@@ -163,10 +173,19 @@ Window {
         property string text
         signal activated()
         height: 96
-        radius: 18
+        radius: 16
         color: toolArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
         border.width: 1
-        border.color: toolArea.containsMouse ? theme.c.accentSoftBorder : theme.c.border
+        border.color: toolArea.containsMouse ? theme.c.borderStrong : theme.c.border
+        scale: toolArea.pressed ? 0.98 : 1
+        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+        ChoutesSheen {
+            radius: parent.radius
+            hovered: toolArea.containsMouse
+            pointerX: toolArea.mouseX
+            pointerY: toolArea.mouseY
+            rim: false
+        }
         Item {
             id: toolIcon
             x: 16
@@ -248,13 +267,13 @@ Window {
                 width: 28
                 height: 28
                 radius: 14
-                color: chip.tint
+                color: Qt.rgba(chip.tint.r, chip.tint.g, chip.tint.b, theme.dark ? 0.2 : 0.1)
                 ChoutesGlyph {
                     anchors.centerIn: parent
                     name: chip.glyph
                     size: 15
-                    lineWidth: 2.2
-                    color: "#FFFFFF"
+                    lineWidth: 1.8
+                    color: theme.dark ? Qt.lighter(chip.tint, 1.5) : chip.tint
                 }
             }
             Text {
@@ -276,168 +295,116 @@ Window {
     }
 
     // Content ------------------------------------------------------------------------------------
-    Flickable {
-        id: flick
-        objectName: "page"    // found by the package check
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.bottom: footer.top
-        contentHeight: content.height + 64
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: Controls.ScrollBar { }
+    ChoutesFrame {
+        id: frame
+        appName: qsTr("Welcome")
+        appIcon: "file://" + backend.dataDir + "/choutes-welcome.svg"
+        appGlyph: "home"
+        subtitle: qsTr("The home of your computer: its state, your tools, and help.")
+        contentMax: 1120
+        footerHeight: 68
+        sections: [
+            { label: qsTr("Home"), glyph: "home", target: hero },
+            { label: qsTr("Your computer"), glyph: "monitor", target: stateGroup },
+            { label: qsTr("Performance"), glyph: "bolt", target: performanceCard },
+            { label: qsTr("ChoutesOS tools"), glyph: "layers", target: toolsGroup },
+            { label: qsTr("Apps and games"), glyph: "apps", target: appsGroup },
+            { label: qsTr("Sign in"), glyph: "fingerprint", target: signInCard },
+            { label: qsTr("Colours"), glyph: "image", target: coloursCard },
+            { label: qsTr("Keyboard shortcuts"), glyph: "keyboard", target: shortcutsCard },
+            { label: qsTr("Help and community"), glyph: "help", target: helpGroup }
+        ]
 
         Column {
             id: content
-            x: Math.max(32, (flick.width - 1120) / 2)
-            y: 28
-            width: Math.min(1120, flick.width - 64)
+            width: parent.width
             spacing: 28
-
-            // Pack 283: the settings of this application, at the top right as in Software.
-            Item {
-                width: parent.width
-                height: 40
-                ChoutesSettingsButton {
-                    anchors.right: parent.right
-                    appTitle: qsTr("Welcome")
-                }
+            // rust-glass: the page comes into focus as it appears (opacity and a small spring of
+            // size; reduced motion of Plasma turns the animations of Qt off by itself).
+            transformOrigin: Item.Top
+            ParallelAnimation {
+                id: focusIn
+                NumberAnimation { target: content; property: "opacity"; from: 0; to: 1; duration: 250; easing.type: Easing.OutQuint }
+                SpringAnimation { target: content; property: "scale"; from: 0.985; to: 1; spring: 4; damping: 0.45; epsilon: 0.0005 }
             }
+            Component.onCompleted: focusIn.start()
 
             // Hello: the logo, the greeting, the version, and the first actions.
             Rectangle {
                 id: hero
                 width: parent.width
-                height: 236
-                radius: 26
+                height: 220
+                radius: 16
                 clip: true
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#3B0FA0" }
-                    GradientStop { position: 0.55; color: "#5B18E5" }
-                    GradientStop { position: 1.0; color: "#9660F8" }
+                color: theme.c.surface
+                border.width: 1
+                border.color: theme.c.border
+                HoverHandler { id: heroHover }
+                ChoutesSheen {
+                    radius: hero.radius
+                    hovered: heroHover.hovered
+                    pointerX: heroHover.point.position.x
+                    pointerY: heroHover.point.position.y
                 }
-                // Big rings of the mark, flat (no blur).
-                Rectangle {
-                    x: parent.width - 300
-                    y: -120
-                    width: 380
-                    height: 380
-                    radius: 190
-                    color: "transparent"
-                    border.width: 40
-                    border.color: "#FFFFFF"
-                    opacity: 0.07
-                }
-                Rectangle {
-                    x: parent.width - 170
-                    y: 120
-                    width: 220
-                    height: 220
-                    radius: 110
-                    color: "#FFFFFF"
-                    opacity: 0.06
-                }
-                // The stick figure says hello.
-                ChoutesMascot {
-                    id: heroMascot
+                // The ChoutesOS mark, large and quiet, on the right.
+                Image {
                     anchors.right: parent.right
-                    anchors.rightMargin: 34
+                    anchors.rightMargin: 40
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: hero.width >= 760
-                    scene: "hello"
-                    size: 184
+                    visible: hero.width >= 760 && status === Image.Ready
+                    source: "file:///usr/share/choutes/logo/choutes-icon-512.png"
+                    sourceSize.width: 288
+                    sourceSize.height: 288
+                    width: 144
+                    height: 144
+                    smooth: true
+                    mipmap: true
                 }
                 Column {
                     x: 36
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 72 - (heroMascot.visible ? heroMascot.width + 30 : 0)
+                    width: parent.width - 72 - (hero.width >= 760 ? 184 : 0)
                     spacing: 10
                     Image {
-                        source: "file:///usr/share/choutes/logo/choutesos-lockup-white.svg"
-                        sourceSize.height: 64
-                        height: 34
+                        source: theme.dark ? "file:///usr/share/choutes/logo/choutesos-lockup-white.svg"
+                                           : "file:///usr/share/choutes/logo/choutesos-lockup-dark.svg"
+                        sourceSize.height: 56
+                        height: 28
                         fillMode: Image.PreserveAspectFit
                         horizontalAlignment: Image.AlignLeft
-                        width: 260
+                        width: 220
                     }
                     Text {
                         width: parent.width
                         text: root.greeting + ". " + qsTr("Everything for your computer, in one place.")
-                        color: "#FFFFFF"
+                        color: theme.c.text
                         font.family: "Inter"
                         font.pixelSize: 26
-                        font.weight: Font.Bold
+                        font.weight: Font.DemiBold
                         wrapMode: Text.WordWrap
                     }
                     Text {
                         width: parent.width
                         text: [qsTr("Version %1").arg(root.info.version || ""), qsTr("Kernel %1").arg(root.info.kernel || ""),
                                qsTr("KDE Plasma %1").arg(root.info.plasma || "")].join("   ·   ")
-                        color: "#E9DFFF"
+                        color: theme.c.textMuted
                         font.family: "Inter"
                         font.pixelSize: 13
                         elide: Text.ElideRight
                     }
                     Item { width: 1; height: 4 }
                     Row {
-                        spacing: 10
-                        Rectangle {
-                            width: heroUpdate.implicitWidth + 36
-                            height: 42
-                            radius: 12
-                            color: heroUpdateArea.containsMouse ? "#F2ECFF" : "#FFFFFF"
-                            Row {
-                                id: heroUpdate
-                                anchors.centerIn: parent
-                                spacing: 8
-                                ChoutesGlyph {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: "download"
-                                    size: 16
-                                    color: "#5B18E5"
-                                }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: root.summary.count > 0 ? qsTr("Install %n update(s)", "", root.summary.count) : qsTr("Check for updates")
-                                    color: "#3B0FA0"
-                                    font.family: "Inter"
-                                    font.pixelSize: 13
-                                    font.weight: Font.Bold
-                                }
-                            }
-                            MouseArea {
-                                id: heroUpdateArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: backend.openApp("update")
-                            }
+                        spacing: 8
+                        ChoutesButton {
+                            primary: true
+                            glyph: "download"
+                            label: root.summary.count > 0 ? qsTr("Install %n update(s)", "", root.summary.count) : qsTr("Check for updates")
+                            onActivated: backend.openApp("update")
                         }
-                        Rectangle {
-                            width: heroProfile.implicitWidth + 36
-                            height: 42
-                            radius: 12
-                            color: heroProfileArea.containsMouse ? "#40FFFFFF" : "#26FFFFFF"
-                            border.width: 1
-                            border.color: "#55FFFFFF"
-                            Text {
-                                id: heroProfile
-                                anchors.centerIn: parent
-                                text: qsTr("Get Apps and Games")
-                                color: "#FFFFFF"
-                                font.family: "Inter"
-                                font.pixelSize: 13
-                                font.weight: Font.DemiBold
-                            }
-                            MouseArea {
-                                id: heroProfileArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: backend.openApp("store")
-                            }
+                        ChoutesButton {
+                            glyph: "store"
+                            label: qsTr("Get Apps and Games")
+                            onActivated: backend.openApp("store")
                         }
                     }
                 }
@@ -445,6 +412,7 @@ Window {
 
             // The state of the computer.
             Column {
+                id: stateGroup
                 width: parent.width
                 spacing: 14
                 Heading {
@@ -504,9 +472,10 @@ Window {
 
             // Performance mode.
             Rectangle {
+                id: performanceCard
                 width: parent.width
                 height: perfRow.implicitHeight + 40
-                radius: 18
+                radius: 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -547,7 +516,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: perfButtons.width + 8
                         height: 42
-                        radius: 14
+                        radius: 16
                         color: theme.c.surfaceAlt
                         border.width: 1
                         border.color: theme.c.border
@@ -594,6 +563,7 @@ Window {
 
             // The ChoutesOS tools.
             Column {
+                id: toolsGroup
                 width: parent.width
                 spacing: 14
                 Heading {
@@ -639,9 +609,9 @@ Window {
                         width: (parent.width - 32) / 3
                         icon: "choutes-windows-apps"
                         fallback: "apps"
-                        name: qsTr("Windows Programs")
+                        name: qsTr("Windows App Support")
                         text: qsTr("Open a .exe file with a double click; Wine is ready")
-                        onActivated: backend.openUrl("https://help.choutes.com")
+                        onActivated: backend.openApp("windows")
                     }
                     ToolTile {
                         width: (parent.width - 32) / 3
@@ -653,33 +623,18 @@ Window {
                     }
                     ToolTile {
                         width: (parent.width - 32) / 3
-                        icon: "choutes-game-center"
-                        fallback: "gamepad"
-                        name: qsTr("Game Center")
-                        text: qsTr("Your games and launchers, Proton, and the performance overlay")
-                        onActivated: backend.openApp("games")
-                    }
-                    ToolTile {
-                        width: (parent.width - 32) / 3
                         icon: "choutes-restore-points"
                         fallback: "history"
                         name: qsTr("Restore Points")
                         text: qsTr("Go back to how the system was before a change")
                         onActivated: backend.openApp("restore")
                     }
-                    ToolTile {
-                        width: (parent.width - 32) / 3
-                        icon: "choutes-system-health"
-                        fallback: "heart"
-                        name: qsTr("System Health")
-                        text: qsTr("Memory, temperature, disks, and what slows the computer")
-                        onActivated: backend.openApp("health")
-                    }
                 }
             }
 
             // The apps and games of this computer.
             Column {
+                id: appsGroup
                 width: parent.width
                 spacing: 14
                 visible: root.applications.length > 0
@@ -697,10 +652,19 @@ Window {
                             required property var modelData
                             width: 132
                             height: 132
-                            radius: 18
+                            radius: 16
                             color: appArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
                             border.width: 1
-                            border.color: appArea.containsMouse ? theme.c.accentSoftBorder : theme.c.border
+                            border.color: appArea.containsMouse ? theme.c.borderStrong : theme.c.border
+                            scale: appArea.pressed ? 0.98 : 1
+                            Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+                            ChoutesSheen {
+                                radius: parent.radius
+                                hovered: appArea.containsMouse
+                                pointerX: appArea.mouseX
+                                pointerY: appArea.mouseY
+                                rim: false
+                            }
                             Kirigami.Icon {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: 20
@@ -746,9 +710,10 @@ Window {
 
             // Sign in by itself.
             Rectangle {
+                id: signInCard
                 width: parent.width
                 height: signColumn.implicitHeight + 40
-                radius: 18
+                radius: 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -781,9 +746,10 @@ Window {
 
             // Colours.
             Rectangle {
+                id: coloursCard
                 width: parent.width
                 height: lookColumn.implicitHeight + 40
-                radius: 18
+                radius: 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -800,15 +766,15 @@ Window {
                     Row {
                         spacing: 12
                         Repeater {
-                            model: [{ id: "dark", label: qsTr("Dark"), bg: "#15131F", fg: "#2A2440" },
-                                    { id: "light", label: qsTr("Light"), bg: "#F6F3FC", fg: "#FFFFFF" }]
+                            model: [{ id: "dark", label: qsTr("Dark"), bg: "#1B1A1F", fg: "#2D2C33" },
+                                    { id: "light", label: qsTr("Light"), bg: "#F9F9FB", fg: "#FFFFFF" }]
                             Rectangle {
                                 id: modeCard
                                 required property var modelData
                                 readonly property bool current: backend.colourScheme === modeCard.modelData.id
                                 width: 150
                                 height: 104
-                                radius: 14
+                                radius: 16
                                 color: theme.c.surfaceAlt
                                 border.width: modeCard.current ? 2 : 1
                                 border.color: modeCard.current ? theme.c.accent : theme.c.border
@@ -908,9 +874,10 @@ Window {
 
             // Keyboard shortcuts: like Windows, or the original ones of KDE.
             Rectangle {
+                id: shortcutsCard
                 width: parent.width
                 height: keysColumn.implicitHeight + 40
-                radius: 18
+                radius: 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -936,7 +903,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             width: keysButtons.width + 8
                             height: 42
-                            radius: 14
+                            radius: 16
                             color: theme.c.surfaceAlt
                             border.width: 1
                             border.color: theme.c.border
@@ -1005,7 +972,7 @@ Window {
                                 required property var modelData
                                 width: (keysColumn.width - 20) / 3
                                 height: 44
-                                radius: 12
+                                radius: 10
                                 color: theme.c.surfaceAlt
                                 Row {
                                     id: keyCaps
@@ -1064,6 +1031,7 @@ Window {
 
             // Help and the community.
             Column {
+                id: helpGroup
                 width: parent.width
                 spacing: 14
                 Heading {
@@ -1087,13 +1055,18 @@ Window {
     Rectangle {
         id: footer
         anchors.left: parent.left
+        anchors.leftMargin: frame.paneWidth
         anchors.right: parent.right
+        anchors.rightMargin: 12
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: 12
         height: 68
-        color: theme.c.sidebar
-        Rectangle { width: parent.width; height: 1; color: theme.c.divider }
+        color: theme.c.bar
+        radius: 22
+        border.width: 1
+        border.color: theme.c.border
         ChoutesCheck {
-            x: Math.max(32, (parent.width - 1120) / 2)
+            x: 22
             anchors.verticalCenter: parent.verticalCenter
             label: qsTr("Show Welcome when I log in")
             checked: backend.showAtLogin
@@ -1101,7 +1074,7 @@ Window {
         }
         ChoutesButton {
             anchors.right: parent.right
-            anchors.rightMargin: Math.max(32, (parent.width - 1120) / 2)
+            anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             primary: true
             label: qsTr("Close")

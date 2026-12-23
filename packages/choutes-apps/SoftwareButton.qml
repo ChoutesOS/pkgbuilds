@@ -1,7 +1,7 @@
 /*
-    Button of the ChoutesOS applications, in the calm style of the Raye Linux applications
-    (Fluent): 32 px high, small corners, the ChoutesOS purple only on the main button. It moves
-    like rust-glass: a spring when pressed, and a light that follows the pointer. "glyph" names
+    Button of the ChoutesOS applications since 5.5.14: a capsule of rust-glass glass. The main
+    button is lit ChoutesOS purple, the others clear glass with a rim of light. Pressed, it
+    squashes like a drop and springs back; a light follows the pointer over it. "glyph" names
     a ChoutesOS line icon (ChoutesGlyph.qml).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -19,30 +19,48 @@ Rectangle {
     property real ringValue: -1
     signal activated()
 
-    implicitWidth: Math.max(compact ? 64 : 88, row.implicitWidth + (compact ? 20 : 28))
-    implicitHeight: compact ? 30 : 34
+    implicitWidth: Math.max(compact ? 64 : 92, row.implicitWidth + (compact ? 24 : 34))
+    implicitHeight: compact ? 30 : 36
     width: implicitWidth
     height: implicitHeight
-    radius: 6
+    radius: height / 2
     opacity: active || ring ? 1 : 0.45
-    // rust-glass PRESS spring: down quickly, back with a small bounce.
-    scale: area.pressed ? 0.96 : 1
     color: btn.primary
            ? (area.pressed ? theme.c.accentPressed : area.containsMouse && btn.active ? theme.c.accentHover : theme.c.accent)
            : (area.pressed ? theme.c.btnPressed : area.containsMouse && btn.active ? theme.c.btnHover : theme.c.btnBg)
-    border.width: btn.primary ? 0 : 1
-    border.color: theme.c.btnBorder
+    border.width: 1
+    border.color: btn.primary ? Qt.lighter(theme.c.accent, 1.25) : theme.c.btnBorder
+    // rust-glass: a drop pressed flat grows wider and lower, then springs back.
+    transform: Scale {
+        origin.x: btn.width / 2
+        origin.y: btn.height / 2
+        xScale: area.pressed ? 1.05 : 1
+        yScale: area.pressed ? 0.9 : 1
+        Behavior on xScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
+        Behavior on yScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
+    }
 
     Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }
-    Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
     Behavior on opacity { NumberAnimation { duration: 167 } }
+
+    // The lit glass of the main button: brighter at the top, as light falls from above.
+    Rectangle {
+        anchors.fill: parent
+        radius: btn.radius
+        visible: btn.primary
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.22) }
+            GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, 0.02) }
+            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.08) }
+        }
+    }
 
     ChoutesSheen {
         radius: btn.radius
         hovered: area.containsMouse && btn.active
         pointerX: area.mouseX
         pointerY: area.mouseY
-        rim: btn.primary
+        rim: true
     }
     Row {
         id: row

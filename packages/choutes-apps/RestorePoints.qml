@@ -16,7 +16,8 @@ Window {
     minimumWidth: 780
     minimumHeight: 560
     visible: true
-    color: theme.c.bg
+    // As in Raye Linux (Fluent): a darker window with lighter cards on it.
+    color: theme.c.sidebar
     title: qsTr("Restore Points")
 
     ChoutesBackdrop { }
@@ -53,97 +54,100 @@ Window {
         return date.toLocaleString(Qt.locale(), "d MMMM yyyy, HH:mm");
     }
 
-    Flickable {
-        id: flick
-        objectName: "page"
-        anchors.fill: parent
-        contentHeight: content.height + 56
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: Controls.ScrollBar { }
+    ChoutesFrame {
+        id: frame
+        appName: qsTr("Restore Points")
+        appIcon: "file://" + backend.dataDir + "/choutes-restore-points.svg"
+        appGlyph: "history"
+        subtitle: qsTr("Go back to how the system was before a change. Your files in your home folder never change.")
+        sections: [
+            { label: qsTr("New restore point"), glyph: "sparkles", target: heroCard },
+            { label: qsTr("Saved restore points"), glyph: "history", target: savedHeader }
+        ]
 
         Column {
             id: content
-            x: 36
-            y: 32
-            width: flick.width - 72
+            width: parent.width
             spacing: 18
 
-            // Pack 283: the settings of this application, at the top right as in Software.
-            Item {
-                width: parent.width
-                height: 40
-                ChoutesSettingsButton {
-                    anchors.right: parent.right
-                    appTitle: qsTr("Restore Points")
-                }
-            }
-
+            // Make one now: a row card with the name field and the button at its end.
             Rectangle {
                 width: parent.width
-                height: 170
-                radius: 24
+                id: heroCard
+                height: 68
+                radius: 10
                 clip: true
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#0B5E4A" }
-                    GradientStop { position: 1.0; color: "#14B8A6" }
-                }
-                Rectangle { x: parent.width - 220; y: -90; width: 300; height: 300; radius: 150; color: "#FFFFFF"; opacity: 0.06 }
-                // The stick figure keeps the system safe.
-                ChoutesMascot {
-                    id: heroMascot
-                    anchors.right: parent.right
-                    anchors.rightMargin: 24
+                color: theme.c.surface
+                border.width: 1
+                border.color: theme.c.border
+                ChoutesIconTile {
+                    id: makeIcon
+                    x: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: content.width >= 760
-                    scene: "guard"
-                    size: 132
+                    size: 36
+                    glyph: "sparkles"
+                    tone: "accent"
                 }
-                Row {
-                    x: 28
+                Column {
+                    anchors.left: makeIcon.right
+                    anchors.leftMargin: 14
+                    anchors.right: makeRow.left
+                    anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 20
-                    Rectangle {
-                        width: 76
-                        height: 76
-                        radius: 22
-                        color: "#26FFFFFF"
-                        ChoutesGlyph { anchors.centerIn: parent; name: "history"; size: 40; color: "#FFFFFF" }
+                    spacing: 2
+                    Text {
+                        width: parent.width
+                        text: qsTr("New restore point")
+                        color: theme.c.text
+                        font.family: "Inter"
+                        font.pixelSize: 14
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
                     }
+                    Text {
+                        width: parent.width
+                        text: qsTr("Save how the system is now, before you change something.")
+                        color: theme.c.textMuted
+                        font.family: "Inter"
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
+                    }
+                }
+                Item {
+                    id: makeRow
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: makeInner.implicitWidth
+                    height: makeInner.implicitHeight
                     Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 8
-                        width: content.width - 160 - (heroMascot.visible ? 160 : 0)
-                        Text {
-                            text: qsTr("Restore Points")
-                            color: "#FFFFFF"
-                            font.family: "Inter"
-                            font.pixelSize: 26
-                            font.weight: Font.Bold
-                        }
-                        Text {
-                            width: parent.width
-                            text: qsTr("Go back to how the system was before a change. Your files in your home folder never change.")
-                            color: "#D8FFF6"
-                            font.family: "Inter"
-                            font.pixelSize: 14
-                            wrapMode: Text.WordWrap
-                        }
+                        id: makeInner
                         Row {
                             spacing: 10
                             Rectangle {
-                                width: 300
-                                height: 40
-                                radius: 12
-                                color: "#26FFFFFF"
+                                width: Math.min(300, Math.max(180, content.width - 580))
+                                height: 32
+                                radius: 10
+                                color: nameField.activeFocus ? theme.c.codeBg : theme.c.btnBg
+                                border.width: 1
+                                border.color: theme.c.btnBorder
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.leftMargin: 1
+                                    anchors.rightMargin: 1
+                                    height: nameField.activeFocus ? 2 : 1
+                                    radius: 1
+                                    color: nameField.activeFocus ? theme.c.accent : theme.c.borderStrong
+                                }
                                 TextInput {
                                     id: nameField
                                     anchors.fill: parent
                                     anchors.leftMargin: 14
                                     anchors.rightMargin: 14
                                     verticalAlignment: TextInput.AlignVCenter
-                                    color: "#FFFFFF"
+                                    color: theme.c.text
                                     font.family: "Inter"
                                     font.pixelSize: 13
                                     maximumLength: 60
@@ -152,7 +156,7 @@ Window {
                                         anchors.verticalCenter: parent.verticalCenter
                                         visible: nameField.text === ""
                                         text: qsTr("Name, for example: Before new drivers")
-                                        color: "#B3FFFFFF"
+                                        color: theme.c.textMuted
                                         font: nameField.font
                                     }
                                 }
@@ -262,6 +266,17 @@ Window {
                 font.pixelSize: 13
             }
 
+            Text {
+                id: savedHeader
+                visible: root.points.length > 0
+                topPadding: 10
+                bottomPadding: 2
+                text: qsTr("Saved restore points")
+                color: theme.c.text
+                font.family: "Inter"
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
             Repeater {
                 model: root.points
                 Rectangle {
@@ -270,16 +285,16 @@ Window {
                     required property int index
                     readonly property bool open: root.asking === point.modelData.number
                     width: content.width
-                    height: pointCol.implicitHeight + 32
-                    radius: 18
+                    height: Math.max(68, pointCol.implicitHeight + 28)
+                    radius: 10
                     color: theme.c.surface
-                    border.width: point.open ? 2 : 1
+                    border.width: 1
                     border.color: point.open ? theme.c.accent : theme.c.border
                     ChoutesIconTile {
                         id: pointIcon
-                        x: 18
+                        x: 16
                         y: 16
-                        size: 46
+                        size: 36
                         glyph: point.modelData.user ? "sparkles" : point.modelData.kind === "pre" ? "download" : "history"
                         tone: point.index === 0 ? "accent" : "neutral"
                     }
@@ -289,15 +304,15 @@ Window {
                         anchors.leftMargin: 14
                         anchors.right: pointButtons.left
                         anchors.rightMargin: 14
-                        y: 16
-                        spacing: 4
+                        y: 14
+                        spacing: 2
                         Text {
                             width: parent.width
                             text: root.describe(point.modelData)
                             color: theme.c.text
                             font.family: "Inter"
-                            font.pixelSize: 15
-                            font.weight: Font.DemiBold
+                            font.pixelSize: 14
+                            font.weight: Font.Medium
                             elide: Text.ElideRight
                         }
                         Text {

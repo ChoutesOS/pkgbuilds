@@ -18,7 +18,8 @@ Window {
     minimumWidth: 800
     minimumHeight: 580
     visible: true
-    color: theme.c.bg
+    // As in Raye Linux (Fluent): a darker window with lighter cards on it.
+    color: theme.c.sidebar
     title: qsTr("Windows App Support")
 
     ChoutesBackdrop { }
@@ -49,7 +50,7 @@ Window {
 
     component Card: Rectangle {
         width: parent ? parent.width : 0
-        radius: 18
+        radius: 10
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -59,13 +60,15 @@ Window {
         property string title
         property string text
         width: parent ? parent.width : 0
-        spacing: 3
+        topPadding: 10
+        bottomPadding: 2
+        spacing: 2
         Text {
             text: head.title
             color: theme.c.text
             font.family: "Inter"
-            font.pixelSize: 17
-            font.weight: Font.Bold
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
         }
         Text {
             width: parent.width
@@ -78,111 +81,123 @@ Window {
         }
     }
 
-    Flickable {
-        id: flick
-        objectName: "page"
-        anchors.fill: parent
-        contentHeight: content.height + 56
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: Controls.ScrollBar { }
+    component SettingRow: Rectangle {
+        id: srow
+        property string glyph
+        property string title
+        property string text
+        property string action
+        property string actionGlyph
+        property bool primary: false
+        property bool active: true
+        signal activated()
+        width: parent ? parent.width : 0
+        height: 68
+        radius: 10
+        color: theme.c.surface
+        border.width: 1
+        border.color: theme.c.border
+        ChoutesIconTile {
+            id: srowIcon
+            x: 16
+            anchors.verticalCenter: parent.verticalCenter
+            size: 36
+            glyph: srow.glyph
+            tone: srow.active ? "accent" : "neutral"
+        }
+        Column {
+            anchors.left: srowIcon.right
+            anchors.leftMargin: 14
+            anchors.right: srowButton.left
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            Text {
+                width: parent.width
+                text: srow.title
+                color: theme.c.text
+                font.family: "Inter"
+                font.pixelSize: 14
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+            }
+            Text {
+                width: parent.width
+                visible: srow.text !== ""
+                text: srow.text
+                color: theme.c.textMuted
+                font.family: "Inter"
+                font.pixelSize: 12
+                elide: Text.ElideRight
+            }
+        }
+        ChoutesButton {
+            id: srowButton
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            compact: true
+            primary: srow.primary
+            glyph: srow.actionGlyph
+            label: srow.action
+            active: srow.active
+            onActivated: srow.activated()
+        }
+    }
+
+    ChoutesFrame {
+        id: frame
+        appName: qsTr("Windows App Support")
+        appIcon: "file://" + backend.dataDir + "/choutes-windows-apps.svg"
+        appGlyph: "apps"
+        subtitle: !root.loaded ? qsTr("Looking at Wine…")
+                  : !root.info.wine ? qsTr("Wine is not installed. Get it in Software (search for Wine).")
+                  : root.info.ready ? qsTr("Ready. %1. Double-click a .exe in Dolphin, or choose one here.").arg(root.info.version)
+                  : qsTr("%1 is installed. Windows App Support gets ready the first time (about a minute).").arg(root.info.version)
+        sections: [
+            { label: qsTr("Start"), glyph: "rocket", target: heroCard },
+            { label: qsTr("Your programs"), glyph: "apps", target: programsHead },
+            { label: qsTr("Parts programs need"), glyph: "package", target: partsHead },
+            { label: qsTr("Settings"), glyph: "settings", target: settingsHead },
+            { label: qsTr("What works"), glyph: "info", target: worksHead }
+        ]
 
         Column {
             id: content
-            x: 36
-            y: 32
-            width: flick.width - 72
+            width: parent.width
             spacing: 18
 
-            // Pack 283: the settings of this application, at the top right as in Software.
-            Item {
-                width: parent.width
-                height: 40
-                ChoutesSettingsButton {
-                    anchors.right: parent.right
-                    appTitle: qsTr("Windows App Support")
-                }
+            Item { width: 1; height: 8 }
+            SettingRow {
+                id: heroCard
+                glyph: "rocket"
+                title: qsTr("Open a Windows program")
+                text: qsTr("A .exe or .msi file runs with Wine.")
+                primary: true
+                actionGlyph: "rocket"
+                action: qsTr("Open")
+                active: !!root.info.wine
+                onActivated: root.choose(false)
             }
-
-            Rectangle {
-                width: parent.width
-                height: 170
-                radius: 24
-                clip: true
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#1E3A8A" }
-                    GradientStop { position: 1.0; color: "#0EA5E9" }
-                }
-                Rectangle { x: parent.width - 220; y: -90; width: 300; height: 300; radius: 150; color: "#FFFFFF"; opacity: 0.06 }
-                // The stick figure at the computer.
-                ChoutesMascot {
-                    id: heroMascot
-                    anchors.right: parent.right
-                    anchors.rightMargin: 24
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: content.width >= 760
-                    scene: "coder"
-                    size: 132
-                }
-                Row {
-                    x: 28
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 20
-                    Rectangle {
-                        width: 76
-                        height: 76
-                        radius: 22
-                        color: "#26FFFFFF"
-                        ChoutesGlyph { anchors.centerIn: parent; name: "apps"; size: 40; color: "#FFFFFF" }
-                    }
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 8
-                        width: content.width - 160 - (heroMascot.visible ? 160 : 0)
-                        Text {
-                            text: qsTr("Windows App Support")
-                            color: "#FFFFFF"
-                            font.family: "Inter"
-                            font.pixelSize: 26
-                            font.weight: Font.Bold
-                        }
-                        Text {
-                            width: parent.width
-                            text: !root.loaded ? qsTr("Looking at Wine…")
-                                  : !root.info.wine ? qsTr("Wine is not installed. Get it in Software (search for Wine).")
-                                  : root.info.ready ? qsTr("Ready. %1. Double-click a .exe in Dolphin, or choose one here.").arg(root.info.version)
-                                  : qsTr("%1 is installed. Windows App Support gets ready the first time (about a minute).").arg(root.info.version)
-                            color: "#E0F2FE"
-                            font.family: "Inter"
-                            font.pixelSize: 14
-                            wrapMode: Text.WordWrap
-                        }
-                        Row {
-                            spacing: 10
-                            ChoutesButton {
-                                primary: true
-                                glyph: "rocket"
-                                label: qsTr("Open a Windows program")
-                                active: !!root.info.wine
-                                onActivated: root.choose(false)
-                            }
-                            ChoutesButton {
-                                glyph: "gamepad"
-                                label: qsTr("Play a Windows game")
-                                active: !!root.info.faugus
-                                onActivated: root.choose(true)
-                            }
-                            ChoutesButton {
-                                visible: !!root.info.wine && !root.info.ready
-                                glyph: "sparkles"
-                                label: qsTr("Get ready now")
-                                active: backend.task === ""
-                                onActivated: backend.prepareWindows()
-                            }
-                        }
-                    }
-                }
+            SettingRow {
+                glyph: "gamepad"
+                title: qsTr("Play a Windows game")
+                text: qsTr("Faugus Launcher with Proton, DXVK, and VKD3D.")
+                actionGlyph: "gamepad"
+                action: qsTr("Play")
+                active: !!root.info.faugus
+                onActivated: root.choose(true)
+            }
+            SettingRow {
+                visible: !!root.info.wine && !root.info.ready
+                height: visible ? 68 : 0
+                glyph: "sparkles"
+                title: qsTr("Get ready now")
+                text: qsTr("Windows App Support gets ready the first time (about a minute).")
+                actionGlyph: "sparkles"
+                action: qsTr("Get ready")
+                active: backend.task === ""
+                onActivated: backend.prepareWindows()
             }
 
             Rectangle {
@@ -220,127 +235,146 @@ Window {
                 }
             }
 
-            // Installed Windows programs.
-            Card {
-                height: progCol.implicitHeight + 40
-                Column {
-                    id: progCol
-                    x: 20
-                    y: 20
-                    width: parent.width - 40
-                    spacing: 12
-                    Head {
-                        title: qsTr("Your Windows programs")
-                        text: (root.info.programs || []).length > 0 ? qsTr("Installed with Windows App Support. They are in the application menu too.")
-                                                                    : qsTr("Programs you install from a .exe or .msi appear here and in the application menu.")
+            // Installed Windows programs: one row each, a click opens it.
+            Head {
+                id: programsHead
+                title: qsTr("Your Windows programs")
+                text: (root.info.programs || []).length > 0 ? qsTr("Installed with Windows App Support. They are in the application menu too.")
+                                                            : qsTr("Programs you install from a .exe or .msi appear here and in the application menu.")
+            }
+            Repeater {
+                model: root.info.programs || []
+                Rectangle {
+                    id: prog
+                    required property var modelData
+                    width: content.width
+                    height: 56
+                    radius: 10
+                    color: progArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
+                    border.width: 1
+                    border.color: theme.c.border
+                    scale: progArea.pressed ? 0.99 : 1
+                    Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+                    Behavior on color { ColorAnimation { duration: 83 } }
+                    Kirigami.Icon {
+                        id: progIcon
+                        x: 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 32
+                        height: 32
+                        source: prog.modelData.icon
+                        fallback: "application-x-ms-dos-executable"
                     }
-                    Flow {
-                        width: parent.width
-                        spacing: 10
-                        Repeater {
-                            model: root.info.programs || []
-                            Rectangle {
-                                id: prog
-                                required property var modelData
-                                width: Math.floor((progCol.width - 20) / 3)
-                                height: 60
-                                radius: 12
-                                color: progArea.containsMouse ? theme.c.surfaceHover : theme.c.surfaceAlt
-                                border.width: 1
-                                border.color: theme.c.border
-                                Kirigami.Icon {
-                                    id: progIcon
-                                    x: 12
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 34
-                                    height: 34
-                                    source: prog.modelData.icon
-                                    fallback: "application-x-ms-dos-executable"
-                                }
-                                Text {
-                                    anchors.left: progIcon.right
-                                    anchors.leftMargin: 10
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 12
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: prog.modelData.name
-                                    color: theme.c.text
-                                    font.family: "Inter"
-                                    font.pixelSize: 13
-                                    font.weight: Font.DemiBold
-                                    elide: Text.ElideRight
-                                }
-                                MouseArea {
-                                    id: progArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: backend.openWindowsProgram(prog.modelData.path)
-                                }
-                            }
-                        }
+                    Text {
+                        anchors.left: progIcon.right
+                        anchors.leftMargin: 14
+                        anchors.right: progChevron.left
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: prog.modelData.name
+                        color: theme.c.text
+                        font.family: "Inter"
+                        font.pixelSize: 14
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                    }
+                    ChoutesGlyph {
+                        id: progChevron
+                        anchors.right: parent.right
+                        anchors.rightMargin: 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "chevronRight"
+                        size: 16
+                        color: theme.c.textMuted
+                    }
+                    MouseArea {
+                        id: progArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: backend.openWindowsProgram(prog.modelData.path)
                     }
                 }
             }
 
-            // Parts that many programs need.
-            Card {
-                height: partsCol.implicitHeight + 40
-                Column {
-                    id: partsCol
-                    x: 20
-                    y: 20
-                    width: parent.width - 40
-                    spacing: 12
-                    Head {
-                        title: qsTr("Parts that Windows programs need")
-                        text: root.info.winetricks ? qsTr("Many programs need these. They are downloaded from Microsoft once; install them when a program asks for them or does not start.")
-                                                   : qsTr("winetricks is not installed, so these parts cannot be added here. Get winetricks in Software.")
-                    }
-                    Flow {
-                        width: parent.width
-                        spacing: 10
-                        Repeater {
-                            model: [{ id: "vcrun", label: qsTr("Visual C++ runtimes") }, { id: "fonts", label: qsTr("Microsoft fonts") },
-                                    { id: "dotnet", label: qsTr(".NET Framework 4.8") }]
-                            ChoutesButton {
-                                required property var modelData
-                                glyph: "download"
-                                label: modelData.label
-                                active: !!root.info.winetricks && !!root.info.wine && backend.task === ""
-                                onActivated: backend.installWindowsParts(modelData.id)
-                            }
-                        }
-                    }
+            // Parts that many programs need: one row each with Install at its end.
+            Head {
+                id: partsHead
+                title: qsTr("Parts that Windows programs need")
+                text: root.info.winetricks ? qsTr("Many programs need these. They are downloaded from Microsoft once; install them when a program asks for them or does not start.")
+                                           : qsTr("winetricks is not installed, so these parts cannot be added here. Get winetricks in Software.")
+            }
+            Repeater {
+                model: [{ id: "vcrun", label: qsTr("Visual C++ runtimes"), text: qsTr("Needed by most programs and games.") },
+                        { id: "fonts", label: qsTr("Microsoft fonts"), text: qsTr("Arial, Times New Roman, and other fonts that documents use.") },
+                        { id: "dotnet", label: qsTr(".NET Framework 4.8"), text: qsTr("For programs made with .NET.") }]
+                SettingRow {
+                    required property var modelData
+                    width: content.width
+                    glyph: "download"
+                    title: modelData.label
+                    text: modelData.text
+                    actionGlyph: "download"
+                    action: qsTr("Install")
+                    active: !!root.info.winetricks && !!root.info.wine && backend.task === ""
+                    onActivated: backend.installWindowsParts(modelData.id)
                 }
             }
 
-            // Settings.
-            Card {
-                height: setCol.implicitHeight + 40
+            // Settings: one row each, as in Raye Linux Settings.
+            Head {
+                id: settingsHead
+                title: qsTr("Settings")
+                text: qsTr("Windows version, screen size (DPI), and sound of the Windows programs are in the Wine settings.")
+            }
+            SettingRow {
+                width: content.width
+                glyph: "settings"
+                title: qsTr("Wine settings")
+                text: qsTr("Windows version, screen size (DPI), and sound.")
+                action: qsTr("Open")
+                active: !!root.info.wine
+                onActivated: backend.wineSettings()
+            }
+            SettingRow {
+                width: content.width
+                glyph: "package"
+                title: qsTr("Open the C: drive")
+                text: qsTr("The files of the Windows programs.")
+                action: qsTr("Open")
+                active: !!root.info.ready
+                onActivated: backend.openWindowsDrive()
+            }
+            SettingRow {
+                width: content.width
+                glyph: "info"
+                title: qsTr("Show the log")
+                text: qsTr("What Wine said when a program stopped.")
+                action: qsTr("Show")
+                onActivated: backend.openWindowsLog()
+            }
+            SettingRow {
+                width: content.width
+                glyph: "refresh"
+                title: qsTr("Fresh start")
+                text: qsTr("A new Windows environment; the one of now is kept as a folder.")
+                action: qsTr("Fresh start…")
+                active: backend.task === "" && !!root.info.wine
+                onActivated: root.askReset = true
+            }
+            Item {
+                width: content.width
+                height: resetBox.visible ? resetBox.height + 4 : 0
                 Column {
                     id: setCol
-                    x: 20
-                    y: 20
-                    width: parent.width - 40
-                    spacing: 12
-                    Head {
-                        title: qsTr("Settings")
-                        text: qsTr("Windows version, screen size (DPI), and sound of the Windows programs are in the Wine settings.")
-                    }
-                    Flow {
-                        width: parent.width
-                        spacing: 10
-                        ChoutesButton { glyph: "settings"; label: qsTr("Wine settings"); active: !!root.info.wine; onActivated: backend.wineSettings() }
-                        ChoutesButton { glyph: "package"; label: qsTr("Open the C: drive"); active: !!root.info.ready; onActivated: backend.openWindowsDrive() }
-                        ChoutesButton { glyph: "info"; label: qsTr("Show the log"); onActivated: backend.openWindowsLog() }
-                        ChoutesButton { glyph: "refresh"; label: qsTr("Fresh start…"); active: backend.task === "" && !!root.info.wine; onActivated: root.askReset = true }
-                    }
+                    width: parent.width
                     Rectangle {
+                        id: resetBox
+                        y: 4
                         width: parent.width
                         visible: root.askReset
                         height: visible ? resetCol.implicitHeight + 28 : 0
-                        radius: 14
+                        radius: 10
                         color: theme.c.warningSoft
                         border.width: 1
                         border.color: theme.c.warningBorder
@@ -369,15 +403,15 @@ Window {
             }
 
             // Honest notes.
+            Head { id: worksHead; title: qsTr("What works") }
             Card {
-                height: noteCol.implicitHeight + 40
+                height: noteCol.implicitHeight + 36
                 Column {
                     id: noteCol
-                    x: 20
-                    y: 20
-                    width: parent.width - 40
+                    x: 18
+                    y: 18
+                    width: parent.width - 36
                     spacing: 8
-                    Head { title: qsTr("What works") }
                     Repeater {
                         model: [
                             qsTr("Most Windows programs and their installers run with Wine. Microsoft Office 2016 and older versions often work; Microsoft 365 and Adobe Creative Cloud do not (their sign-in and protection need Windows). ONLYOFFICE, LibreOffice, and the web versions of Office are good choices."),

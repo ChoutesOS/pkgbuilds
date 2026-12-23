@@ -8,7 +8,7 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.5.13
+pkgver=5.5.16
 pkgrel=1
 arch=('any')
 url='https://choutes.com'
@@ -32,6 +32,9 @@ source=('choutes-apps'
         'choutes-drivers.desktop'
         'choutes-store.desktop'
         'choutes-store.svg'
+        'choutes-windows-apps.svg'
+        'choutes-whats-new.svg'
+        'choutes-setup.svg'
         'choutes-drivers.svg'
         'choutes-welcome-autostart.desktop'
         'choutes-driver-install'
@@ -74,9 +77,7 @@ source=('choutes-apps'
         'choutes-shortcuts.sh'
         'choutes-task-manager'
         'choutes-task-manager.desktop'
-        'GameCenter.qml'
         'RestorePoints.qml'
-        'SystemHealth.qml'
         'choutes-kernel'
         'choutes-autologin'
         'choutes-restore-points'
@@ -85,12 +86,8 @@ source=('choutes-apps'
         'org.choutes.extra.policy'
         'choutes-user-fixes'
         'choutes-user-fixes.sh'
-        'choutes-game-center.desktop'
-        'choutes-game-center.svg'
         'choutes-restore-points.desktop'
         'choutes-restore-points.svg'
-        'choutes-system-health.desktop'
-        'choutes-system-health.svg'
         'WindowsApps.qml'
         'choutes-cleaner-low-priority.conf'
         'ChoutesMascot.qml'
@@ -128,26 +125,29 @@ source=('choutes-apps'
         'SoftwareMascot.qml'
         'SoftwareProgress.qml'
         'SoftwareSwitch.qml')
-sha256sums=('6d7709408c3bbe664a9a3e17fcfbcbc76d6a9ac772120e685a6c0d625f880f61'
-            '310e5270d0270d6d819a7c49682385adfc17468fce8c09aabfbae10906ef36ca'
-            '2571aa8a9e06587d8275a0043b517d7662302fae9cb069b7b7fd55dc804b897f'
-            '80b384ac0ba61594efda35ade86304d3cb382580196d7c64f416e9ecc24fe4cc'
-            '741fdb87fd5d9e1e0bd5ef218c20a23a310619135032413aa19af342ddd6ee53'
-            'b281b44a5d50020ba1c88a06a8d3f52bcb39ad9fa889a2237db4b29cd1eb29cb'
-            '4282559b30e30b286f83e6b79b5be0db5d324014cabad0ec93bb8d3c9e7cc253'
-            '72ea8a58ec78f22a19b218b1c7b379da9cf354aee09eb74bc9b6f9288ebbfab2'
-            'ff39c73a979906ddaacd14ff537e38677399d76ac124efc0ffe39d9706356253'
-            '3da92c0c3bc3356b935eb23d75540f57e16543c79961fdb69f01efd4937f034b'
-            'c8400448ddaa14b622850c0de23b586976458eba85755da41315b4840af041b6'
+sha256sums=('b4f769522afbdfe1a17b733caee7e8a77ea767217efc157c747b52c0f5723845'
+            '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
+            'b9d42fa0fdb48a873ab18d122eac619e75349fffd16686dc0096fe34f5b06542'
+            '73f4e597cf2feef1f29059006928d2562f7e40d4282d16fd671c385b436ea47e'
+            '891306ce757b6eac34a859ffa474bc721147c4692e6a287123b308b03510cf49'
+            'b6ad67127f370ef02c67886469bd60b7d422d69e1e9533c3a49b79fea5e7bda0'
+            '4b33b783d8fda969c3e31857a77806885402a45b6ec8a0a2fa6f14c05d378a17'
+            'f3c3103c14bfc13e02b6a5c121b2b92aa768741e68b3b9a2838cc710ec2856c3'
+            '4d582fa317be81a1e0898ba334affce742ba9bca9bf8c2ee9828c20b4dff67c2'
+            'c712dc1070981107ef22e5cbba9555cb2691f93e40b57aa6db3acff7a80866ff'
+            'ce034fd0f8e1a9e0c8d9ff570a2fca13ecd7cbe14adb80a6d6e7605d71f9bf0c'
             'a36e1a4b01dd06bc2e13d480b9769910fb13db88393b8ead7ed4c9bb1159b9a6'
-            '0415281c9aa2f5bc804f8ec01818ebba5d2f43d09bf0ab2916e8a248c9ec8575'
+            'fdf16ed80cda66448fc8eee6ba5fdce4ce78aaf4c519baac303f1771c45ac14f'
             '439466697a4bf7aeec6fd64e6f85f3afa1f83ce488cbec2d7fe7cf7100269435'
             '128d4288072a86f003679224ed5c863a5d85280960b1dd6c2335a981d14e6a35'
             '8395a34ca935263cbf9d3ed8cbe73ba3eafbbb81763c3a4c84cce4b585378d90'
             '71cbd753958b6f1a31c8234bf747b8e328bc8e612e734fa6dcfea7076509d7c6'
             'bbe287fb4ee7d279eecd82a754ff46935b20ef8a14c4f324100d838cf6fbf458'
-            'd5823b7ddf160db10cd7812153f013f8b6c158981d7bd15d5debac300396f576'
-            'afe93ea8a0dfbd1905350480bb3c80b6ba6770b3d846ded0ab0b62c0c9a37be6'
+            'f64251ce9dd1ec9bc2c21dcafcb8f4fe48f2d78bc8ae771a4677ff28f437be0f'
+            '2604c2e73b9fc031cd62b14ae5670fbf74db2fc982df9020bdcba8748e6ec5a5'
+            'bbe143bc9cc5c04b9ec9593bd1231d6d0ea89c61403c2c348850d2d096bb1b47'
+            '933c5395ece4ffd8478344499d3562aedbf53c6d1732e85fb23c33927c1cf49f'
+            '5090249804d20723f48005b9cdce55b348857a18e4903ee6754098e939e42daa'
             '18ce9d8a275bff3362c41cd68158472228ed4eec9f84edebe476328c4af93f57'
             '87119c1dbb7ad77c444f398a1802303d45f3a3d17790b4741e487ab0c47ae38d'
             '28c407db7f78d3822bfa4d2f913f77f66ccf9a3c497cadebfb032ee7cebc60ba'
@@ -156,15 +156,15 @@ sha256sums=('6d7709408c3bbe664a9a3e17fcfbcbc76d6a9ac772120e685a6c0d625f880f61'
             'f9d5b7b2ffd673a5655a9f7de7d8e0efa77b5048bd5c5653498fb6e3bb97e6e1'
             '861cdd4e519630f61fcc56e26acd2e166ae7c0d3d88a6da25d5905f7a23f9ca4'
             'd65a2a54a55813a30e15586ac16687256f1ea23bef691f98a0e49caa11b4349a'
-            '379ef85328962d955a53e461d9bf30b6e7cc0de19155654d34868a6cffc4abc0'
-            '09d13a77ca39324bf58e5e36af358aabf13b1cac9a98b52f7245c83cfb598bdb'
-            '3c89be36fca3e447516b594ececc33071155b26e7439b85c867f01782b932b4f'
-            'd2069ab4a24c6dcefb9d863cec6b267213db51be521868cd7e8b244072842b34'
+            'f08d8a9baeabc313089022134c90c4db21de105e5719073165434568ab3c4b93'
+            'e86d40dd46a2fcc63880c09e2638ef9634fcf31fc103934bb6b101538086a98c'
+            'ad2408d159986d23b03a946ea62a9ef25b595523f0753f7700ab1342986d65b5'
+            'e495acaedaf8a3ea0ad4a3b40ace82700f51507ba9d9482c01c2853e598a4195'
             '6125a9863c52836d8fa4d9a16f1bd8e0ed3cc1c02fcd23104e7cc7b122ab773b'
             'ba9a727b3bba02fa8d7cfc9997605d7f8b8681cda7f9f1abef8d3b8f76d7cdc0'
             'f5e8daa6c7828cc3c44b87ed62860a3959b9bbd020ca08d1ff884a3a2d650c9d'
-            'facf63c1d02208f3646853bf0cd7fcb62394be05b1a4c3bbe16e6d0f10f96dd4'
-            'cc9e2452bfbfd293d903972992855dfb14a8c0e026a10a61f42fa8f807e0d437'
+            '6687dd3c5295da21ae69ed0beea4ef03dff63338e4cdeb60d0a9dff0532ff97b'
+            '23b58444877955b73a57d2bcce5788771e61e561c0754ca035e45cef547ad379'
             '32d09f048490d1fd74f34c34622199819d8d4799836a6dd6bd5e507a69d0deb0'
             '1b4c2e436c07bfc3cf3fb98b7f05117f84985c26363226aa6e5782b733ff1b2b'
             '33e3e6f7cd7ddf2b50c3e4b8351e2569d9abe834df62f6a3327c16a42967643b'
@@ -178,20 +178,18 @@ sha256sums=('6d7709408c3bbe664a9a3e17fcfbcbc76d6a9ac772120e685a6c0d625f880f61'
             '41273f9e2e3d52f3a0ce66dc1e53fba5f651a0f07b8b0ab730180eba181b4dd7'
             'f3e9907afd6af509f4468673c8c8a8d00d69b4b942878f7d176d184b2065b391'
             '06b4122db53e9c710662a2a4b362d4f67341f7cb7f5a371c8b9847d60658d7ce'
-            '047c940a4ac5d463702014aa512dbf56a2ab0442b53af55cbd89b0c5a6729f05'
+            'b635911da9716d7a729773cb1fd533d78b45ea217385aca5f918408ae15370c2'
             '2d49d9569695ca0f4d3a77e1933f21c87e7e20b93dc2f4145b6dbbd3102655d3'
             '894d608af8a00fb41e82d6aa246a57f36de6f29edc8e1f8e387ddda5355f498d'
             '97878b37950d91785fb93d98ccc0efd6384f86c69b01605444c34a01d2d22300'
             '1b8abec1bde47d7ebf5d44b30296c32e7546d188a1187d702648d2eed0f523c8'
             '4e2d6fc2384bb395bf9838e3afc36a699e5b597d2059ea45eab379f0822b2066'
-            '6bdc6dbb822abb21bbf33adebb46fa3fb7e2b59512ad5cf7f20984ba2f900531'
+            'b0924ecd8b84efb5587c8e2501721a60f4465b37fe45a15bdbe0b084a85bbeff'
             'f3faacd78b2f4d1d31ffab98bbad64222ca548e3b044946f81e27628ba3b0e62'
             'cf2df1dea80fb6491bff10f346268b41bccc41c1fa66c3b46739316aa58065a2'
             '2ecc3b1f891252ee4e3be8bc74c5bdc86fb8210879035463d4c1a64a1d456471'
             'bb07ec33bb3ce0f93467efb8bb2cd517e89139c193dbf642f04bdd2826810bcd'
-            '3f28afd9e9fef157554897f56033efe6d02ba6634ce98b875f0c2a82f51ae840'
-            'd451adbae19d410a4127514cada01898eba1d41897c935d2f2bf169738214994'
-            '72ca90622c7b3ecef0aa462b0db27acd3a656e4ef26e88027f8e09562a433d45'
+            '439831711052d337d0766fb420d1432efc481447e7de38f8ef44563808221d5b'
             '5eec46e93a921a9cfb87f4b415d29c3eeab35941e29a3c389d41e2f53e0fe587'
             '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
             'a2f31d6e9856d9f015c24f6b398d99ea9a348e487897060eeb3f2490b3af83e6'
@@ -200,15 +198,11 @@ sha256sums=('6d7709408c3bbe664a9a3e17fcfbcbc76d6a9ac772120e685a6c0d625f880f61'
             '4bf798abd68f1636193040a02651765d34cb88a38e0142ec98af0d1513acf8e4'
             '18660f58d7dce2e3409781eb4ec103b07a96b4a4bf13cf4df966c7941b0c9556'
             '0506e52e52615c497399a5c9a1e083e20eb92ea76a0a7d28d6c7447f92be24fc'
-            'b40c102e2f365d4bf7bbbe85ee7e18572d702aa5f0c4cccfe069c482f6263f1e'
-            'e8103a5eddf324b6ac6d41bb3ff1600de28662419a8b3071a885d0188b270e4c'
             'c6c2a131500062b4f2b90cceafbd0d922a4135774cfdabd2076bac766cb4ff9f'
-            '24560414badcfd2acf7fc2da9b06422aed61e4eb86f9e9a15b0dd1f8e8e83405'
-            '94433996818a1aa4352609d8a4ff9a7932cb8564576df362e1cb88c319f8c443'
-            '281c5651cbc005ef5dee55adf5336524d861f6fd3d10704ac189bc20a734fd58'
-            '05b4b284de35acd567304935c69916977757b5acaea99c975208dccd5d2bc8e6'
+            '383c86ec944e7784ebcb8facc118d7f1fbd576d8e8dcc50c8e1af156ae371b8d'
+            '405eba0cee998898f6988df1456f7c2be94df12bb4db92db11c03cdf2ba3097a'
             'fe16d00730592da02e0fc3f1fe167f51d00074fe0f019aba1d5e517e390caf64'
-            '1a4ff1e2ede6c27816d68fa8ebb2a3972eb10b0dbbf09d031f4a8e64cff7ba12'
+            '5e38e2d3d96ff6302235a1d02ecdce65fd0cb32bbef71a57cab1a0a5a448f6fb'
             '17ccc36fbb5c9db83f24aee42fd0b94bb6a218ae5c12cf351bc50f3ac393e4cd'
             '276fcf89e4ed2ffd6293f6d311d7c04e7f0a172612cdf6a9d348ad9be868f365'
             '5edf68164d9aeb5e2d3e663813492703d9d7071998af481ee71d741a6423b25b'
@@ -229,20 +223,20 @@ sha256sums=('6d7709408c3bbe664a9a3e17fcfbcbc76d6a9ac772120e685a6c0d625f880f61'
             '0a55fdac165cafba85eb6611be3c2aebeb0eb4f5f9fe976caaa1ceb39f749717'
             'e92551e29513b11b832bcfe71a2d1f44314b47aaaf87d7101bc0997fe7084522'
             '2cb25ce8488576da01bdba1a3244c465c361086846fdc3acec765153736b4c81'
-            '95ab16125f37b8b680fe405f17679150299002ed3243da4912cf85892788303a'
+            'fa9fe11153d36f60f1361cccdf9c55a9543b37cabd662959d0d5ad53d7e33e4e'
             'd1817bd80e3ee8da187a24319c187b51dafbf048c604e3e6686c4a09f26234db'
             '74ea933539d678847551fc2ddf5b0a4c6a9d6f50d2b6a0a145f71048527b9ab5'
             'fe0bca4725894e41376397b2e4e8ef0e4f794591ec0b58421533ba3a7d12069d'
             'ec429f4af25655472a76318285000f646e0e99bdad2b89503151d4a5f509b0b1'
-            '3cb562a93b27d4cdbafcbb7b92f3094d7f204a6078e309f2e14cdf136792fcff'
+            '7065fe15dbf28749b4ca8e0a92c871f7fb142e2d3f1e3fdd278f2899dadcc16f'
             '074584579be25682ccecae5385848af06d431d6e630d87421ae11e12bfd3cb31'
-            'bd3c7f1693bc8517f7abf1b51fef55d71867d625b724ed0c653eb66d4e6cd5c2'
-            'ab4fa250c74f54610a5663c5818ef4a5ebe543830a1d6766b98a02a482cff724'
+            'f3c3103c14bfc13e02b6a5c121b2b92aa768741e68b3b9a2838cc710ec2856c3'
+            'b6ad67127f370ef02c67886469bd60b7d422d69e1e9533c3a49b79fea5e7bda0'
             '4b33b783d8fda969c3e31857a77806885402a45b6ec8a0a2fa6f14c05d378a17'
-            'a32a631879b1e88c7b9cb389b48b2f5c00395d47ff22634b998739f48e852647'
+            '4d582fa317be81a1e0898ba334affce742ba9bca9bf8c2ee9828c20b4dff67c2'
             '5e38e2d3d96ff6302235a1d02ecdce65fd0cb32bbef71a57cab1a0a5a448f6fb'
             'c712dc1070981107ef22e5cbba9555cb2691f93e40b57aa6db3acff7a80866ff'
-            'c2f605870e45373f38956a7b763136c21d5242bcef00451ca7f93801fdad6433')
+            'fdf16ed80cda66448fc8eee6ba5fdce4ce78aaf4c519baac303f1771c45ac14f')
 
 _share=usr/share/choutes/apps
 
@@ -266,12 +260,12 @@ package_choutes-app-base() {
   install -Dm644 ChoutesMascot.qml "${pkgdir}/usr/share/choutes/apps/ChoutesMascot.qml"
   install -Dm644 choutes-cleaner-low-priority.conf "${pkgdir}/usr/lib/systemd/system/choutes-cleaner.service.d/10-low-priority.conf"
   install -Dm644 WindowsApps.qml "${pkgdir}/usr/share/choutes/apps/WindowsApps.qml"
-  install -Dm644 choutes-system-health.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-system-health.svg"
-  install -Dm644 choutes-system-health.desktop "${pkgdir}/usr/share/applications/choutes-system-health.desktop"
   install -Dm644 choutes-restore-points.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-restore-points.svg"
+  install -Dm644 choutes-restore-points.svg "${pkgdir}/usr/share/choutes/apps/choutes-restore-points.svg"
+  # The icons shown in their own windows; the hicolor choutes-windows-apps.svg belongs to choutes-settings.
+  install -Dm644 choutes-windows-apps.svg "${pkgdir}/usr/share/choutes/apps/choutes-windows-apps.svg"
+  install -Dm644 choutes-whats-new.svg "${pkgdir}/usr/share/choutes/apps/choutes-whats-new.svg"
   install -Dm644 choutes-restore-points.desktop "${pkgdir}/usr/share/applications/choutes-restore-points.desktop"
-  install -Dm644 choutes-game-center.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-game-center.svg"
-  install -Dm644 choutes-game-center.desktop "${pkgdir}/usr/share/applications/choutes-game-center.desktop"
   install -Dm644 choutes-user-fixes.sh "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh"
   install -Dm755 choutes-user-fixes "${pkgdir}/usr/lib/choutes/user-fixes"
   install -Dm644 org.choutes.extra.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.extra.policy"
@@ -280,9 +274,7 @@ package_choutes-app-base() {
   install -Dm755 choutes-restore-points-auto "${pkgdir}/usr/lib/choutes/restore-points-auto"
   install -Dm755 choutes-autologin "${pkgdir}/usr/lib/choutes/autologin"
   install -Dm755 choutes-kernel "${pkgdir}/usr/lib/choutes/kernel"
-  install -Dm644 SystemHealth.qml "${pkgdir}/usr/share/choutes/apps/SystemHealth.qml"
   install -Dm644 RestorePoints.qml "${pkgdir}/usr/share/choutes/apps/RestorePoints.qml"
-  install -Dm644 GameCenter.qml "${pkgdir}/usr/share/choutes/apps/GameCenter.qml"
   install -Dm644 choutes-task-manager.desktop "${pkgdir}/usr/share/applications/choutes-task-manager.desktop"
   install -Dm755 choutes-task-manager "${pkgdir}/usr/lib/choutes/task-manager"
   install -Dm644 choutes-shortcuts.sh "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-shortcuts.sh"
@@ -295,6 +287,7 @@ package_choutes-app-base() {
   install -Dm644 org.choutes.profile.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.profile.policy"
   install -Dm755 choutes-profile "${pkgdir}/usr/lib/choutes/profile"
   install -Dm644 Setup.qml "${pkgdir}/usr/share/choutes/apps/Setup.qml"
+  install -Dm644 choutes-setup.svg "${pkgdir}/usr/share/choutes/apps/choutes-setup.svg"
   install -Dm644 48-choutes-apps.rules "${pkgdir}/usr/share/polkit-1/rules.d/48-choutes-apps.rules"
   # Earlier name of this package; computers that have it get this one instead.
   conflicts=('choutesos-app-base')
@@ -321,9 +314,7 @@ package_choutes-app-base() {
   install -Dm755 choutes-apps "${pkgdir}/usr/lib/choutes/apps/choutes-apps"
   # Older launchers and autostart entries start "choutes-welcome ..." with options; it keeps working.
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-welcome"
-  install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-game-center"
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-restore-points"
-  install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-system-health"
   local qml
   for qml in ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
@@ -389,6 +380,7 @@ package_choutes-store() {
   install -Dm644 store-easyssh.svg "${pkgdir}/${_share}/store/easyssh.svg"
   install -Dm644 choutes-store.desktop "${pkgdir}/usr/share/applications/choutes-store.desktop"
   install -Dm644 choutes-store.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-store.svg"
+  install -Dm644 choutes-store.svg "${pkgdir}/${_share}/choutes-store.svg"
   # The Software installs as root through pkexec with these helpers only.
   install -Dm755 choutes-system-update "${pkgdir}/usr/lib/choutes/system-update"
   install -Dm755 choutes-store-sudo "${pkgdir}/usr/lib/choutes/store-sudo"
@@ -420,6 +412,7 @@ package_choutes-driver-manager() {
   install -Dm644 DriverManager.qml "${pkgdir}/${_share}/DriverManager.qml"
   install -Dm644 choutes-drivers.desktop "${pkgdir}/usr/share/applications/choutes-drivers.desktop"
   install -Dm644 choutes-drivers.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-drivers.svg"
+  install -Dm644 choutes-drivers.svg "${pkgdir}/${_share}/choutes-drivers.svg"
   # Driver Manager installs as root through pkexec with this helper only.
   install -Dm755 choutes-driver-install "${pkgdir}/usr/lib/choutes/driver-install"
   # Pack 264: a graphics card that was changed is noticed at the start (gpu-check) and prepared for
@@ -464,6 +457,7 @@ package_choutes-welcome() {
   install -Dm644 Main.qml "${pkgdir}/${_share}/Main.qml"
   install -Dm644 choutes-welcome.desktop "${pkgdir}/usr/share/applications/choutes-welcome.desktop"
   install -Dm644 choutes-welcome.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-welcome.svg"
+  install -Dm644 choutes-welcome.svg "${pkgdir}/${_share}/choutes-welcome.svg"
   # Opens at each login until "Show this window at login" is turned off. At the first login of
   # every user it also adds Software to the autostart of that user (System Settings >
   # Autostart), which runs it in the background: it checks for updates of ChoutesOS and the
