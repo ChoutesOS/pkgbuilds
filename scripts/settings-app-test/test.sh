@@ -159,4 +159,18 @@ mkdir -p "${OUT}/pages"
 QT_QPA_PLATFORM=offscreen runuser -u builder -- systemsettings --selftest /tmp/pages
 cp /tmp/pages/*-dark.png /tmp/pages/*-light.png "${OUT}/pages/"
 ls "${OUT}/pages" | wc -l
+for k in updates updates-ready updates-working; do
+  echo "IMAGE-BEGIN settings-${k}"; base64 -w 0 "/tmp/pages/${k}-dark.png"; echo; echo "IMAGE-END"
+done
+
+echo "== Software from this checkout: the update view keeps the applications only"
+cp -r "${SRC}/packages/choutes-apps" /tmp/apps-src
+chown -R builder: /tmp/apps-src
+QT_QPA_PLATFORM=offscreen CHOUTES_APPS_DATA=/tmp/apps-src runuser -u builder -- \
+  python3 /tmp/apps-src/choutes-apps --selftest /tmp/apps-shots > /tmp/apps-selftest.log 2>&1 \
+  || { tail -20 /tmp/apps-selftest.log; echo "FAIL: the Software check"; exit 1; }
+for k in store-updates store-updates-end; do
+  [ -f "/tmp/apps-shots/dark/${k}.png" ] || continue
+  echo "IMAGE-BEGIN ${k}"; base64 -w 0 "/tmp/apps-shots/dark/${k}.png"; echo; echo "IMAGE-END"
+done
 echo "ALL OK"
