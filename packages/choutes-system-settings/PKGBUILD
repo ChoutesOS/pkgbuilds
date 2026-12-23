@@ -17,7 +17,7 @@ license=('GPL-3.0-or-later')
 provides=('systemsettings=99')
 conflicts=('systemsettings')
 replaces=('systemsettings')
-depends=('choutes-app-base'      # colours and system information of the ChoutesOS applications
+depends=('choutes-app-base>=5.5.16'      # colours and system information of the ChoutesOS applications
          'kcmutils'              # kcmshell6
          'libkscreen'            # kscreen-doctor
          'libpulse'              # pactl
@@ -36,7 +36,7 @@ source=('systemsettings' 'systemsettings.desktop' 'kdesystemsettings.desktop'
         'pages/List.qml' 'pages/Search.qml' 'pages/Related.qml' 'pages/Display.qml'
         'pages/Sound.qml' 'pages/Power.qml' 'pages/About.qml' 'pages/Bluetooth.qml'
         'pages/Network.qml' 'pages/Personalization.qml' 'pages/Time.qml')
-sha256sums=('4056048a035de8afa1b01752f0fa2ae509c117a0b79e263cc8a04a561dd84917'
+sha256sums=('6ecc9d9454e1185cf1640290a7a6a18b55904d3891952ba9a5e6832ad66b1148'
             '2abd6f0f1bdcea33fee202a2f9b811cab41ab2903b114e04c00c1ac917f4741f'
             '541846c832eb29b8f41902b8626c42cc2def3b7479379f745c5de17ee6fe7a3b'
             '619d746da425e2e7bf75899f6ed5ed3e0288c5573d4d79b946e4c6a604415f27'
