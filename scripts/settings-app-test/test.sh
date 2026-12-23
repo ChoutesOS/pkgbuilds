@@ -24,7 +24,7 @@ Server = https://packages.choutes.com/$arch
 CONF
 # The system as a ChoutesOS computer has it today: KDE Plasma (with KDE System Settings), the
 # ChoutesOS applications and settings (the guards included).
-pacman -Syu --noconfirm --needed base-devel plasma-meta kinfocenter kcmutils noto-fonts \
+pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules plasma-meta kinfocenter kcmutils noto-fonts \
   python-pyqt6 qt6-declarative choutes-app-base choutes-settings >/dev/null
 pacman -Q systemsettings kinfocenter plasma-desktop plasma-meta choutes-app-base choutes-settings | tee "${OUT}/before.txt"
 
@@ -92,7 +92,7 @@ cases = [
 bad = 0
 for argv, name, want in cases:
     page, kcm, rest, _ = ss.parse_args(argv, name)
-    if "--args" in argv and rest != ["--args", "x"]:
+    if "--args" in argv and rest != ["x"]:
         page = "lost --args"
     ok = (page, kcm) == want
     bad += not ok
@@ -107,8 +107,21 @@ grep -ohE 'kcm: "kcm_[A-Za-z0-9_-]+"' /usr/share/choutes/settings/*.qml /usr/sha
     if compgen -G "/usr/lib/qt6/plugins/plasma/kcms/*/${k}.so" >/dev/null; then
       echo "shown  ${k}"; else echo "hidden ${k}"; fi
   done | tee "${OUT}/modules.txt"
-# kcmshell6 itself must still be there for them.
-command -v kcmshell6
+
+echo "== every shown module opens inside Settings"
+mkdir -p "${OUT}/modules"
+chmod 777 "${OUT}/modules"
+fails=0
+for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
+  if ! QT_QPA_PLATFORM=offscreen timeout 60 runuser -u builder -- dbus-run-session -- \
+      systemsettings --selftest-module "${k}" "${OUT}/modules" > "/tmp/${k}.log" 2>&1; then
+    fails=$((fails + 1))
+    tail -n 15 "/tmp/${k}.log"
+  fi
+  grep "^module " "/tmp/${k}.log" || echo "module ${k}: no answer"
+done
+echo "modules that did not open: ${fails}"
+[ "${fails}" = 0 ]
 
 echo "== every page, dark and light"
 mkdir -p "${OUT}/pages"

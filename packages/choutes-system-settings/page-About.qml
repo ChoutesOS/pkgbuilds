@@ -109,6 +109,4 @@ SettingsPage {
 
     SettingsSection { text: qsTr("Related settings") }
     SettingsLink { glyph: "cpu"; title: qsTr("Hardware details"); subtitle: qsTr("Every device of this computer, in detail"); kcm: "kcm_pci" }
-    SettingsLink { glyph: "drive"; title: qsTr("Storage"); subtitle: qsTr("Free up space with Cleaner"); app: "cleaner" }
-    SettingsLink { glyph: "chip"; title: qsTr("Drivers"); subtitle: qsTr("Graphics drivers and firmware in Driver Manager"); app: "drivers" }
 }

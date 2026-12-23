@@ -27,7 +27,6 @@ SettingsPage {
             subtitle: modelData.s ? settings.titleOf(modelData.s) + " \u00b7 " + modelData.d : modelData.d
             page: modelData.page || ""
             kcm: modelData.kcm || ""
-            app: modelData.app || ""
         }
     }
 }

@@ -24,18 +24,76 @@ Window {
     property var user: backend.get("user") || ({})
     readonly property bool wide: page === "home" && query === ""    // Home: no menu
 
+    // A KDE settings module open inside Settings: which, its title as the row named it, the page
+    // it was opened from (the way back) and its arguments.
+    property string kcm: backend.startKcm
+    property string kcmTitle: entryOf(backend.startKcm).t || ""
+    property string kcmFrom: backend.startKcm !== "" ? (entryOf(backend.startKcm).s || "home") : ""
+    property var kcmArgs: backend.startKcmArgs
+    property var moduleView: null
+    property var pending: null          // where to go once unsaved changes are applied or dropped
+
     function go(name) {
+        if (leaving({ page: name }))
+            return;
         query = "";
         navSearch.text = "";
         page = name;
     }
+    function entryOf(name) {
+        for (const e of index) if (name !== "" && e.kcm === name) return e;
+        return {};
+    }
+    function openKcm(name, title, args) {
+        let from = page;
+        if (query !== "" || page === "home" || page === "module")
+            from = entryOf(name).s || "home";
+        title = title || entryOf(name).t || "";
+        if (leaving({ kcm: name, title: title || "", from: from, args: args || [] }))
+            return;
+        kcmArgs = args || [];
+        kcmTitle = title || "";
+        kcmFrom = from;
+        kcm = name;
+        query = "";
+        navSearch.text = "";
+        page = "module";
+    }
+    // A module with changes not applied yet: ask first (Apply, Discard or stay).
+    function leaving(target) {
+        if (!moduleView || !moduleView.needsSave || (target.page === "module"))
+            return false;
+        pending = target;
+        unsaved.open();
+        return true;
+    }
+    function carryOn() {
+        const target = pending;
+        pending = null;
+        if (!target)
+            return;
+        if (target.close)
+            settings.close();
+        else if (target.kcm)
+            openKcm(target.kcm, target.title, target.args);
+        else
+            go(target.page);
+    }
+    onClosing: (close) => {
+        if (moduleView && moduleView.needsSave) {
+            close.accepted = false;
+            pending = { close: true };
+            unsaved.open();
+        }
+    }
     Connections {
         target: backend
         function onPageRequested(name) { settings.go(name) }
+        function onKcmRequested(name, args) { settings.openKcm(name, "", args) }
     }
 
-    // Every setting, for the pages and for "Find a setting". s: the page it is on; page, kcm or
-    // app: what it opens; k: other words people search for.
+    // Every setting, for the pages and for "Find a setting". s: the page it is on; page or kcm:
+    // what it opens (a KDE module opens inside Settings); k: other words people search for.
     readonly property var pages: [
         { id: "system", t: qsTr("System"), d: qsTr("Display, sound, notifications, power"), g: "monitor" },
         { id: "bluetooth", t: qsTr("Bluetooth & devices"), d: qsTr("Bluetooth, mouse, keyboard, printers"), g: "bluetooth" },
@@ -52,10 +110,8 @@ Window {
         { s: "system", t: qsTr("Sound"), d: qsTr("Volume, speakers, microphone"), g: "audio", page: "sound", k: "audio output input headphones" },
         { s: "system", t: qsTr("Notifications"), d: qsTr("Alerts from apps and the system, do not disturb"), g: "bell", kcm: "kcm_notifications" },
         { s: "system", t: qsTr("Power"), d: qsTr("Power mode, battery, screen and sleep"), g: "power", page: "power", k: "battery sleep suspend energy" },
-        { s: "system", t: qsTr("Storage"), d: qsTr("Free up space with Cleaner"), g: "drive", app: "cleaner", k: "disk space clean" },
         { s: "system", t: qsTr("Multitasking"), d: qsTr("Virtual desktops"), g: "layers", kcm: "kcm_kwin_virtualdesktops", k: "workspace desktops" },
         { s: "system", t: qsTr("Screen edges"), d: qsTr("Actions when the pointer reaches a corner"), g: "window", kcm: "kcm_kwinscreenedges" },
-        { s: "system", t: qsTr("Restore points"), d: qsTr("Go back to how the system was before"), g: "history", app: "restore", k: "snapshot backup recovery" },
         { s: "system", t: qsTr("About"), d: qsTr("Device specifications, ChoutesOS version"), g: "info", page: "about", k: "info center system information version kernel hardware" },
         { s: "bluetooth", t: qsTr("Add a Bluetooth device"), d: qsTr("Pair headphones, controllers, speakers"), g: "bluetooth", kcm: "kcm_bluetooth", k: "pair" },
         { s: "bluetooth", t: qsTr("Mouse"), d: qsTr("Pointer speed, buttons, scrolling"), g: "mouse", kcm: "kcm_mouse" },
@@ -64,7 +120,6 @@ Window {
         { s: "bluetooth", t: qsTr("Game controllers"), d: qsTr("Test buttons and sticks"), g: "gamepad", kcm: "kcm_gamecontroller", k: "joystick gamepad" },
         { s: "bluetooth", t: qsTr("Drawing tablet"), d: qsTr("Pen buttons and screen area"), g: "tablet", kcm: "kcm_tablet" },
         { s: "bluetooth", t: qsTr("Printers"), d: qsTr("Add and manage printers"), g: "printer", kcm: "kcm_printer_manager" },
-        { s: "bluetooth", t: qsTr("Drivers"), d: qsTr("Graphics and other drivers in Driver Manager"), g: "chip", app: "drivers", k: "nvidia amd gpu" },
         { s: "network", t: qsTr("Advanced network settings"), d: qsTr("Ethernet, Wi-Fi details, VPN, hotspot"), g: "network", kcm: "kcm_networkmanagement", k: "vpn ethernet ip dns hotspot" },
         { s: "network", t: qsTr("Proxy"), d: qsTr("Proxy server for the internet"), g: "globe", kcm: "kcm_proxy" },
         { s: "personalization", t: qsTr("Themes"), d: qsTr("Global themes of the desktop"), g: "sparkles", kcm: "kcm_lookandfeel", k: "global theme look and feel" },
@@ -77,7 +132,6 @@ Window {
         { s: "personalization", t: qsTr("System sounds"), d: qsTr("Sounds the system plays"), g: "audio", kcm: "kcm_soundtheme" },
         { s: "personalization", t: qsTr("Splash screen"), d: qsTr("What shows while the desktop starts"), g: "rocket", kcm: "kcm_splashscreen" },
         { s: "personalization", t: qsTr("Login screen"), d: qsTr("The sign-in screen (SDDM)"), g: "user", kcm: "kcm_sddm" },
-        { s: "apps", t: qsTr("Installed apps"), d: qsTr("Apps, AppImages and updates in Software"), g: "store", app: "store", k: "uninstall remove programs" },
         { s: "apps", t: qsTr("Default apps"), d: qsTr("Web browser, email, file manager"), g: "check", kcm: "kcm_componentchooser", k: "browser" },
         { s: "apps", t: qsTr("Startup"), d: qsTr("Apps that open when you sign in"), g: "rocket", kcm: "kcm_autostart", k: "autostart" },
         { s: "apps", t: qsTr("File types"), d: qsTr("Which app opens which kind of file"), g: "library", kcm: "kcm_filetypes", k: "open with" },
@@ -104,6 +158,8 @@ Window {
         return "";
     }
     function sectionOf(id) {
+        if (id === "module")
+            return pages.some(p => p.id === kcmFrom) ? kcmFrom : sectionOf(kcmFrom);
         for (const e of index) if (e.page === id) return e.s;
         return "";
     }
@@ -224,7 +280,7 @@ Window {
             anchors.fill: parent
             anchors.margins: 1
             active: settings.page !== "home" && settings.query === ""
-            source: !active ? "" : ["display", "sound", "power", "about", "bluetooth", "network", "personalization", "time"]
+            source: !active ? "" : settings.page === "module" ? "pages/Module.qml" : ["display", "sound", "power", "about", "bluetooth", "network", "personalization", "time"]
                 .indexOf(settings.page) >= 0 ? "pages/" + settings.page.charAt(0).toUpperCase() + settings.page.slice(1) + ".qml" : "pages/List.qml"
         }
         Loader {
@@ -238,5 +294,43 @@ Window {
     function startSearch(text) {
         navSearch.text = text;
         navSearch.focusEnd();
+    }
+
+    Controls.Popup {
+        id: unsaved
+        anchors.centerIn: parent
+        width: 420
+        modal: true
+        padding: 24
+        closePolicy: Controls.Popup.CloseOnEscape
+        onClosed: if (settings.pending && !unsaved.decided) settings.pending = null
+        property bool decided: false
+        onOpened: decided = false
+        background: Rectangle { radius: 10; color: theme.c.popup; border.width: 1; border.color: theme.c.border }
+        contentItem: Column {
+            spacing: 16
+            Text {
+                width: parent.width
+                text: qsTr("Apply the changes to %1?").arg(settings.kcmTitle || (settings.moduleView ? settings.moduleView.title : ""))
+                color: theme.c.text
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                text: qsTr("The changes on this page are not applied yet.")
+                color: theme.c.textMuted
+                font.pixelSize: 13
+                wrapMode: Text.WordWrap
+            }
+            Row {
+                anchors.right: parent.right
+                spacing: 8
+                SettingsButton { text: qsTr("Cancel"); onClicked: unsaved.close() }
+                SettingsButton { text: qsTr("Discard"); onClicked: { unsaved.decided = true; settings.moduleView.reset(); unsaved.close(); settings.carryOn() } }
+                SettingsButton { text: qsTr("Apply"); primary: true; onClicked: { unsaved.decided = true; settings.moduleView.apply(); unsaved.close(); settings.carryOn() } }
+            }
+        }
     }
 }

@@ -24,7 +24,6 @@ Column {
             subtitle: modelData.d
             page: modelData.page || ""
             kcm: modelData.kcm || ""
-            app: modelData.app || ""
         }
     }
 }

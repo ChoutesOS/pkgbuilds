@@ -73,7 +73,7 @@ Flickable {
                 Repeater {
                     model: [
                         { g: "refresh", t: qsTr("ChoutesOS Update"), d: qsTr("Updates of the system and your apps come through Software."), a: qsTr("Check for updates"), app: "updates" },
-                        { g: "store", t: qsTr("Software"), d: qsTr("Find apps, games and AppImages."), a: qsTr("Open Software"), app: "store" }
+                        { g: "user", t: qsTr("Your info"), d: qsTr("Your name, picture and password."), a: qsTr("Change"), kcm: "kcm_users" }
                     ]
                     delegate: Rectangle {
                         id: side
@@ -91,7 +91,7 @@ Flickable {
                             Text { width: parent.width; text: side.modelData.d; color: theme.c.textMuted; font.pixelSize: 12; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
                             Text { topPadding: 4; text: side.modelData.a; color: theme.c.accentText; font.pixelSize: 12; font.weight: Font.DemiBold }
                         }
-                        MouseArea { id: sideArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: backend.openApp(side.modelData.app) }
+                        MouseArea { id: sideArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: side.modelData.app ? backend.openApp(side.modelData.app) : settings.openKcm(side.modelData.kcm, side.modelData.t) }
                     }
                 }
             }
@@ -113,7 +113,7 @@ Flickable {
             Repeater {
                 model: settings.pages.concat([
                     { id: "@updates", t: qsTr("ChoutesOS Update"), d: qsTr("Updates, through Software"), g: "refresh" },
-                    { id: "@drivers", t: qsTr("Drivers"), d: qsTr("Graphics drivers, firmware"), g: "chip" },
+                    { id: "display", t: qsTr("Display"), d: qsTr("Brightness, night light, resolution"), g: "monitor" },
                     { id: "about", t: qsTr("About"), d: qsTr("This computer and ChoutesOS"), g: "info" }
                 ])
                 delegate: HomeCard {

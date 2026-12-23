@@ -9,11 +9,15 @@ and the system tray, and Info Center (kinfocenter, a link to systemsettings).
   systemsettings --page NAME      a page: display, sound, power, about, bluetooth, network,
                                   personalization, time, apps, accounts, accessibility, privacy,
                                   system
-  systemsettings kcm_NAME [ARGS]  a KDE settings module: its ChoutesOS page when Settings has one
-                                  (kcm_kscreen opens Display), otherwise the module in its own
-                                  window (kcmshell6, package kcmutils)
+  systemsettings kcm_NAME [--args "A B"]
+                                  a KDE settings module: its ChoutesOS page when Settings has one
+                                  (kcm_kscreen opens Display), otherwise the module inside Settings
+                                  (KcmView of org.choutes.settings)
   systemsettings --selftest DIR   draw every page to DIR without a display, with sample values, and
                                   fail on any QML warning (used when the package is checked)
+  systemsettings --selftest-module kcm_NAME DIR
+                                  open one module inside Settings without a display, save a picture
+                                  of it to DIR and say whether it opened
 A second start shows the window that is already open, on the page asked for.
 """
 import json
@@ -29,7 +33,8 @@ SHARE = Path(os.environ.get("CHOUTES_SETTINGS_DATA", "/usr/share/choutes/setting
 APPS = os.environ.get("CHOUTES_APPS_PROGRAM", "/usr/lib/choutes/apps/choutes-apps")
 KCM_DIRS = ["/usr/lib/qt6/plugins/plasma/kcms/systemsettings",
             "/usr/lib/qt6/plugins/plasma/kcms/systemsettings_qwidgets",
-            "/usr/lib/qt6/plugins/plasma/kcms/kinfocenter"]
+            "/usr/lib/qt6/plugins/plasma/kcms/kinfocenter",
+            "/usr/lib/qt6/plugins/plasma/kcms/desktop"]
 PAGES = ["home", "system", "display", "sound", "power", "about", "bluetooth", "network",
          "personalization", "apps", "accounts", "time", "accessibility", "privacy"]
 # KDE modules that have a page of their own here; every other module opens in its own window.
@@ -74,9 +79,9 @@ def parse_args(argv, called_as):
     while args:
         a = args.pop(0)
         if a == "--args" and args:
-            rest = ["--args", args.pop(0)]      # arguments for the module, as kcmshell6 takes them
+            rest = args.pop(0).split()          # arguments for the module, space separated as kcmshell6 takes them
         elif a.startswith("--args="):
-            rest = ["--args", a.split("=", 1)[1]]
+            rest = a.split("=", 1)[1].split()
         elif kcm:
             continue
         elif a == "--page" and args:
@@ -307,17 +312,22 @@ def load_apps_module():
 
 def main():
     called_as = os.path.basename(sys.argv[0])
-    page, kcm, kcm_args, selftest = parse_args(sys.argv[1:], called_as)
+    module_test = len(sys.argv) == 4 and sys.argv[1] == "--selftest-module"
+    if module_test:
+        # One KDE module inside Settings, for the package check: does it open, and how it looks.
+        page, kcm, kcm_args, selftest = "module", sys.argv[2], [], sys.argv[3]
+    else:
+        page, kcm, kcm_args, selftest = parse_args(sys.argv[1:], called_as)
     if kcm:
-        # A module without a ChoutesOS page: in its own window, as kcmshell6 shows it.
-        os.execvp("kcmshell6", ["kcmshell6", kcm, *kcm_args])
+        page = "module"     # a module without a page of its own opens inside Settings
     if selftest:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
         os.environ["QT_QUICK_BACKEND"] = "software"
 
     from PyQt6.QtCore import (QEvent, QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot,
                               qInstallMessageHandler)
-    from PyQt6.QtGui import QGuiApplication, QIcon, QPalette
+    from PyQt6.QtGui import QIcon, QPalette
+    from PyQt6.QtWidgets import QApplication     # the QtWidgets modules of KDE need it
     from PyQt6.QtNetwork import QLocalServer, QLocalSocket
     from PyQt6.QtQml import QQmlApplicationEngine
 
@@ -326,7 +336,7 @@ def main():
         sock = QLocalSocket()
         sock.connectToServer(SOCKET)
         if sock.waitForConnected(300):
-            sock.write(page.encode())
+            sock.write(json.dumps({"page": page, "kcm": kcm, "args": kcm_args}).encode())
             sock.waitForBytesWritten(300)
             return 0
 
@@ -340,7 +350,7 @@ def main():
             problems.append(text)
 
     qInstallMessageHandler(handler)
-    app = QGuiApplication(sys.argv)
+    app = QApplication(sys.argv)
     app.setApplicationName("Settings")
     app.setDesktopFileName("systemsettings")
     app.setWindowIcon(QIcon.fromTheme("preferences-system"))
@@ -382,6 +392,7 @@ def main():
     class Backend(QObject):
         changed = pyqtSignal(str)     # the name of the part that changed (display, sound, ...)
         pageRequested = pyqtSignal(str)
+        kcmRequested = pyqtSignal(str, list)
 
         def __init__(self):
             super().__init__()
@@ -603,19 +614,10 @@ def main():
             return bool(selftest) or kcm_installed(kcm)
 
         @pyqtSlot(str)
-        def openModule(self, kcm):
-            """A KDE settings module in its own window (the parts Settings does not show itself)."""
-            if not selftest and re.fullmatch(r"kcm_[A-Za-z0-9_-]+", kcm):
-                start(["kcmshell6", kcm])
-
-        @pyqtSlot(str)
         def openApp(self, name):
-            """Another ChoutesOS application: Software, its updates or library, Cleaner, Restore Points."""
-            commands = {"store": ["choutes-store"], "updates": ["choutes-store", "--app", "update"],
-                        "cleaner": ["choutes-cleaner"], "restore": ["choutes-restore-points"],
-                        "drivers": ["choutes-driver-manager"]}
-            if not selftest and name in commands:
-                start(commands[name])
+            """ChoutesOS updates, which come only through Software (its Updates page)."""
+            if not selftest and name == "updates":
+                start(["choutes-store", "--app", "update"])
 
         @pyqtSlot(str)
         def copyText(self, text):
@@ -624,6 +626,14 @@ def main():
         @pyqtProperty(str, constant=True)
         def startPage(self):
             return page
+
+        @pyqtProperty(str, constant=True)
+        def startKcm(self):
+            return kcm
+
+        @pyqtProperty(list, constant=True)
+        def startKcmArgs(self):
+            return kcm_args
 
     theme = Theme()
     backend = Backend()
@@ -639,6 +649,26 @@ def main():
     from PyQt6.QtQuick import QQuickWindow
     if not isinstance(window, QQuickWindow):
         window = sip.cast(window, QQuickWindow)
+
+    if module_test:
+        out = Path(selftest)
+        out.mkdir(parents=True, exist_ok=True)
+        result = {}
+
+        def check():
+            view = window.findChild(QObject, "kcmView")
+            error = view.property("error") if view else "the module page did not open"
+            result["error"] = error or ""
+            result["ready"] = bool(view and view.property("ready"))
+            window.grabWindow().save(str(out / f"{kcm}.png"))
+            app.quit()
+        QTimer.singleShot(3000, check)
+        app.exec()
+        state = "ok" if result.get("ready") and not result.get("error") else "error: " + (result.get("error") or "not ready")
+        print(f"module {kcm}: {state}")
+        for p in problems:
+            print("problem:", p, file=sys.stderr)
+        return 0 if state == "ok" else 1
 
     if selftest:
         out = Path(selftest)
@@ -691,9 +721,20 @@ def main():
         if conn is None:
             return
         conn.waitForReadyRead(300)
-        wanted = bytes(conn.readAll()).decode(errors="replace").strip()
+        try:
+            wanted = json.loads(bytes(conn.readAll()).decode(errors="replace"))
+        except ValueError:
+            wanted = {}
         conn.disconnectFromServer()
-        backend.pageRequested.emit(wanted if wanted in PAGES else "home")
+        if not isinstance(wanted, dict):
+            wanted = {}
+        name = str(wanted.get("kcm") or "")
+        if re.fullmatch(r"kcm_[A-Za-z0-9_.-]+", name):
+            args = [str(a) for a in wanted.get("args") or []][:8]
+            backend.kcmRequested.emit(name, args)
+        else:
+            page = str(wanted.get("page") or "")
+            backend.pageRequested.emit(page if page in PAGES else "home")
         window.showNormal()
         window.raise_()
         window.requestActivate()

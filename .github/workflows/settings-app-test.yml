@@ -8,10 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Probe kcmutils
-        run: docker run --rm -v "$PWD:/src:ro" archlinux:latest bash /src/scripts/settings-app-test/probe2.sh
       - name: Update test in Arch Linux
-        if: false
         run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/settings-app-test/test.sh /src /out
       - uses: actions/upload-artifact@v4
         if: always()
