@@ -1,6 +1,7 @@
 // ChoutesOS default desktop: the ChoutesOS wallpaper Choutes Night (choutes-wallpapers 5.2.0,
 // the same on every computer), the clock and weather widget (above) and one floating bottom
-// panel.
+// panel: the menu and the search bar on the left, the apps in the middle, the tray and the clock
+// on the right.
 
 var wallpaper = "file:///usr/share/wallpapers/Choutes-Night/";
 var desktopsArray = desktopsForActivity(currentActivity());
@@ -48,11 +49,16 @@ launcher.writeConfig("icon", "choutes-menu");
 launcher.writeConfig("favorites", browser + ",org.kde.dolphin.desktop,choutes-store.desktop,steam.desktop,"
     + "vesktop.desktop,com.spotify.Client.desktop,org.kde.kate.desktop,systemsettings.desktop");
 
+// The search bar next to the menu, then the pinned and open apps in the middle of the taskbar.
+panel.addWidget("org.choutes.search");
+panel.addWidget("org.kde.plasma.panelspacer");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:" + browser + ",applications:steam.desktop,applications:choutes-store.desktop,applications:systemsettings.desktop");
+tasks.writeConfig("fill", "false");
+panel.addWidget("org.kde.plasma.panelspacer");
 
-panel.addWidget("org.kde.plasma.marginsseparator");
+// The tray (with the battery), the clock and Show Desktop on the right.
 panel.addWidget("org.kde.plasma.systemtray");
 
 var clock = panel.addWidget("org.kde.plasma.digitalclock");

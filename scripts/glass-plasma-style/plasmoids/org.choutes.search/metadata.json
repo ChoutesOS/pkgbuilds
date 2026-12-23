@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Email": "admin@choutes.com", "Name": "ChoutesOS" } ],
+        "Category": "Application Launchers",
+        "Description": "A search bar for the taskbar: apps, files and settings, on rust-glass",
+        "Icon": "search",
+        "Id": "org.choutes.search",
+        "License": "GPL-2.0-or-later",
+        "Name": "ChoutesOS Search",
+        "Version": "1.0.0",
+        "Website": "https://choutes.com"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
