@@ -1,0 +1,24 @@
+# Test of the system package list with the real pacman (test branch, never merge).
+name: System list test
+
+on:
+  push:
+    branches: [system-list-test]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: System list test
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/system-list-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: system-list-test
+          path: out/
+          retention-days: 7
