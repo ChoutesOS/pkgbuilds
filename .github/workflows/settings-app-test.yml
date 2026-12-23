@@ -1,0 +1,19 @@
+# ChoutesOS Settings app: what KDE System Settings provides and needs, then the app's own tests.
+name: Settings app test
+
+on:
+  push:
+    branches: [settings-app]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe systemsettings
+        run: docker run --rm -v "$PWD:/src:ro" archlinux:latest bash /src/scripts/settings-app-test/probe.sh
