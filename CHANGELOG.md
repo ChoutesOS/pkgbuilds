@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### ChoutesOS, 23 December 2026
 
+- `choutes-apps` 5.5.18: Secure Boot has its own app, Secure Boot in the app menu (search for "Secure Boot"), in the new ChoutesOS design. It shows the three steps (set up the key, enroll it at the restart, turn it on in the firmware), the Choutes Kernel notice, and every button it had before. Software is now only for finding apps, AppImages and updates.
 - `choutes-apps` 5.5.16: every ChoutesOS application has a new design in the style of Raye Linux with rust-glass, including its animations: Software, Welcome, Cleaner, Driver Manager, Windows App Support, Restore Points, Reset System, What's New, and ChoutesOS Setup all use the same glass side panel with the application's icon and its pages, a title with the page name, and glass cards. ChoutesOS Setup shows its steps at the top and one glass panel for each step. All nine applications have new icons. Game Center and System Health are removed.
 
 ### ChoutesOS, 22 December 2026

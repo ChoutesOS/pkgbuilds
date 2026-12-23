@@ -1,6 +1,6 @@
-# Secure Boot set up in Software: kernels that an update copied to /boot (90-mkinitcpio-install)
+# Secure Boot set up in the Secure Boot app: kernels that an update copied to /boot (90-mkinitcpio-install)
 # are signed with this computer's key, and GRUB for shim is made again after GRUB updates.
-# Does nothing on computers where Secure Boot was not set up in Software.
+# Does nothing on computers where Secure Boot was not set up in the Secure Boot app.
 [Trigger]
 Type = Path
 Operation = Install

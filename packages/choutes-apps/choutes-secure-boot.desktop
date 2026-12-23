@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Secure Boot
+Comment=Set up Secure Boot so ChoutesOS starts with it turned on
+Exec=/usr/bin/choutes-secure-boot
+Icon=choutes-secure-boot
+Terminal=false
+Categories=System;Security;
+Keywords=secure boot;secureboot;uefi;mok;shim;signing;kernel;firmware;
+StartupNotify=true
+StartupWMClass=choutes-secure-boot

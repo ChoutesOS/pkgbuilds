@@ -256,7 +256,8 @@
         "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed. Faugus and winboat folders get their own folder icon too.",
         "5.5.12-1": "The WinBoat link in Software opens its current GitHub page.",
         "5.5.13-1": "A new design like the Raye Linux store: a slim bar with Back and a wide search, a narrow side bar (Home, Apps, Games, Library, Settings), large page titles, a large card with a screenshot, chips for the kinds of apps and games, and a Library with Installed, Updates, and AppImages. After an update, Software has no Restart button: it only says to restart when it suits you. A restart, or a shutdown and a new start, installs the update.",
-        "5.5.16-1": "Software uses the same side panel as the other ChoutesOS applications, with Home, Apps, Games, Library, and Settings, and has a new icon."
+        "5.5.16-1": "Software uses the same side panel as the other ChoutesOS applications, with Home, Apps, Games, Library, and Settings, and has a new icon.",
+        "5.5.18-1": "Secure Boot has its own app, Secure Boot in the app menu, in the new ChoutesOS design, with the three steps, the Choutes Kernel notice, and every button it had before. Software is now only for finding apps, AppImages and updates."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
