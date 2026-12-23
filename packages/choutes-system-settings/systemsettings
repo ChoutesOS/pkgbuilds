@@ -660,7 +660,16 @@ def main():
             error = view.property("error") if view else "the module page did not open"
             result["error"] = error or ""
             result["ready"] = bool(view and view.property("ready"))
-            window.grabWindow().save(str(out / f"{kcm}.png"))
+            from PyQt6.QtGui import QPainter
+            from PyQt6.QtWidgets import QApplication as _App
+            img = window.grabWindow()
+            # A QtWidgets module sits in a child window of its own; draw it into the picture.
+            for w in _App.topLevelWidgets():
+                if w.objectName() == "kcmWidgetHost" and w.isVisible():
+                    painter = QPainter(img)
+                    painter.drawPixmap(w.pos(), w.grab())
+                    painter.end()
+            img.save(str(out / f"{kcm}.png"))
             app.quit()
         QTimer.singleShot(3000, check)
         app.exec()
