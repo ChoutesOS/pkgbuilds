@@ -145,7 +145,8 @@ case "${cmd}" in
         echo "${n} (Mission Center) is the Task Manager of ChoutesOS and stays."
         continue
       fi
-      if flatpak_id "${n}" && flatpak info "${n}" >/dev/null 2>&1; then
+      if flatpak_id "${n}"; then
+        flatpak info "${n}" >/dev/null 2>&1 || { echo "${n} is not installed."; exit 1; }
         ask "Remove ${n} (your files in ~/.var stay)?" || continue
         flatpak uninstall --noninteractive -y "${n}" || exit 1
         continue
@@ -176,7 +177,11 @@ case "${cmd}" in
     ;;
   list|ls)
     echo "${bold}Packages installed by you:${plain}"
-    pacman -Qqe 2>/dev/null | grep -vxF -f /usr/share/choutes/system-packages 2>/dev/null | sed 's/^/  /'
+    # Not the parts of ChoutesOS: the packages of the image, the ChoutesOS packages, the kernel,
+    # and KDE Plasma.
+    pacman -Qqe 2>/dev/null | grep -vxF -f /usr/share/choutes/system-packages 2>/dev/null \
+      | grep -vxF -f <(pacman -Qqg plasma 2>/dev/null; echo plasma-meta) \
+      | grep -vE '^(choutes-.*|linux-choutes(-headers)?|base|base-devel|linux-firmware(-.*)?)$' | sed 's/^/  /'
     if command -v flatpak >/dev/null 2>&1; then
       echo "${bold}Flatpak applications:${plain}"
       flatpak list --app --columns=application,name 2>/dev/null | sed 's/^/  /'
