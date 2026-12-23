@@ -13,13 +13,14 @@ pacman-key --add "${SRC}/packages/choutes-keyring/choutes.gpg" >/dev/null 2>&1
 while IFS=: read -r fpr _; do
   [[ -n "${fpr}" && "${fpr}" != \#* ]] && pacman-key --lsign-key "${fpr}" >/dev/null 2>&1
 done < "${SRC}/packages/choutes-keyring/choutes-trusted"
-# ChoutesOS has multilib on (choutes-settings needs lib32 packages for Steam and Wine).
+# The GitHub release comes first: right after a publish, packages.choutes.com can serve the old
+# database for a while. ChoutesOS has multilib on (choutes-settings needs lib32 packages for Steam and Wine).
 grep -q '^\[multilib\]' /etc/pacman.conf || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
 cat >> /etc/pacman.conf <<'CONF'
 
 [choutes]
-Server = https://packages.choutes.com/$arch
 Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch
+Server = https://packages.choutes.com/$arch
 CONF
 # The system as a ChoutesOS computer has it today: KDE Plasma (with KDE System Settings), the
 # ChoutesOS applications and settings (the guards included).
