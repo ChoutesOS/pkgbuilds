@@ -4,7 +4,8 @@ cmake_minimum_required(VERSION 3.22)
 project(choutes-system-settings LANGUAGES CXX)
 
 find_package(Qt6 6.6 REQUIRED COMPONENTS Qml Quick Widgets)
-find_package(KF6 6.0 REQUIRED COMPONENTS KCMUtils CoreAddons)
+find_package(KF6KCMUtils 6.0 REQUIRED)
+find_package(KF6CoreAddons 6.0 REQUIRED)
 qt_standard_project_setup(REQUIRES 6.6)
 
 set(QML_DIR "${CMAKE_CURRENT_BINARY_DIR}/org/choutes/settings")
