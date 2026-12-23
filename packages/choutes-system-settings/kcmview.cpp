@@ -153,6 +153,7 @@ void KcmView::load()
         }
         m_module = module;
         m_host = new QWidget;
+        m_host->setObjectName(QStringLiteral("kcmWidgetHost"));
         m_host->setWindowFlag(Qt::FramelessWindowHint);
         m_host->setAttribute(Qt::WA_NativeWindow);
         auto *layout = new QVBoxLayout(m_host);

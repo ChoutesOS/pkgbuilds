@@ -108,15 +108,29 @@ grep -ohE 'kcm: "kcm_[A-Za-z0-9_-]+"' /usr/share/choutes/settings/*.qml /usr/sha
       echo "shown  ${k}"; else echo "hidden ${k}"; fi
   done | tee "${OUT}/modules.txt"
 
-echo "== every shown module opens inside Settings"
-mkdir -p "${OUT}/modules"
+echo "== every shown module opens inside Settings (in a KWin Wayland session without a screen)"
+pacman -S --noconfirm --needed gdb >/dev/null
+mkdir -p "${OUT}/modules" /tmp/xdg-builder
 chmod 777 "${OUT}/modules"
+chown builder /tmp/xdg-builder
+chmod 700 /tmp/xdg-builder
 fails=0
 for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
-  if ! QT_QPA_PLATFORM=offscreen timeout 60 runuser -u builder -- dbus-run-session -- \
-      systemsettings --selftest-module "${k}" "${OUT}/modules" > "/tmp/${k}.log" 2>&1; then
+  timeout 90 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q \
+      QT_QUICK_BACKEND=software PYTHONFAULTHANDLER=1 dbus-run-session -- \
+      kwin_wayland --virtual --no-lockscreen --no-global-shortcuts --width 1280 --height 860 \
+      --socket "wl-${k}" --exit-with-session \
+      "env QT_QPA_PLATFORM=wayland systemsettings --selftest-module ${k} ${OUT}/modules" \
+      > "/tmp/${k}.log" 2>&1 || true
+  if ! grep -q "^module ${k}: ok" "/tmp/${k}.log"; then
     fails=$((fails + 1))
-    if [ "${fails}" -le 3 ]; then cat "/tmp/${k}.log"; else tail -n 15 "/tmp/${k}.log"; fi
+    grep -v "dbus-daemon\|portal\|Gtk-WARN\|fuse\|^$" "/tmp/${k}.log" | tail -n 25
+    # Where it stopped, if it crashed.
+    timeout 90 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q \
+        QT_QUICK_BACKEND=software dbus-run-session -- \
+        kwin_wayland --virtual --no-lockscreen --no-global-shortcuts --socket "wl-gdb-${k}" --exit-with-session \
+        "env QT_QPA_PLATFORM=wayland gdb -q -batch -ex run -ex bt --args python3 /usr/bin/systemsettings --selftest-module ${k} /tmp" \
+        2>&1 | grep -A30 "^Thread\|signal SIG\|^#[0-9]" | head -n 40 || true
   fi
   grep "^module " "/tmp/${k}.log" || echo "module ${k}: no answer"
 done
