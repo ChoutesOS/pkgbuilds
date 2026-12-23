@@ -111,7 +111,10 @@ grep -ohE 'kcm: "kcm_[A-Za-z0-9_-]+"' /usr/share/choutes/settings/*.qml /usr/sha
 echo "== every shown module opens inside Settings (in a KWin Wayland session without a screen)"
 pacman -S --noconfirm --needed gdb >/dev/null
 # A copy without the file capabilities of kwin_wayland, which a container does not allow.
-cp /usr/bin/kwin_wayland /usr/local/bin/kwin-test
+ls -l "$(command -v kwin_wayland)" || true
+cat "$(command -v kwin_wayland)" > /tmp/kwin-test
+chmod 755 /tmp/kwin-test
+ls -l /tmp/kwin-test
 mkdir -p "${OUT}/modules" /tmp/xdg-builder
 chmod 777 "${OUT}/modules"
 chown builder /tmp/xdg-builder
@@ -120,7 +123,7 @@ fails=0
 for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
   timeout 90 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q \
       QT_QUICK_BACKEND=software PYTHONFAULTHANDLER=1 dbus-run-session -- \
-      kwin-test --virtual --no-lockscreen --no-global-shortcuts --width 1280 --height 860 \
+      /tmp/kwin-test --virtual --no-lockscreen --no-global-shortcuts --width 1280 --height 860 \
       --socket "wl-${k}" --exit-with-session \
       "env QT_QPA_PLATFORM=wayland systemsettings --selftest-module ${k} ${OUT}/modules" \
       > "/tmp/${k}.log" 2>&1 || true
@@ -130,7 +133,7 @@ for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
     # Where it stopped, if it crashed.
     timeout 90 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q \
         QT_QUICK_BACKEND=software dbus-run-session -- \
-        kwin-test --virtual --no-lockscreen --no-global-shortcuts --socket "wl-gdb-${k}" --exit-with-session \
+        /tmp/kwin-test --virtual --no-lockscreen --no-global-shortcuts --socket "wl-gdb-${k}" --exit-with-session \
         "env QT_QPA_PLATFORM=wayland gdb -q -batch -ex run -ex bt --args python3 /usr/bin/systemsettings --selftest-module ${k} /tmp" \
         2>&1 | grep -A30 "^Thread\|signal SIG\|^#[0-9]" | head -n 40 || true
   fi
