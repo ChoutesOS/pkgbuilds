@@ -32,7 +32,7 @@ jobs:
           echo /tmp/venv/bin >> "$GITHUB_PATH"
           sudo chmod 666 /dev/kvm || true
           ls /usr/share/OVMF/
-      - name: Shim of Fedora (signed by Microsoft)
+      - name: Microsoft-signed shim
         run: |
           W=/tmp/sb; mkdir -p $W/shim
           if [ -f packages/shim-signed/PKGBUILD ]; then

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finds the newest Microsoft-signed shim of Fedora (shim-x64) on Fedora's build server, downloads it
+# Finds the newest Microsoft-signed shim (shim-x64) on the upstream build server, downloads it
 # and prints its address and SHA-256, so that the package shim-signed can pin it.
 set -euo pipefail
 out="${1:?output dir}"; mkdir -p "$out"

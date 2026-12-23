@@ -425,7 +425,7 @@ if [[ "${mode}" == remove ]]; then
       steam|gamescope|mangohud|lib32-mangohud|gamemode|lib32-gamemode) continue ;;
     esac
     is_protected "${p}" && fail "${p} is a part of ChoutesOS and cannot be removed here."
-    # Pack 264: other kernels (linux-cachyos, linux-zen, ...) are the user's own and can be
+    # Pack 264: other kernels (linux-zen, linux-lts, ...) are the user's own and can be
     # removed, but never the kernel that runs now, and never the last one (remove-guard).
     if [[ "$(cat "/usr/lib/modules/$(uname -r)/pkgbase" 2>/dev/null)" == "${p}" ]]; then
       fail "${p} is the kernel that runs now. Start another kernel first (boot menu), then remove it."
