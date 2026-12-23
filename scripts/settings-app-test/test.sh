@@ -52,7 +52,8 @@ echo "== with the key of Software"
 . /usr/lib/choutes/pacman-token.sh
 choutes_pacman_token
 /usr/bin/pacman -Syu --needed --noconfirm 2>&1 | tee "${OUT}/update.txt"
-if pacman -Q systemsettings >/dev/null 2>&1; then echo "FAIL: systemsettings is still installed"; exit 1; fi
+# pacman -Q also answers with a package that provides the name, so compare the name.
+if pacman -Qq systemsettings 2>/dev/null | grep -qx systemsettings; then echo "FAIL: systemsettings is still installed"; exit 1; fi
 pacman -Q choutes-system-settings kinfocenter plasma-desktop plasma-meta | tee "${OUT}/after.txt"
 echo "== nothing broken"
 pacman -Dk | tee "${OUT}/check.txt"
