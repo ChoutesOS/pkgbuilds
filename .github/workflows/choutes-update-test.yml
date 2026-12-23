@@ -1,0 +1,20 @@
+# "choutes update" on a computer with choutes-apps 5.5.17-1 gets the published fix (test branch, never merge).
+name: choutes update test
+on:
+  push:
+    branches: [choutes-update-test]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/choutes-update-test/test.sh /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: choutes-update-test
+          path: out/
+          retention-days: 7
