@@ -14,7 +14,7 @@ PlasmoidItem {
 
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
-    preferredRepresentation: compactRepresentation
+    preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     Plasmoid.icon: "search"
     toolTipMainText: i18n("Search")
@@ -31,7 +31,9 @@ PlasmoidItem {
         run.connectSource("krunner");
     }
 
-    compactRepresentation: MouseArea {
+    // Plasma always shows the full representation of an applet that has no other, so the
+    // search bar itself is the full representation.
+    fullRepresentation: MouseArea {
         id: area
         hoverEnabled: true
         activeFocusOnTab: true
