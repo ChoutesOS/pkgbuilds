@@ -1,0 +1,48 @@
+# Builds the choutes-files package with makepkg and installs it over Dolphin, as the Software
+# app would on a user's PC. Nothing is signed or published.
+name: ChoutesOS Files package
+
+on:
+  push:
+    branches: [choutes-files]
+    paths: ['packages/choutes-files/**', '.github/workflows/choutes-files-package.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          useradd -m builder
+          chown -R builder: packages/choutes-files
+          cd packages/choutes-files
+          mapfile -t deps < <(runuser -u builder -- makepkg --printsrcinfo | awk -F' = ' '/^\t(make)?depends = /{print $2}' | sed 's/[<>=].*//' | sort -u)
+          pacman -S --noconfirm --needed "${deps[@]}"
+          runuser -u builder -- makepkg --force --noconfirm --nodeps 2>&1 | tail -40
+          ls -l ./*.pkg.tar.zst
+      - name: Install over Dolphin
+        run: |
+          set -x
+          # A ChoutesOS PC has Dolphin and its plugins; the package must replace it cleanly.
+          pacman -S --noconfirm dolphin dolphin-plugins
+          pacman -U --noconfirm --ask=4 packages/choutes-files/choutes-files-*.pkg.tar.zst  # 4: remove the conflicting dolphin
+          pacman -Qo /usr/bin/dolphin
+          ! pacman -Q dolphin 2>/dev/null | grep -q '^dolphin '
+          pacman -Q dolphin-plugins
+          pacman -Qkk choutes-files | tail -3
+          # Every library of Files and of the Dolphin plugins resolves.
+          for f in /usr/bin/dolphin /usr/lib/libdolphinvcs.so* $(pacman -Qlq dolphin-plugins | grep '\.so$'); do
+            [ -f "$f" ] || continue
+            if ldd "$f" | grep 'not found'; then echo "missing library for $f"; exit 1; fi
+          done
+          pacman -Qlq choutes-files | grep -E '^/etc/|udev|environment.d|portals' || true
+          QT_QPA_PLATFORM=offscreen dolphin --version

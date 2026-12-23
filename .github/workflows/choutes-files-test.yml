@@ -1,0 +1,25 @@
+# Trial build of ChoutesOS Files (fork of Dolphin), with pictures.
+name: ChoutesOS Files test
+
+on:
+  push:
+    branches: [choutes-files]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Files, pictures
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/choutes-files-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: choutes-files-test
+          path: out/
+          retention-days: 14

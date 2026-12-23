@@ -1,0 +1,65 @@
+diff --git a/data/netdrive/org.choutes.files.network-drive.policy b/data/netdrive/org.choutes.files.network-drive.policy
+index a83ac86..422e593 100644
+--- a/data/netdrive/org.choutes.files.network-drive.policy
++++ b/data/netdrive/org.choutes.files.network-drive.policy
+@@ -5,7 +5,7 @@
+      the caller owns in their home (or /media/<login>), as that user, with
+      nosuid and nodev: no more than udisks lets anyone at the screen do. -->
+ <policyconfig>
+-  <vendor>Choutes</vendor>
++  <vendor>ChoutesOS</vendor>
+   <action id="org.choutes.files.network-drive">
+     <description>Connect and disconnect network drives</description>
+     <description xml:lang="fr">Connecter et déconnecter des lecteurs réseau</description>
+diff --git a/src/choutes/locations/locationnames.cpp b/src/choutes/locations/locationnames.cpp
+index 92e7af3..37be1f3 100644
+--- a/src/choutes/locations/locationnames.cpp
++++ b/src/choutes/locations/locationnames.cpp
+@@ -305,7 +305,7 @@ QString LocationNames::knownFolderIcon(KnownFolder folder)
+ 
+ QString LocationNames::systemDriveName()
+ {
+-    return i18nc("@label the drive Choutes is installed on", "Choutes");
++    return i18nc("@label the drive ChoutesOS is installed on", "ChoutesOS");
+ }
+ 
+ QList<Drive> LocationNames::drives() const
+diff --git a/src/choutes/navpane/navigationpane.cpp b/src/choutes/navpane/navigationpane.cpp
+index b97ceef..992f0c4 100644
+--- a/src/choutes/navpane/navigationpane.cpp
++++ b/src/choutes/navpane/navigationpane.cpp
+@@ -716,7 +716,7 @@ CHOUTES_SHOWCASE(navigationPane, "NavigationPane", "Navigation pane with pins and d
+ 
+     Choutes::NavPane::Drive choutes;
+     choutes.id = QStringLiteral("choutes");
+-    choutes.name = i18nc("@item the system drive", "Choutes");
++    choutes.name = i18nc("@item the system drive", "ChoutesOS");
+     choutes.iconName = QStringLiteral("drive-harddisk");
+     choutes.url = QUrl::fromLocalFile(home);
+     choutes.usage = 0.42;
+diff --git a/src/choutes/netdrive/networkdrives.cpp b/src/choutes/netdrive/networkdrives.cpp
+index 9f7ad87..66e7871 100644
+--- a/src/choutes/netdrive/networkdrives.cpp
++++ b/src/choutes/netdrive/networkdrives.cpp
+@@ -355,7 +355,7 @@ QString failureText(Failure failure, const Address &address)
+ 
+ QString walletFolder()
+ {
+-    return QStringLiteral("Choutes network drives");
++    return QStringLiteral("ChoutesOS network drives");
+ }
+ 
+ QString walletKey(const Mapping &mapping)
+diff --git a/src/choutes/preview/detailsmodel.cpp b/src/choutes/preview/detailsmodel.cpp
+index 0562365..626f9cc 100644
+--- a/src/choutes/preview/detailsmodel.cpp
++++ b/src/choutes/preview/detailsmodel.cpp
+@@ -58,7 +58,7 @@ QString locationText(const QUrl &folder, const QString &homeIn)
+         return path.mid(home.size() + 1).split(QLatin1Char('/'), Qt::SkipEmptyParts).join(arrow);
+     }
+     QStringList parts = path.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+-    parts.prepend(i18nc("@item the system drive", "Choutes"));
++    parts.prepend(i18nc("@item the system drive", "ChoutesOS"));
+     return parts.join(arrow);
+ }
+ 

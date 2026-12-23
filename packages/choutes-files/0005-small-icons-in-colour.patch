@@ -1,0 +1,110 @@
+diff --git a/src/dolphintabwidget.cpp b/src/dolphintabwidget.cpp
+index 06d8515..23da458 100644
+--- a/src/dolphintabwidget.cpp
++++ b/src/dolphintabwidget.cpp
+@@ -468,12 +468,9 @@ void DolphinTabWidget::tabUrlChanged(const QUrl &url)
+     if (index >= 0) {
+         updateTabName(index);
+         tabBar()->setTabToolTip(index, url.toDisplayString(QUrl::PreferLocalFile));
+-        if (tabBar()->isVisible()) {
+-            tabBar()->setTabIcon(index, choutesTabIcon(url));
+-        } else {
+-            // Mark as dirty, actually load once the tab bar actually gets shown
+-            tabBar()->setTabIcon(index, QIcon());
+-        }
++        // ChoutesOS: always, the tab bar lives in the title row and the
++        // first tab of a new window would otherwise stay without its icon.
++        tabBar()->setTabIcon(index, choutesTabIcon(url));
+ 
+         // Emit the currentUrlChanged signal if the url of the current tab has been changed.
+         if (index == currentIndex()) {
+@@ -516,7 +513,8 @@ void DolphinTabWidget::tabInserted(int index)
+ {
+     QTabWidget::tabInserted(index);
+ 
+-    if (tabBar()->isVisible()) {
++    // ChoutesOS: also while the bar is hidden, so the first tab has its icon.
++    {
+         // Resolve all pending tab icons
+         for (int i = 0; i < count(); ++i) {
+             const QUrl url = tabPageAt(i)->activeViewContainer()->url();
+diff --git a/src/kitemviews/kstandarditemlistwidget.cpp b/src/kitemviews/kstandarditemlistwidget.cpp
+index c2bc82c..ab42ef7 100644
+--- a/src/kitemviews/kstandarditemlistwidget.cpp
++++ b/src/kitemviews/kstandarditemlistwidget.cpp
+@@ -1105,7 +1105,10 @@ void KStandardItemListWidget::updatePixmapCache()
+             }
+         }
+ 
+-        if (m_pixmap.isNull() && !isIconControlledByActivateSoonAnimation()) {
++        // ChoutesOS: a small folder shows its coloured icon, not a preview
++        // drawn from the plain outline of its small size.
++        const bool smallFolder = maxIconHeight < 32 && values["isDir"].toBool();
++        if (m_pixmap.isNull() && !isIconControlledByActivateSoonAnimation() && !smallFolder) {
+             m_pixmap = values["iconPixmap"].value<QPixmap>();
+         }
+ 
+@@ -1741,7 +1744,9 @@ QPixmap KStandardItemListWidget::pixmapForIcon(const QString &name, const QSize
+             icon = QIcon(name);
+         }
+         if (!icon.isNull()) {
+-            pixmap = icon.pixmap(iconSize, dpr, mode);
++            // ChoutesOS: small icons come from the 32 px one, scaled below, so
++            // folders keep their colour (the small sizes are plain outlines).
++            pixmap = icon.pixmap(iconHeight < 32 ? QSize(32, 32) : iconSize, dpr, mode);
+         }
+         if (pixmap.isNull()) {
+             icon = fallbackIcon;
+diff --git a/src/choutes/addressbar/addressbox.cpp b/src/choutes/addressbar/addressbox.cpp
+index 5a14d9e..a487b2d 100644
+--- a/src/choutes/addressbar/addressbox.cpp
++++ b/src/choutes/addressbar/addressbox.cpp
+@@ -674,7 +674,9 @@ void AddressBox::paintEvent(QPaintEvent *)
+     if (!m_iconName.isEmpty()) {
+         const int s = Ui::Metrics::iconSize;
+         const QRect iconRect(boxRect().left() + innerPadding, boxRect().center().y() - s / 2 + 1, s, s);
+-        themeIcon(m_iconName, QStringLiteral("folder")).paint(&p, iconRect);
++        // ChoutesOS: from the 32 px icon, so the folder keeps its colour.
++        p.setRenderHint(QPainter::SmoothPixmapTransform);
++        p.drawPixmap(iconRect, themeIcon(m_iconName, QStringLiteral("folder")).pixmap(QSize(32, 32), devicePixelRatioF()));
+     }
+ }
+ 
+diff --git a/src/choutes/navpane/navigationmodel.cpp b/src/choutes/navpane/navigationmodel.cpp
+index d76f2b1..b20a0ed 100644
+--- a/src/choutes/navpane/navigationmodel.cpp
++++ b/src/choutes/navpane/navigationmodel.cpp
+@@ -208,14 +208,14 @@ void NavigationModel::rebuild()
+         m_root->children.push_back(std::move(node));
+     };
+     add(makeNode(Fixed, homeUrl(), i18nc("@item navigation pane", "Home"), QStringLiteral("user-home")));
+-    add(makeNode(Fixed, galleryUrl(), i18nc("@item navigation pane", "Gallery"), QStringLiteral("image-x-generic")));
++    add(makeNode(Fixed, galleryUrl(), i18nc("@item navigation pane", "Gallery"), QStringLiteral("folder-pictures")));
+     add(makeNode(Separator, QUrl(), QString(), QString()));
+     add(makeNode(Separator, QUrl(), QString(), QString()));
+-    auto thisPc = makeNode(Fixed, thisPcUrl(), i18nc("@item navigation pane", "This PC"), QStringLiteral("computer"));
++    auto thisPc = makeNode(Fixed, thisPcUrl(), i18nc("@item navigation pane", "This PC"), QStringLiteral("computer-symbolic"));
+     thisPc->expandable = true;
+     thisPc->fetched = true;
+     add(std::move(thisPc));
+-    add(makeNode(Fixed, networkUrl(), i18nc("@item navigation pane", "Network"), QStringLiteral("network-workgroup")));
++    add(makeNode(Fixed, networkUrl(), i18nc("@item navigation pane", "Network"), QStringLiteral("folder-network")));
+     if (m_showAllFolders) {
+         add(makeNode(Fixed, recycleBinUrl(), i18nc("@item navigation pane", "Recycle Bin"), QStringLiteral("user-trash")));
+     }
+diff --git a/src/choutes/titlebar/tabbar.cpp b/src/choutes/titlebar/tabbar.cpp
+index 5ea6906..a92f63f 100644
+--- a/src/choutes/titlebar/tabbar.cpp
++++ b/src/choutes/titlebar/tabbar.cpp
+@@ -344,7 +344,10 @@ private:
+ 
+         const QRectF iconRect(body.left() + Metrics::tabPadding, midY - Metrics::tabIconSize / 2.0, Metrics::tabIconSize, Metrics::tabIconSize);
+         if (!tab->icon.isNull()) {
+-            tab->icon.paint(p, iconRect.toRect(), Qt::AlignCenter, QIcon::Normal, QIcon::On);
++            // ChoutesOS: from the 32 px icon, so the folder keeps its colour
++            // (the small sizes of the ChoutesOS icons are plain outlines).
++            p->setRenderHint(QPainter::SmoothPixmapTransform);
++            p->drawPixmap(iconRect.toRect(), tab->icon.pixmap(QSize(32, 32), p->device()->devicePixelRatioF(), QIcon::Normal, QIcon::On));
+         }
+         const qreal progress = bar && index >= 0 ? bar->tabProgress(index) : -1;
+         if (progress >= 0) {
