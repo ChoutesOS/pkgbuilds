@@ -20,7 +20,9 @@
 5. choutes-plasma-theme 0.19.6: every window has the ChoutesOS window decoration
    (choutes-decoration), like the ChoutesOS transfer window. An account that still has Breeze,
    the decoration ChoutesOS used to set, gets it, once, with the ChoutesOS buttons and no border.
-   A decoration that the user chose stays."""
+   A decoration that the user chose stays.
+6. choutes-plasma-theme 0.19.6: the right-click menu of the desktop has no "Enter Edit Mode",
+   for every account, new or old, once. Widgets are still added from the panel."""
 import os
 import sqlite3
 from pathlib import Path
@@ -35,6 +37,7 @@ MARKER3 = STATE / "light-panel-2026.11.13"         # the dark panel of the first
 MARKER4 = STATE / "light-panel-back-2026.11.13"
 MARKER5 = STATE / "glass-style-0.19.6"
 MARKER6 = STATE / "window-decoration-0.19.6"
+MARKER7 = STATE / "desktop-menu-0.19.6"
 AGENT = "org.kde.plasma.favorites.applications"
 REPLACE = {"preferred://browser": "applications:helium.desktop",
            "preferred://filemanager": "applications:org.kde.dolphin.desktop"}
@@ -226,6 +229,23 @@ def window_decoration(config):
         ini_set(kwinrc, group, key, value)
 
 
+def desktop_menu(config):
+    """No "Enter Edit Mode" in the right-click menu of the desktop (org.kde.contextmenu).
+
+    The menu reads its entries from [ActionPlugins][0] (0 is the desktop) of the Plasma layout.
+    Once that group has a value, Plasma no longer uses its own defaults, so the right and middle
+    button keep their usual plugins here. A new account gets a file with only this group, and
+    Plasma still makes the ChoutesOS desktop, because it has no containments yet."""
+    appletsrc = config / "plasma-org.kde.plasma.desktop-appletsrc"
+    group = "ActionPlugins][0"
+    if not ini_get(appletsrc, group, "RightButton;NoModifier"):
+        ini_set(appletsrc, group, "RightButton;NoModifier", "org.kde.contextmenu")
+        if not ini_get(appletsrc, group, "MiddleButton;NoModifier"):
+            ini_set(appletsrc, group, "MiddleButton;NoModifier", "org.kde.paste")
+    if ini_get(appletsrc, group, "RightButton;NoModifier") == "org.kde.contextmenu":
+        ini_set(appletsrc, group + "][RightButton;NoModifier", "desktop edit mode", "false")
+
+
 def run_once(marker, steps):
     if marker.exists():
         return 0
@@ -252,6 +272,7 @@ def main():
     run_once(MARKER4, [(light_panel_back, CONFIG)])
     run_once(MARKER5, [(glass_style, CONFIG)])
     run_once(MARKER6, [(window_decoration, CONFIG)])
+    run_once(MARKER7, [(desktop_menu, CONFIG)])
     return status
 
 
