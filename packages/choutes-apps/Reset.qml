@@ -283,7 +283,7 @@ Window {
                 onActivated: backend.cancelTask()
             }
             ChoutesButton {
-                visible: !root.busy
+                visible: !root.busy && !backend.embedded     // in Settings, the way back is at the top
                 label: qsTr("Close")
                 onActivated: root.close()
             }

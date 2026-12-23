@@ -146,7 +146,7 @@ for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
 done
 kill "${weston_pid}" || true
 # A few pictures into the log, to look at without the artifact.
-for k in kcm_users kcm_fonts kcm_clock kcm_keys kcm_notifications kcm_colors kcm_spellchecking kcm_filetypes; do
+for k in kcm_users kcm_fonts kcm_clock kcm_keys kcm_notifications kcm_colors kcm_spellchecking kcm_filetypes kcm_device_automounter; do
   [ -f "${OUT}/modules/${k}.png" ] || continue
   QT_QPA_PLATFORM=offscreen python3 -c 'import sys
 from PyQt6.QtGui import QGuiApplication, QImage
@@ -164,7 +164,7 @@ mkdir -p "${OUT}/pages"
 QT_QPA_PLATFORM=offscreen runuser -u builder -- systemsettings --selftest /tmp/pages
 cp /tmp/pages/*-dark.png /tmp/pages/*-light.png "${OUT}/pages/"
 ls "${OUT}/pages" | wc -l
-for k in updates updates-ready updates-working; do
+for k in updates updates-ready updates-working drivers secureboot cleaner restore reset windows; do
   echo "IMAGE-BEGIN settings-${k}"; base64 -w 0 "/tmp/pages/${k}-dark.png"; echo; echo "IMAGE-END"
 done
 

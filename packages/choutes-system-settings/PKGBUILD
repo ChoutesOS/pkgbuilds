@@ -1,6 +1,6 @@
 # Maintainer: ChoutesOS <admin@choutes.com>
 pkgname=choutes-system-settings
-pkgver=5.5.19
+pkgver=5.5.20
 pkgrel=1
 pkgdesc='Settings of ChoutesOS: display, sound, network, Bluetooth, personalization and more in one window, in place of KDE System Settings'
 arch=('x86_64')
@@ -17,7 +17,7 @@ license=('GPL-3.0-or-later')
 provides=('systemsettings=99')
 conflicts=('systemsettings')
 replaces=('systemsettings')
-depends=('choutes-app-base>=5.5.19'      # colours and system information of the ChoutesOS applications
+depends=('choutes-app-base>=5.5.20'      # colours and system information of the ChoutesOS applications
          'kcmutils'              # the KDE settings modules shown inside Settings (KcmView)
          'kcoreaddons'
          'qt6-base'
@@ -40,15 +40,15 @@ source=('systemsettings' 'systemsettings.desktop' 'kdesystemsettings.desktop'
         'page-List.qml' 'page-Search.qml' 'page-Related.qml' 'page-Display.qml'
         'page-Sound.qml' 'page-Power.qml' 'page-About.qml' 'page-Bluetooth.qml'
         'page-Network.qml' 'page-Personalization.qml' 'page-Time.qml'
-        'page-Updates.qml')
-sha256sums=('12fe159ed67d0c40fcb8258a5e304d471c3407081c309f52c3e58920bedb55a5'
+        'page-Updates.qml' 'page-Tool.qml')
+sha256sums=('d561758de9ff5e87843f44e69caddb0a560478a34c022765a428b9561db8a45f'
             '2abd6f0f1bdcea33fee202a2f9b811cab41ab2903b114e04c00c1ac917f4741f'
             '541846c832eb29b8f41902b8626c42cc2def3b7479379f745c5de17ee6fe7a3b'
             'a02121d9f837e8ee1beb1026e23d26e689aa38ab2593f97499413b70dbeb1189'
             'cab97e9392c03a81eee5fbbd09541a34ca8f980903ccc8b431a153c83e0c9cb9'
             '217a34a4aff03e012491b3848c8daf3491aaea3a49fcbdfbcbb4e6a8077e85b4'
             'c4141b76781081c1cf72d394f6a8b13aa3eff0dcfd6c6cb7e5b6aea7f5bb7693'
-            '2822ee2f1a5b07399f21b37a59e94e664f647f353de1c07ae1ccf67d7b24b1b1'
+            'af2381330ba3ee892a4e58ab863a962a25bb31511ad9449850db0e4984ef205b'
             '1f9d81af3d564b06d0bc31616036d20f35fb670d4f32f541bd7dd0a7b2a1b8ce'
             'a86bd24fdbb25f12be12eda83b01a3548239e5d80b0a457dfc164b966779771f'
             '95a32b78a3595d34b85eb43335dfadeadc5f2b5bf53863b7876d0ccbe09bf896'
@@ -76,7 +76,8 @@ sha256sums=('12fe159ed67d0c40fcb8258a5e304d471c3407081c309f52c3e58920bedb55a5'
             '9bdbc2517245c0e788f10a495a61fa2afadf887a997a118ef33387ea479b861e'
             '267ec41ea82c3cd5f60f663341b21d546a5bb247ef0d42b326602d396858c5d5'
             'ba04e87653310f22788c6d8f066a34c13d19206417fbcabd41f82e3ba052263e'
-            'e054501165ed27be83724e2a9d27b589b48a19e2b6db6a4b8362b4f1e765b3e8')
+            'e054501165ed27be83724e2a9d27b589b48a19e2b6db6a4b8362b4f1e765b3e8'
+            '3be40ee98aa02a1a20e2d7cb227969961cb553194e1ab1e3ecf15e725335f321')
 
 build() {
   cmake -B build -S . -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -Wno-dev

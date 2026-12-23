@@ -8,7 +8,7 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.5.19
+pkgver=5.5.20
 pkgrel=1
 arch=('any')
 url='https://choutes.com'
@@ -29,7 +29,6 @@ source=('choutes-apps'
         'store-winboat.svg'
         'store-easyssh.svg'
         'choutes-welcome.desktop'
-        'choutes-drivers.desktop'
         'choutes-store.desktop'
         'choutes-store.svg'
         'choutes-windows-apps.svg'
@@ -48,12 +47,10 @@ source=('choutes-apps'
         'Reset.qml'
         'WhatsNew.qml'
         'choutes-reset.svg'
-        'choutes-reset.desktop'
         'choutes-system-reset'
         'choutes-reset-cleanup.service'
         'choutes-cleaner.svg'
         'choutes-welcome.svg'
-        'choutes-cleaner.desktop'
         'choutes-cleaner-autostart.desktop'
         'choutes-cleaner-helper'
         'choutes-cleaner.service'
@@ -86,7 +83,6 @@ source=('choutes-apps'
         'org.choutes.extra.policy'
         'choutes-user-fixes'
         'choutes-user-fixes.sh'
-        'choutes-restore-points.desktop'
         'choutes-restore-points.svg'
         'WindowsApps.qml'
         'choutes-cleaner-low-priority.conf'
@@ -126,12 +122,14 @@ source=('choutes-apps'
         'SoftwareProgress.qml'
         'SoftwareSwitch.qml'
         'ChoutesFrame.qml'
-        'ChoutesNavPane.qml')
-sha256sums=('cf85d21949b117e3d7f0fe72406f8c463042dc2cdd7b362ccafc9658a4db494d'
+        'ChoutesNavPane.qml'
+        'ChoutesChips.qml'
+        'SecureBoot.qml')
+sha256sums=('25fb6d92df1e2439eb0c2d437194e68610ff7c47295de061999cbb898e6c678c'
             '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
             '9abfbe989d06efae3c9f9631d2cdbfce2883110be867670bd2d6fce9ab862467'
-            'f62843b42f21f260b8835f10ed4f81ab70e8b56dc4de838fd3dbc16c8baa6fbc'
-            '687ee2c78339617b2f365a17c0d4d8df00fce4d646d883d944f16dae0788ab94'
+            'd96557ca7b9dcffd5d240fa2ad342844193bb7e9012ca7367842e543e7afb967'
+            'ad0ca89b423046d694d0e15c38aeb38e93198150f51846e6c341e0e4c032ba77'
             'b6ad67127f370ef02c67886469bd60b7d422d69e1e9533c3a49b79fea5e7bda0'
             '4b33b783d8fda969c3e31857a77806885402a45b6ec8a0a2fa6f14c05d378a17'
             'f3c3103c14bfc13e02b6a5c121b2b92aa768741e68b3b9a2838cc710ec2856c3'
@@ -143,7 +141,6 @@ sha256sums=('cf85d21949b117e3d7f0fe72406f8c463042dc2cdd7b362ccafc9658a4db494d'
             '439466697a4bf7aeec6fd64e6f85f3afa1f83ce488cbec2d7fe7cf7100269435'
             '128d4288072a86f003679224ed5c863a5d85280960b1dd6c2335a981d14e6a35'
             '8395a34ca935263cbf9d3ed8cbe73ba3eafbbb81763c3a4c84cce4b585378d90'
-            '71cbd753958b6f1a31c8234bf747b8e328bc8e612e734fa6dcfea7076509d7c6'
             'bbe287fb4ee7d279eecd82a754ff46935b20ef8a14c4f324100d838cf6fbf458'
             'f64251ce9dd1ec9bc2c21dcafcb8f4fe48f2d78bc8ae771a4677ff28f437be0f'
             '2604c2e73b9fc031cd62b14ae5670fbf74db2fc982df9020bdcba8748e6ec5a5'
@@ -159,15 +156,13 @@ sha256sums=('cf85d21949b117e3d7f0fe72406f8c463042dc2cdd7b362ccafc9658a4db494d'
             '861cdd4e519630f61fcc56e26acd2e166ae7c0d3d88a6da25d5905f7a23f9ca4'
             'd65a2a54a55813a30e15586ac16687256f1ea23bef691f98a0e49caa11b4349a'
             '9fa59703660dcf9135479a8ec1ef32f788e684cd59376caee325345c5964ff43'
-            'e86d40dd46a2fcc63880c09e2638ef9634fcf31fc103934bb6b101538086a98c'
+            '8efd38b03437efb45eabbe092f3f4c9c972796884f5a3878731bec1e0668bf80'
             'ad2408d159986d23b03a946ea62a9ef25b595523f0753f7700ab1342986d65b5'
             'e495acaedaf8a3ea0ad4a3b40ace82700f51507ba9d9482c01c2853e598a4195'
-            '6125a9863c52836d8fa4d9a16f1bd8e0ed3cc1c02fcd23104e7cc7b122ab773b'
             'ba9a727b3bba02fa8d7cfc9997605d7f8b8681cda7f9f1abef8d3b8f76d7cdc0'
             'f5e8daa6c7828cc3c44b87ed62860a3959b9bbd020ca08d1ff884a3a2d650c9d'
             '6687dd3c5295da21ae69ed0beea4ef03dff63338e4cdeb60d0a9dff0532ff97b'
             '23b58444877955b73a57d2bcce5788771e61e561c0754ca035e45cef547ad379'
-            '32d09f048490d1fd74f34c34622199819d8d4799836a6dd6bd5e507a69d0deb0'
             '1b4c2e436c07bfc3cf3fb98b7f05117f84985c26363226aa6e5782b733ff1b2b'
             '33e3e6f7cd7ddf2b50c3e4b8351e2569d9abe834df62f6a3327c16a42967643b'
             '784292e21c98b3292ef11983110ebb15c9a85458a226d5b339af5eb6e69f980c'
@@ -200,7 +195,6 @@ sha256sums=('cf85d21949b117e3d7f0fe72406f8c463042dc2cdd7b362ccafc9658a4db494d'
             '4bf798abd68f1636193040a02651765d34cb88a38e0142ec98af0d1513acf8e4'
             '18660f58d7dce2e3409781eb4ec103b07a96b4a4bf13cf4df966c7941b0c9556'
             '0506e52e52615c497399a5c9a1e083e20eb92ea76a0a7d28d6c7447f92be24fc'
-            'c6c2a131500062b4f2b90cceafbd0d922a4135774cfdabd2076bac766cb4ff9f'
             '383c86ec944e7784ebcb8facc118d7f1fbd576d8e8dcc50c8e1af156ae371b8d'
             'c3d181126376ffda654693a75546e53d5063bad323c22e9225488cab5969b319'
             'fe16d00730592da02e0fc3f1fe167f51d00074fe0f019aba1d5e517e390caf64'
@@ -239,8 +233,10 @@ sha256sums=('cf85d21949b117e3d7f0fe72406f8c463042dc2cdd7b362ccafc9658a4db494d'
             '5e38e2d3d96ff6302235a1d02ecdce65fd0cb32bbef71a57cab1a0a5a448f6fb'
             'c712dc1070981107ef22e5cbba9555cb2691f93e40b57aa6db3acff7a80866ff'
             'fdf16ed80cda66448fc8eee6ba5fdce4ce78aaf4c519baac303f1771c45ac14f'
-            'e78a6039c42974e670a0914a85c797d6b36aa1f066c2a449908a586454c5a033'
-            '346953d7fa2015fe4f6ef59082fa564f2da96ddf31a0e30f3dee00f66c5d4812')
+            '9fcc268b59700faab8d44eb3c1d74bb7912cf262de17d685fbfe0213e24b1126'
+            '346953d7fa2015fe4f6ef59082fa564f2da96ddf31a0e30f3dee00f66c5d4812'
+            '552627dd8fa51ef4bc2c4dc9d29e0580f947a31c05131a1882147510c241e8d4'
+            '81172c4ce0a699b94eb55dab09f5f4889d2288ec04e9a2a65dc3daa8d074707a')
 
 _share=usr/share/choutes/apps
 
@@ -281,7 +277,6 @@ package_choutes-app-base() {
   # The icons shown in their own windows; the hicolor choutes-windows-apps.svg belongs to choutes-settings.
   install -Dm644 choutes-windows-apps.svg "${pkgdir}/usr/share/choutes/apps/choutes-windows-apps.svg"
   install -Dm644 choutes-whats-new.svg "${pkgdir}/usr/share/choutes/apps/choutes-whats-new.svg"
-  install -Dm644 choutes-restore-points.desktop "${pkgdir}/usr/share/applications/choutes-restore-points.desktop"
   install -Dm644 choutes-user-fixes.sh "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh"
   install -Dm755 choutes-user-fixes "${pkgdir}/usr/lib/choutes/user-fixes"
   install -Dm644 org.choutes.extra.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.extra.policy"
@@ -333,7 +328,7 @@ package_choutes-app-base() {
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-welcome"
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-restore-points"
   local qml
-  for qml in ChoutesFrame.qml ChoutesNavPane.qml ChoutesSheen.qml ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
+  for qml in ChoutesFrame.qml ChoutesNavPane.qml ChoutesChips.qml ChoutesSheen.qml ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
   done
   # The one password for 20 minutes, shared by Software and Driver Manager: a root
@@ -356,7 +351,6 @@ package_choutes-app-base() {
   install -Dm644 Reset.qml "${pkgdir}/${_share}/Reset.qml"
   install -Dm644 choutes-reset.svg "${pkgdir}/${_share}/choutes-reset.svg"
   install -Dm644 choutes-reset.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-reset.svg"
-  install -Dm644 choutes-reset.desktop "${pkgdir}/usr/share/applications/choutes-reset.desktop"
   install -Dm755 choutes-system-reset "${pkgdir}/usr/lib/choutes/system-reset"
   install -Dm644 choutes-reset-cleanup.service "${pkgdir}/usr/lib/systemd/system/choutes-reset-cleanup.service"
   install -d "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants"
@@ -381,10 +375,11 @@ package_choutes-store() {
               'plymouth: the progress of updates installed at a restart')
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-store"
   install -Dm644 Store.qml "${pkgdir}/${_share}/Store.qml"
-  # Secure Boot (Software > Updates): shim signed by Microsoft, GRUB and the kernels signed with
+  # Secure Boot (Settings > Secure Boot): shim signed by Microsoft, GRUB and the kernels signed with
   # this computer's own key; the pacman hook signs new kernels after updates. Until 5.5.2 these
   # were part of Driver Manager; both packages update together, so the files move in one step.
   install -Dm644 SecureBootCard.qml "${pkgdir}/${_share}/SecureBootCard.qml"
+  install -Dm644 SecureBoot.qml "${pkgdir}/${_share}/SecureBoot.qml"
   # The parts of the new design of Software (the other windows keep the Choutes* ones for now).
   for qml in SoftwareBadge.qml SoftwareButton.qml SoftwareCheck.qml SoftwareIconTile.qml SoftwareMascot.qml SoftwareProgress.qml SoftwareSwitch.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
@@ -429,7 +424,6 @@ package_choutes-driver-manager() {
               'paru: the NVIDIA 580 legacy driver from the AUR')
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-driver-manager"
   install -Dm644 DriverManager.qml "${pkgdir}/${_share}/DriverManager.qml"
-  install -Dm644 choutes-drivers.desktop "${pkgdir}/usr/share/applications/choutes-drivers.desktop"
   install -Dm644 choutes-drivers.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-drivers.svg"
   install -Dm644 choutes-drivers.svg "${pkgdir}/${_share}/choutes-drivers.svg"
   # Driver Manager installs as root through pkexec with this helper only.
@@ -456,7 +450,6 @@ package_choutes-cleaner() {
   install -Dm644 Cleaner.qml "${pkgdir}/${_share}/Cleaner.qml"
   install -Dm644 choutes-cleaner.svg "${pkgdir}/${_share}/choutes-cleaner.svg"
   install -Dm644 choutes-cleaner.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-cleaner.svg"
-  install -Dm644 choutes-cleaner.desktop "${pkgdir}/usr/share/applications/choutes-cleaner.desktop"
   # At login: once a week the caches of the user, and one notification about the space freed.
   install -Dm644 choutes-cleaner-autostart.desktop "${pkgdir}/etc/xdg/autostart/choutes-cleaner.desktop"
   # Once a week as root (no password): old package versions, unused runtimes, old logs.

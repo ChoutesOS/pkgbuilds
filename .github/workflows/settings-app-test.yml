@@ -1,7 +1,7 @@
 name: Settings app test
 on:
   push:
-    branches: [settings-app]
+    branches: [settings-app, settings-tools]
   workflow_dispatch:
 jobs:
   test:

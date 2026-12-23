@@ -46,9 +46,10 @@ PAGE_ALIASES = {"drivers": "system", "updates": "system", "gaming": "performance
 APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Store.qml",
             "cleaner": "Cleaner.qml", "reset": "Reset.qml", "whatsnew": "WhatsNew.qml",
             "setup": "Setup.qml",
-            "restore": "RestorePoints.qml", "windows": "WindowsApps.qml"}   # Game Center and System Health are gone since 5.5.16   # About is part of Settings since 5.0
+            "restore": "RestorePoints.qml", "windows": "WindowsApps.qml",
+            "secureboot": "SecureBoot.qml"}   # Game Center and System Health are gone since 5.5.16   # About is part of Settings since 5.0
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
-SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot setup of Software (password)
+SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot page of Settings (password)
 SECURE_BOOT_GUIDE = "https://help.choutes.com/secure-boot.html"   # the MokManager steps and password
 AUR_KEYS = "/usr/lib/choutes/aur-keys"     # gets the signing keys of AUR packages, then runs paru
 UPDATE_HELPER = "/usr/lib/choutes/system-update"
@@ -2128,6 +2129,21 @@ def open_store(install):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError:
         pass
+
+
+# The system tools are pages of Settings since 5.5.20: --app opens Settings on the tool's page.
+SETTINGS_TOOLS = {"drivers": "drivers", "cleaner": "cleaner", "restore": "restore", "reset": "reset",
+                  "windows": "windows", "secureboot": "secureboot"}
+
+
+def open_settings_page(page):
+    """Opens Settings on one of its pages (a system tool, or Updates)."""
+    try:
+        subprocess.Popen(["systemsettings", "--page", page], start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        return 1
+    return 0
 
 
 def open_settings_updates(install):
@@ -4884,7 +4900,9 @@ def root_session_class():
     return RootSession
 
 
-def main():
+def main(argv=None, embed=False):
+    """embed: for Settings, which shows the system tools as its pages: returns the classes Theme
+    and Backend (for one tool each) without a window or an application of its own."""
     parser = argparse.ArgumentParser(description="ChoutesOS desktop tools")
     parser.add_argument("--app", choices=list(APPS_QML) + ["update"], default="welcome")
     parser.add_argument("--page", choices=PAGES + list(PAGE_ALIASES), default="welcome")
@@ -4902,7 +4920,9 @@ def main():
     parser.add_argument("--appimage", default="", help=argparse.SUPPRESS)
     # Software in the background (started at login by --background): the window opens at once.
     parser.add_argument("--hidden", action="store_true", help=argparse.SUPPRESS)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.app in SETTINGS_TOOLS and not embed and not args.selftest:
+        return open_settings_page(SETTINGS_TOOLS[args.app])
     if args.show and not re.fullmatch(r"(flathub|flatpark|ref|pkg|pacman|aur):[A-Za-z0-9._+-]{1,200}", args.show):
         args.show = ""
 
@@ -4959,7 +4979,8 @@ def main():
             return
         problems.append(text)
 
-    qInstallMessageHandler(handler)
+    if not embed:     # inside Settings, the messages are those of Settings
+        qInstallMessageHandler(handler)
 
     class Theme(QObject):
         """Colours for the QML files (context property "theme"): dark or light, as the colour
@@ -6124,6 +6145,9 @@ def main():
 
         @pyqtSlot(str)
         def openApp(self, name):
+            if name in SETTINGS_TOOLS:      # a page of Settings since 5.5.20
+                open_settings_page(SETTINGS_TOOLS[name])
+                return
             # Every application is a package of its own: open it only when it is installed.
             qml = APPS_QML.get("store" if name == "update" else name)
             if qml and not (SHARE / qml).is_file():
@@ -7772,6 +7796,13 @@ def main():
                 self._setupOnce = False
                 QProcess.startDetached(str(Path(__file__).resolve()), ["--app", "whatsnew", "--once", "--after-setup"])
 
+        # Shown as a page of Settings (main(embed=True)): no navigation pane of its own.
+        _embedded = False
+
+        @pyqtProperty(bool, constant=True)
+        def embedded(self):
+            return self._embedded
+
         # Tasks run as root through pkexec ----------------------------------------------------
         @pyqtProperty(str, notify=taskChanged)
         def task(self):
@@ -8008,6 +8039,29 @@ def main():
                            "--why=Installing updates", "--mode=block", *command]
             process.start(command[0], command[1:])
 
+    def tool_samples(name, backend):
+        """The package checks (here and in Settings): a state of the system tools to draw."""
+        if name == "drivers":
+            backend._setDevices(json.dumps(annotate(driver_devices(), [])), "done")
+        if name == "cleaner":
+            backend._cleanerLoaded("ready", json.dumps(SAMPLE_CLEANER), "")
+        if name == "windows":
+            backend._extraLoaded("windows", json.dumps(windows_info()))
+        if name == "restore":
+            backend._extraLoaded("restore", json.dumps({"points": [
+                {"number": 12, "date": "2026-11-20 09:12:01", "description": "pacman -Syu", "kind": "pre", "pre": 0, "user": False, "cleanup": "number"},
+                {"number": 14, "date": "2026-11-20 18:02:10", "description": "Before installing games", "kind": "single", "pre": 0, "user": True, "cleanup": "number"}],
+                "armed": 0}))
+        if name == "secureboot":
+            # Secure Boot, step 2 of 3: the restart, and the guide with the password for MokManager.
+            backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
+                                 "blocker": "", "enroll_password": "fixed"}
+            backend._extraLoaded("secureBoot", json.dumps(backend._sbSample))
+
+    if embed:
+        Backend._embedded = True
+        return Theme, Backend, tool_samples
+
     app_name = "welcome" if args.autostart else args.app
     titles = {"welcome": "Welcome to ChoutesOS", "drivers": "Drivers", "store": "Software",
               "cleaner": "Cleaner", "reset": "Reset System", "whatsnew": "What's New",
@@ -8118,30 +8172,16 @@ def main():
         for name in APPS_QML:
             backend = Backend(name)
             backends.append(backend)    # kept alive as long as its window
-            if name == "drivers":
-                backend._setDevices(json.dumps(annotate(driver_devices(), [])), "done")
-            if name == "cleaner":
-                backend._cleanerLoaded("ready", json.dumps(SAMPLE_CLEANER), "")
+            tool_samples(name, backend)
             if name == "setup":
                 backend._profileInstalled = {"steam", "gamemode", "org.onlyoffice.desktopeditors"}
             if name == "games":
                 backend._extraLoaded("games", json.dumps(games_info()))
             if name == "health":
                 backend._extraLoaded("health", json.dumps(health_info()))
-            if name == "windows":
-                backend._extraLoaded("windows", json.dumps(windows_info()))
-            if name == "restore":
-                backend._extraLoaded("restore", json.dumps({"points": [
-                    {"number": 12, "date": "2026-11-20 09:12:01", "description": "pacman -Syu", "kind": "pre", "pre": 0, "user": False, "cleanup": "number"},
-                    {"number": 14, "date": "2026-11-20 18:02:10", "description": "Before installing games", "kind": "single", "pre": 0, "user": True, "cleanup": "number"}],
-                    "armed": 0}))
             if name == "whatsnew":
                 backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, SAMPLE_WHATSNEW_NOTES, "7.3.8-2-choutes"))
             if name == "store":
-                # Secure Boot, step 2 of 3: the restart, and the guide with the password for MokManager.
-                backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
-                                     "blocker": "", "enroll_password": "fixed"}
-                backend._extraLoaded("secureBoot", json.dumps(backend._sbSample))
                 backend._appImageSample = [{"id": "krita", "name": "Krita", "summary": "Digital painting",
                                             "icon": "", "path": str(Path.home() / "Applications/krita-5.2.AppImage"),
                                             "size": 312_000_000}]

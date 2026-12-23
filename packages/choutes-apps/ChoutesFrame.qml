@@ -27,7 +27,9 @@ Item {
     property bool settings: true          // the Settings sheet of the application (pack 283)
     property real contentMax: 1000
     property real footerHeight: 0         // room kept for a bar of actions at the bottom
-    readonly property real paneWidth: pane.width + 20
+    // A page of Settings (since 5.5.20): no navigation pane; the parts are chips under the line.
+    readonly property bool embedded: backend.embedded
+    readonly property real paneWidth: embedded ? 0 : pane.width + 20
     default property alias content: column.data
     property alias footer: footerHost.data
     property alias page: flick
@@ -55,6 +57,7 @@ Item {
     // --- Navigation pane -----------------------------------------------------------------------
     ChoutesNavPane {
         id: pane
+        visible: !frame.embedded
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -72,17 +75,17 @@ Item {
     // --- The page --------------------------------------------------------------------------------
     Item {
         id: pageArea
-        anchors.left: pane.right
+        anchors.left: frame.embedded ? parent.left : pane.right
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.leftMargin: 10
+        anchors.leftMargin: frame.embedded ? 0 : 10
 
         Item {
             id: header
-            x: 28
-            y: 22
-            width: Math.min(pageArea.width - 56, frame.contentMax)
+            x: frame.embedded ? 0 : 28
+            y: frame.embedded ? 0 : 22
+            width: Math.min(pageArea.width - (frame.embedded ? 0 : 56), frame.contentMax)
             height: titleColumn.height
             Column {
                 id: titleColumn
@@ -90,6 +93,7 @@ Item {
                 spacing: 4
                 // The breadcrumb of ChoutesOS Settings: the application, then the part in view.
                 Row {
+                    visible: !frame.embedded      // Settings shows the title
                     spacing: 8
                     Text {
                         visible: frame.sections.length > 1
@@ -131,6 +135,14 @@ Item {
                     font.pixelSize: 13
                     wrapMode: Text.WordWrap
                 }
+                ChoutesChips {
+                    visible: frame.embedded && frame.sections.length > 1
+                    width: parent.width
+                    topPadding: 8
+                    sections: frame.sections
+                    current: frame.current
+                    onChosen: (index) => frame.go(index)
+                }
             }
             Row {
                 id: headerExtraHost
@@ -162,8 +174,8 @@ Item {
 
             Column {
                 id: column
-                x: 28
-                width: Math.min(flick.width - 56, frame.contentMax)
+                x: frame.embedded ? 0 : 28
+                width: Math.min(flick.width - (frame.embedded ? 12 : 56), frame.contentMax)
                 spacing: 6
             }
         }

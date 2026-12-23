@@ -266,7 +266,8 @@
         "5.5.18-1": "Software no longer adds Mission Center: the Task Manager of ChoutesOS (Ctrl+Shift+Esc) replaces it.",
         "5.5.18-2": "The list of the packages of ChoutesOS matches the packages of the current image: the old names of the earlier desktop are gone, and KDE Plasma, the ChoutesOS packages and the image's applications are on it. Software and choutes remove keep these, and choutes list leaves them out.",
         "5.5.18-3": "Updated together with choutes-app-base 5.5.18-3; nothing changes in how Software looks or works.",
-        "5.5.19-1": "Software shows the updates of your applications (Flatpak and AUR) and needs no restart. ChoutesOS, the kernel and the system packages are updated in Settings > Updates. Software stays ready in the background, so it opens at once, and tells you for 15 seconds when new updates are found."
+        "5.5.19-1": "Software shows the updates of your applications (Flatpak and AUR) and needs no restart. ChoutesOS, the kernel and the system packages are updated in Settings > Updates. Software stays ready in the background, so it opens at once, and tells you for 15 seconds when new updates are found.",
+        "5.5.20-1": "Secure Boot moved from the Updates page of Software to Settings > Secure Boot. Software is for finding and updating applications."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -320,7 +321,8 @@
         "5.5.3-1": "Secure Boot has moved to Software, on the Updates page.",
         "5.5.11-1": "Updated together with the other ChoutesOS apps; it works as before.",
         "5.5.12-1": "Updated together with the other ChoutesOS apps; it works as before.",
-        "5.5.16-1": "Driver Manager has the new ChoutesOS design: a glass side panel with this computer, updates, and every kind of device, and a new icon."
+        "5.5.16-1": "Driver Manager has the new ChoutesOS design: a glass side panel with this computer, updates, and every kind of device, and a new icon.",
+        "5.5.20-1": "Driver Manager is a page of Settings (System > Drivers). Its own menu entry is gone."
     },
     "choutes-about": {
         "3.0.0-1": "About Choutes Project is now a package of its own.",
@@ -391,7 +393,8 @@
         "5.5.18-1": "The new Task Manager of ChoutesOS replaces Mission Center. Ctrl+Shift+Esc opens it: processes, performance of the processor, memory, disks, network and graphics, startup apps, users, details and services, in the ChoutesOS look. Mission Center is removed by itself.",
         "5.5.18-2": "The list of the packages of ChoutesOS matches the packages of the current image: the old names of the earlier desktop are gone, and KDE Plasma, the ChoutesOS packages and the image's applications are on it. Software and choutes remove keep these, and choutes list leaves them out.",
         "5.5.18-3": "Cleaner, Welcome, Reset System, Restore Points, What's New and Windows App Support open again. Two window parts they need were missing from the package, and those windows stopped with \"ChoutesFrame is not a type\".",
-        "5.5.19-1": "Settings and Software stay ready in the background for every user and show a notification for 15 seconds when new updates are found: system updates open Settings > Updates, application updates open Software."
+        "5.5.19-1": "Settings and Software stay ready in the background for every user and show a notification for 15 seconds when new updates are found: system updates open Settings > Updates, application updates open Software.",
+        "5.5.20-1": "Restore Points, Reset System and Windows App Support are pages of Settings. Their own menu entries are gone."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
@@ -442,7 +445,8 @@
         "5.5.0-1": "Works with the new Choutes Kernel.",
         "5.5.11-1": "Updated together with the other ChoutesOS apps; it works as before.",
         "5.5.12-1": "Updated together with the other ChoutesOS apps; it works as before.",
-        "5.5.16-1": "Cleaner has the new ChoutesOS design: a glass side panel with Overview, What to clear, and Automatic cleaning, and a new icon."
+        "5.5.16-1": "Cleaner has the new ChoutesOS design: a glass side panel with Overview, What to clear, and Automatic cleaning, and a new icon.",
+        "5.5.20-1": "Cleaner is a page of Settings (System > Cleaner). Its own menu entry is gone; it still cleans by itself once a week."
     },
     "choutes-backgrounds": {
         "5.0.0-1": "Fourteen wallpapers in a dark and a light version."
@@ -452,7 +456,8 @@
     },
     "choutes-system-settings": {
         "5.0.0-1": "Settings: appearance, wallpaper, display (with resolutions that a screen does not report), devices, system update, and information about this computer.",
-        "5.5.19-1": "Settings replaces KDE System Settings: every page works inside Settings, including the KDE settings modules. The new Updates page installs the updates of ChoutesOS, the kernel and the system packages, with a Restart now button once the update is ready."
+        "5.5.19-1": "Settings replaces KDE System Settings: every page works inside Settings, including the KDE settings modules. The new Updates page installs the updates of ChoutesOS, the kernel and the system packages, with a Restart now button once the update is ready.",
+        "5.5.20-1": "Secure Boot, Driver Manager, Restore Points, Reset System, Cleaner and Windows App Support are now pages of Settings. Removable storage, under Bluetooth & devices, sets how USB drives and external disks are mounted."
     },
     "choutes-first-start": {
         "5.0.0-1": "The first start creates your account, the administrator password, and the computer name, checks the system files once, and opens the desktop."

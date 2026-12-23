@@ -113,6 +113,8 @@ Window {
         { id: "accessibility", t: qsTr("Accessibility"), d: qsTr("Text size, zoom, screen reader"), g: "access" },
         { id: "privacy", t: qsTr("Privacy & security"), d: qsTr("Screen lock, firewall, recent files"), g: "shield" }
     ]
+    // The system tools of ChoutesOS, pages of Settings since 5.5.20 (pages/Tool.qml).
+    readonly property var tools: ["drivers", "cleaner", "restore", "reset", "secureboot", "windows"]
     readonly property var index: [
         { s: "", t: qsTr("Updates"), d: qsTr("ChoutesOS, the kernel and the system packages"), g: "refresh", page: "updates", k: "update upgrade kernel choutesos version restart" },
         { s: "system", t: qsTr("Display"), d: qsTr("Brightness, night light, scale, resolution"), g: "monitor", page: "display", k: "screen monitor refresh rate hz orientation" },
@@ -122,6 +124,10 @@ Window {
         { s: "system", t: qsTr("Multitasking"), d: qsTr("Virtual desktops"), g: "layers", kcm: "kcm_kwin_virtualdesktops", k: "workspace desktops" },
         { s: "system", t: qsTr("Screen edges"), d: qsTr("Actions when the pointer reaches a corner"), g: "window", kcm: "kcm_kwinscreenedges" },
         { s: "system", t: qsTr("About"), d: qsTr("Device specifications, ChoutesOS version"), g: "info", page: "about", k: "info center system information version kernel hardware" },
+        { s: "system", t: qsTr("Drivers"), d: qsTr("Graphics, Wi-Fi and other drivers this computer needs"), g: "chip", page: "drivers", k: "driver manager nvidia amd graphics firmware hardware" },
+        { s: "system", t: qsTr("Cleaner"), d: qsTr("Free up space: caches, old packages, logs"), g: "broom", page: "cleaner", k: "clean storage disk space cache junk" },
+        { s: "system", t: qsTr("Restore points"), d: qsTr("Go back to how the system was before a change"), g: "history", page: "restore", k: "snapshot snapper backup rollback recovery" },
+        { s: "system", t: qsTr("Reset System"), d: qsTr("Start over with a fresh ChoutesOS"), g: "rotate", page: "reset", k: "reset factory reinstall recovery" },
         { s: "bluetooth", t: qsTr("Add a Bluetooth device"), d: qsTr("Pair headphones, controllers, speakers"), g: "bluetooth", kcm: "kcm_bluetooth", k: "pair" },
         { s: "bluetooth", t: qsTr("Mouse"), d: qsTr("Pointer speed, buttons, scrolling"), g: "mouse", kcm: "kcm_mouse" },
         { s: "bluetooth", t: qsTr("Touchpad"), d: qsTr("Taps, gestures, scrolling"), g: "mouse", kcm: "kcm_touchpad" },
@@ -129,6 +135,7 @@ Window {
         { s: "bluetooth", t: qsTr("Game controllers"), d: qsTr("Test buttons and sticks"), g: "gamepad", kcm: "kcm_gamecontroller", k: "joystick gamepad" },
         { s: "bluetooth", t: qsTr("Drawing tablet"), d: qsTr("Pen buttons and screen area"), g: "tablet", kcm: "kcm_tablet" },
         { s: "bluetooth", t: qsTr("Printers"), d: qsTr("Add and manage printers"), g: "printer", kcm: "kcm_printer_manager" },
+        { s: "bluetooth", t: qsTr("Removable storage"), d: qsTr("USB drives and external disks open by themselves"), g: "drive", kcm: "kcm_device_automounter", k: "usb pendrive flash external disk drive mount automount" },
         { s: "network", t: qsTr("Advanced network settings"), d: qsTr("Ethernet, Wi-Fi details, VPN, hotspot"), g: "network", kcm: "kcm_networkmanagement", k: "vpn ethernet ip dns hotspot" },
         { s: "network", t: qsTr("Proxy"), d: qsTr("Proxy server for the internet"), g: "globe", kcm: "kcm_proxy" },
         { s: "personalization", t: qsTr("Themes"), d: qsTr("Global themes of the desktop"), g: "sparkles", kcm: "kcm_lookandfeel", k: "global theme look and feel" },
@@ -141,6 +148,7 @@ Window {
         { s: "personalization", t: qsTr("System sounds"), d: qsTr("Sounds the system plays"), g: "audio", kcm: "kcm_soundtheme" },
         { s: "personalization", t: qsTr("Splash screen"), d: qsTr("What shows while the desktop starts"), g: "rocket", kcm: "kcm_splashscreen" },
         { s: "personalization", t: qsTr("Login screen"), d: qsTr("The sign-in screen (SDDM)"), g: "user", kcm: "kcm_sddm" },
+        { s: "apps", t: qsTr("Windows App Support"), d: qsTr("Run programs and games made for Windows"), g: "window", page: "windows", k: "wine proton exe windows app support" },
         { s: "apps", t: qsTr("Default apps"), d: qsTr("Web browser, email, file manager"), g: "check", kcm: "kcm_componentchooser", k: "browser" },
         { s: "apps", t: qsTr("Startup"), d: qsTr("Apps that open when you sign in"), g: "rocket", kcm: "kcm_autostart", k: "autostart" },
         { s: "apps", t: qsTr("File types"), d: qsTr("Which app opens which kind of file"), g: "library", kcm: "kcm_filetypes", k: "open with" },
@@ -155,6 +163,7 @@ Window {
         { s: "accessibility", t: qsTr("Text size"), d: qsTr("Bigger or smaller text"), g: "font", kcm: "kcm_fonts" },
         { s: "accessibility", t: qsTr("Desktop effects"), d: qsTr("Zoom, magnifier, colour blindness"), g: "sparkles", kcm: "kcm_kwin_effects", k: "magnifier zoom" },
         { s: "accessibility", t: qsTr("Animations"), d: qsTr("Animation speed and other behaviour"), g: "bolt", kcm: "kcm_workspace" },
+        { s: "privacy", t: qsTr("Secure Boot"), d: qsTr("Start only signed software, for games that need it"), g: "shield", page: "secureboot", k: "secure boot uefi mok anti cheat signed shim" },
         { s: "privacy", t: qsTr("Screen lock"), d: qsTr("Lock after a while, password on wake"), g: "lock", kcm: "kcm_screenlocker" },
         { s: "privacy", t: qsTr("Firewall"), d: qsTr("Block connections from the network"), g: "shield", kcm: "kcm_firewall" },
         { s: "privacy", t: qsTr("Recent files"), d: qsTr("What the system remembers you opened"), g: "history", kcm: "kcm_recentFiles", k: "activity history" },
@@ -290,7 +299,8 @@ Window {
             anchors.margins: 1
             active: settings.page !== "home" && settings.query === ""
             source: !active ? "" : settings.page === "module" ? "pages/Module.qml" : ["display", "sound", "power", "about", "bluetooth", "network", "personalization", "time", "updates"]
-                .indexOf(settings.page) >= 0 ? "pages/" + settings.page.charAt(0).toUpperCase() + settings.page.slice(1) + ".qml" : "pages/List.qml"
+                .indexOf(settings.page) >= 0 ? "pages/" + settings.page.charAt(0).toUpperCase() + settings.page.slice(1) + ".qml"
+                : settings.tools.indexOf(settings.page) >= 0 ? "pages/Tool.qml" : "pages/List.qml"
         }
         Loader {
             anchors.fill: parent

@@ -3584,12 +3584,6 @@ Window {
                     }
                 }
 
-                // Secure Boot: set up here, in Software (SecureBootCard.qml).
-                SecureBootCard {
-                    width: parent.width
-                    busy: backend.task !== ""
-                }
-
                 // Pause updates: 1, 2, or 3 weeks, or 1 month, never longer (new card, pack 267).
                 PauseCard {
                     width: parent.width

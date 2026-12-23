@@ -33,6 +33,8 @@ Window {
     // Offline with no device list at all: the full offline page. With devices, they are shown.
     readonly property bool offlineOnly: root.offline && (root.devices === null || root.devices.length === 0)
     readonly property bool busy: backend.task !== ""
+    // A page of Settings (since 5.5.20): no navigation pane; its parts are chips under the line.
+    readonly property bool embedded: backend.embedded
     readonly property bool done: backend.taskResult.indexOf("ok: ") === 0
     readonly property bool failed: backend.taskResult.indexOf("error: ") === 0
 
@@ -194,11 +196,12 @@ Window {
     }
     ChoutesNavPane {
         id: navPane
+        visible: !root.embedded
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.margins: 10
-        width: root.width < 900 ? 220 : 264
+        anchors.margins: root.embedded ? 0 : 10
+        width: root.embedded ? 0 : root.width < 900 ? 220 : 264
         appName: qsTr("Drivers")
         appIcon: "file://" + backend.dataDir + "/choutes-drivers.svg"
         appGlyph: "cpu"
@@ -228,11 +231,12 @@ Window {
         anchors.left: navPane.right
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: 42
-        anchors.rightMargin: 32
-        anchors.topMargin: 22
+        anchors.leftMargin: root.embedded ? 0 : 42
+        anchors.rightMargin: root.embedded ? 12 : 32
+        anchors.topMargin: root.embedded ? 0 : 22
         spacing: 4
         Row {
+            visible: !root.embedded      // Settings shows the title
             spacing: 8
             Text {
                 text: qsTr("Drivers")
@@ -263,6 +267,14 @@ Window {
             font.pixelSize: 13
             elide: Text.ElideRight
         }
+        ChoutesChips {
+            visible: root.embedded
+            width: parent.width
+            topPadding: 8
+            sections: navPane.sections
+            current: root.navCurrent
+            onChosen: (index) => navPane.chosen(index)
+        }
     }
 
     // Header: scan gauge, state, and the main actions -------------------------------------
@@ -271,8 +283,8 @@ Window {
         anchors.left: navPane.right
         anchors.right: parent.right
         anchors.top: pageTitle.bottom
-        anchors.leftMargin: 42
-        anchors.rightMargin: 32
+        anchors.leftMargin: root.embedded ? 0 : 42
+        anchors.rightMargin: root.embedded ? 12 : 32
         anchors.topMargin: 18
         height: 176
         radius: 16
@@ -623,7 +635,7 @@ Window {
         anchors.right: parent.right
         anchors.top: header.bottom
         anchors.bottom: footer.top
-        anchors.leftMargin: 10
+        anchors.leftMargin: root.embedded ? -32 : 10
         contentHeight: searchArea.height + (root.searching ? 0 : (root.scanning ? skeleton.height : list.height)) + 80
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -1274,7 +1286,7 @@ Window {
     Rectangle {
         id: footer
         anchors.left: navPane.right
-        anchors.leftMargin: 10
+        anchors.leftMargin: root.embedded ? 0 : 10
         anchors.right: parent.right
         anchors.rightMargin: 12
         anchors.bottom: parent.bottom
@@ -1356,7 +1368,7 @@ Window {
                                                   root.pending.firmware.join(" "))
             }
             ChoutesButton {
-                visible: root.pending.count === 0 && !(backend.restartNeeded && !root.busy)
+                visible: root.pending.count === 0 && !(backend.restartNeeded && !root.busy) && !root.embedded
                 label: qsTr("Close")
                 active: !root.busy
                 onActivated: Qt.quit()

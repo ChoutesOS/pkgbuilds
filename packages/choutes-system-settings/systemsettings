@@ -37,7 +37,9 @@ KCM_DIRS = ["/usr/lib/qt6/plugins/plasma/kcms/systemsettings",
             "/usr/lib/qt6/plugins/plasma/kcms/kinfocenter",
             "/usr/lib/qt6/plugins/plasma/kcms/desktop"]
 PAGES = ["home", "system", "display", "sound", "power", "about", "bluetooth", "network",
-         "personalization", "apps", "accounts", "time", "accessibility", "privacy", "updates"]
+         "personalization", "apps", "accounts", "time", "accessibility", "privacy", "updates",
+         # the system tools of ChoutesOS (pages/Tool.qml, drawn by choutes-apps)
+         "drivers", "cleaner", "restore", "reset", "secureboot", "windows"]
 # KDE modules that have a page of their own here; every other module opens in its own window.
 KCM_PAGES = {"kcm_kscreen": "display", "kcm_nightlight": "display", "kcm_nighttime": "display",
              "kcm_pulseaudio": "sound", "kcm_powerdevilprofilesconfig": "power",
@@ -343,12 +345,12 @@ def main():
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
         os.environ["QT_QUICK_BACKEND"] = "software"
 
-    from PyQt6.QtCore import (QEvent, QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot,
+    from PyQt6.QtCore import (QEvent, QObject, QSizeF, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot,
                               qInstallMessageHandler)
     from PyQt6.QtGui import QIcon, QPalette
     from PyQt6.QtWidgets import QApplication     # the QtWidgets modules of KDE need it
     from PyQt6.QtNetwork import QLocalServer, QLocalSocket
-    from PyQt6.QtQml import QQmlApplicationEngine
+    from PyQt6.QtQml import QQmlApplicationEngine, QQmlComponent, QQmlContext
 
     if not selftest:
         # Already open: that window comes to the front on the page asked for.
@@ -369,13 +371,18 @@ def main():
         print(text, file=sys.stderr)
         if str(SHARE) in (context.file or "") or str(SHARE) in message:
             problems.append(text)
+        elif str(shared.SHARE) in (context.file or "") and "Cannot open" not in message:
+            problems.append(text)       # a system tool shown as a page
 
     qInstallMessageHandler(handler)
+    from PyQt6 import sip
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)     # closed, Settings waits in the background
     app.setApplicationName("Settings")
     app.setDesktopFileName("systemsettings")
     app.setWindowIcon(QIcon.fromTheme("preferences-system"))
+
+    tool_themes = []        # the colours of the system tools shown as pages (forced with these)
 
     class Theme(QObject):
         """Dark or light as the colour scheme of the system, with its accent colour."""
@@ -400,6 +407,8 @@ def main():
 
         def force(self, dark, accent=shared.DEFAULT_ACCENT):
             self._dark, self._accent = dark, accent
+            for t in tool_themes:
+                t.force(dark, accent)
             self.changed.emit()
 
         @pyqtProperty(bool, notify=changed)
@@ -864,6 +873,80 @@ def main():
             except OSError:
                 return None
 
+        # The system tools of ChoutesOS as pages (Drivers, Cleaner, Restore points, Reset,
+        # Windows apps, Secure Boot): choutes-apps creates each tool once, in a window that is never
+        # shown, and its content moves into the page (pages/Tool.qml) while the page is open.
+        _tools = {}
+        _toolClasses = None
+
+        def _makeTool(self, name):
+            if name not in shared.APPS_QML:
+                return None
+            from PyQt6.QtQuick import QQuickWindow
+            if Backend._toolClasses is None:
+                Backend._toolClasses = shared.main(["--app", name], embed=True)
+            ToolTheme, ToolBackend, samples = Backend._toolClasses
+            tool_theme, tool_backend = ToolTheme(app), ToolBackend(name)
+            if selftest:
+                samples(name, tool_backend)
+                tool_theme.force(theme._dark, theme._accent)
+            context = QQmlContext(engine.rootContext())
+            context.setContextProperty("theme", tool_theme)
+            context.setContextProperty("backend", tool_backend)
+            component = QQmlComponent(engine, QUrl.fromLocalFile(str(shared.SHARE / shared.APPS_QML[name])))
+            obj = component.beginCreate(context) if component.isReady() else None
+            if obj is None:
+                for e in component.errors():
+                    print(f"Settings: the tool {name}: {e.toString()}", file=sys.stderr)
+                return None
+            obj.setProperty("visible", False)
+            component.completeCreate()
+            window = obj if isinstance(obj, QQuickWindow) else sip.cast(obj, QQuickWindow)
+            window.setMinimumWidth(0)
+            window.setMinimumHeight(0)
+            # The content moves into one holder that moves between the page and nowhere, so that
+            # the tool's items always have a parent (they are anchored to it).
+            from PyQt6.QtQuick import QQuickItem
+            holder = QQuickItem()
+            items = [c for c in window.contentItem().childItems()
+                     if not c.metaObject().className().startswith("ChoutesBackdrop")]
+            for item in items:
+                item.setParentItem(holder)
+            tool_themes.append(tool_theme)
+            tool = {"object": obj, "window": window, "holder": holder,     # kept: the tool lives as long as Settings
+                    "theme": tool_theme, "backend": tool_backend,
+                    "context": context, "component": component}
+            self._tools[name] = tool
+            return tool
+
+        @pyqtSlot(str, QObject)
+        def embedTool(self, name, host):
+            from PyQt6.QtQuick import QQuickItem
+            tool = self._tools.get(name) or self._makeTool(name)
+            if tool is None or host is None:
+                return
+            host = sip.cast(host, QQuickItem)
+            window = tool["window"]
+
+            holder = tool["holder"]
+
+            def follow():
+                # the tools size some parts by their window (root.width)
+                w, h = max(1, int(host.width())), max(1, int(host.height()))
+                holder.setSize(QSizeF(w, h))
+                window.resize(w, h)
+            host.widthChanged.connect(follow)
+            host.heightChanged.connect(follow)
+            holder.setParentItem(host)
+            follow()
+
+        @pyqtSlot(str)
+        def releaseTool(self, name):
+            tool = self._tools.get(name)
+            if tool is None:
+                return
+            tool["holder"].setParentItem(None)
+
         @pyqtProperty(str, constant=True)
         def startPage(self):
             return page
@@ -888,7 +971,6 @@ def main():
         print("Settings: the window could not be loaded", file=sys.stderr)
         return 1
     window = engine.rootObjects()[0]
-    from PyQt6 import sip
     from PyQt6.QtQuick import QQuickWindow
     if not isinstance(window, QQuickWindow):
         window = sip.cast(window, QQuickWindow)
