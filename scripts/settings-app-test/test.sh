@@ -80,6 +80,7 @@ cases = [
     (["kcm_lookandfeel"], "systemsettings", ("personalization", "")),
     (["kscreen"], "systemsettings", ("display", "")),
     (["kcm_keys"], "systemsettings", ("home", "kcm_keys")),
+    (["kcm_mouse", "--args", "x"], "systemsettings", ("home", "kcm_mouse")),
     (["--args", "x", "kcm_mouse"], "systemsettings", ("home", "kcm_mouse")),
     (["kcm_kscreen.desktop"], "systemsettings", ("display", "")),
     ([], "kinfocenter", ("about", "")),
@@ -90,7 +91,9 @@ cases = [
 ]
 bad = 0
 for argv, name, want in cases:
-    page, kcm, _, _ = ss.parse_args(argv, name)
+    page, kcm, rest, _ = ss.parse_args(argv, name)
+    if "--args" in argv and rest != ["--args", "x"]:
+        page = "lost --args"
     ok = (page, kcm) == want
     bad += not ok
     print("ok  " if ok else "FAIL", name, " ".join(argv), "->", page, kcm)
