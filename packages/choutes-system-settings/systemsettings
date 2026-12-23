@@ -73,7 +73,13 @@ def parse_args(argv, called_as):
     args = list(argv)
     while args:
         a = args.pop(0)
-        if a == "--page" and args:
+        if a == "--args" and args:
+            rest = ["--args", args.pop(0)]      # arguments for the module, as kcmshell6 takes them
+        elif a.startswith("--args="):
+            rest = ["--args", a.split("=", 1)[1]]
+        elif kcm:
+            continue
+        elif a == "--page" and args:
             page = args.pop(0)
         elif a.startswith("--page="):
             page = a.split("=", 1)[1]
@@ -84,8 +90,7 @@ def parse_args(argv, called_as):
         else:
             name = a if a.startswith("kcm_") or a.startswith("kcm") else "kcm_" + a
             name = name.removesuffix(".desktop")
-            kcm, rest = name, [x for x in args if not x.startswith("--")]
-            break
+            kcm = name
     if kcm:
         if kcm in KCM_PAGES:
             page, kcm = KCM_PAGES[kcm], ""
