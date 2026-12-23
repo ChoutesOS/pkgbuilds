@@ -1,13 +1,13 @@
 # Maintainer: Choutes Project <admin@choutes.com>
-# shim signed by Microsoft, as Fedora ships it. With Secure Boot on, the firmware starts shim
+# shim signed by Microsoft, from the upstream shim release build. With Secure Boot on, the firmware starts shim
 # (it trusts Microsoft's key), and shim starts GRUB and the kernels signed with this computer's
-# own Machine Owner Key. The file is used exactly as Fedora built and Microsoft signed it.
+# own Machine Owner Key. The file is used exactly as it was built and signed by Microsoft.
 pkgname=shim-signed
 _ver=16.1
 _rel=7
 pkgver=${_ver}+${_rel}
 pkgrel=1
-pkgdesc='shim boot loader signed by Microsoft (from Fedora), for Secure Boot on ChoutesOS'
+pkgdesc='shim boot loader signed by Microsoft, for Secure Boot on ChoutesOS'
 arch=('x86_64')
 url='https://github.com/rhboot/shim'
 license=('BSD-2-Clause')

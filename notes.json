@@ -236,7 +236,7 @@
         "5.2.0-32": "The stick figure without a face, only photos in the avatar list, and the Choutes Project window buttons in Helium and in GTK applications (sign out and in again).",
         "5.2.0-33": "Usage Profile is removed: nothing opens after Plasma Setup any more. The stick figure without a face, only photos in the avatar list, and the Choutes Project window buttons in Helium and GTK applications.",
         "5.2.0-42": "The categories of Software show their applications on a new installation: the list of Flathub applications is downloaded by itself.",
-        "5.3.0-1": "Mission Center, the Task Manager, can no longer be removed by mistake; browsers can be removed. Other kernels such as linux-cachyos can be removed.",
+        "5.3.0-1": "Mission Center, the Task Manager, can no longer be removed by mistake; browsers can be removed. Other kernels such as linux-zen can be removed.",
         "5.4.0-1": "A progress ring shows how far an installation is. A new Settings page: whether and how often Software looks for updates, notifications, and the AUR in the search. AppImages can be added and get a place in the menu. A new way to pause updates. WinBoat (Windows programs in their own windows) and EasySSH on the home page.",
         "5.4.1-1": "WinBoat and EasySSH have their own page with their icon and pictures, like every other application: from the home page, the search, Utilities, Develop, or Internet. AppImages have their own place in the menu on the left.",
         "5.4.2-1": "AppImages get a name and an icon of your own: Edit on the AppImages page. The icon it came with can come back.",
@@ -367,7 +367,7 @@
         "5.2.0-32": "The stick figure without a face, only photos in the avatar list, and the Choutes Project window buttons in Helium and in GTK applications (sign out and in again).",
         "5.2.0-33": "Usage Profile is removed: nothing opens after Plasma Setup any more. The stick figure without a face, only photos in the avatar list, and the Choutes Project window buttons in Helium and GTK applications.",
         "5.2.0-43": "A computer that kept the Arch Linux LTS kernel after its installation gets the Choutes Project kernel with this update.",
-        "5.3.0-1": "Only the kernel you chose stays installed (the installer of 2026.11.28 left a second kernel); kernels you added yourself stay. Other kernels such as linux-cachyos can be removed in Software. Disk Usage Analyzer and the parts that some updated computers missed are added with the next update.",
+        "5.3.0-1": "Only the kernel you chose stays installed (the installer of 2026.11.28 left a second kernel); kernels you added yourself stay. Other kernels such as linux-zen can be removed in Software. Disk Usage Analyzer and the parts that some updated computers missed are added with the next update.",
         "5.4.0-1": "The progress ring and the switches of Software; AppImages open with Software.",
         "5.4.1-1": "Updated together with Software 5.4.1.",
         "5.4.2-1": "Updated together with Software 5.4.2.",
@@ -472,7 +472,7 @@
     "choutes-apps": {
         "5.2.0-35": "Mission Center is the Task Manager (Ctrl+Shift+Esc). The window buttons of GTK applications always show their symbols. Fastfetch when a terminal opens. The Gaming profile removes printing and scanning. Reset System is no longer an application.",
         "5.2.0-36": "The window decoration is Breeze again.",
-        "5.2.0-37": "Kernel Manager adds other kernels (Arch Linux, and CachyOS and others from the AUR). Software shows ratings and reviews. Drivers has an Updates filter. The stick figure is back in its first style.",
+        "5.2.0-37": "Kernel Manager adds other kernels (the standard kernels and others from the AUR). Software shows ratings and reviews. Drivers has an Updates filter. The stick figure is back in its first style.",
         "5.2.0-38": "Ratings and reviews in Software open correctly. The stick figure has a new look.",
         "5.2.0-39": "Software has a new look: places on the left, the search in the middle, a large picture of the pick of the moment, and wide tiles. The Drivers headline is no longer cut off.",
         "5.2.0-40": "Software has a new look: places on the left, the search in the middle, a large picture of the pick of the moment, wide tiles, and a large card for every application with its rating.",
@@ -496,13 +496,13 @@
         "0.11.0-1": "Rounded corners for every window of Choutes Project."
     },
     "linux-choutes": {
-        "7.3.8-2": "The Choutes Kernel is now the one kernel of ChoutesOS, for every 64-bit processor, tuned for games and the desktop (CachyOS and linux-tkg). It supports NVIDIA graphics cards, with drivers built and signed for it, and Secure Boot. Computers move to it with this update; the LTS kernel stays as a second entry in the boot menu."
+        "7.3.8-2": "The Choutes Kernel is now the one kernel of ChoutesOS, for every 64-bit processor, tuned for games and the desktop (with linux-tkg patches). It supports NVIDIA graphics cards, with drivers built and signed for it, and Secure Boot. Computers move to it with this update; the LTS kernel stays as a second entry in the boot menu."
     },
     "linux-choutes-headers": {
         "7.3.8-2": "Headers of the Choutes Kernel, so that DKMS drivers are built for it."
     },
     "shim-signed": {
-        "16.1+7-1": "shim, signed by Microsoft (as Fedora ships it). With Secure Boot on, it starts GRUB and the kernels that this computer signed."
+        "16.1+7-1": "shim, signed by Microsoft. With Secure Boot on, it starts GRUB and the kernels that this computer signed."
     },
     "choutes-music-widgets": {
         "1.0.0-1": "New music widgets on the desktop: an audio visualizer, the lyrics of the song and a music player. They show only while music plays and hide while a video plays. Remove them like any other widget if you do not want them.",

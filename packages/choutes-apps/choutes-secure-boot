@@ -1,13 +1,13 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Secure Boot for ChoutesOS, for the Software app. With Secure Boot on, the firmware starts only
-# files signed by Microsoft. ChoutesOS then starts like Fedora and Ubuntu do:
+# files signed by Microsoft. ChoutesOS then starts the standard Secure Boot way:
 #   firmware -> shim (signed by Microsoft) -> GRUB -> kernel,
 # where GRUB and every kernel in /boot are signed with this computer's own Machine Owner Key (MOK).
 # The key is made here, stays on this computer (root only, /var/lib/choutes-secureboot/mok) and
 # is enrolled in shim by the user at the next restart. MokManager asks for the password of ChoutesOS,
 # which is the same on every computer and published at https://help.choutes.com/secure-boot.html
-# (like Bazzite's "universalblue"): it only confirms that a person at the computer wants this key.
+# (a common practice for MOK enrolment): it only confirms that a person at the computer wants this key.
 #   secure-boot status     key=value lines (runs as any user)
 #   secure-boot ready      exit 0 when this computer is set up (kernels are signed after updates)
 #   secure-boot prepare    as root (pkexec, org.choutes.secure-boot): make the key, build and sign
