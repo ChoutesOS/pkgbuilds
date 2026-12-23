@@ -16,6 +16,10 @@ Item {
 
     width: size
     height: size
+    // The software renderer of Qt Quick (computers without 3D graphics) draws a Shape even outside
+    // the clip of a scrolling page; drawn as a layer, the icon is clipped like any other item.
+    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software
+    layer.smooth: true
 
     // An unknown name is a mistake in a ChoutesOS window; the package check fails on it.
     function check() {

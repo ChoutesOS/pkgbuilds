@@ -1,6 +1,7 @@
 /*
-    Square with small corners and an icon, used in the headers and cards of the ChoutesOS
-    applications: a quiet tinted surface with a coloured line icon (no gradients).
+    Rounded square with an icon, used in the headers and cards of the ChoutesOS applications.
+    Since 5.5.14 a line icon sits white on a lit, coloured drop of glass (as the settings rows
+    of rust-glass); an application icon sits on clear glass.
     "glyph" names a ChoutesOS line icon (ChoutesGlyph.qml); "iconName" an icon of the icon
     theme, used for application icons. tone: accent, success, warning, danger, or neutral.
     "spinning" turns the icon while something runs; "pulse" lets the tile breathe.
@@ -19,27 +20,35 @@ Rectangle {
     property bool spinning: false
     property bool pulse: false
 
-    readonly property color ink: tile.tone === "success" ? theme.c.successText
-                               : tile.tone === "warning" ? theme.c.warningText
-                               : tile.tone === "danger" ? theme.c.dangerText
-                               : theme.c.accentText
+    // The colour of the drop: the accent, or the colour of the state.
+    readonly property color fill: tile.tone === "success" ? (theme.dark ? "#2FBF79" : "#1E9E5F")
+                                : tile.tone === "warning" ? (theme.dark ? "#E8A23A" : "#D68A12")
+                                : tile.tone === "danger" ? (theme.dark ? "#F0506E" : "#D83A5C")
+                                : tile.tone === "accent" ? theme.c.accent
+                                : (theme.dark ? "#6E6A80" : "#8A8699")
+    readonly property bool lit: tile.glyph !== ""
+    readonly property color ink: lit ? "#FFFFFF" : theme.c.accentText
 
     width: size
     height: size
-    radius: size >= 40 ? 8 : 6
-    color: tile.tone === "success" ? theme.c.successSoft
-         : tile.tone === "warning" ? theme.c.warningSoft
-         : tile.tone === "danger" ? theme.c.dangerSoft
-         : tile.tone === "accent" ? theme.c.accentSoft
-         : theme.c.surfaceAlt
+    radius: Math.round(size * 0.28)
+    color: lit ? tile.fill : theme.c.surfaceAlt
     border.width: 1
-    border.color: tile.tone === "success" ? theme.c.successBorder
-                : tile.tone === "warning" ? theme.c.warningBorder
-                : tile.tone === "danger" ? theme.c.dangerBorder
-                : tile.tone === "accent" ? theme.c.accentSoftBorder
-                : theme.c.border
+    border.color: lit ? Qt.lighter(tile.fill, 1.3) : theme.c.border
     Behavior on color { ColorAnimation { duration: 220 } }
     Behavior on border.color { ColorAnimation { duration: 220 } }
+
+    // Light falls from above: the top of the drop shines, its foot is a little darker.
+    Rectangle {
+        anchors.fill: parent
+        radius: tile.radius
+        visible: tile.lit
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.28) }
+            GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.04) }
+            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.12) }
+        }
+    }
 
     // A soft ring that grows and fades while "pulse" is on.
     Rectangle {
@@ -50,7 +59,7 @@ Rectangle {
         radius: parent.radius
         color: "transparent"
         border.width: 2
-        border.color: tile.ink
+        border.color: tile.fill
         opacity: 0
         visible: tile.pulse
         ParallelAnimation {
@@ -73,7 +82,7 @@ Rectangle {
             visible: tile.glyph !== "" && !tile.spinning
             name: tile.glyph
             size: parent.width
-            lineWidth: 1.8
+            lineWidth: 2
             color: tile.ink
         }
         ChoutesGlyph {

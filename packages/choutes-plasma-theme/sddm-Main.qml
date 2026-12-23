@@ -43,7 +43,10 @@ Rectangle {
     // --- Accounts and sessions ------------------------------------------------------------
     property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
-    property bool otherUser: users.count === 0
+    // "Other user" only when chosen from the list or when the list is empty. A list that
+    // fills in after the screen appears still shows the last user, not a user name box.
+    property bool chosenOther: false
+    readonly property bool otherUser: chosenOther || users.count === 0
     readonly property var currentUser: !otherUser && users.count > 0 && userIndex < users.count ? users.itemAt(userIndex) : null
     readonly property string userName: otherUser ? typedName.text.trim() : (currentUser ? currentUser.userName : "")
     readonly property string sessionName: sessions.count > 0 && sessionIndex < sessions.count && sessions.itemAt(sessionIndex)
@@ -129,7 +132,7 @@ Rectangle {
     }
 
     function chooseUser(index) {
-        root.otherUser = index < 0;
+        root.chosenOther = index < 0;
         if (index >= 0)
             root.userIndex = index;
         root.failed = false;
@@ -561,31 +564,30 @@ Rectangle {
                         }
                     }
                 }
-            }
-        }
 
-        // Wrong password or Caps Lock, under the card.
-        Row {
-            x: Math.round((root.width - width) / 2)
-            anchors.top: loginCard.bottom
-            anchors.topMargin: root.px(12)
-            spacing: root.px(8)
-            readonly property bool capsOn: typeof keyboard !== "undefined" && keyboard && keyboard.capsLock
-            opacity: root.failed || capsOn ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-            Glyph {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "alert"
-                size: root.px(15)
-                color: root.failed ? root.danger : root.warning
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.failed ? qsTr("Wrong password. Try again.") : qsTr("Caps Lock is on")
-                color: root.failed ? root.danger : root.warning
-                font.family: "Inter"
-                font.pixelSize: root.px(13)
-                font.weight: Font.Medium
+                // Wrong password or Caps Lock, under the password. Part of the card, so it
+                // moves with the card and never covers the password, at any text size.
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: root.px(8)
+                    readonly property bool capsOn: typeof keyboard !== "undefined" && keyboard && keyboard.capsLock
+                    opacity: root.failed || capsOn ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 180 } }
+                    Glyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "alert"
+                        size: root.px(15)
+                        color: root.failed ? root.danger : root.warning
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.failed ? qsTr("Wrong password. Try again.") : qsTr("Caps Lock is on")
+                        color: root.failed ? root.danger : root.warning
+                        font.family: "Inter"
+                        font.pixelSize: root.px(13)
+                        font.weight: Font.Medium
+                    }
+                }
             }
         }
 

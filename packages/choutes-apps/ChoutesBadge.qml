@@ -14,7 +14,7 @@ Rectangle {
     implicitHeight: 22
     width: implicitWidth
     height: implicitHeight
-    radius: 11
+    radius: height / 2
     color: badge.tone === "success" ? theme.c.successSoft
          : badge.tone === "warning" ? theme.c.warningSoft
          : badge.tone === "danger" ? theme.c.dangerSoft

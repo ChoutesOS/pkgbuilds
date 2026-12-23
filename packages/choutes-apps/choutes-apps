@@ -45,8 +45,8 @@ PAGES = ["welcome", "performance", "look", "system", "apps", "done"]
 PAGE_ALIASES = {"drivers": "system", "updates": "system", "gaming": "performance", "help": "done"}
 APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Store.qml",
             "cleaner": "Cleaner.qml", "reset": "Reset.qml", "whatsnew": "WhatsNew.qml",
-            "setup": "Setup.qml", "games": "GameCenter.qml",
-            "restore": "RestorePoints.qml", "health": "SystemHealth.qml", "windows": "WindowsApps.qml"}   # About is part of Settings since 5.0
+            "setup": "Setup.qml",
+            "restore": "RestorePoints.qml", "windows": "WindowsApps.qml"}   # Game Center and System Health are gone since 5.5.16   # About is part of Settings since 5.0
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
 SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot setup of Software (password)
 SECURE_BOOT_GUIDE = "https://help.choutes.com/secure-boot.html"   # the MokManager steps and password
@@ -4246,86 +4246,50 @@ SAMPLE_STATE = {"flatpak": {"com.spotify.Client"}, "packages": {"steam", "firefo
 
 # Colours of the ChoutesOS applications. The windows follow the colours of the system: the
 # dark palette with ChoutesOS Dark (or any dark colour scheme), the light one otherwise.
+# The design of the Raye Linux store, Software first (5.5.12) and every window since 5.6.0: calm
+# and flat, neutral night or day surfaces, cards with a 1 px edge and small corners, the purple
+# of the logo only where it means something.
 PALETTES = {
-    # ChoutesOS design 2 (2026.11.20): the colours of the installer. Purple-tinted night
-    # surfaces, lavender text, cards with soft borders, and the purple of the logo (#9660F8 to
-    # #5B18E5) for buttons, selection, and progress; a soft glow behind every window.
+    # 5.5.14: glass of rust-glass on the aurora of ChoutesBackdrop, in the layout of the Raye
+    # Linux apps. Surfaces, borders and soft tones see through to the aurora (#AARRGGBB); the
+    # window colour, text, the accent and menus (popup) stay solid.
     "dark": {
-        "bg": "#15131F", "sidebar": "#120F1B", "surface": "#1A1726", "surfaceAlt": "#1E1A2C",
-        "surfaceHover": "#221D33", "raised": "#262236", "border": "#2E2843", "borderStrong": "#3F3760",
-        "divider": "#241F35", "track": "#2A2440",
-        "text": "#FFFFFF", "textMuted": "#B4AFC8", "textFaint": "#8C86A3", "onAccent": "#FFFFFF",
-        "accent": "#9660F8", "accentHover": "#A97BFF", "accentPressed": "#7C46F3", "accentDeep": "#5B18E5",
-        "accentSoft": "#2A1F4A", "accentSoftBorder": "#4A3A7A", "accentText": "#CDB8FF",
-        "success": "#43C57A", "successSoft": "#142A20", "successBorder": "#24533A", "successText": "#6EE7A1",
-        "warning": "#FFC46B", "warningSoft": "#2E2414", "warningBorder": "#5A4628", "warningText": "#FFD38F",
-        "danger": "#F0566A", "dangerSoft": "#2E1520", "dangerBorder": "#5E2636", "dangerText": "#FF9AA8",
-        "heroTop": "#221A3D", "glow": "#559660F8", "glowEnd": "#009660F8",
-        "supportStart": "#2A1F4A", "supportEnd": "#1A1726",
-        "codeBg": "#100D18", "codeText": "#C9C3DD",
-        "btnBg": "#221D33", "btnHover": "#2A2440", "btnPressed": "#322B4C", "btnBorder": "#3A3450",
-        "checkBorder": "#6A6385",
-        # Used only by Software (PALETTES_SOFTWARE); here so that both sets have the same colours.
-        "glassTint": "#15131F", "popup": "#262236", "sheen": "#1AFFFFFF", "rim": "#14FFFFFF",
-    },
-    "light": {
-        "bg": "#F6F3FC", "sidebar": "#EFEAF9", "surface": "#FFFFFF", "surfaceAlt": "#FAF8FE",
-        "surfaceHover": "#F3EEFC", "raised": "#EEE8FA", "border": "#E3DCF3", "borderStrong": "#CABFE6",
-        "divider": "#EAE4F6", "track": "#E5DEF5",
-        "text": "#1E1B2A", "textMuted": "#5A5470", "textFaint": "#8A84A0", "onAccent": "#FFFFFF",
-        "accent": "#7C46F3", "accentHover": "#8A5AF6", "accentPressed": "#6A33E0", "accentDeep": "#5B18E5",
-        "accentSoft": "#F0E8FF", "accentSoftBorder": "#D6C6FB", "accentText": "#5B24D6",
-        "success": "#1F9D5C", "successSoft": "#E6F5EC", "successBorder": "#B7E0C8", "successText": "#16784A",
-        "warning": "#C27C0E", "warningSoft": "#FCF3E3", "warningBorder": "#EED5A3", "warningText": "#8F5A06",
-        "danger": "#D92D45", "dangerSoft": "#FCECEE", "dangerBorder": "#F3C2CA", "dangerText": "#B4233A",
-        "heroTop": "#EDE4FF", "glow": "#408A5AF6", "glowEnd": "#008A5AF6",
-        "supportStart": "#F0E8FF", "supportEnd": "#FFFFFF",
-        "codeBg": "#F3F0FA", "codeText": "#4A4560",
-        "btnBg": "#FFFFFF", "btnHover": "#F5F1FD", "btnPressed": "#ECE6FA", "btnBorder": "#DCD3F0",
-        "checkBorder": "#B3ABCB",
-        # Used only by Software (PALETTES_SOFTWARE); here so that both sets have the same colours.
-        "glassTint": "#F6F3FC", "popup": "#EEE8FA", "sheen": "#127C46F3", "rim": "#00FFFFFF",
-    },
-}
-
-# Software has the design of the Raye Linux store (5.5.12): calm and flat, neutral night or day
-# surfaces, cards with a 1 px edge and small corners, the purple of the logo only where it means
-# something. The other windows keep PALETTES until they get the same design.
-PALETTES_SOFTWARE = {
-    "dark": {
-        "bg": "#1B1A1F", "sidebar": "#141318", "surface": "#232228", "surfaceAlt": "#1F1E24",
-        "surfaceHover": "#2A292F", "raised": "#2D2C33", "border": "#2E2D34", "borderStrong": "#3F3E46",
-        "divider": "#2A292F", "track": "#3A3941",
-        "text": "#F1F0F4", "textMuted": "#B5B3BC", "textFaint": "#97949F", "onAccent": "#FFFFFF",
+        "bg": "#16121F", "sidebar": "#0F0C17", "surface": "#14FFFFFF", "surfaceAlt": "#0DFFFFFF",
+        "surfaceHover": "#1FFFFFFF", "raised": "#24FFFFFF", "border": "#1FFFFFFF", "borderStrong": "#38FFFFFF",
+        "divider": "#14FFFFFF", "track": "#29FFFFFF",
+        "text": "#F4F2F8", "textMuted": "#BDB8C8", "textFaint": "#9C97A8", "onAccent": "#FFFFFF",
         "accent": "#9660F8", "accentHover": "#A475FA", "accentPressed": "#8550EA", "accentDeep": "#8550EA",
-        "accentSoft": "#2A2536", "accentSoftBorder": "#4A3D6E", "accentText": "#C4A8FF",
-        "success": "#5FE0A1", "successSoft": "#1E2A25", "successBorder": "#2D4A3C", "successText": "#6EE7A8",
-        "warning": "#FFC857", "warningSoft": "#2C2719", "warningBorder": "#4D4226", "warningText": "#FFD27A",
-        "danger": "#FF6B85", "dangerSoft": "#2E1D23", "dangerBorder": "#553142", "dangerText": "#FF9AAB",
-        "heroTop": "#232228", "glow": "#339660F8", "glowEnd": "#009660F8",
-        "supportStart": "#232228", "supportEnd": "#232228",
-        "codeBg": "#141318", "codeText": "#C9C7D0",
-        "btnBg": "#2B2A30", "btnHover": "#333238", "btnPressed": "#26252B", "btnBorder": "#38373E",
-        "checkBorder": "#8B8893", "sheen": "#1AFFFFFF", "rim": "#14FFFFFF",
-        # The page panel and what floats over the page (menus, questions, bars), as in the Raye Linux store.
-        "glassTint": "#1B1A1F", "popup": "#2D2C33",
+        "accentSoft": "#2E9660F8", "accentSoftBorder": "#669660F8", "accentText": "#C9AEFF",
+        "success": "#5FE0A1", "successSoft": "#1F5FE0A1", "successBorder": "#405FE0A1", "successText": "#6EE7A8",
+        "warning": "#FFC857", "warningSoft": "#1FFFC857", "warningBorder": "#40FFC857", "warningText": "#FFD27A",
+        "danger": "#FF6B85", "dangerSoft": "#21FF6B85", "dangerBorder": "#45FF6B85", "dangerText": "#FF9AAB",
+        "heroTop": "#1AFFFFFF", "glow": "#339660F8", "glowEnd": "#009660F8",
+        "supportStart": "#14FFFFFF", "supportEnd": "#14FFFFFF",
+        "codeBg": "#40000000", "codeText": "#D3CFDC",
+        "btnBg": "#1AFFFFFF", "btnHover": "#29FFFFFF", "btnPressed": "#10FFFFFF", "btnBorder": "#2EFFFFFF",
+        "checkBorder": "#9A96A6", "sheen": "#2EFFFFFF", "rim": "#3DFFFFFF",
+        # The page panel and what floats over the page (menus, questions, bars).
+        "glassTint": "#33100C18", "popup": "#241F2E",
+        # Bars that float over a page (footers, the work bar): frosted, nearly solid glass.
+        "bar": "#E61B1626",
     },
     "light": {
-        "bg": "#F9F9FB", "sidebar": "#F0EFF3", "surface": "#FFFFFF", "surfaceAlt": "#F7F7F9",
-        "surfaceHover": "#F5F4F7", "raised": "#F0EFF3", "border": "#E4E3E8", "borderStrong": "#CFCDD5",
-        "divider": "#EAE9EE", "track": "#E0DFE5",
-        "text": "#17151C", "textMuted": "#54525B", "textFaint": "#6C6975", "onAccent": "#FFFFFF",
+        "bg": "#F6F3FB", "sidebar": "#EEE9F6", "surface": "#B8FFFFFF", "surfaceAlt": "#80FFFFFF",
+        "surfaceHover": "#E6FFFFFF", "raised": "#D9FFFFFF", "border": "#1C17151C", "borderStrong": "#3317151C",
+        "divider": "#1217151C", "track": "#1F17151C",
+        "text": "#17151C", "textMuted": "#4E4B57", "textFaint": "#67636F", "onAccent": "#FFFFFF",
         "accent": "#7C46F3", "accentHover": "#8A5AF6", "accentPressed": "#6A33E0", "accentDeep": "#6A33E0",
-        "accentSoft": "#F1ECFE", "accentSoftBorder": "#D9CCFB", "accentText": "#5B24D6",
-        "success": "#0E7C48", "successSoft": "#E8F5EE", "successBorder": "#BFE3CF", "successText": "#0E7C48",
-        "warning": "#9A6200", "warningSoft": "#FBF4E6", "warningBorder": "#EBD7A8", "warningText": "#8A5800",
-        "danger": "#C4264B", "dangerSoft": "#FCEDF0", "dangerBorder": "#F1C4CE", "dangerText": "#B01F42",
-        "heroTop": "#FFFFFF", "glow": "#267C46F3", "glowEnd": "#007C46F3",
-        "supportStart": "#FFFFFF", "supportEnd": "#FFFFFF",
-        "codeBg": "#F3F2F6", "codeText": "#3E3C45",
-        "btnBg": "#FFFFFF", "btnHover": "#F7F7F9", "btnPressed": "#F0EFF3", "btnBorder": "#DDDCE2",
-        "checkBorder": "#85828D", "sheen": "#127C46F3", "rim": "#00FFFFFF",
-        "glassTint": "#F9F9FB", "popup": "#FFFFFF",
+        "accentSoft": "#1F7C46F3", "accentSoftBorder": "#4D7C46F3", "accentText": "#5B24D6",
+        "success": "#0E7C48", "successSoft": "#1A0E7C48", "successBorder": "#400E7C48", "successText": "#0B6B3E",
+        "warning": "#9A6200", "warningSoft": "#1F9A6200", "warningBorder": "#479A6200", "warningText": "#7E5000",
+        "danger": "#C4264B", "dangerSoft": "#1AC4264B", "dangerBorder": "#40C4264B", "dangerText": "#A11F3E",
+        "heroTop": "#B8FFFFFF", "glow": "#267C46F3", "glowEnd": "#007C46F3",
+        "supportStart": "#B8FFFFFF", "supportEnd": "#B8FFFFFF",
+        "codeBg": "#99FFFFFF", "codeText": "#3E3C45",
+        "btnBg": "#CCFFFFFF", "btnHover": "#F2FFFFFF", "btnPressed": "#99FFFFFF", "btnBorder": "#2417151C",
+        "checkBorder": "#85828D", "sheen": "#127C46F3", "rim": "#B3FFFFFF",
+        "glassTint": "#40FFFFFF", "popup": "#FFFFFF",
+        "bar": "#EBFBFAFD",
     },
 }
 
@@ -4371,44 +4335,23 @@ def system_accent():
     return accent or selection or DEFAULT_ACCENT
 
 
-def palette(dark, accent, software=False):
+def palette(dark, accent):
     """Colours of the ChoutesOS applications, with the accent colour of the user. With the
-    ChoutesOS purple, exactly the colours of PALETTES (PALETTES_SOFTWARE for Software)."""
-    colours = dict((PALETTES_SOFTWARE if software else PALETTES)["dark" if dark else "light"])
+    ChoutesOS purple, exactly the colours of PALETTES."""
+    colours = dict(PALETTES["dark" if dark else "light"])
     if not accent or accent.upper() == DEFAULT_ACCENT:
         return colours
-    if software:
-        return _software_accent(colours, dark, accent)
     a, white, black, bg = accent.upper(), "#FFFFFF", "#000000", colours["bg"]
     if dark:
         colours.update({
             "accent": a, "accentHover": _mix(a, white, 0.12), "accentPressed": _mix(a, black, 0.14),
-            "accentSoft": _mix(bg, a, 0.2), "accentSoftBorder": _mix(bg, a, 0.5),
-            "accentText": _mix(a, white, 0.45), "heroTop": _mix(bg, a, 0.12),
-            "accentDeep": _mix(a, black, 0.3), "glow": "#55" + a[1:], "glowEnd": "#00" + a[1:],
-            "supportStart": _mix(bg, a, 0.18)})
-    else:
-        colours.update({
-            "accent": a, "accentHover": _mix(a, white, 0.1), "accentPressed": _mix(a, black, 0.12),
-            "accentSoft": _mix(white, a, 0.1), "accentSoftBorder": _mix(white, a, 0.35),
-            "accentText": _mix(a, black, 0.3), "heroTop": _mix(white, a, 0.1),
-            "accentDeep": _mix(a, black, 0.3), "glow": "#40" + a[1:], "glowEnd": "#00" + a[1:],
-            "supportStart": _mix(white, a, 0.1)})
-    return colours
-
-
-def _software_accent(colours, dark, accent):
-    a, white, black, bg = accent.upper(), "#FFFFFF", "#000000", colours["bg"]
-    if dark:
-        colours.update({
-            "accent": a, "accentHover": _mix(a, white, 0.12), "accentPressed": _mix(a, black, 0.14),
-            "accentSoft": _mix(bg, a, 0.14), "accentSoftBorder": _mix(bg, a, 0.4),
+            "accentSoft": "#2E" + a[1:], "accentSoftBorder": "#66" + a[1:],
             "accentText": _mix(a, white, 0.45), "accentDeep": _mix(a, black, 0.12),
             "glow": "#33" + a[1:], "glowEnd": "#00" + a[1:]})
     else:
         colours.update({
             "accent": a, "accentHover": _mix(a, white, 0.1), "accentPressed": _mix(a, black, 0.12),
-            "accentSoft": _mix(white, a, 0.08), "accentSoftBorder": _mix(white, a, 0.3),
+            "accentSoft": "#1F" + a[1:], "accentSoftBorder": "#4D" + a[1:],
             "accentText": _mix(a, black, 0.3), "accentDeep": _mix(a, black, 0.12),
             "glow": "#26" + a[1:], "glowEnd": "#00" + a[1:], "sheen": "#12" + a[1:]})
     return colours
@@ -4818,10 +4761,9 @@ def main():
         scheme of the system; changes while the window is open when the scheme changes."""
         changed = pyqtSignal()
 
-        def __init__(self, app, software=False):
+        def __init__(self, app):
             super().__init__()
             self._app = app
-            self._software = software
             self._forced = None
             self._pref = app_theme_pref()
             self._dark = self._wanted()
@@ -4871,7 +4813,7 @@ def main():
 
         @pyqtProperty("QVariantMap", notify=changed)
         def c(self):
-            return palette(self._dark, self._accent, self._software)
+            return palette(self._dark, self._accent)
 
     class RootSession(QObject):
         """Everything that needs root, with one password for 20 minutes.
@@ -7999,11 +7941,10 @@ def main():
                                        "windows": "choutes-windows-apps"}.get(app_name, "choutes")))
 
     theme = Theme(app)
-    software_theme = Theme(app, software=True)   # Software already has its new design
 
     def load(name, backend):
         engine = QQmlApplicationEngine()
-        engine.rootContext().setContextProperty("theme", software_theme if name == "store" else theme)
+        engine.rootContext().setContextProperty("theme", theme)
         engine.rootContext().setContextProperty("backend", backend)
         engine.load(QUrl.fromLocalFile(str(SHARE / APPS_QML[name])))
         return engine
@@ -8070,7 +8011,7 @@ def main():
                 problems.append(f"the end of a root task is not found in {line!r}")
         if (shown_version("5.5.12-1"), shown_version("1:0.19.0-33")) != ("5.5.12", "0.19.0-33"):
             problems.append("What's New does not show the package release of a version")
-        if not set(PALETTES["dark"]) == set(PALETTES["light"]) == set(PALETTES_SOFTWARE["dark"]) == set(PALETTES_SOFTWARE["light"]):
+        if set(PALETTES["dark"]) != set(PALETTES["light"]):
             problems.append("the dark and light palettes do not have the same colours")
         for qml in sorted(SHARE.glob("*.qml")):
             for key in sorted(set(re.findall(r"theme\.c\.(\w+)", qml.read_text(encoding="utf-8")))):
@@ -8136,7 +8077,6 @@ def main():
         # Every window in the dark and in the light colours.
         for mode in ("dark", "light"):
             theme.force(mode == "dark")
-            software_theme.force(mode == "dark")
             (out / mode).mkdir(exist_ok=True)
             for name, (window, backend) in windows.items():
                 if name == "welcome":
@@ -8146,6 +8086,11 @@ def main():
                         check_scroll(window, f"{mode}/welcome-{index + 1}-{page}.png")
                     window.setProperty("page", 0)
                     continue
+                if name == "setup":     # every step of the setup
+                    for index in range(1, 5):
+                        window.setProperty("page", index)
+                        draw(window, f"{mode}/setup-{index + 1}.png")
+                    window.setProperty("page", 0)
                 draw(window, f"{mode}/{name}.png")
                 if name not in ("store", "reset", "whatsnew", "setup"):
                     def find_named(item, wanted):
@@ -8312,7 +8257,6 @@ def main():
                     window.setProperty("view", "home")
         # Another accent colour chosen in Settings: the windows follow it.
         theme.force(True, "#3DAEE9")
-        software_theme.force(True, "#3DAEE9")
         (out / "accent").mkdir(exist_ok=True)
         for name, (window, backend) in windows.items():
             draw(window, f"accent/{name}.png")
