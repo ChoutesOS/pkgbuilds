@@ -52,7 +52,7 @@ edit(ui / "main.qml",
 # The glass pane of the ChoutesOS Plasma style, only while the lyrics show.
 edit(ui / "main.qml",
      "    Plasmoid.backgroundHints: cfg.transparentBackground\n",
-     "    Plasmoid.backgroundHints: choutesShown && !inPanel ? PlasmaCore.Types.DefaultBackground : PlasmaCore.Types.NoBackground\n")
+     "    Plasmoid.backgroundHints: cfg.transparentBackground || !(choutesShown || inPanel)\n")
 
 # Plasma Audio Visualizer
 ui = srcdir / "plasma-audio-visualizer/package/contents/ui"
