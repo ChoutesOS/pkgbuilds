@@ -372,7 +372,7 @@ def main():
         @pyqtProperty("QVariantMap", notify=changed)
         def c(self):
             # The calm Raye-style colours of the new ChoutesOS applications (as Software).
-            return shared.palette(self._dark, self._accent, True)
+            return shared.palette(self._dark, self._accent)
 
     class Backend(QObject):
         changed = pyqtSignal(str)     # the name of the part that changed (display, sound, ...)
