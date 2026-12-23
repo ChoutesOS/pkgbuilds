@@ -120,18 +120,21 @@ runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder \
 weston_pid=$!
 sleep 3
 tail -n 5 /tmp/weston.log
-run_module() {   # module, picture folder
-  runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder WAYLAND_DISPLAY=wl-test QT_QPA_PLATFORM=wayland \
-      QT_QUICK_BACKEND=software PYTHONFAULTHANDLER=1 dbus-run-session -- "$@"
-}
+# One program in that session, as the user builder.
+cat > /usr/local/bin/run-module <<'SH'
+#!/bin/sh
+exec runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder WAYLAND_DISPLAY=wl-test QT_QPA_PLATFORM=wayland \
+    QT_QUICK_BACKEND=software PYTHONFAULTHANDLER=1 dbus-run-session -- "$@"
+SH
+chmod 755 /usr/local/bin/run-module
 fails=0
 for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
-  timeout 60 run_module systemsettings --selftest-module "${k}" "${OUT}/modules" > "/tmp/${k}.log" 2>&1 || true
+  timeout 60 run-module systemsettings --selftest-module "${k}" "${OUT}/modules" > "/tmp/${k}.log" 2>&1 || true
   if ! grep -q "^module ${k}: ok" "/tmp/${k}.log"; then
     fails=$((fails + 1))
     { grep -v "dbus-daemon\|portal\|Gtk-WARN\|fuse\|^$" "/tmp/${k}.log" || true; } | tail -n 25
     # Where it stopped, if it crashed.
-    { timeout 90 run_module gdb -q -batch -ex run -ex bt --args python3 /usr/bin/systemsettings --selftest-module "${k}" /tmp 2>&1 \
+    { timeout 90 run-module gdb -q -batch -ex run -ex bt --args python3 /usr/bin/systemsettings --selftest-module "${k}" /tmp 2>&1 \
         | grep -A30 "signal SIG" | head -n 40; } || true
   fi
   grep "^module " "/tmp/${k}.log" || echo "module ${k}: no answer"
