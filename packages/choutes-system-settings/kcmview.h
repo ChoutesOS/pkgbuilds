@@ -9,10 +9,10 @@
 #include <QPointer>
 #include <QQuickItem>
 #include <QtQml/qqmlregistration.h>
+#include <QWidget>
+#include <KAbstractConfigModule>
+#include <KQuickConfigModule>
 
-class KAbstractConfigModule;
-class KQuickConfigModule;
-class QWidget;
 
 class KcmView : public QQuickItem
 {
