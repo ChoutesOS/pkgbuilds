@@ -61,6 +61,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-splash-on.sh'
         'layout.js'
         'choutes-weather.js'
+        'choutes-taskbar.js'
         'plasma-update-0.19.6.js'
         "${pkgname}-glass-${_glass}.tar.gz"
         'plasma-update.js'
@@ -131,10 +132,11 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            '44e6cb43b613648224ddf407a136c1184333975b5bee6fa2c5e90794b4f0d5d1'
+            '3e0fdd180ef1143200a162268490b622765d198fb2f42dac12de646ecb1e8921'
             '804312c1af57fef6b4358293acb3297b5f9c9acfd03402d19699e3c65f21ca1f'
-            '75fbe5fbc3750f06dfa26e1efae0506a72a9156f9075200b2ae47054f5c8ead6'
-            '0ee8173d2fdc16cbacd0300868bfe89c0b93a60558dcdcc0e59f92fe1aefad21'
+            'c7de105205990dad87246bbe66bcf0a4511471680834e833cf813719506cbe49'
+            '656a32058e167f71fd076d5b011ca77e3ea53f819221b3a1774769a10d62fd9d'
+            '41807061d86631c7d2c23acaeebdf9ab515fe5763d803cef3e7a450a90821df9'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
             'f5537389a9cdc77bdb2dd5c8faf7aa00cfaf2fd5bf46eb3f56f2a6f80cc348ba'
@@ -205,16 +207,19 @@ PY
   # Version 0.19.6: the clock and weather widget (choutes-weather.js) on the desktop, for new
   # users (the layout) and for existing ones (an update script that Plasma runs once for every
   # user). The taskbar stays the ChoutesOS bottom panel.
-  cat "${srcdir}/choutes-weather.js" "${srcdir}/layout.js" \
+  cat "${srcdir}/choutes-weather.js" "${srcdir}/choutes-taskbar.js" "${srcdir}/layout.js" \
     > "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
   chmod 644 "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
   install -d "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates"
-  cat "${srcdir}/choutes-weather.js" "${srcdir}/plasma-update-0.19.6.js" \
+  cat "${srcdir}/choutes-weather.js" "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.19.6.js" \
     > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js"
   chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js"
   # The ChoutesOS clock and weather widget.
   install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather"
   cp -a "${srcdir}/plasmoids/org.choutes.weather/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather/"
+  # The ChoutesOS search bar of the taskbar.
+  install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search"
+  cp -a "${srcdir}/plasmoids/org.choutes.search/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/"
   # The ChoutesOS Plasma style becomes rust-glass (scripts/glass-plasma-style/make.py): the
   # taskbar, menus, pop-ups, notifications, tooltips and widgets are glass panes with round
   # corners, a light rim above and a ChoutesOS purple one below. Its colours now come from
