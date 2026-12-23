@@ -40,7 +40,7 @@ source=('systemsettings' 'systemsettings.desktop' 'kdesystemsettings.desktop'
         'page-List.qml' 'page-Search.qml' 'page-Related.qml' 'page-Display.qml'
         'page-Sound.qml' 'page-Power.qml' 'page-About.qml' 'page-Bluetooth.qml'
         'page-Network.qml' 'page-Personalization.qml' 'page-Time.qml')
-sha256sums=('09615df3f70f0d59744fbca8e1022112727b31891b630c547929fa55e088f47a'
+sha256sums=('d6334d4315cbc68ee3ca233e955b0349774ec55804ddf9c4ee8688840c0fbc45'
             '2abd6f0f1bdcea33fee202a2f9b811cab41ab2903b114e04c00c1ac917f4741f'
             '541846c832eb29b8f41902b8626c42cc2def3b7479379f745c5de17ee6fe7a3b'
             'a02121d9f837e8ee1beb1026e23d26e689aa38ab2593f97499413b70dbeb1189'

@@ -116,7 +116,7 @@ for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
   if ! QT_QPA_PLATFORM=offscreen timeout 60 runuser -u builder -- dbus-run-session -- \
       systemsettings --selftest-module "${k}" "${OUT}/modules" > "/tmp/${k}.log" 2>&1; then
     fails=$((fails + 1))
-    tail -n 15 "/tmp/${k}.log"
+    if [ "${fails}" -le 3 ]; then cat "/tmp/${k}.log"; else tail -n 15 "/tmp/${k}.log"; fi
   fi
   grep "^module " "/tmp/${k}.log" || echo "module ${k}: no answer"
 done

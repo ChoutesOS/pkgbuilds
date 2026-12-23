@@ -665,10 +665,10 @@ def main():
         QTimer.singleShot(3000, check)
         app.exec()
         state = "ok" if result.get("ready") and not result.get("error") else "error: " + (result.get("error") or "not ready")
-        print(f"module {kcm}: {state}")
+        print(f"module {kcm}: {state}", flush=True)
         for p in problems:
-            print("problem:", p, file=sys.stderr)
-        return 0 if state == "ok" else 1
+            print("problem:", p, file=sys.stderr, flush=True)
+        os._exit(0 if state == "ok" else 1)     # skip the teardown of the module, which is not under test
 
     if selftest:
         out = Path(selftest)
