@@ -22,6 +22,9 @@ PlasmoidItem {
     property var current: null
     property var days: []
     property bool failed: false
+    // Each load gets a number; an answer that comes back after a newer load is dropped, so a
+    // changed city never shows the weather of the place before it.
+    property int loadNumber: 0
     // Fahrenheit only where it is used: many computers outside the US have the en_US locale.
     readonly property bool fahrenheit: Plasmoid.configuration.unit === 2
         || (Plasmoid.configuration.unit === 0 && Qt.locale().measurementSystem === Locale.ImperialUSSystem
@@ -59,6 +62,7 @@ PlasmoidItem {
 
     onCityChanged: load()
     onLatitudeChanged: load()
+    onLongitudeChanged: load()
     onFahrenheitChanged: load()
     Component.onCompleted: load()
 
@@ -84,31 +88,36 @@ PlasmoidItem {
     }
 
     function load() {
+        const number = ++root.loadNumber;
         if (city === "")
             return;
         console.log("ChoutesOS weather: city", city);
         if (latitude !== "" && longitude !== "") {
-            forecast({ name: city, latitude: latitude, longitude: longitude });
+            forecast({ name: city, latitude: latitude, longitude: longitude }, number);
             return;
         }
         get("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&name=" + encodeURIComponent(city),
             function (found) {
+                if (number !== root.loadNumber)
+                    return;
                 if (!found.results || found.results.length === 0) {
                     console.warn("ChoutesOS weather: no place called", city);
                     root.failed = true;
                     return;
                 }
-                forecast(found.results[0]);
+                forecast(found.results[0], number);
             });
     }
 
-    function forecast(at) {
-        root.place = at.name;
+    function forecast(at, number) {
         get("https://api.open-meteo.com/v1/forecast?latitude=" + at.latitude + "&longitude=" + at.longitude
             + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"
             + "&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=auto"
             + (root.fahrenheit ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : ""),
             function (weather) {
+                if (number !== root.loadNumber)
+                    return;
+                root.place = at.name;
                 root.current = weather.current;
                 const list = [];
                 for (let i = 1; i < weather.daily.time.length; i++)

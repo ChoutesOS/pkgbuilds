@@ -52,7 +52,7 @@ edit(ui / "main.qml",
 # The glass pane of the ChoutesOS Plasma style, only while the lyrics show.
 edit(ui / "main.qml",
      "    Plasmoid.backgroundHints: cfg.transparentBackground\n",
-     "    Plasmoid.backgroundHints: cfg.transparentBackground || !(choutesShown || inPanel)\n")
+     "    Plasmoid.backgroundHints: choutesShown && !inPanel ? PlasmaCore.Types.DefaultBackground : PlasmaCore.Types.NoBackground\n")
 
 # Plasma Audio Visualizer
 ui = srcdir / "plasma-audio-visualizer/package/contents/ui"
@@ -152,3 +152,12 @@ edit(button,
      "    property color bgColor: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.25)\n",
      "    property color bgColor: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)\n")
 edit(button, "        radius: 5\n", "        radius: Math.min(width, height) / 2\n")
+# The card itself uses the row of three buttons; the same look there.
+row = ui / "components/MediaControlRow.qml"
+edit(row,
+     "    property color bgColor: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.25)\n",
+     "    property color bgColor: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)\n")
+text = row.read_text(encoding="utf-8")
+if text.count("            radius: 5\n") != 3:
+    sys.exit(f"choutes-patch-widgets: three buttons not found in {row}")
+row.write_text(text.replace("            radius: 5\n", "            radius: height / 2\n"), encoding="utf-8")
