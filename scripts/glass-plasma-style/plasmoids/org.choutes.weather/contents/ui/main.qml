@@ -179,12 +179,18 @@ PlasmoidItem {
                 spacing: Kirigami.Units.largeSpacing
 
                 ColumnLayout {
+                    // The space the weather leaves; a long time (10:00 AM) gets a smaller font.
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    Layout.preferredWidth: 1
                     spacing: 0
                     PlasmaComponents3.Label {
+                        Layout.fillWidth: true
                         text: Qt.formatTime(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
                         font.pixelSize: Kirigami.Units.gridUnit * 2.6
                         font.weight: Font.Light
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: Kirigami.Units.gridUnit * 1.4
                     }
                     PlasmaComponents3.Label {
                         Layout.fillWidth: true
@@ -196,6 +202,7 @@ PlasmoidItem {
 
                 ColumnLayout {
                     visible: root.current !== null
+                    Layout.minimumWidth: implicitWidth
                     spacing: 0
                     RowLayout {
                         Layout.alignment: Qt.AlignRight
