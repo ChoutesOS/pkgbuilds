@@ -18,7 +18,7 @@ Window {
     minimumWidth: 800
     minimumHeight: 580
     visible: true
-    // As in Raye Linux (Fluent): a darker window with lighter cards on it.
+    // The ChoutesOS look (Fluent): a darker window with lighter cards on it.
     color: theme.c.sidebar
     title: qsTr("Windows App Support")
 
@@ -321,7 +321,7 @@ Window {
                 }
             }
 
-            // Settings: one row each, as in Raye Linux Settings.
+            // Settings: one row each, as in ChoutesOS Settings.
             Head {
                 id: settingsHead
                 title: qsTr("Settings")

@@ -1,7 +1,7 @@
 /*
     ChoutesOS Setup: after the update, people who installed 2026.11.14 choose what the computer
     is for (Gaming, Daily Use, or both) and its look (dark or light). Accounts, files, and settings are
-    not touched; no new account is made. Since 5.5.14 it is laid out as Raye Linux Setup: the steps at
+    not touched; no new account is made. Since 5.5.14 it is laid out in the ChoutesOS Setup layout: the steps at
     the top, one pane of glass with a picture and the step. Opened at login after the update until it is done: full screen, above
     every other window, and it cannot be skipped or closed (like the first start of a new computer).
     When it is done, the desktop comes back as it was, and What's New opens.
@@ -76,7 +76,7 @@ Window {
         return profiles[2];
     }
 
-    // The top of Raye Linux Setup: the name on the left, the steps on the right.
+    // The top of Setup: the name on the left, the steps on the right.
     Item {
         id: topBar
         anchors.left: parent.left
@@ -177,7 +177,7 @@ Window {
         TapHandler { id: tap; enabled: btn.active; onTapped: btn.activated() }
     }
 
-    // One pane of glass, split as in Raye Linux Setup: a picture on the left, the step on the right.
+    // One pane of glass, split in two: a picture on the left, the step on the right.
     Rectangle {
         id: card
         x: Math.max(32, (root.width - 1180) / 2)
@@ -307,7 +307,7 @@ Window {
                         opacity: 0.35
                     }
                 }
-                // 4: done, the ring and check of Raye Linux Setup.
+                // 4: done, the ring and check.
                 Rectangle {
                     visible: root.page === 4
                     anchors.centerIn: parent
@@ -402,7 +402,7 @@ Window {
                     }
                 }
 
-                // 1: the uses, as the rows of Raye Linux Setup.
+                // 1: the uses, one row each.
                 Column {
                     visible: root.page === 1
                     anchors.top: stepText.bottom
@@ -590,7 +590,7 @@ Window {
                 }
             }
 
-            // The buttons, at the bottom of the step as in Raye Linux Setup.
+            // The buttons, at the bottom of the step.
             Item {
                 id: buttons
                 anchors.left: parent.left

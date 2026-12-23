@@ -1,11 +1,11 @@
 /*
-    The frame of the ChoutesOS applications since 5.5.14, built as Raye Linux Settings and Task
-    Manager (github.com/Raye-Linux) with the glass and motion of rust-glass
+    The frame of the ChoutesOS applications since 5.5.14, in the ChoutesOS Settings and Task
+    Manager layout, with the glass and motion of rust-glass
     (github.com/MasterKPG/rust-glass), on the background of the ChoutesOS login screen:
     - a navigation pane on the left: the application's icon and name, its parts, and Settings at
       the bottom. The selection is a pane of glass that slides to the chosen part with a spring
-      and stretches while it moves; the accent pill of Raye Linux rides on it.
-    - the page on the right: the title of the part in view (as the breadcrumb of Raye Linux
+      and stretches while it moves; the ChoutesOS accent pill rides on it.
+    - the page on the right: the title of the part in view (as the breadcrumb of ChoutesOS
       Settings), its line, and the page (the scrolling area "page", found by the package check).
       A part chosen in the pane glides into view; scrolling moves the selection with it.
     - an optional bar of actions, floating at the bottom of the page (footer).
@@ -88,7 +88,7 @@ Item {
                 id: titleColumn
                 width: parent.width - headerExtraHost.width - 12
                 spacing: 4
-                // The breadcrumb of Raye Linux Settings: the application, then the part in view.
+                // The breadcrumb of ChoutesOS Settings: the application, then the part in view.
                 Row {
                     spacing: 8
                     Text {

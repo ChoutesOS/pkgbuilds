@@ -4264,12 +4264,12 @@ SAMPLE_STATE = {"flatpak": {"com.spotify.Client"}, "packages": {"steam", "firefo
 
 # Colours of the ChoutesOS applications. The windows follow the colours of the system: the
 # dark palette with ChoutesOS Dark (or any dark colour scheme), the light one otherwise.
-# The design of the Raye Linux store, Software first (5.5.12) and every window since 5.6.0: calm
+# The ChoutesOS design, Software first (5.5.12) and every window since 5.6.0: calm
 # and flat, neutral night or day surfaces, cards with a 1 px edge and small corners, the purple
 # of the logo only where it means something.
 PALETTES = {
-    # 5.5.14: glass of rust-glass on the aurora of ChoutesBackdrop, in the layout of the Raye
-    # Linux apps. Surfaces, borders and soft tones see through to the aurora (#AARRGGBB); the
+    # 5.5.14: glass of rust-glass on the aurora of ChoutesBackdrop, in the layout of the ChoutesOS
+    # apps. Surfaces, borders and soft tones see through to the aurora (#AARRGGBB); the
     # window colour, text, the accent and menus (popup) stay solid.
     "dark": {
         "bg": "#16121F", "sidebar": "#0F0C17", "surface": "#14FFFFFF", "surfaceAlt": "#0DFFFFFF",

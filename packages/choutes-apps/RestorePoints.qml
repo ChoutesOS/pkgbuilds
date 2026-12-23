@@ -16,7 +16,7 @@ Window {
     minimumWidth: 780
     minimumHeight: 560
     visible: true
-    // As in Raye Linux (Fluent): a darker window with lighter cards on it.
+    // The ChoutesOS look (Fluent): a darker window with lighter cards on it.
     color: theme.c.sidebar
     title: qsTr("Restore Points")
 

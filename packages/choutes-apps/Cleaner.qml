@@ -15,7 +15,7 @@ Window {
     minimumWidth: 780
     minimumHeight: 560
     visible: true
-    // As in Raye Linux (Fluent): a darker window with lighter cards on it.
+    // The ChoutesOS look (Fluent): a darker window with lighter cards on it.
     color: theme.c.sidebar
     title: qsTr("Cleaner")
 
@@ -276,7 +276,7 @@ Window {
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
             }
-            // One row each, full width, as in Raye Linux Settings; a click chooses it.
+            // One row each, full width, as in ChoutesOS Settings; a click chooses it.
             Column {
                 id: list
                 width: parent.width

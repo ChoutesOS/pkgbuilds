@@ -1,8 +1,8 @@
 /*
-    The navigation pane of the ChoutesOS applications since 5.5.14, as in Raye Linux Settings and
-    Task Manager (github.com/Raye-Linux): the application's icon and name, its parts, and Settings
+    The navigation pane of the ChoutesOS applications since 5.5.14, as in ChoutesOS Settings and
+    Task Manager: the application's icon and name, its parts, and Settings
     at the bottom. The selection is a pane of glass that slides to the chosen part with a spring
-    and stretches while it moves (rust-glass); the accent pill of Raye Linux rides on it.
+    and stretches while it moves (rust-glass); the ChoutesOS accent pill rides on it.
     Used by ChoutesFrame, and on its own by windows with their own page (Drivers).
     sections: [{label, glyph}]; current: the part shown; chosen(index) when one is clicked.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -25,7 +25,7 @@ Rectangle {
     border.color: theme.c.border
     ChoutesSheen { radius: nav.radius }
 
-    // The application: icon and name (as the user card at the top of Raye Linux Settings).
+    // The application: icon and name (as the user card at the top of ChoutesOS Settings).
     Row {
         id: appRow
         x: 16
@@ -98,7 +98,7 @@ Rectangle {
             border.width: 1
             border.color: theme.c.borderStrong
             Rectangle {
-                // the accent pill of Raye Linux
+                // the ChoutesOS accent pill
                 x: 5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 3
