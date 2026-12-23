@@ -2161,8 +2161,7 @@ def tell(updates):
 # menu; the packages are the ADDED_PACKAGES of system-update.
 ADDED_PARTS = [("pacman", "baobab", "Disk Usage Analyzer"), ("pacman", "fwupd", ""),
                ("pacman", "choutes-wallpapers", "ChoutesOS wallpapers"),
-               ("pacman", "choutes-cursors", "ChoutesOS cursors"),
-               ("flatpak", "io.missioncenter.MissionCenter", "Mission Center (Task Manager)")]
+               ("pacman", "choutes-cursors", "ChoutesOS cursors")]
 ADDED_RETRY = 6 * 3600
 
 
@@ -2486,9 +2485,10 @@ PROTECTED_PACKAGES = re.compile(
     r"python-pyqt6|paru|paru-bin|cups|cups-filters|ghostscript|lib32-libcups|wine.*|gwenview)$")
 PACKAGE_NAME = re.compile(r"^[a-z0-9@._+-]+$")
 FLATPAK_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
-# Flatpak applications that Software never removes (pack 264): Mission Center is the Task Manager of
-# ChoutesOS (Ctrl+Shift+Esc). The browsers can be removed; another one can be chosen.
-KEPT_FLATPAKS = {"io.missioncenter.MissionCenter"}
+# Flatpak applications that Software never removes. Empty since 5.5.18: the Task Manager of ChoutesOS
+# (Ctrl+Shift+Esc) is the package choutes-task-manager, no longer the Flatpak Mission Center. The browsers
+# can be removed; another one can be chosen.
+KEPT_FLATPAKS = set()
 # The packages of the image (the cursor, the browser, the kernel, the desktop, ...): shown in the
 # Software, never removed there. The list comes with the ChoutesOS applications.
 SYSTEM_LIST = Path("/usr/share/choutes/system-packages")

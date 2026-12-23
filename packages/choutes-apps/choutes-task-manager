@@ -1,11 +1,6 @@
 #!/bin/sh
-# ChoutesOS Task Manager (Ctrl+Shift+Esc): Mission Center, the task manager of ChoutesOS
-# (processes, performance of the processor, memory, disks, network, and graphics, and the services).
-# A second start brings the open window to the front. When Mission Center is not installed (for
-# example removed by hand), Software opens on its page.
-if command -v flatpak >/dev/null 2>&1 && flatpak info io.missioncenter.MissionCenter >/dev/null 2>&1; then
-  exec flatpak run io.missioncenter.MissionCenter "$@"
-fi
-notify-send --app-name="Task Manager" --icon=dialog-information "Task Manager" \
-  "Mission Center is not installed. Software opens on its page." 2>/dev/null || true
-exec choutes-store --show flathub:io.missioncenter.MissionCenter
+# ChoutesOS Task Manager (Ctrl+Shift+Esc): the Task Manager of ChoutesOS (package choutes-task-manager),
+# in place of Mission Center: processes, performance of the processor, memory, disks, network and
+# graphics, startup apps, users, details and services.
+# A second start brings the open window to the front.
+exec /usr/bin/choutes-task-manager "$@"
