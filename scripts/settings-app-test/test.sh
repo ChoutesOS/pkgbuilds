@@ -104,7 +104,7 @@ PY
 # Every module that a row of Settings opens: installed or hidden.
 grep -ohE 'kcm: "kcm_[A-Za-z0-9_-]+"' /usr/share/choutes/settings/*.qml /usr/share/choutes/settings/pages/*.qml \
   | sed 's/kcm: "//; s/"//' | sort -u | while read -r k; do
-    if ls /usr/lib/qt6/plugins/plasma/kcms/{systemsettings,systemsettings_qwidgets,kinfocenter}/"${k}".so >/dev/null 2>&1; then
+    if compgen -G "/usr/lib/qt6/plugins/plasma/kcms/*/${k}.so" >/dev/null; then
       echo "shown  ${k}"; else echo "hidden ${k}"; fi
   done | tee "${OUT}/modules.txt"
 # kcmshell6 itself must still be there for them.
