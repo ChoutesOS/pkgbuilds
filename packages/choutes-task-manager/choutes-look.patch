@@ -1,0 +1,24 @@
+--- a/taskmanager/src/Main.qml
++++ b/taskmanager/src/Main.qml
+@@ -206,10 +206,21 @@
+                 // groups opened and the sort. The others are made when shown
+                 // and let go when left; what they show lives in the models.
+                 StackLayout {
++                    id: pageStack
+                     anchors.fill: parent
+                     anchors.margins: Tokens.s6
+                     anchors.rightMargin: Tokens.s5
+                     currentIndex: root.page
++                    // ChoutesOS (rust-glass): a page comes into focus as it appears, with a
++                    // little opacity and a small spring of size, as in the other ChoutesOS apps.
++                    // Off when animations are off (the durations of Tokens are then 0).
++                    transformOrigin: Item.Top
++                    onCurrentIndexChanged: if (Tokens.durationNormal > 0) focusIn.restart()
++                    ParallelAnimation {
++                        id: focusIn
++                        NumberAnimation { target: pageStack; property: "opacity"; from: 0; to: 1; duration: 250; easing.type: Easing.OutQuint }
++                        SpringAnimation { target: pageStack; property: "scale"; from: 0.985; to: 1; spring: 4; damping: 0.45; epsilon: 0.0005 }
++                    }
+ 
+                     ProcessesPage {
+                         model: processes

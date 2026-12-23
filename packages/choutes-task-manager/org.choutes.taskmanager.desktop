@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+GenericName=System Monitor
+Comment=See what is running and how hard your computer works, and end what has stopped responding
+Exec=choutes-task-manager
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Qt;KDE;System;Monitor;
+Keywords=task;manager;process;processes;cpu;memory;monitor;taskmgr;resmon;perfmon;kill;end task;performance;startup;services;
+StartupNotify=true
+StartupWMClass=choutes-task-manager

@@ -9,8 +9,9 @@ only once: when it is removed later, it is not installed again. Computers whose 
 it are left alone (the version of the image is the first choutes-release in the pacman log).
 
 Packages that ChoutesOS no longer offers (WITHDRAWN) are removed again, with what only they needed.
-Applications that are part of ChoutesOS (KEPT: Mission Center, the Task Manager) are installed
-again whenever they are missing (pack 264).
+Applications that are part of ChoutesOS (KEPT) are installed again whenever they are missing
+(pack 264). Mission Center was one until the Task Manager of ChoutesOS (choutes-task-manager)
+replaced it: once that package is installed, Mission Center is removed (RETIRED_FLATPAKS).
 """
 import os
 import re
@@ -35,7 +36,11 @@ WITHDRAWN = ["choutes-x11-session"]
 # (replaced application, the one that replaces it).
 REPLACED_FLATPAKS = [("org.kde.haruna", "org.gnome.Showtime")]
 # Flatpak applications that are part of ChoutesOS: installed again when they are missing.
-KEPT = ["io.missioncenter.MissionCenter"]
+KEPT = []
+# Flatpak applications that ChoutesOS installed and that a ChoutesOS package replaces: removed from
+# the system once that package is installed, on every computer, once (Flatpak application ID, file
+# of the package that replaces it).
+RETIRED_FLATPAKS = [("io.missioncenter.MissionCenter", "/usr/bin/choutes-task-manager")]
 DONE = Path("/var/lib/choutes/default-apps.done")
 ENV = {"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C", "LANG": "C"}
 FLATHUB = "https://dl.flathub.org/repo/flathub.flatpakrepo"
@@ -86,6 +91,24 @@ def main():
         done = set(DONE.read_text().split())
     except OSError:
         done = set()
+    retired = []
+    for app, replacement in RETIRED_FLATPAKS:
+        key = f"retired:{app}"
+        if key in done or not os.path.exists(replacement):
+            continue
+        if run(["flatpak", "info", "--system", app], timeout=60).returncode == 0:
+            result = run(["flatpak", "uninstall", "--system", "--noninteractive", "-y", app])
+            if result.returncode != 0:
+                print(f"default-apps: {app} not removed yet: "
+                      + (result.stderr.strip().splitlines() or ["error"])[-1])
+                continue
+            print(f"default-apps: {app} removed, replaced by {replacement}")
+        retired.append(key)
+    if retired:
+        DONE.parent.mkdir(parents=True, exist_ok=True)
+        with DONE.open("a") as out:
+            out.write("".join(k + "\n" for k in retired))
+        done.update(retired)
     todo = [(v, a) for v, a in DEFAULTS if f"{v}:{a}" not in done]
     native = [(v, p) for v, p in NATIVE if f"{v}:{p}" not in done]
     if not todo and not native and all(f"replaced:{o}" in done for o, _ in REPLACED_FLATPAKS):

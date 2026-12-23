@@ -8,8 +8,8 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.5.17
-pkgrel=1
+pkgver=5.5.18
+pkgrel=2
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -125,9 +125,9 @@ source=('choutes-apps'
         'SoftwareMascot.qml'
         'SoftwareProgress.qml'
         'SoftwareSwitch.qml')
-sha256sums=('7de243f12da1bf646bc0fedb95b3e738124eed9e1f320b05d20df665cec05332'
+sha256sums=('fae0c2960fb417a806c629307bdd5ec68e640968c09d6d253c29324884d83bdf'
             '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
-            'b9d42fa0fdb48a873ab18d122eac619e75349fffd16686dc0096fe34f5b06542'
+            '9abfbe989d06efae3c9f9631d2cdbfce2883110be867670bd2d6fce9ab862467'
             '73f4e597cf2feef1f29059006928d2562f7e40d4282d16fd671c385b436ea47e'
             '891306ce757b6eac34a859ffa474bc721147c4692e6a287123b308b03510cf49'
             'b6ad67127f370ef02c67886469bd60b7d422d69e1e9533c3a49b79fea5e7bda0'
@@ -176,7 +176,7 @@ sha256sums=('7de243f12da1bf646bc0fedb95b3e738124eed9e1f320b05d20df665cec05332'
             '29ca7df431d86072220215ec031d78281c060f9d215ea8e06acb8544a2359a24'
             'be32e3bfdcf66012a358d69e53dc2e2cc46afc2ee90e7d95934700216dac5a41'
             '41273f9e2e3d52f3a0ce66dc1e53fba5f651a0f07b8b0ab730180eba181b4dd7'
-            'f3e9907afd6af509f4468673c8c8a8d00d69b4b942878f7d176d184b2065b391'
+            'a1036bedb04e7f673094d4f4ff21ee91ae538db2297354347ee2570cc1cbfdeb'
             '06b4122db53e9c710662a2a4b362d4f67341f7cb7f5a371c8b9847d60658d7ce'
             'b635911da9716d7a729773cb1fd533d78b45ea217385aca5f918408ae15370c2'
             '2d49d9569695ca0f4d3a77e1933f21c87e7e20b93dc2f4145b6dbbd3102655d3'
@@ -187,8 +187,8 @@ sha256sums=('7de243f12da1bf646bc0fedb95b3e738124eed9e1f320b05d20df665cec05332'
             'b0924ecd8b84efb5587c8e2501721a60f4465b37fe45a15bdbe0b084a85bbeff'
             'f3faacd78b2f4d1d31ffab98bbad64222ca548e3b044946f81e27628ba3b0e62'
             'cf2df1dea80fb6491bff10f346268b41bccc41c1fa66c3b46739316aa58065a2'
-            '2ecc3b1f891252ee4e3be8bc74c5bdc86fb8210879035463d4c1a64a1d456471'
-            'bb07ec33bb3ce0f93467efb8bb2cd517e89139c193dbf642f04bdd2826810bcd'
+            '7395e3322bee56d6005517ec87d779caf9d1189887b23dbd3cf516382874be7f'
+            '3aaeec2337a7c53137b1773f09e4d565fb1d06b139f6794ba036b3432490a769'
             '439831711052d337d0766fb420d1432efc481447e7de38f8ef44563808221d5b'
             '5eec46e93a921a9cfb87f4b415d29c3eeab35941e29a3c389d41e2f53e0fe587'
             '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
@@ -294,6 +294,7 @@ package_choutes-app-base() {
   replaces=('choutesos-app-base')
   pkgdesc='Shared parts of the ChoutesOS applications: the program, window parts, and system helpers'
   depends=('choutes-branding>=5.2.0-2'
+           'choutes-task-manager'
            'fakeroot'
            'glib2'
            'kirigami'
