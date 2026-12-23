@@ -267,7 +267,8 @@
         "5.5.18-1": "Software no longer adds Mission Center: the Task Manager of ChoutesOS (Ctrl+Shift+Esc) replaces it.",
         "5.5.18-2": "The list of the packages of ChoutesOS matches the packages of the current image: the old names of the earlier desktop are gone, and KDE Plasma, the ChoutesOS packages and the image's applications are on it. Software and choutes remove keep these, and choutes list leaves them out.",
         "5.5.18-3": "Updated together with choutes-app-base 5.5.18-3; nothing changes in how Software looks or works.",
-        "5.5.19-1": "Software shows the updates of your applications (Flatpak and AUR) and needs no restart. ChoutesOS, the kernel and the system packages are updated in Settings > Updates. Software stays ready in the background, so it opens at once, and tells you for 15 seconds when new updates are found."
+        "5.5.19-1": "Software shows the updates of your applications (Flatpak and AUR) and needs no restart. ChoutesOS, the kernel and the system packages are updated in Settings > Updates. Software stays ready in the background, so it opens at once, and tells you for 15 seconds when new updates are found.",
+        "5.5.19-2": "An AppImage that you add gets its own icon, the one its developers put in it, in the menu and in Software. AppImages added before without an icon get theirs the next time Software opens."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -392,7 +393,8 @@
         "5.5.18-1": "The new Task Manager of ChoutesOS replaces Mission Center. Ctrl+Shift+Esc opens it: processes, performance of the processor, memory, disks, network and graphics, startup apps, users, details and services, in the ChoutesOS look. Mission Center is removed by itself.",
         "5.5.18-2": "The list of the packages of ChoutesOS matches the packages of the current image: the old names of the earlier desktop are gone, and KDE Plasma, the ChoutesOS packages and the image's applications are on it. Software and choutes remove keep these, and choutes list leaves them out.",
         "5.5.18-3": "Cleaner, Welcome, Reset System, Restore Points, What's New and Windows App Support open again. Two window parts they need were missing from the package, and those windows stopped with \"ChoutesFrame is not a type\".",
-        "5.5.19-1": "Settings and Software stay ready in the background for every user and show a notification for 15 seconds when new updates are found: system updates open Settings > Updates, application updates open Software."
+        "5.5.19-1": "Settings and Software stay ready in the background for every user and show a notification for 15 seconds when new updates are found: system updates open Settings > Updates, application updates open Software.",
+        "5.5.19-2": "Every ChoutesOS app opens again the way you closed it: maximized, full screen, or with the size you gave it."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
