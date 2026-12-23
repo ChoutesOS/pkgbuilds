@@ -1,4 +1,4 @@
-// The ChoutesOS taskbar (choutes-plasma-theme 0.19.6): three round glass bars along the bottom
+// The ChoutesOS taskbar (choutes-plasma-theme 0.19.6, menu 0.21.1): three round glass bars along the bottom
 // of the screen, each as long as what it holds. On the left the menu and the search bar, in the
 // middle the pinned and open apps, on the right the tray (with the battery), the clock and Show
 // Desktop.
@@ -58,7 +58,7 @@ function choutesTaskbar(panel) {
     var menu = null, search = null, tasks = null, tray = null, clock = null, desktop = null, extra = [];
     for (var w = 0; w < widgets.length; w++) {
         var widget = widgets[w], type = widget.type;
-        if (type === "org.kde.plasma.kickoff" && menu === null)
+        if ((type === "org.kde.plasma.kickoff" || type === "org.choutes.menu") && menu === null)
             menu = widget;
         else if (type === "org.choutes.search" && search === null)
             search = widget;
@@ -122,4 +122,29 @@ function choutesTaskbar(panel) {
         menu.writeConfig("icon", choutesMenuIcon);
     print("ChoutesOS: taskbar split into three bars " + panel.id + ", " + middle.id + ", " + right.id
           + " (menu icon was " + icon + ")");
+}
+
+// The settings of the Application Launcher that the ChoutesOS menu keeps.
+var choutesMenuKeys = ["icon", "menuLabel", "appNameFormat", "favorites", "systemFavorites", "primaryActions",
+    "favoritesPortedToKAstats", "systemApplications", "paneSwap", "favoritesDisplay", "applicationsDisplay",
+    "alphaSort", "pin", "showActionButtonCaptions", "compactMode", "switchCategoryOnHover",
+    "highlightNewlyInstalledApps"];
+
+// 0.21.1: the menu of a bar becomes the ChoutesOS menu (org.choutes.menu): the same menu without
+// its own search field, because the search bar of the taskbar is next to it. It takes the place,
+// settings, favourites (and their order) and shortcut of the Application Launcher it replaces.
+function choutesMenu(panel) {
+    var widgets = panel.widgets("org.kde.plasma.kickoff");
+    for (var w = 0; w < widgets.length; w++) {
+        var old = widgets[w], oldId = old.id, index = old.index, shortcut = old.globalShortcut;
+        var menu = panel.addWidget("org.choutes.menu");
+        choutesCopyConfig(old, menu, "General", choutesMenuKeys);
+        menu.currentConfigGroup = ["General"];
+        menu.writeConfig("choutesKickoffId", String(oldId));
+        old.remove();
+        menu.index = index;
+        if (shortcut)
+            menu.globalShortcut = shortcut;
+        print("ChoutesOS: menu " + oldId + " is now the ChoutesOS menu " + menu.id + " on bar " + panel.id);
+    }
 }

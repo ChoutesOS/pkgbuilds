@@ -1,10 +1,12 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.21.0
+pkgver=0.21.1
 pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
 _glass=1.0.0
+# The Application Launcher of this Plasma version is the base of the ChoutesOS menu.
+_plasma=6.8.4
 pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Konsole profile'
 arch=('any')
 url='https://choutes.com'
@@ -64,6 +66,11 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-weather.js'
         'choutes-taskbar.js'
         'plasma-update-0.19.6.js'
+        'plasma-update-0.21.1.js'
+        "plasma-desktop-${_plasma}.tar.gz::https://github.com/KDE/plasma-desktop/archive/refs/tags/v${_plasma}.tar.gz"
+        'choutes-menu-make'
+        'choutes-menu-check'
+        'choutes-menu.hook'
         "${pkgname}-glass-${_glass}.tar.gz"
         'plasma-update.js'
         'plasma-update-0.8.1.js'
@@ -135,10 +142,15 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            'a604885b9b8268d604293e26f6b386d0f6c811a1d54ae19ed0cc5354d7dd61b5'
+            '7e1aa8b69f6112b5ce39eb4159762b9d282d705c2894063dc6eb3b87214f1eaa'
             '804312c1af57fef6b4358293acb3297b5f9c9acfd03402d19699e3c65f21ca1f'
-            '797f582c33e39276e8bb0535b04027fec6e5acef0abc05952bedda97c41719df'
+            '06cc20933f77929813752c4f20a25ddb8e8b45d1439fc72d48baf80ab00661c0'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
+            '9fed275583c064a960dc0c4d140747a8a98f99dfd990e0fc77543207a10a4dfd'
+            'e74661b237a6266629088f3e6fef7d860ebe30a3fb9aff6bff6a9af2fe6f855f'
+            'b877ff5fc4a060ba1e6bb2c041df1744de1c517df910d19fed2dcc5eee3c3dea'
+            '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
+            'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
             'b8337ebb0cf13a901080ee2434e14a19678ca90f23973f4a55bd288824e5a16c'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
@@ -224,6 +236,23 @@ PY
   # The ChoutesOS search bar of the taskbar.
   install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search"
   cp -a "${srcdir}/plasmoids/org.choutes.search/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/"
+  # 0.21.1: the ChoutesOS menu (org.choutes.menu), Plasma's Application Launcher without its own
+  # search field, because the search bar of the taskbar is next to it (choutes-menu-make). The
+  # taskbar of every user gets it once (choutes-0.21.1.js); menu-check makes it use Plasma's own
+  # Application Launcher when Plasma is updated to a version it was not made for.
+  python3 "${srcdir}/choutes-menu-make" "${srcdir}/plasma-desktop-${_plasma}" \
+    "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.menu" "${_plasma}"
+  find "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.menu" -type d -exec chmod 755 {} +
+  find "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.menu" -type f -exec chmod 644 {} +
+  install -Dm644 "${srcdir}/plasma-desktop-${_plasma}/LICENSES/GPL-2.0-or-later.txt" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-choutes-menu"
+  install -Dm755 "${srcdir}/choutes-menu-check" "${pkgdir}/usr/lib/choutes/menu-check"
+  install -Dm644 "${srcdir}/choutes-menu.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-menu.hook"
+  cat "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.21.1.js" \
+    > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.21.1.js"
+  chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.21.1.js"
+  grep -q 'org.choutes.menu' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    || { echo "the layout has not the ChoutesOS menu" >&2; return 1; }
   # The ChoutesOS Plasma style becomes rust-glass (scripts/glass-plasma-style/make.py): the
   # taskbar, menus, pop-ups, notifications, tooltips and widgets are glass panes with round
   # corners, a light rim above and a ChoutesOS purple one below. Its colours now come from
