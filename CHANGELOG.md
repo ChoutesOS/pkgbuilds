@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 24 December 2026
+
+- `choutes-apps` 5.5.19-2: every ChoutesOS app opens again the way it was closed (maximized, full screen, or its size and place), kept in `~/.local/state/choutes/windows.json`. An AppImage added in Software gets the icon its developers put in it, also when that icon is a link into `usr/share/icons` inside the AppImage, in the menu and in Software; AppImages added before without an icon get theirs when Software opens.
+
 ### ChoutesOS, 23 December 2026
 
 - `choutes-plasma-theme` 0.21.0: new icons everywhere: a fresh, modern icon set for folders, files, the panel and the menus, and new app icons for the ChoutesOS applications and the common KDE applications, each a rounded tile with a symbol for what the application does. Folders still follow the accent colour, and the theme names stay the same, so your settings keep working.
