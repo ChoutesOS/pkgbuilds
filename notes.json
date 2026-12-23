@@ -187,7 +187,8 @@
         "0.19.0-33": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again.",
         "0.19.0-35": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again. This replaces the 0.19.0-33 update, which stopped at the restart and changed nothing.",
         "0.19.0-36": "choutes list no longer shows KDE Plasma, the kernel, and the ChoutesOS packages as installed by you, and choutes remove says when a Flatpak app is not installed.",
-        "0.19.0-37": "Mission Center is removed by itself once the new Task Manager of ChoutesOS is installed, and is no longer installed again. You can still install it yourself in Software."
+        "0.19.0-37": "Mission Center is removed by itself once the new Task Manager of ChoutesOS is installed, and is no longer installed again. You can still install it yourself in Software.",
+        "0.19.0-38": "USB sticks, external disks and memory cards are mounted by themselves when you plug them in. NTFS drives belong to you, so you can add and delete files and folders on them without a command."
     },
     "plasma-setup": {
         "6.8.2-4": "The first start wizard has no Restart or Shut Down buttons on its welcome screen.",
