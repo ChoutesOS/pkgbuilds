@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS menu: checks after every update of Plasma that the menu fits the Plasma installed.
+
+The ChoutesOS menu (org.choutes.menu) is made from the Application Launcher of one Plasma
+version (X-Choutes-Plasma in its metadata.json). When the Plasma installed is another version,
+the menu uses Plasma's own Application Launcher (X-Plasma-RootPath), which always fits, until a
+ChoutesOS update brings the menu for that version. Nothing else changes: the menu button, its
+place on the taskbar and the favourites stay.
+
+  menu-check   (as root; run by choutes-menu.hook)
+"""
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(os.environ.get("CHOUTES_ROOT", "/"))           # changed only by tests
+META = ROOT / "usr/share/plasma/plasmoids/org.choutes.menu/metadata.json"
+LOCAL = ROOT / "var/lib/pacman/local"
+STOCK = "org.kde.plasma.kickoff"
+
+
+def installed(name):
+    """The major.minor version of a package installed (from the pacman database), or None."""
+    for entry in LOCAL.glob(name + "-[0-9]*"):
+        version = entry.name[len(name) + 1:].split(":")[-1]
+        return ".".join(version.split(".")[:2])
+    return None
+
+
+def main():
+    if not META.is_file():
+        return
+    meta = json.loads(META.read_text(encoding="utf-8"))
+    made_for = meta.get("X-Choutes-Plasma")
+    versions = {installed("plasma-desktop"), installed("plasma-workspace")}
+    fits = versions == {made_for}
+    if fits and "X-Plasma-RootPath" in meta:
+        del meta["X-Plasma-RootPath"]
+        print(f"ChoutesOS menu: made for Plasma {made_for}, the ChoutesOS menu is used again")
+    elif not fits and meta.get("X-Plasma-RootPath") != STOCK:
+        meta["X-Plasma-RootPath"] = STOCK
+        print(f"ChoutesOS menu: made for Plasma {made_for}, not {', '.join(sorted(map(str, versions)))}; "
+              "Plasma's Application Launcher is used until a ChoutesOS update")
+    else:
+        return
+    META.write_text(json.dumps(meta, indent=4) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

@@ -34,7 +34,7 @@ try {
 }
 
 // The ChoutesOS menu button and the favourites of the menu, then the search bar, on the left.
-var launcher = left.addWidget("org.kde.plasma.kickoff");
+var launcher = left.addWidget("org.choutes.menu");
 launcher.currentConfigGroup = ["General"];
 launcher.writeConfig("icon", choutesMenuIcon);
 launcher.writeConfig("favorites", browser + ",org.kde.dolphin.desktop,choutes-store.desktop,steam.desktop,"

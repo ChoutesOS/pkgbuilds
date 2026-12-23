@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""ChoutesOS menu (org.choutes.menu), made when the package is built.
+
+The ChoutesOS taskbar has its own search bar next to the menu button, so the menu shows only
+what it is for: favourites, all apps by category, places, and sleep, restart and shut down. It
+is Plasma's Application Launcher (Kickoff, from the plasma-desktop source of the version named
+in the PKGBUILD), with these changes:
+
+  - no search field at the top of the menu, and typing in the open menu does not start a
+    search; the arrow keys move through the apps, and the menu opens on its list;
+  - the words of the menu come from Plasma's own translations of the Application Launcher;
+  - it keeps the order of the favourites of the menu it replaces (choutesKickoffId, written by
+    the ChoutesOS taskbar script when it swaps the menus).
+
+Plasma builds its Application Launcher into a library, so its files cannot be changed on the
+computer; this is a separate widget made from the same files. When Plasma is updated to a
+version this menu was not made for, choutes-menu-check makes the widget use Plasma's own
+Application Launcher until a ChoutesOS update brings the menu for that version.
+
+  choutes-menu-make <plasma-desktop source> <output folder> <plasma version>
+
+Every change must match the source exactly; if it does not, the build stops.
+"""
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+src = Path(sys.argv[1]) / "applets/kickoff"
+out = Path(sys.argv[2])
+plasma = sys.argv[3]
+DOMAIN = "plasma_applet_org.kde.plasma.kickoff"
+
+ui = out / "contents/ui"
+config = out / "contents/config"
+ui.mkdir(parents=True)
+(ui / "code").mkdir()
+config.mkdir()
+
+qml = sorted(p.name for p in src.glob("*.qml") if p.name != "config.qml")
+for name in qml:
+    shutil.copy(src / name, ui / name)
+shutil.copy(src / "code/tools.js", ui / "code/tools.js")
+shutil.copy(src / "config.qml", config / "config.qml")
+shutil.copy(src / "main.xml", config / "main.xml")
+
+
+def edit(path, old, new, count=1):
+    text = path.read_text(encoding="utf-8")
+    if text.count(old) != count:
+        sys.exit(f"choutes-menu-make: text not found {count} time(s) in {path.name}:\n{old}")
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+# Plasma's translations of the Application Launcher (also for the menu of each app).
+edit(ui / "AbstractKickoffItemDelegate.qml",
+     "            i18n, //i18n() function callback\n",
+     f'            (text, ...args) => i18nd("{DOMAIN}", text, ...args), // callback for code/tools.js\n')
+CALL = re.compile(r"\bi18n(c|p|cp)?\(")
+for path in [ui / n for n in qml] + [config / "config.qml"]:
+    text = path.read_text(encoding="utf-8")
+    text = CALL.sub(lambda m: "i18nd" + (m.group(1) or "") + f'("{DOMAIN}", ', text)
+    path.write_text(text, encoding="utf-8")
+
+# The types of the folder, with the two singletons of the source (CMakeLists.txt).
+singletons = {"KickoffSingleton.qml", "ActionMenu.qml"}
+lines = []
+for name in qml:
+    kind = "singleton " if name in singletons else ""
+    lines.append(f"{kind}{name[:-4]} 1.0 {name}")
+(ui / "qmldir").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+# No search field: the search is the search bar of the taskbar. The field stays, hidden and
+# off, because the rest of the menu refers to it.
+header = ui / "Header.qml"
+edit(header,
+     "                PlasmaExtras.SearchField {\n"
+     "                    id: searchField\n"
+     "                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter\n"
+     "                    Layout.fillWidth: true\n"
+     "                    Layout.leftMargin: kickoff.backgroundMetrics.leftPadding\n"
+     "                    focus: true\n",
+     "                // ChoutesOS: no search field here; the search is the search bar of the taskbar.\n"
+     "                Item {\n"
+     "                    Layout.fillWidth: true\n"
+     "                }\n"
+     "                PlasmaExtras.SearchField {\n"
+     "                    id: searchField\n"
+     "                    visible: false\n"
+     "                    enabled: false\n"
+     "                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter\n"
+     "                    Layout.leftMargin: kickoff.backgroundMetrics.leftPadding\n"
+     "                    focus: false\n"
+     "                    // ChoutesOS: the menu opens on its list, so the arrow keys move through it.\n"
+     "                    Connections {\n"
+     "                        target: kickoff\n"
+     "                        function onExpandedChanged() {\n"
+     "                            if (kickoff.expanded && kickoff.contentArea) {\n"
+     "                                kickoff.contentArea.forceActiveFocus(Qt.ShortcutFocusReason)\n"
+     "                            }\n"
+     "                        }\n"
+     "                    }\n")
+# Typing in the open menu does not go to the (hidden) search field.
+edit(header,
+     "            Keys.forwardTo: searchField.activeFocus ? null : searchField\n",
+     "            Keys.forwardTo: []\n")
+edit(ui / "FullRepresentation.qml",
+     "        Keys.forwardTo: kickoff.searchField\n",
+     "        Keys.forwardTo: []\n")
+
+# The order of the favourites of the menu this one replaced.
+edit(ui / "main.qml",
+     '            favoritesModel.initForClient("org.kde.plasma.kickoff.favorites.instance-" + Plasmoid.id)\n',
+     '            favoritesModel.initForClient("org.kde.plasma.kickoff.favorites.instance-"\n'
+     "                + (Plasmoid.configuration.choutesKickoffId || Plasmoid.id))\n")
+edit(config / "main.xml",
+     '        <entry name="icon" type="String">\n',
+     '        <!-- ChoutesOS: the id of the Application Launcher this menu replaced. -->\n'
+     '        <entry name="choutesKickoffId" type="String">\n'
+     "            <default></default>\n"
+     "        </entry>\n"
+     '        <entry name="icon" type="String">\n')
+
+# The widget.
+meta = json.loads((src / "metadata.json").read_text(encoding="utf-8"))
+plugin = {k: v for k, v in meta["KPlugin"].items() if "[" not in k and k != "BugReportUrl"}
+plugin["Authors"] = plugin["Authors"] + [{"Email": "admin@choutes.com", "Name": "ChoutesOS"}]
+plugin.update({
+    "Id": "org.choutes.menu",
+    "Name": "ChoutesOS Menu",
+    "Description": "Favourites, all apps by category, places and power; the search is the search bar of the taskbar",
+    "Icon": "choutes-start",
+    "License": "GPL-2.0-or-later",
+    "Version": plasma,
+    "Website": "https://choutes.com",
+    "EnabledByDefault": True,
+})
+meta = {
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": plugin,
+    "X-Plasma-API-Minimum-Version": meta["X-Plasma-API-Minimum-Version"],
+    "X-Plasma-Provides": meta["X-Plasma-Provides"],
+    # The Plasma version this menu was made for (choutes-menu-check).
+    "X-Choutes-Plasma": ".".join(plasma.split(".")[:2]),
+}
+(out / "metadata.json").write_text(json.dumps(meta, indent=4) + "\n", encoding="utf-8")
+print(f"choutes-menu-make: org.choutes.menu from Plasma {plasma}, {len(qml)} files")
