@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 1024 1024">
+<!-- Secure Boot, ChoutesOS. SPDX-License-Identifier: GPL-3.0-or-later -->
+<defs>
+<linearGradient id="fill" x1="0.95" y1="0.05" x2="0.1" y2="0.95"><stop offset="0" stop-color="#1D4ED8"/><stop offset="0.5" stop-color="#3B82F6"/><stop offset="1" stop-color="#7DD3FC"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.32"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx="0.22" cy="0.86" r="0.7"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<path d="M284 72 H740 C890 72 952 134 952 284 V740 C952 890 890 952 740 952 H284 C134 952 72 890 72 740 V284 C72 134 134 72 284 72 Z" transform="translate(0 14)" fill="#000" fill-opacity="0.16"/>
+<path d="M284 72 H740 C890 72 952 134 952 284 V740 C952 890 890 952 740 952 H284 C134 952 72 890 72 740 V284 C72 134 134 72 284 72 Z" fill="url(#fill)"/>
+<path d="M284 72 H740 C890 72 952 134 952 284 V740 C952 890 890 952 740 952 H284 C134 952 72 890 72 740 V284 C72 134 134 72 284 72 Z" fill="url(#glow)"/>
+<path d="M284 72 H740 C890 72 952 134 952 284 V740 C952 890 890 952 740 952 H284 C134 952 72 890 72 740 V284 C72 134 134 72 284 72 Z" fill="url(#glass)"/>
+<path d="M284 72 H740 C890 72 952 134 952 284 V740 C952 890 890 952 740 952 H284 C134 952 72 890 72 740 V284 C72 134 134 72 284 72 Z" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="10"/>
+<path d="M512 238 L742 322 V492 C742 640 646 744 512 798 C378 744 282 640 282 492 V322 Z" fill="#fff"/>
+<path d="M410 520 L486 596 L624 456" fill="none" stroke="#2563EB" stroke-linecap="round" stroke-linejoin="round" stroke-width="56"/>
+</svg>

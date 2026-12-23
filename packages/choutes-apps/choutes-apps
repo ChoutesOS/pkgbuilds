@@ -46,9 +46,10 @@ PAGE_ALIASES = {"drivers": "system", "updates": "system", "gaming": "performance
 APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Store.qml",
             "cleaner": "Cleaner.qml", "reset": "Reset.qml", "whatsnew": "WhatsNew.qml",
             "setup": "Setup.qml",
-            "restore": "RestorePoints.qml", "windows": "WindowsApps.qml"}   # Game Center and System Health are gone since 5.5.16   # About is part of Settings since 5.0
+            "restore": "RestorePoints.qml", "windows": "WindowsApps.qml",
+            "secureboot": "SecureBoot.qml"}   # Game Center and System Health are gone since 5.5.16   # About is part of Settings since 5.0
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
-SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot setup of Software (password)
+SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # setup of the Secure Boot app (password)
 SECURE_BOOT_GUIDE = "https://help.choutes.com/secure-boot.html"   # the MokManager steps and password
 AUR_KEYS = "/usr/lib/choutes/aur-keys"     # gets the signing keys of AUR packages, then runs paru
 UPDATE_HELPER = "/usr/lib/choutes/system-update"
@@ -1513,7 +1514,7 @@ def still_pending(updates):
 
 
 def secure_boot_waits():
-    """Secure Boot is on but not set up in Software: a new kernel would not start, so it waits."""
+    """Secure Boot is on but not set up in the Secure Boot app: a new kernel would not start, so it waits."""
     try:
         on = Path("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c").read_bytes()[4:5] == b"\x01"
     except OSError:
@@ -5481,7 +5482,7 @@ def main():
             self.extraChanged.emit()
             self._background("reviews", lambda: odrs_reviews(app_id))
 
-        # Secure Boot (Software): shim signed by Microsoft starts GRUB and the kernels signed with
+        # Secure Boot (its own window, SecureBoot.qml): shim signed by Microsoft starts GRUB and the kernels signed with
         # this computer's own key; the key is enrolled at the next restart with the ChoutesOS
         # password, which is on the Secure Boot page of the Help Center (SECURE_BOOT_GUIDE).
         _secureBootInfo = "{}"
@@ -7940,7 +7941,8 @@ def main():
     titles = {"welcome": "Welcome to ChoutesOS", "drivers": "Drivers", "store": "Software",
               "cleaner": "Cleaner", "reset": "Reset System", "whatsnew": "What's New",
               "setup": "ChoutesOS Setup", "games": "Game Center",
-              "restore": "Restore Points", "health": "System Health", "windows": "Windows App Support"}
+              "restore": "Restore Points", "health": "System Health", "windows": "Windows App Support",
+              "secureboot": "Secure Boot"}
     app = QGuiApplication(sys.argv)
     app.setApplicationName(f"choutes-{app_name}")
     app.setApplicationDisplayName(titles[app_name])
@@ -7950,13 +7952,14 @@ def main():
                             "whatsnew": "choutes-whats-new", "setup": "choutes-setup",
                             "games": "choutes-game-center",
                             "restore": "choutes-restore-points", "health": "choutes-system-health",
-                            "windows": "choutes-windows-apps"}[app_name])
+                            "windows": "choutes-windows-apps", "secureboot": "choutes-secure-boot"}[app_name])
     app.setWindowIcon(QIcon.fromTheme({"store": "choutes-store", "drivers": "choutes-drivers",
                                        "cleaner": "choutes-cleaner", "reset": "choutes-reset",
                                        "whatsnew": "choutes", "setup": "choutes-profile-both",
                                        "games": "choutes-game-center",
                                        "restore": "choutes-restore-points", "health": "choutes-system-health",
-                                       "windows": "choutes-windows-apps"}.get(app_name, "choutes")))
+                                       "windows": "choutes-windows-apps",
+                                       "secureboot": "choutes-secure-boot"}.get(app_name, "choutes")))
 
     theme = Theme(app)
 
@@ -8065,11 +8068,12 @@ def main():
                     "armed": 0}))
             if name == "whatsnew":
                 backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, SAMPLE_WHATSNEW_NOTES, "7.3.8-2-choutes"))
-            if name == "store":
+            if name == "secureboot":
                 # Secure Boot, step 2 of 3: the restart, and the guide with the password for MokManager.
                 backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
                                      "blocker": "", "enroll_password": "fixed"}
                 backend._extraLoaded("secureBoot", json.dumps(backend._sbSample))
+            if name == "store":
                 backend._appImageSample = [{"id": "krita", "name": "Krita", "summary": "Digital painting",
                                             "icon": "", "path": str(Path.home() / "Applications/krita-5.2.AppImage"),
                                             "size": 312_000_000}]
@@ -8170,6 +8174,24 @@ def main():
                     backend.hardwareChanged.emit()
                     draw(window, f"{mode}/drivers-scanning.png")
                     backend._setDevices(real, "done")
+                if name == "secureboot":
+                    # The other stages: not set up, set up and working, the key enrolled, on, and a BIOS computer.
+                    step2 = dict(backend._sbSample)
+                    for label, sample in (("setup", {"uefi": "yes", "secureboot": "off", "prepared": "no", "key": "none", "blocker": ""}),
+                                          ("turnon", {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "enrolled", "blocker": ""}),
+                                          ("on", {"uefi": "yes", "secureboot": "on", "prepared": "yes", "key": "enrolled", "blocker": ""}),
+                                          ("bios", {"uefi": "no"})):
+                        backend._sbSample = sample
+                        backend._extraLoaded("secureBoot", json.dumps(sample))
+                        draw(window, f"{mode}/secureboot-{label}.png")
+                        if label == "setup":
+                            backend._task, backend._status, backend._progress = "secureboot", "Setting up Secure Boot…", -1
+                            backend.taskChanged.emit()
+                            draw(window, f"{mode}/secureboot-working.png")
+                            backend._task, backend._status = "", ""
+                            backend.taskChanged.emit()
+                    backend._sbSample = step2
+                    backend._extraLoaded("secureBoot", json.dumps(step2))
                 if name == "store":
                     # Every page of Software; then installing, an update, and its result.
                     for view, prop, value in (("category", "categoryId", "games"), ("search", "query", "sober"),

@@ -34,7 +34,7 @@ secure_boot() {
   done
   return 1
 }
-# Secure Boot set up in Software: every kernel in /boot is signed with this computer's key after it
+# Secure Boot set up in the Secure Boot app: every kernel in /boot is signed with this computer's key after it
 # is installed (95-choutes-secure-boot.hook), so linux-choutes starts like the kernel before it.
 sb_ready() { [[ -x /usr/lib/choutes/secure-boot ]] && /usr/lib/choutes/secure-boot ready; }
 installed() { pacman -Qq 2>/dev/null | grep -E "${OTHERS}"; }
@@ -81,7 +81,7 @@ case "${1:-}" in
   plan)
     if pacman -Qq "${K}" >/dev/null 2>&1; then echo none; exit 0; fi
     # Secure Boot on: a kernel that this computer has not signed would not start. The kernel stays
-    # until Secure Boot is set up in Software (which signs every kernel) or turned off.
+    # until Secure Boot is set up in the Secure Boot app (which signs every kernel) or turned off.
     if secure_boot && ! sb_ready; then echo none; exit 0; fi
     pacman -Si "${K}" >/dev/null 2>&1 || { echo none; exit 0; }
     echo choutes
@@ -174,7 +174,7 @@ case "${1:-}" in
 esac
 
 if secure_boot && ! sb_ready; then
-  fail "Secure Boot is on: the kernel stays as it is, so that the computer keeps starting. Set up Secure Boot in Software, or turn it off in the firmware settings, first."
+  fail "Secure Boot is on: the kernel stays as it is, so that the computer keeps starting. Set it up in the Secure Boot app (in the app menu), or turn it off in the firmware settings, first."
 fi
 pgrep -x pacman >/dev/null && fail "Another installation or update is running. Wait until it ends, then try again."
 had=0; pacman -Qq "${K}" >/dev/null 2>&1 && had=1

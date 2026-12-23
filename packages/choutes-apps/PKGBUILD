@@ -8,8 +8,8 @@
 pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
-pkgver=5.5.18
-pkgrel=2
+pkgver=5.5.19
+pkgrel=1
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -117,6 +117,11 @@ source=('choutes-apps'
         'choutes-grub-image'
         'org.choutes.secure-boot.policy'
         'SecureBootCard.qml'
+        'SecureBoot.qml'
+        'choutes-secure-boot.desktop'
+        'choutes-secure-boot.svg'
+        'ChoutesFrame.qml'
+        'ChoutesNavPane.qml'
         'ChoutesSheen.qml'
         'SoftwareBadge.qml'
         'SoftwareButton.qml'
@@ -125,11 +130,11 @@ source=('choutes-apps'
         'SoftwareMascot.qml'
         'SoftwareProgress.qml'
         'SoftwareSwitch.qml')
-sha256sums=('fae0c2960fb417a806c629307bdd5ec68e640968c09d6d253c29324884d83bdf'
-            '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
+sha256sums=('d2c34718606f3a07ecb85f716fd899deeac652d3accb0ef45a132b6f8217f326'
+            'c609d473dad6033a877871d8b062a00d298ee0cb065724c5714586c3abb0d9d0'
             '9abfbe989d06efae3c9f9631d2cdbfce2883110be867670bd2d6fce9ab862467'
             '73f4e597cf2feef1f29059006928d2562f7e40d4282d16fd671c385b436ea47e'
-            '891306ce757b6eac34a859ffa474bc721147c4692e6a287123b308b03510cf49'
+            '5e0795cd7d02403bcb0010d9b8d096bdb251b184883887d408e3fed25faf95a2'
             'b6ad67127f370ef02c67886469bd60b7d422d69e1e9533c3a49b79fea5e7bda0'
             '4b33b783d8fda969c3e31857a77806885402a45b6ec8a0a2fa6f14c05d378a17'
             'f3c3103c14bfc13e02b6a5c121b2b92aa768741e68b3b9a2838cc710ec2856c3'
@@ -190,7 +195,7 @@ sha256sums=('fae0c2960fb417a806c629307bdd5ec68e640968c09d6d253c29324884d83bdf'
             '7395e3322bee56d6005517ec87d779caf9d1189887b23dbd3cf516382874be7f'
             '3aaeec2337a7c53137b1773f09e4d565fb1d06b139f6794ba036b3432490a769'
             '439831711052d337d0766fb420d1432efc481447e7de38f8ef44563808221d5b'
-            '5eec46e93a921a9cfb87f4b415d29c3eeab35941e29a3c389d41e2f53e0fe587'
+            'a6c16117e099c8b27fa42610d5f5c7fa60bb04de86a8a416c1881823c0bad9f5'
             '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
             'a2f31d6e9856d9f015c24f6b398d99ea9a348e487897060eeb3f2490b3af83e6'
             'b8ec166b091616888e4b7f9e16271a5275d17a2f018b5cf7afa95dc4a169c5be'
@@ -224,11 +229,16 @@ sha256sums=('fae0c2960fb417a806c629307bdd5ec68e640968c09d6d253c29324884d83bdf'
             'e92551e29513b11b832bcfe71a2d1f44314b47aaaf87d7101bc0997fe7084522'
             '2cb25ce8488576da01bdba1a3244c465c361086846fdc3acec765153736b4c81'
             'fa9fe11153d36f60f1361cccdf9c55a9543b37cabd662959d0d5ad53d7e33e4e'
-            'd1817bd80e3ee8da187a24319c187b51dafbf048c604e3e6686c4a09f26234db'
-            '74ea933539d678847551fc2ddf5b0a4c6a9d6f50d2b6a0a145f71048527b9ab5'
+            '0252fe66461b75f08d3ab239fa74147d85a0274ccff3c091f7b7b4975cfba6ad'
+            '5bc8af0019f392f703c9097594d19b5603b1fdd6616baad0b2bf13c90be9bf5a'
             'fe0bca4725894e41376397b2e4e8ef0e4f794591ec0b58421533ba3a7d12069d'
             'ec429f4af25655472a76318285000f646e0e99bdad2b89503151d4a5f509b0b1'
-            '7065fe15dbf28749b4ca8e0a92c871f7fb142e2d3f1e3fdd278f2899dadcc16f'
+            '8ae5be914d4e43470ace2772635801e538282e21ded0bcb0e6edb625b083ff00'
+            '5371f6d26ea076aec0b9440abceeedd868c9fc07a902aeb3663e14443bc518b1'
+            '3da58843a965432f28f31acc303deb3a1ea471081faa5d7a0a02b7862029c6ad'
+            '60ede144b69ac0eb543b370d16255346020e98abb9206c51be907c06decc41c6'
+            '32897275c009d3ab803bcc90a6bfed4b4013d3a07353bf4ddab980f3e2bbf506'
+            '473b8fc8737934d7bf9c90faf14bb5507915007a338587f40fe7e1f0b408a317'
             '074584579be25682ccecae5385848af06d431d6e630d87421ae11e12bfd3cb31'
             'f3c3103c14bfc13e02b6a5c121b2b92aa768741e68b3b9a2838cc710ec2856c3'
             'b6ad67127f370ef02c67886469bd60b7d422d69e1e9533c3a49b79fea5e7bda0'
@@ -317,7 +327,7 @@ package_choutes-app-base() {
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-welcome"
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-restore-points"
   local qml
-  for qml in ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
+  for qml in ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml ChoutesFrame.qml ChoutesNavPane.qml WhatsNew.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
   done
   # The one password for 20 minutes, shared by Software and Driver Manager: a root
@@ -376,6 +386,12 @@ package_choutes-store() {
   install -Dm755 choutes-grub-image "${pkgdir}/usr/lib/choutes/grub-image"
   install -Dm644 choutes-secure-boot.hook "${pkgdir}/usr/share/libalpm/hooks/95-choutes-secure-boot.hook"
   install -Dm644 org.choutes.secure-boot.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.secure-boot.policy"
+  # Secure Boot has its own window since 5.5.19 (Software is only for apps, AppImages and updates).
+  install -Dm644 SecureBoot.qml "${pkgdir}/${_share}/SecureBoot.qml"
+  install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-secure-boot"
+  install -Dm644 choutes-secure-boot.desktop "${pkgdir}/usr/share/applications/choutes-secure-boot.desktop"
+  install -Dm644 choutes-secure-boot.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-secure-boot.svg"
+  install -Dm644 choutes-secure-boot.svg "${pkgdir}/${_share}/choutes-secure-boot.svg"
   # The icons of WinBoat and EasySSH, from the projects themselves (pack 270).
   install -Dm644 store-winboat.svg "${pkgdir}/${_share}/store/winboat.svg"
   install -Dm644 store-easyssh.svg "${pkgdir}/${_share}/store/easyssh.svg"
