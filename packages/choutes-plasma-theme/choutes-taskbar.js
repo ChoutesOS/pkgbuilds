@@ -113,8 +113,13 @@ function choutesTaskbar(panel) {
     panel.lengthMode = "fit";
     panel.floating = true;
 
+    // The new menu button, unless the user picked an icon of their own.
     menu.currentConfigGroup = ["General"];
-    if (String(menu.readConfig("icon", "")) === "choutes-menu")
+    var icon = String(menu.readConfig("icon", ""));
+    var defaults = ["", "undefined", "choutes-menu", "start-here", "start-here-kde", "start-here-kde-plasma",
+                    "start-here-symbolic", "start-here-kde-symbolic", "start-here-kde-plasma-symbolic"];
+    if (defaults.indexOf(icon) >= 0)
         menu.writeConfig("icon", choutesMenuIcon);
-    print("ChoutesOS: taskbar split into three bars " + panel.id + ", " + middle.id + ", " + right.id);
+    print("ChoutesOS: taskbar split into three bars " + panel.id + ", " + middle.id + ", " + right.id
+          + " (menu icon was " + icon + ")");
 }
