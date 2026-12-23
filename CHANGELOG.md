@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### ChoutesOS, 23 December 2026
 
+- `choutes-apps` 5.5.18-4: every ChoutesOS app opens again the way it was closed (maximized, full screen, or its size and place), kept in `~/.local/state/choutes/windows.json`. An AppImage added in Software gets the icon its developers put in it, also when that icon is a link into `usr/share/icons` inside the AppImage, in the menu and in Software; AppImages added before without an icon get theirs when Software opens.
 - `choutes-apps` 5.5.18-3: Cleaner, Welcome, Reset System, Restore Points, What's New and Windows App Support open again. The window parts `ChoutesFrame` and `ChoutesNavPane` were missing from `choutes-app-base` since 5.5.16, so those windows stopped with "ChoutesFrame is not a type". Building the package now fails when a window uses a part that is not installed.
 - `choutes-apps` 5.5.18-2: the list of the parts of ChoutesOS matches the current image. The names of the earlier desktop are gone; KDE Plasma, the ChoutesOS packages and the applications of the image are on it. Software and `choutes remove` keep these, and `choutes list` leaves them out.
 - `choutes-task-manager` 1.0.0, `choutes-apps` 5.5.18 and `choutes-settings` 0.19.0-37: the new ChoutesOS Task Manager replaces Mission Center. Ctrl+Shift+Esc opens it: processes, performance, startup apps, users, details and services. Mission Center is removed by itself once the new Task Manager is installed.
