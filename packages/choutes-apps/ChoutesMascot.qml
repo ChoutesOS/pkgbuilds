@@ -1,8 +1,6 @@
 /*
-    The ChoutesOS mascot, the stick figure (its head is the dot of the "j"), in one of its
-    scenes: hello, presents, repair, gamer, reader, sleepy, party, delivery, explorer, coder, oops,
-    guard, guide. Still pictures (the stick figure moves only in the boot splash and while loading),
-    on a light round badge so that it reads on every background.
+    Picture of an empty or waiting state. Since design 3 (5.6.0) the ChoutesOS applications use
+    no mascot: each scene is shown as one calm line icon on a round tinted surface.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -12,25 +10,27 @@ Item {
     property string scene: "hello"
     property int size: 160
     property bool badge: true
-    width: size
-    height: size
+    width: Math.round(size * 0.5)
+    height: width
+
+    readonly property var glyphs: ({
+        "hello": "sparkles", "presents": "sparkles", "repair": "settings", "gamer": "gamepad",
+        "reader": "info", "sleepy": "clock", "party": "check", "delivery": "package",
+        "explorer": "search", "coder": "code", "oops": "alert", "guard": "shield", "guide": "help"
+    })
 
     Rectangle {
         anchors.fill: parent
-        visible: mascot.badge
         radius: width / 2
-        color: "#F6F2FC"
-        border.width: 3
-        border.color: "#FFFFFF"
+        color: theme.c.accentSoft
+        border.width: 1
+        border.color: theme.c.accentSoftBorder
     }
-    Image {
-        anchors.fill: parent
-        anchors.margins: mascot.badge ? Math.round(mascot.size * 0.03) : 0
-        source: Qt.resolvedUrl("mascot/" + mascot.scene + ".png")
-        sourceSize.width: 640
-        sourceSize.height: 640
-        fillMode: Image.PreserveAspectFit
-        smooth: true
-        mipmap: true
+    ChoutesGlyph {
+        anchors.centerIn: parent
+        name: mascot.glyphs[mascot.scene] || "sparkles"
+        size: Math.round(parent.width * 0.44)
+        lineWidth: 1.8
+        color: theme.c.accentText
     }
 }

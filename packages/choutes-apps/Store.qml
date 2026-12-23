@@ -362,7 +362,7 @@ Window {
         property string source
         width: sourceText.implicitWidth + 14
         height: 20
-        radius: 10
+        radius: 16
         readonly property bool flat: sourceLabel.source.indexOf("flatpak") === 0 || sourceLabel.source === "flatpark"
         color: sourceLabel.source === "aur" ? theme.c.warningSoft : sourceLabel.flat ? theme.c.accentSoft : theme.c.surfaceAlt
         border.width: 1
@@ -448,7 +448,7 @@ Window {
             return hues[h % hues.length];
         }
         height: 256
-        radius: 8
+        radius: 16
         opacity: card.selectable && !card.removable ? 0.45 : 1
         color: card.picked ? theme.c.accentSoft : cardArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
         border.width: 1
@@ -486,7 +486,7 @@ Window {
             y: 4
             width: parent.width - 8
             height: 108
-            radius: 6
+            radius: 10
             color: Qt.rgba(card.tint.r, card.tint.g, card.tint.b, theme.dark ? 0.2 : 0.11)
             StoreIcon {
                 anchors.centerIn: parent
@@ -507,7 +507,7 @@ Window {
                 y: 8
                 width: 24
                 height: 24
-                radius: 12
+                radius: 18
                 color: card.picked ? theme.c.accent : theme.c.surface
                 border.width: card.picked ? 0 : 2
                 border.color: card.removable ? theme.c.checkBorder : theme.c.border
@@ -587,7 +587,7 @@ Window {
             visible: card.canRemove
             width: 30
             height: 30
-            radius: 6
+            radius: 10
             color: removeArea.pressed ? theme.c.btnPressed : removeArea.containsMouse ? theme.c.dangerSoft : theme.c.btnBg
             border.width: 1
             border.color: removeArea.containsMouse ? theme.c.dangerBorder : theme.c.btnBorder
@@ -643,77 +643,6 @@ Window {
                 else
                     backend.storeInstall(card.variant.source, card.variant.id, card.app.name);
             }
-        }
-    }
-
-    // One place in the navigation rail on the left (pack 222): its line icon over its name. As in
-    // the Raye Linux store (Fluent), the current place has a quiet control fill and a text-coloured icon; the
-    // small accent pill on its left slides between places with the rust-glass spring (railPill).
-    component RailItem: Rectangle {
-        id: railItem
-        property var entry: ({})
-        property int badge: 0
-        readonly property bool current: root.railSlot === railItem.entry.slot
-        onCurrentChanged: if (current) root.railCurrent = railItem
-        Component.onCompleted: if (current) root.railCurrent = railItem
-        width: 76
-        height: 58
-        radius: 6
-        color: railItem.current ? theme.c.btnBg : railArea.containsMouse ? theme.c.btnHover : "transparent"
-        scale: railArea.pressed ? 0.96 : 1
-        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
-        Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }
-        Item {
-            id: railTile
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 9
-            width: 26
-            height: 26
-            ChoutesGlyph {
-                anchors.centerIn: parent
-                size: 20
-                lineWidth: railItem.current ? 2 : 1.7
-                name: railItem.entry.glyph || "dot"
-                color: railItem.current ? theme.c.text : theme.c.textMuted
-            }
-            Rectangle {
-                visible: railItem.badge > 0
-                x: parent.width - 6
-                y: -6
-                width: Math.max(18, railBadge.implicitWidth + 8)
-                height: 18
-                radius: 9
-                color: backend.releaseUpdate !== "" ? theme.c.warning : theme.c.accent
-                Text {
-                    id: railBadge
-                    anchors.centerIn: parent
-                    text: railItem.badge
-                    color: backend.releaseUpdate !== "" ? "#1B1A1F" : theme.c.onAccent
-                    font.family: "Inter"
-                    font.pixelSize: 10
-                    font.weight: Font.Bold
-                }
-            }
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: railTile.bottom
-            anchors.topMargin: 3
-            width: parent.width - 6
-            horizontalAlignment: Text.AlignHCenter
-            text: railItem.entry.title || ""
-            color: railItem.current ? theme.c.text : theme.c.textMuted
-            font.family: "Inter"
-            font.pixelSize: 11
-            font.weight: railItem.current ? Font.DemiBold : Font.Medium
-            elide: Text.ElideRight
-        }
-        MouseArea {
-            id: railArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.go(railItem.entry.view, railItem.entry.category || undefined)
         }
     }
 
@@ -805,8 +734,8 @@ Window {
         width: parent ? parent.width : 0
         height: hero.apps.length > 0 ? Math.round(Math.max(300, Math.min(400, width * 0.36))) : 0
         visible: height > 0
-        radius: 8
-        color: theme.c.sidebar
+        radius: 22
+        color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
         Timer {
@@ -927,7 +856,7 @@ Window {
             anchors.bottomMargin: 46
             width: Math.min(parent.width - heroText.width - 110, height * 1.6)
             visible: width > 160
-            radius: 6
+            radius: 10
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.borderStrong
@@ -974,7 +903,8 @@ Window {
                         return;
                     }
                     var scale = Math.max(width / iw, height / ih);
-                    var sw = width / scale, sh = height / scale;
+                    // Rounding can ask for a hair more than the picture has, which drawImage refuses.
+                    var sw = Math.min(iw, width / scale), sh = Math.min(ih, height / scale);
                     c.save();
                     c.beginPath();
                     c.roundedRect(0, 0, width, height, 5, 5);
@@ -1130,7 +1060,7 @@ Window {
         width: parent ? parent.width : 0
         visible: group.items.length > 0
         height: group.items.length > 0 ? groupHead.height + groupList.height + 8 : 0
-        radius: 8
+        radius: 16
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -1208,7 +1138,7 @@ Window {
         visible: fact.value !== ""
         width: Math.min(fact.maxWidth, Math.max(150, factValue.implicitWidth + 32))
         height: 62
-        radius: 6
+        radius: 10
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -1245,7 +1175,7 @@ Window {
         default property alias rows: sectionRows.data
         width: parent ? parent.width : 400
         height: sectionRows.implicitHeight + 72
-        radius: 8
+        radius: 16
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -1343,7 +1273,7 @@ Window {
                 readonly property bool on: segments.current === segment.modelData.value
                 width: segmentText.implicitWidth + 30
                 height: 34
-                radius: 6
+                radius: 10
                 opacity: segments.active ? 1 : 0.5
                 color: segment.on ? theme.c.accent : segmentPick.containsMouse ? theme.c.surfaceHover : theme.c.surfaceAlt
                 border.width: 1
@@ -1378,7 +1308,7 @@ Window {
         property int choice: 7
         width: parent ? parent.width : 400
         height: pauseColumn.implicitHeight + 40
-        radius: 8
+        radius: 16
         color: pauseBox.paused ? theme.c.warningSoft : theme.c.surface
         border.width: 1
         border.color: pauseBox.paused ? theme.c.warningBorder : theme.c.border
@@ -1520,7 +1450,7 @@ Window {
         signal activated()
         signal opened()
         height: Math.max(150, featureText.implicitHeight + 40)
-        radius: 8
+        radius: 16
         color: featureArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
         border.width: 1
         border.color: featureArea.containsMouse ? theme.c.accentSoftBorder : theme.c.border
@@ -1538,7 +1468,7 @@ Window {
             y: 20
             width: 76
             height: 76
-            radius: 8
+            radius: 16
             color: theme.c.surfaceAlt
             border.width: 1
             border.color: theme.c.divider
@@ -1625,11 +1555,9 @@ Window {
         { view: "settings", category: "", title: qsTr("Settings"), glyph: "settings", c1: "#C3C9DA", c2: "#5B6480" },
         { view: "appimages", category: "", title: qsTr("AppImages"), glyph: "package", c1: "#FFC86B", c2: "#C26A12" }
     ]
-    // The current place of the rail, for its sliding pill.
-    property Item railCurrent: null
 
-    // Places of Software, as in the Raye Linux store: Home, Apps, and Games at the top of a narrow rail,
-    // Library (installed, updates, AppImages) and Settings at its bottom.
+    // Places of Software, as in the Raye Linux store: Home, Apps, Games, then Library (installed,
+    // updates, AppImages) and Settings.
     readonly property var railTop: [
         { slot: "home", view: "home", title: qsTr("Home"), glyph: "home" },
         { slot: "apps", view: "category", category: "apps", title: qsTr("Apps"), glyph: "apps" },
@@ -1649,64 +1577,35 @@ Window {
         if (v === "settings") return "settings";
         return "";
     }
-    Rectangle {
+    // The navigation pane of every ChoutesOS application (ChoutesNavPane), as in Raye Linux: the
+    // icon and name of Software, then Home, Apps, Games, Library, and Settings. The selection is
+    // glass that slides with the rust-glass spring.
+    readonly property var railAll: root.railTop.concat(root.railBottom)
+    ChoutesNavPane {
         id: tabs
         anchors.left: parent.left
-        anchors.top: topBar.bottom
+        anchors.leftMargin: 10
+        anchors.top: parent.top
+        anchors.topMargin: 10
         anchors.bottom: taskBar.top
-        width: 92
-        color: "transparent"
-        Column {
-            id: tabRow
-            x: 8
-            y: 4
-            spacing: 4
-            Repeater {
-                model: root.railTop
-                RailItem {
-                    required property var modelData
-                    entry: modelData
-                }
-            }
-        }
-        Column {
-            id: railLibrary
-            x: 8
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 12
-            spacing: 4
-            Repeater {
-                model: root.railBottom
-                RailItem {
-                    required property var modelData
-                    entry: modelData
-                    badge: modelData.slot === "library" ? root.updates.length : 0
-                }
-            }
-        }
-        // The pill of the current place. It slides from place to place like the lens of rust-glass
-        // (list selection spring: 0.34 s, damping 0.78) and stretches a little on the way.
-        Rectangle {
-            id: railPill
-            x: 8
-            width: 3
-            radius: 1.5
-            color: theme.c.accent
-            visible: root.railCurrent !== null && root.railSlot !== ""
-            readonly property real target: {
-                tabs.height; tabRow.height;
-                return root.railCurrent ? root.railCurrent.mapToItem(tabs, 0, root.railCurrent.height / 2).y : 0;
-            }
-            property real centre: target
-            Behavior on centre { SpringAnimation { spring: 4.5; damping: 0.42; epsilon: 0.25 } }
-            height: 16 + Math.min(14, Math.abs(target - centre) * 0.25)
-            y: centre - height / 2
-        }
+        anchors.bottomMargin: 10
+        width: root.width < 1100 ? 220 : 252
+        appName: qsTr("Software")
+        appIcon: "file://" + backend.dataDir + "/choutes-store.svg"
+        appGlyph: "apps"
+        settings: false
+        sections: root.railAll.map(e => ({
+            label: e.slot === "library" && root.updates.length > 0
+                ? qsTr("Library (%1)").arg(root.updates.length) : e.title,
+            glyph: e.glyph
+        }))
+        current: root.railAll.findIndex(e => e.slot === root.railSlot)
+        onChosen: (index) => root.go(root.railAll[index].view, root.railAll[index].category || undefined)
     }
     // Search bar -----------------------------------------------------------------------------
     Rectangle {
         id: topBar
-        anchors.left: parent.left
+        anchors.left: tabs.right
         anchors.right: parent.right
         anchors.top: parent.top
         height: 56
@@ -1714,11 +1613,11 @@ Window {
         // Back to the page before, as in the Raye Linux store.
         Rectangle {
             id: backButton
-            x: 26
+            x: 16
             anchors.verticalCenter: parent.verticalCenter
             width: 40
             height: 34
-            radius: 6
+            radius: 10
             opacity: root.trail.length > 0 ? 1 : 0.4
             color: backArea.pressed ? theme.c.btnPressed : backArea.containsMouse && root.trail.length > 0 ? theme.c.btnHover : "transparent"
             scale: backArea.pressed ? 0.94 : 1
@@ -1740,7 +1639,7 @@ Window {
         }
         Row {
             id: quick
-            // The installs that run and wait; the places are in the rail.
+            // The installs that run and wait; the places are in the navigation pane.
             anchors.right: parent.right
             anchors.rightMargin: 20
             anchors.verticalCenter: parent.verticalCenter
@@ -1805,12 +1704,12 @@ Window {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(620, parent.width - 2 * (Math.max(backButton.x + backButton.width, quick.visible ? quick.width + 24 : 0) + 24))
             anchors.verticalCenter: parent.verticalCenter
-            height: 36
-            radius: 6
-            // A Fluent text field: a quiet control surface, and an accent line under it while typing.
-            color: searchInput.activeFocus ? theme.c.codeBg : searchHover.containsMouse ? theme.c.btnHover : theme.c.btnBg
+            height: 38
+            radius: height / 2
+            // A capsule of glass; it lights up with the accent while typing.
+            color: searchInput.activeFocus ? theme.c.raised : searchHover.containsMouse ? theme.c.btnHover : theme.c.btnBg
             border.width: 1
-            border.color: theme.c.btnBorder
+            border.color: searchInput.activeFocus ? theme.c.accentSoftBorder : theme.c.btnBorder
             Behavior on color { ColorAnimation { duration: 83 } }
             MouseArea {
                 id: searchHover
@@ -1825,9 +1724,9 @@ Window {
                 anchors.bottom: parent.bottom
                 anchors.leftMargin: 3
                 anchors.rightMargin: 3
-                height: searchInput.activeFocus ? 2 : 1
-                radius: 1
-                color: searchInput.activeFocus ? theme.c.accent : theme.c.borderStrong
+                visible: false
+                height: 1
+                color: "transparent"
             }
             ChoutesGlyph {
                 id: searchGlyph
@@ -1920,7 +1819,7 @@ Window {
         y: topBar.y + searchBox.y + searchBox.height + 6
         width: searchBox.width
         height: suggestColumn.implicitHeight + 12
-        radius: 8
+        radius: 16
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -1937,7 +1836,7 @@ Window {
                     required property int index
                     width: suggestColumn.width
                     height: 52
-                    radius: 6
+                    radius: 10
                     color: index === root.suggestIndex || suggestArea.containsMouse ? theme.c.surfaceHover : "transparent"
                     AppIcon {
                         id: suggestIcon
@@ -1984,7 +1883,7 @@ Window {
             Rectangle {
                 width: suggestColumn.width
                 height: 40
-                radius: 6
+                radius: 10
                 color: allArea.containsMouse ? theme.c.surfaceHover : "transparent"
                 Text {
                     x: 12
@@ -2008,17 +1907,18 @@ Window {
 
     // Content --------------------------------------------------------------------------------
     // As in the Raye Linux store: the pages sit on a layer a step lighter than the window, its top
-    // left corner rounded where it meets the rail and the search bar.
+    // left corner rounded where it meets the navigation pane and the search bar.
     Rectangle {
         id: contentLayer
         anchors.left: tabs.right
+        anchors.leftMargin: 10
         anchors.right: parent.right
-        anchors.rightMargin: -radius
+        anchors.rightMargin: 10
         anchors.top: topBar.bottom
         anchors.bottom: taskBar.top
-        anchors.bottomMargin: taskBar.visible ? 0 : -radius
-        radius: 8
-        color: theme.c.bg
+        anchors.bottomMargin: 10
+        radius: 24
+        color: theme.c.glassTint
         border.width: 1
         border.color: theme.c.border
     }
@@ -2027,10 +1927,12 @@ Window {
         objectName: "page"    // found by the package check
         anchors.left: contentLayer.left
         anchors.leftMargin: 1
-        anchors.right: parent.right
+        anchors.right: contentLayer.right
+        anchors.rightMargin: 1
         anchors.top: contentLayer.top
         anchors.topMargin: 1
-        anchors.bottom: taskBar.top
+        anchors.bottom: contentLayer.bottom
+        anchors.bottomMargin: 1
         contentHeight: content.height + 68
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -2067,7 +1969,7 @@ Window {
                 width: parent.width
                 visible: backend.selfUpdated
                 height: visible ? restartRow.implicitHeight + 28 : 0
-                radius: 8
+                radius: 16
                 color: theme.c.accentSoft
                 border.width: 1
                 border.color: theme.c.accentSoftBorder
@@ -2442,7 +2344,7 @@ Window {
                     width: parent.width
                     visible: root.appImages.length === 0
                     height: 120
-                    radius: 8
+                    radius: 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -2477,7 +2379,7 @@ Window {
                             required property var modelData
                             width: content.wideCardWidth
                             height: 132
-                            radius: 8
+                            radius: 16
                             color: theme.c.surface
                             border.width: 1
                             border.color: theme.c.border
@@ -2487,7 +2389,7 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 64
                                 height: 64
-                                radius: 8
+                                radius: 16
                                 color: theme.c.surfaceAlt
                                 border.width: 1
                                 border.color: theme.c.divider
@@ -2892,7 +2794,7 @@ Window {
                     id: detailHero
                     width: parent.width
                     height: Math.max(200, detailInfo.implicitHeight + 60)
-                    radius: 12
+                    radius: 18
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -2902,7 +2804,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 140
                         height: 140
-                        radius: 12
+                        radius: 18
                         color: theme.c.surfaceAlt
                         border.width: 1
                         border.color: theme.c.divider
@@ -3097,7 +2999,7 @@ Window {
                     width: parent.width
                     visible: details.busy && root.showLog
                     height: Math.min(180, detailLogText.implicitHeight + 24)
-                    radius: 6
+                    radius: 10
                     color: theme.c.codeBg
                     clip: true
                     Text {
@@ -3162,7 +3064,7 @@ Window {
                     width: parent.width
                     visible: !!details.variant.system
                     height: systemNote.implicitHeight + 24
-                    radius: 6
+                    radius: 10
                     color: theme.c.warningSoft
                     border.width: 1
                     border.color: theme.c.warningBorder
@@ -3193,7 +3095,7 @@ Window {
                     width: parent.width
                     visible: details.variant.source === "aur" && !details.variant.system
                     height: aurNote.implicitHeight + 24
-                    radius: 6
+                    radius: 10
                     color: root.detail.trusted ? theme.c.surfaceAlt : theme.c.warningSoft
                     border.width: 1
                     border.color: root.detail.trusted ? theme.c.border : theme.c.warningBorder
@@ -3232,7 +3134,7 @@ Window {
                             required property int index
                             width: 560
                             height: shots.height
-                            radius: 8
+                            radius: 16
                             color: theme.c.surfaceAlt
                             border.width: 1
                             border.color: shotArea.containsMouse ? theme.c.accentSoftBorder : theme.c.border
@@ -3431,7 +3333,7 @@ Window {
                             required property var modelData
                             width: reviewsBox.width
                             height: reviewCol.implicitHeight + 28
-                            radius: 8
+                            radius: 16
                             color: theme.c.surface
                             border.width: 1
                             border.color: theme.c.border
@@ -3566,7 +3468,7 @@ Window {
                     width: parent.width
                     visible: backend.releaseUpdate !== "" && !root.done
                     height: releaseRow.implicitHeight + 36
-                    radius: 8
+                    radius: 16
                     color: theme.c.warningSoft
                     border.width: 1
                     border.color: theme.c.warningBorder
@@ -3612,7 +3514,7 @@ Window {
                 Rectangle {
                     width: parent.width
                     height: 112
-                    radius: 10
+                    radius: 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -3682,7 +3584,7 @@ Window {
                     width: parent.width
                     visible: !/-choutes$/.test(backend.runningKernel)
                     height: kernelRow.implicitHeight + 36
-                    radius: 8
+                    radius: 16
                     color: theme.c.accentSoft
                     border.width: 1
                     border.color: theme.c.accentSoftBorder
@@ -3741,7 +3643,7 @@ Window {
                     width: parent.width
                     visible: backend.updateWaiting && backend.task === "" && !(root.done && backend.restartNeeded)
                     height: waitRow.implicitHeight + 32
-                    radius: 8
+                    radius: 16
                     color: theme.c.accentSoft
                     border.width: 1
                     border.color: theme.c.accentSoftBorder
@@ -3795,7 +3697,7 @@ Window {
                     width: parent.width
                     visible: backend.taskResult !== "" && backend.task === ""
                     height: resultRow.implicitHeight + 32
-                    radius: 8
+                    radius: 16
                     color: root.done ? theme.c.successSoft : theme.c.warningSoft
                     border.width: 1
                     border.color: root.done ? theme.c.successBorder : theme.c.warningBorder
@@ -3920,7 +3822,7 @@ Window {
                 Rectangle {
                     width: parent.width
                     height: historyColumn.implicitHeight + 36
-                    radius: 8
+                    radius: 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -4059,15 +3961,20 @@ Window {
     Rectangle {
         id: taskBar
         anchors.left: parent.left
+        anchors.leftMargin: 12
         anchors.right: parent.right
+        anchors.rightMargin: 12
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: 12
         readonly property bool oneApp: backend.task === "store" && backend.storeBusy !== "" && backend.storeBusy !== "many"
         height: backend.task !== "" && !oneApp ? taskColumn.implicitHeight + 28 : 0
         visible: height > 0
-        color: theme.c.surface
+        color: theme.c.bar
+        radius: 22
+        border.width: 1
+        border.color: theme.c.border
         clip: true
         Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Rectangle { width: parent.width; height: 1; color: theme.c.divider }
         Column {
             id: taskColumn
             x: 36
@@ -4138,7 +4045,7 @@ Window {
                 width: parent.width
                 height: root.showLog ? Math.min(160, logText.implicitHeight + 20) : 0
                 visible: height > 0
-                radius: 6
+                radius: 10
                 color: theme.c.codeBg
                 clip: true
                 Text {
@@ -4164,7 +4071,7 @@ Window {
         y: shown ? taskBar.y - height - 20 : root.height + 8
         width: selectRow.implicitWidth + 36
         height: 64
-        radius: 10
+        radius: 16
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.accentSoftBorder
@@ -4197,7 +4104,7 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 width: removeSelectedRow.implicitWidth + 28
                 height: 34
-                radius: 6
+                radius: 10
                 opacity: can ? 1 : 0.45
                 color: removeSelectedArea.containsMouse && can ? Qt.lighter(theme.c.danger, 1.12) : theme.c.danger
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -4246,7 +4153,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 500)
             height: confirmColumn.implicitHeight + 56
-            radius: 12
+            radius: 18
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.border
@@ -4311,7 +4218,7 @@ Window {
                     Rectangle {
                         width: confirmRemoveText.implicitWidth + 36
                         height: 40
-                        radius: 6
+                        radius: 10
                         color: confirmRemoveArea.containsMouse ? Qt.lighter(theme.c.danger, 1.12) : theme.c.danger
                         Text {
                             id: confirmRemoveText
@@ -4349,7 +4256,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 540)
             height: aurAskColumn.implicitHeight + 56
-            radius: 12
+            radius: 18
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.warningBorder
@@ -4432,7 +4339,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 540)
             height: appImageAsk.implicitHeight + 56
-            radius: 12
+            radius: 18
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.border
@@ -4450,7 +4357,7 @@ Window {
                         id: askPlate
                         width: 76
                         height: 76
-                        radius: 8
+                        radius: 16
                         color: theme.c.surfaceAlt
                         border.width: 1
                         border.color: theme.c.divider
@@ -4552,7 +4459,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 500)
             height: editColumn.implicitHeight + 56
-            radius: 12
+            radius: 18
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.border
@@ -4578,7 +4485,7 @@ Window {
                         id: editPlate
                         width: 96
                         height: 96
-                        radius: 12
+                        radius: 18
                         color: theme.c.surfaceAlt
                         border.width: 1
                         border.color: theme.c.divider
@@ -4627,7 +4534,7 @@ Window {
                     Rectangle {
                         width: parent.width
                         height: 44
-                        radius: 6
+                        radius: 10
                         color: theme.c.surfaceAlt
                         border.width: editName.activeFocus ? 2 : 1
                         border.color: editName.activeFocus ? theme.c.accent : theme.c.border
@@ -4707,7 +4614,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 580)
             height: winboatColumn.implicitHeight + 56
-            radius: 12
+            radius: 18
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.border
@@ -4887,7 +4794,7 @@ Window {
                                 Rectangle {
                                     width: jobState.implicitWidth + 18
                                     height: 24
-                                    radius: 12
+                                    radius: 18
                                     color: theme.c.surfaceAlt
                                     border.width: 1
                                     border.color: theme.c.divider

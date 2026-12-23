@@ -50,7 +50,7 @@ Item {
 
         Controls.Overlay.modal: Rectangle { color: theme.dark ? "#99000000" : "#66000000" }
         background: Rectangle {
-            radius: 22
+            radius: 18
             color: theme.c.bg
             border.width: 1
             border.color: theme.c.border
