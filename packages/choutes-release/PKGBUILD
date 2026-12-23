@@ -1,6 +1,6 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-release
-pkgver=2026.12.22
+pkgver=2026.12.23
 pkgrel=1
 pkgdesc='ChoutesOS system identity and version (os-release), package mirror list and os-release hook'
 arch=('any')
@@ -22,7 +22,7 @@ source=('os-release'
         'choutes-snapshot-server'
         'choutes-snapshot-server.hook'
         'choutes-release.install')
-sha256sums=('677175f493f72a96f51dec4ea7679eb3251e07ed3463232773acd41a1a5302cd'
+sha256sums=('86f05a95b42d4bbc9be11fb1cf506d978face52185fdea34ac2ef474511f9dfb'
             '666e383463ecf2a298564eb88d4106581bc5333c21d504a79a5c307478b1c48f'
             '12034eee7383722fe84896cceb74f9a64b68630ea6b61f7de3f8e9814d40fcff'
             'ff88e35acfa72cd10096bf46fe1f487ff597faa5ff2d40fc28d780a01d47134e'
