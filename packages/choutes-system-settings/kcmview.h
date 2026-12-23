@@ -1,13 +1,17 @@
 /*
     KcmView: a KDE settings module (KCM) shown inside the window of Settings, in place of a
-    window of its own (kcmshell6). QML modules become part of the page; the few QtWidgets modules
-    are placed in a native child window that follows the item.
+    window of its own (kcmshell6). QML modules become part of the page. The few QtWidgets modules
+    are drawn into the page from a widget that is never shown on screen, and get the mouse and
+    keyboard input of the item (Wayland has no child windows for them).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 #pragma once
 
+#include <QElapsedTimer>
+#include <QImage>
 #include <QPointer>
 #include <QQuickItem>
+#include <QTimer>
 #include <QtQml/qqmlregistration.h>
 #include <QWidget>
 #include <KAbstractConfigModule>
@@ -69,12 +73,30 @@ protected:
     void componentComplete() override;
     void geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry) override;
     void itemChange(ItemChange change, const ItemChangeData &value) override;
+    QSGNode *updatePaintNode(QSGNode *node, UpdatePaintNodeData *data) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void hoverMoveEvent(QHoverEvent *event) override;
+    void hoverLeaveEvent(QHoverEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
+    void focusInEvent(QFocusEvent *event) override;
 
 private:
     void load();
     void unload();
     void showPages();
     void placeWidget();
+    void renderWidget();
+    void busy();
+    QWidget *widgetAt(const QPointF &pos) const;
+    void sendMouse(QEvent::Type type, QMouseEvent *event, QWidget *target);
+    void setUnderMouse(QWidget *widget, const QPointF &pos);
+    bool inHost(const QWidget *widget) const;
 
     QString m_name;
     QStringList m_args;
@@ -82,6 +104,13 @@ private:
     QString m_title;
     QPointer<KAbstractConfigModule> m_module;
     QPointer<KQuickConfigModule> m_quick;
+    QPointer<QQuickItem> m_main;
     QPointer<QWidget> m_host;
+    QPointer<QWidget> m_grab;
+    QPointer<QWidget> m_under;
+    QImage m_image;
+    bool m_imageChanged = false;
+    QTimer m_tick;
+    QElapsedTimer m_lastInput;
     QMetaObject::Connection m_frame;
 };
