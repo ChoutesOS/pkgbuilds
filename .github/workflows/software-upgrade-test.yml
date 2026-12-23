@@ -4,7 +4,7 @@ name: Software upgrade test
 
 on:
   push:
-    branches: [software-raye-test]
+    branches: [software-upgrade-test-5.5.13]
   workflow_dispatch:
 
 permissions:
