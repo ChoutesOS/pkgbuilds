@@ -11,13 +11,21 @@ emptied when the user logs out.
 
 The text of a notification is written as JSON (ASCII only, every special character escaped),
 so it is only data for the lock screen and can never become code.
+
+It also keeps the album picture of the music that plays (MPRIS mpris:artUrl). Players such as
+Spotify give a web address, and the lock screen has no network (Plasma's screen locker blocks
+it), so the picture is downloaded here into ~/.cache/choutes/lock-art/<md5 of the address>, which
+the lock screen (ChoutesLockMedia.qml) reads instead.
 """
+import hashlib
 import json
 import os
 import signal
 import subprocess
 import sys
+import threading
 import time
+import urllib.request
 from pathlib import Path
 
 KEEP = 12              # notifications kept
@@ -28,6 +36,12 @@ cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
 folder = cache / "choutes" / "lock-notifications"
 target = folder / "Notifications.qml"
 items = []
+
+ART = cache / "choutes" / "lock-art"
+ART_KEEP = 20                  # pictures kept
+ART_MAX = 8 * 1024 * 1024      # largest picture downloaded
+ART_MATCH = ("type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',"
+             "arg0='org.mpris.MediaPlayer2.Player'")
 
 
 def plain(value, limit):
@@ -88,6 +102,81 @@ def record(message):
     save()
 
 
+def art_urls(node):
+    """Every mpris:artUrl in a message of busctl --json=short."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "mpris:artUrl":
+                data = value.get("data") if isinstance(value, dict) else value
+                if isinstance(data, str):
+                    yield data
+            else:
+                yield from art_urls(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from art_urls(value)
+
+
+def fetch_art(url):
+    if not url.startswith(("https://", "http://")):
+        return          # a file on the computer: the lock screen reads it itself
+    name = hashlib.md5(url.encode("utf-8")).hexdigest()
+    path = ART / name
+    if path.exists():
+        return
+    request = urllib.request.Request(url, headers={"User-Agent": "ChoutesOS lock screen"})
+    with urllib.request.urlopen(request, timeout=15) as answer:
+        if not answer.headers.get_content_type().startswith("image/"):
+            return
+        data = answer.read(ART_MAX + 1)
+    if not data or len(data) > ART_MAX:
+        return
+    ART.mkdir(parents=True, exist_ok=True)
+    os.chmod(ART, 0o700)
+    temp = ART / (".new-" + name)
+    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    os.replace(temp, path)
+    old = sorted((p for p in ART.iterdir() if not p.name.startswith(".")),
+                 key=lambda p: p.stat().st_mtime, reverse=True)
+    for extra in old[ART_KEEP:]:
+        extra.unlink(missing_ok=True)
+
+
+def busctl_json(*args):
+    out = subprocess.run(["busctl", "--user", "--json=short", *args],
+                         capture_output=True, text=True, timeout=10)
+    return json.loads(out.stdout) if out.returncode == 0 and out.stdout.strip() else None
+
+
+def watch_art():
+    def take(node):
+        for url in art_urls(node):
+            try:
+                fetch_art(url)
+            except (OSError, ValueError) as error:
+                print(f"lock-notify: album picture: {error}", file=sys.stderr)
+    # The players that already play.
+    try:
+        names = busctl_json("call", "org.freedesktop.DBus", "/org/freedesktop/DBus",
+                            "org.freedesktop.DBus", "ListNames") or {}
+        for name in (names.get("data") or [[]])[0]:
+            if name.startswith("org.mpris.MediaPlayer2."):
+                take(busctl_json("get-property", name, "/org/mpris/MediaPlayer2",
+                                 "org.mpris.MediaPlayer2.Player", "Metadata"))
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f"lock-notify: players: {error}", file=sys.stderr)
+    # Every new song.
+    monitor = subprocess.Popen(["busctl", "--user", "monitor", "--json=short", "--match", ART_MATCH],
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    for line in monitor.stdout:
+        try:
+            take(json.loads(line))
+        except ValueError:
+            continue
+
+
 def stop(*_):
     items.clear()
     try:
@@ -101,6 +190,7 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     save()
+    threading.Thread(target=watch_art, daemon=True).start()
     monitor = subprocess.Popen(["busctl", "--user", "monitor", "--json=short", "--match", MATCH],
                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     for line in monitor.stdout:
