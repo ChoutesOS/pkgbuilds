@@ -1,0 +1,28 @@
+# Upgrade test of choutes-apps 5.5.16 to the new Software through the offline update of Software
+# (test branch, never merge).
+name: Software upgrade test
+
+on:
+  push:
+    branches: [secure-boot-window-2-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Upgrade from 5.5.16 the way the offline update does, then check every window
+        run: docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/software-upgrade-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: software-upgrade-test
+          path: out/
+          retention-days: 7
