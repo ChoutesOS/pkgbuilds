@@ -184,7 +184,8 @@
         "0.19.0-31": "Dangerous commands are stopped before they change anything, also with sudo: rm -rf /* and the removal of the system or home folders, chmod and chown -R on the system, and dd, mkfs, wipefs, or the partition tools on the disk in use. A fork bomb can no longer freeze the computer.",
         "0.19.0-32": "The ChoutesOS logo in the system information of the terminal (fastfetch) is now drawn with text characters in the ChoutesOS purple and white, instead of a picture, so it looks the same in every terminal.",
         "0.19.0-33": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again.",
-        "0.19.0-35": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again. This replaces the 0.19.0-33 update, which stopped at the restart and changed nothing."
+        "0.19.0-35": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again. This replaces the 0.19.0-33 update, which stopped at the restart and changed nothing.",
+        "0.19.0-36": "choutes list no longer shows KDE Plasma, the kernel, and the ChoutesOS packages as installed by you, and choutes remove says when a Flatpak app is not installed."
     },
     "plasma-setup": {
         "6.8.2-4": "The first start wizard has no Restart or Shut Down buttons on its welcome screen.",
@@ -257,7 +258,8 @@
         "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon, and their colour follows the accent colour like every other folder. Projects and Games & Applications are no longer pinned in Dolphin, and the empty Games & Applications folder is removed. Faugus and winboat folders get their own folder icon too.",
         "5.5.12-1": "The WinBoat link in Software opens its current GitHub page.",
         "5.5.13-1": "A new design like the Raye Linux store: a slim bar with Back and a wide search, a narrow side bar (Home, Apps, Games, Library, Settings), large page titles, a large card with a screenshot, chips for the kinds of apps and games, and a Library with Installed, Updates, and AppImages. After an update, Software has no Restart button: it only says to restart when it suits you. A restart, or a shutdown and a new start, installs the update.",
-        "5.5.16-1": "Software uses the same side panel as the other ChoutesOS applications, with Home, Apps, Games, Library, and Settings, and has a new icon."
+        "5.5.16-1": "Software uses the same side panel as the other ChoutesOS applications, with Home, Apps, Games, Library, and Settings, and has a new icon.",
+        "5.5.17-1": "Apps that you installed, such as wallpapers and widgets for KDE Plasma, can be removed again in Software and with choutes remove. Only the real parts of ChoutesOS stay protected, and a removal that is refused no longer makes a restore point."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -377,7 +379,8 @@
         "5.5.10-1": "The GitHub button in What's New opens the ChoutesOS GitHub page, where bugs can be reported, instead of the old Choutes Project page.",
         "5.5.11-1": "Games and Applications are two folders in your home, each with its own folder icon that follows the accent colour; Faugus and winboat folders get their own icon too.",
         "5.5.12-1": "The links in the ChoutesOS apps were checked: WinBoat opens its current GitHub page, and password prompts of the ChoutesOS apps name ChoutesOS.",
-        "5.5.16-1": "Every ChoutesOS application has a new design in the style of Raye Linux with rust-glass: a glass side panel with the application's icon and its pages, a title with the page name, glass cards, and the same animations everywhere. Restore Points, Reset System, Windows App Support, What's New, and ChoutesOS Setup have new icons. Game Center and System Health are removed."
+        "5.5.16-1": "Every ChoutesOS application has a new design in the style of Raye Linux with rust-glass: a glass side panel with the application's icon and its pages, a title with the page name, glass cards, and the same animations everywhere. Restore Points, Reset System, Windows App Support, What's New, and ChoutesOS Setup have new icons. Game Center and System Health are removed.",
+        "5.5.17-1": "Software no longer marks apps that only have a name like a system package (plasma6-..., kwin-..., python-...) as part of ChoutesOS, and such names no longer count as trusted in the AUR."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
