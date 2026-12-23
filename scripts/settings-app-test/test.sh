@@ -108,46 +108,35 @@ grep -ohE 'kcm: "kcm_[A-Za-z0-9_-]+"' /usr/share/choutes/settings/*.qml /usr/sha
       echo "shown  ${k}"; else echo "hidden ${k}"; fi
   done | tee "${OUT}/modules.txt"
 
-echo "== every shown module opens inside Settings (in a KWin Wayland session without a screen)"
-pacman -S --noconfirm --needed gdb >/dev/null
-# A copy without the file capabilities of kwin_wayland, which a container does not allow.
-ls -l "$(command -v kwin_wayland)" || true
-cat "$(command -v kwin_wayland)" > /tmp/kwin-test
-chmod 755 /tmp/kwin-test
-ls -l /tmp/kwin-test
+echo "== every shown module opens inside Settings (in a Wayland session without a screen)"
+pacman -S --noconfirm --needed gdb weston >/dev/null
 mkdir -p "${OUT}/modules" /tmp/xdg-builder
 chmod 777 "${OUT}/modules"
 chown builder /tmp/xdg-builder
 chmod 700 /tmp/xdg-builder
-# Does KWin start at all here?
-set +e
-runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder /tmp/kwin-test --version; echo "rc=$?"
-timeout 40 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q QT_QUICK_BACKEND=software \
-    dbus-run-session -- /tmp/kwin-test --virtual --no-lockscreen --no-global-shortcuts --socket wl-probe \
-    --exit-with-session "env QT_QPA_PLATFORM=wayland systemsettings --selftest-module kcm_mouse /tmp" 2>&1 | tail -n 40
-echo "rc=${PIPESTATUS[0]}"
-set -e
+runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder \
+    weston --backend=headless --renderer=pixman --width=1280 --height=860 --socket=wl-test \
+    > /tmp/weston.log 2>&1 &
+weston_pid=$!
+sleep 3
+tail -n 5 /tmp/weston.log
+run_module() {   # module, picture folder
+  runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder WAYLAND_DISPLAY=wl-test QT_QPA_PLATFORM=wayland \
+      QT_QUICK_BACKEND=software PYTHONFAULTHANDLER=1 dbus-run-session -- "$@"
+}
 fails=0
 for k in $(awk '$1 == "shown" {print $2}' "${OUT}/modules.txt"); do
-  timeout 90 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q \
-      QT_QUICK_BACKEND=software PYTHONFAULTHANDLER=1 dbus-run-session -- \
-      /tmp/kwin-test --virtual --no-lockscreen --no-global-shortcuts --width 1280 --height 860 \
-      --socket "wl-${k}" --exit-with-session \
-      "env QT_QPA_PLATFORM=wayland systemsettings --selftest-module ${k} ${OUT}/modules" \
-      > "/tmp/${k}.log" 2>&1 || true
+  timeout 60 run_module systemsettings --selftest-module "${k}" "${OUT}/modules" > "/tmp/${k}.log" 2>&1 || true
   if ! grep -q "^module ${k}: ok" "/tmp/${k}.log"; then
     fails=$((fails + 1))
-    if [ "${fails}" = 1 ]; then head -n 80 "/tmp/${k}.log"; fi
     { grep -v "dbus-daemon\|portal\|Gtk-WARN\|fuse\|^$" "/tmp/${k}.log" || true; } | tail -n 25
     # Where it stopped, if it crashed.
-    timeout 90 runuser -u builder -- env XDG_RUNTIME_DIR=/tmp/xdg-builder KWIN_COMPOSE=Q \
-        QT_QUICK_BACKEND=software dbus-run-session -- \
-        /tmp/kwin-test --virtual --no-lockscreen --no-global-shortcuts --socket "wl-gdb-${k}" --exit-with-session \
-        "env QT_QPA_PLATFORM=wayland gdb -q -batch -ex run -ex bt --args python3 /usr/bin/systemsettings --selftest-module ${k} /tmp" \
-        2>&1 | grep -A30 "^Thread\|signal SIG\|^#[0-9]" | head -n 40 || true
+    { timeout 90 run_module gdb -q -batch -ex run -ex bt --args python3 /usr/bin/systemsettings --selftest-module "${k}" /tmp 2>&1 \
+        | grep -A30 "signal SIG" | head -n 40; } || true
   fi
   grep "^module " "/tmp/${k}.log" || echo "module ${k}: no answer"
 done
+kill "${weston_pid}" || true
 echo "modules that did not open: ${fails}"
 [ "${fails}" = 0 ]
 
