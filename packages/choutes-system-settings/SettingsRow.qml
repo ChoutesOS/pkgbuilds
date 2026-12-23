@@ -1,5 +1,5 @@
 /*
-    One row of a Settings page, as in Raye Settings: a card with a small icon, a title, a line
+    One row of a Settings page, as a card with a small icon, a title, a line
     under it, and on the right a control (put it inside the row) or an arrow when the row opens
     something. The light of rust-glass follows the pointer on rows that can be pressed.
     SPDX-License-Identifier: GPL-3.0-or-later

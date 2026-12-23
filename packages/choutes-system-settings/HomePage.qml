@@ -1,5 +1,5 @@
 /*
-    Home of Settings, as in Raye Settings: you, the updates, "Find a setting", every part of
+    Home of Settings: you, the updates, "Find a setting", every part of
     Settings in cards, your device and its look.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -72,7 +72,7 @@ Flickable {
                 visible: home.width > 1000
                 Repeater {
                     model: [
-                        { g: "refresh", t: qsTr("ChoutesOS Update"), d: qsTr("Updates of the system and your apps come through Software."), a: qsTr("Check for updates"), app: "updates" },
+                        { g: "refresh", t: qsTr("ChoutesOS Update"), d: qsTr("ChoutesOS, the kernel and the system packages."), a: qsTr("Check for updates"), page: "updates" },
                         { g: "user", t: qsTr("Your info"), d: qsTr("Your name, picture and password."), a: qsTr("Change"), kcm: "kcm_users" }
                     ]
                     delegate: Rectangle {
@@ -91,7 +91,7 @@ Flickable {
                             Text { width: parent.width; text: side.modelData.d; color: theme.c.textMuted; font.pixelSize: 12; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
                             Text { topPadding: 4; text: side.modelData.a; color: theme.c.accentText; font.pixelSize: 12; font.weight: Font.DemiBold }
                         }
-                        MouseArea { id: sideArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: side.modelData.app ? backend.openApp(side.modelData.app) : settings.openKcm(side.modelData.kcm, side.modelData.t) }
+                        MouseArea { id: sideArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: side.modelData.page ? settings.go(side.modelData.page) : settings.openKcm(side.modelData.kcm, side.modelData.t) }
                     }
                 }
             }
@@ -112,7 +112,7 @@ Flickable {
             readonly property real cell: (width - spacing * (columns - 1)) / columns
             Repeater {
                 model: settings.pages.concat([
-                    { id: "@updates", t: qsTr("ChoutesOS Update"), d: qsTr("Updates, through Software"), g: "refresh" },
+                    { id: "updates", t: qsTr("ChoutesOS Update"), d: qsTr("ChoutesOS, the kernel, system packages"), g: "refresh" },
                     { id: "display", t: qsTr("Display"), d: qsTr("Brightness, night light, resolution"), g: "monitor" },
                     { id: "about", t: qsTr("About"), d: qsTr("This computer and ChoutesOS"), g: "info" }
                 ])
@@ -122,7 +122,7 @@ Flickable {
                     glyph: modelData.g
                     title: modelData.t
                     subtitle: modelData.d
-                    onClicked: modelData.id.charAt(0) === "@" ? backend.openApp(modelData.id.slice(1)) : settings.go(modelData.id)
+                    onClicked: settings.go(modelData.id)
                 }
             }
         }

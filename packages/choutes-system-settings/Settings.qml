@@ -1,8 +1,7 @@
 /*
-    Settings of ChoutesOS: the settings of the computer in one window, in the design of Raye
-    Settings (Raye Linux) with the light and the springs of rust-glass. It takes the place of KDE
-    System Settings; the settings that have no page here open in their own small window (the KDE
-    module, through kcmshell6).
+    Settings of ChoutesOS: the settings of the computer in one window, with the light and the
+    springs of rust-glass. It takes the place of KDE System Settings; every KDE settings module
+    opens inside it (KcmView), and the system updates are on its Updates page.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -15,7 +14,8 @@ Window {
     height: 760
     minimumWidth: 820
     minimumHeight: 560
-    visible: true
+    // Started at login in the background: the window shows when Settings is opened.
+    visible: !backend.startHidden
     color: theme.c.sidebar
     title: qsTr("Settings")
 
@@ -79,12 +79,20 @@ Window {
         else
             go(target.page);
     }
+    // Closed, Settings waits in the background (it opens at once next time), back on Home.
     onClosing: (close) => {
+        close.accepted = false;
         if (moduleView && moduleView.needsSave) {
-            close.accepted = false;
             pending = { close: true };
             unsaved.open();
+            return;
         }
+        settings.hide();
+        query = "";
+        navSearch.text = "";
+        page = "home";
+        kcm = "";
+        backend.windowClosed();
     }
     Connections {
         target: backend
@@ -106,6 +114,7 @@ Window {
         { id: "privacy", t: qsTr("Privacy & security"), d: qsTr("Screen lock, firewall, recent files"), g: "shield" }
     ]
     readonly property var index: [
+        { s: "", t: qsTr("Updates"), d: qsTr("ChoutesOS, the kernel and the system packages"), g: "refresh", page: "updates", k: "update upgrade kernel choutesos version restart" },
         { s: "system", t: qsTr("Display"), d: qsTr("Brightness, night light, scale, resolution"), g: "monitor", page: "display", k: "screen monitor refresh rate hz orientation" },
         { s: "system", t: qsTr("Sound"), d: qsTr("Volume, speakers, microphone"), g: "audio", page: "sound", k: "audio output input headphones" },
         { s: "system", t: qsTr("Notifications"), d: qsTr("Alerts from apps and the system, do not disturb"), g: "bell", kcm: "kcm_notifications" },
@@ -217,10 +226,10 @@ Window {
                 width: navList.width; height: 40
                 Rectangle {
                     anchors.fill: parent; anchors.topMargin: 2; radius: 6
-                    color: upArea.containsMouse ? theme.c.surfaceHover : "transparent"
+                    color: settings.page === "updates" && settings.query === "" ? theme.c.surfaceHover : upArea.containsMouse ? theme.c.surfaceAlt : "transparent"
                     SettingsTile { glyph: "refresh"; size: 18; x: 12; anchors.verticalCenter: parent.verticalCenter }
                     Text { x: 42; text: qsTr("ChoutesOS Update"); color: theme.c.text; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
-                    MouseArea { id: upArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: backend.openApp("updates") }
+                    MouseArea { id: upArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: settings.go("updates") }
                 }
             }
             delegate: Rectangle {
@@ -280,7 +289,7 @@ Window {
             anchors.fill: parent
             anchors.margins: 1
             active: settings.page !== "home" && settings.query === ""
-            source: !active ? "" : settings.page === "module" ? "pages/Module.qml" : ["display", "sound", "power", "about", "bluetooth", "network", "personalization", "time"]
+            source: !active ? "" : settings.page === "module" ? "pages/Module.qml" : ["display", "sound", "power", "about", "bluetooth", "network", "personalization", "time", "updates"]
                 .indexOf(settings.page) >= 0 ? "pages/" + settings.page.charAt(0).toUpperCase() + settings.page.slice(1) + ".qml" : "pages/List.qml"
         }
         Loader {

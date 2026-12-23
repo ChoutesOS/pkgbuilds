@@ -1,5 +1,5 @@
 /*
-    The small square with an icon in the accent colour, as in Raye Settings (Home cards, menu).
+    The small square with an icon in the accent colour (Home cards, menu).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick

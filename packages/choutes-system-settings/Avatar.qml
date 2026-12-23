@@ -1,6 +1,6 @@
 /*
     The picture of the user (~/.face.icon or AccountsService), or the first letter of the name
-    on the accent colour, as in Raye Settings.
+    on the accent colour.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick

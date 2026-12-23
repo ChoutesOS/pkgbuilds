@@ -72,6 +72,9 @@ PROFILE_NAMES = {"steam": "Steam", "gamemode": "GameMode", "lib32-gamemode": "Ga
 NO_PASSWORD_TASKS = {"install", "remove", "flatpakref", "keyring", "offline-cancel", "offline-arm",
                      "offline-now", "choutes"}
 # ChoutesOS packages that are only applications: their updates need no restart.
+# The system updates (ChoutesOS and Arch packages, the kernel) are installed in Settings > Updates,
+# together and at a restart; Software installs only the applications (Flatpak, AUR).
+SYSTEM_REPOS = ("choutes", "arch")
 APP_ONLY_PACKAGES = {"choutes-app-base", "choutes-store", "choutes-driver-manager", "choutes-cleaner",
                      "choutes-welcome"}
 RESET_HELPER = "/usr/lib/choutes/system-reset"       # Reset System (choutes-app-base)
@@ -2060,14 +2063,16 @@ def mark_notified(updates):
     write_state(state)
 
 
-def notify(title, body, actions, urgency="normal", app="Software", icon="choutes-store", default=""):
+def notify(title, body, actions, urgency="normal", app="Software", icon="choutes-store", default="",
+           expire=0, entry=""):
     """A notification of a ChoutesOS application with buttons; waits until one is clicked or the
-    notification is closed. Returns the key of the button ("default" when the notification itself
-    was clicked and default is set), or ""."""
+    notification is closed (or, with expire in milliseconds, until it goes away by itself).
+    Returns the key of the button ("default" when the notification itself was clicked and
+    default is set), or ""."""
     if not shutil.which("notify-send"):
         return ""
     command = ["notify-send", f"--app-name={app}", f"--icon={icon}",
-               f"--hint=string:desktop-entry:{icon}", f"--urgency={urgency}", "--expire-time=0"]
+               f"--hint=string:desktop-entry:{entry or icon}", f"--urgency={urgency}", f"--expire-time={int(expire)}"]
     if default:
         command.append(f"--action=default={default}")
     command += [f"--action={key}={label}" for key, label in actions]
@@ -2079,21 +2084,24 @@ def notify(title, body, actions, urgency="normal", app="Software", icon="choutes
 
 
 def update_message(updates):
-    """Title and text of the notification about waiting updates."""
-    system = sum(1 for u in updates if u.get("repo") in ("choutes", "arch"))
+    """Title and text of the notification about waiting updates: the system (Settings > Updates)
+    or the applications (Software), never both in one."""
+    system = sum(1 for u in updates if u.get("repo") in SYSTEM_REPOS)
     apps_count = sum(1 for u in updates if u.get("repo") == "flatpak")
     aur = sum(1 for u in updates if u.get("repo") == "aur")
-    parts = []
-    if system:
-        parts.append(f"{system} for ChoutesOS" if system > 1 else "1 for ChoutesOS")
-    if apps_count:
-        parts.append(f"{apps_count} for your applications" if apps_count > 1 else "1 for your applications")
-    if aur:
-        parts.append(f"{aur} from the AUR")
     title = "1 update is ready" if len(updates) == 1 else f"{len(updates)} updates are ready"
-    body = "Updates: " + ", ".join(parts) + ". Install them now to keep your computer fast and secure."
-    if any(u.get("restart") for u in updates):
-        body += " A restart is recommended afterwards."
+    if system:
+        title = "A system update is ready" if system == 1 else f"{system} system updates are ready"
+        body = "ChoutesOS and its system packages. Install them in Settings to keep your computer fast and secure."
+    else:
+        parts = []
+        if apps_count:
+            parts.append(f"{apps_count} for your applications" if apps_count > 1 else "1 for your applications")
+        if aur:
+            parts.append(f"{aur} from the AUR")
+        body = "Updates: " + ", ".join(parts) + ". Install them in Software."
+    if system and any(u.get("restart") for u in updates):
+        body += " The computer restarts to install them."
     return title, body
 
 
@@ -2122,33 +2130,50 @@ def open_store(install):
         pass
 
 
+def open_settings_updates(install):
+    """Opens Settings > Updates (the system updates); install: also installs them."""
+    try:
+        subprocess.Popen(["systemsettings", "--page", "updates"] + (["--install"] if install else []),
+                         start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
+
+
+NOTIFY_SECONDS = 15                 # an update notification goes away by itself after 15 seconds
+
+
 _SHOWING = threading.Event()      # a notification is on the screen, waiting for an answer
 
 
 def tell(updates):
-    """The notification for one check: a new ChoutesOS version first, otherwise the waiting
-    updates. While a notification waits for an answer, no second one is shown (the updates
-    are told at the next check). Returns True when a notification was shown."""
+    """The notification for one check: a new ChoutesOS version first, then the system updates
+    (Settings > Updates), otherwise the updates of the applications (Software). It stays 15
+    seconds. While a notification is on the screen, no second one is shown (the updates are told
+    at the next check). Returns True when a notification was shown."""
     if not updates or _SHOWING.is_set() or update_waiting() or paused_until() or not store_settings()["notify"]:
-        return False                  # (an update that waits for the next start is told by Software)
+        return False                  # (an update that waits for the next start is told by Settings)
+    system = [u for u in updates if u.get("repo") in SYSTEM_REPOS]
     release = release_update(updates)
     if release is not None:
-        title, body = release_message(release, updates)
+        title, body = release_message(release, system)
         actions = [("install", "Update Now"), ("later", "Later")]
     else:
-        title, body = update_message(updates)
+        title, body = update_message(system or updates)
         actions = [("install", "Update Now"), ("open", "View Updates")]
     mark_notified(updates)
     _SHOWING.set()
+    app, icon = ("Settings", "preferences-system") if system else ("Software", "choutes-store")
 
     def wait():
         try:
-            # Clicking the notification itself opens the updates of Software.
-            answer = notify(title, body, actions, default="View Updates")
+            # Clicking the notification itself opens the updates (Settings or Software).
+            answer = notify(title, body, actions, default="View Updates", app=app, icon=icon,
+                            entry="systemsettings" if system else "", expire=NOTIFY_SECONDS * 1000)
         finally:
             _SHOWING.clear()
         if answer in ("install", "open", "default"):
-            open_store(answer == "install")
+            (open_settings_updates if system else open_store)(answer == "install")
     threading.Thread(target=wait, daemon=True).start()
     return True
 
@@ -2249,6 +2274,7 @@ def background_service():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         return 0        # already running
+    start_resident()
     time.sleep(START_DELAY)
     first = True
     stamp = own_stamp()
@@ -2276,6 +2302,18 @@ def background_service():
             time.sleep(WAKE_INTERVAL)
         else:
             time.sleep(RETRY_DELAY if first else WAKE_INTERVAL)
+
+
+def start_resident():
+    """Software and Settings wait in the background from login on, so that they open at once
+    (each starts once; a second start sees the first one and ends)."""
+    for argv in ([sys.executable, os.path.abspath(sys.argv[0]), "--app", "store", "--hidden"],
+                 ["systemsettings", "--background"]):
+        try:
+            subprocess.Popen(argv, start_new_session=True, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
 
 
 def ensure_background_autostart():
@@ -4699,139 +4737,9 @@ SAMPLE_CLEANER = [
 ]
 
 
-def main():
-    parser = argparse.ArgumentParser(description="ChoutesOS desktop tools")
-    parser.add_argument("--app", choices=list(APPS_QML) + ["update"], default="welcome")
-    parser.add_argument("--page", choices=PAGES + list(PAGE_ALIASES), default="welcome")
-    parser.add_argument("--autostart", action="store_true")
-    parser.add_argument("--background", action="store_true")
-    parser.add_argument("--weekly", action="store_true")
-    parser.add_argument("--install", action="store_true")
-    parser.add_argument("--selftest", metavar="DIR")
-    # Software: open the page of one application (Get in Game Center), for example flathub:org.example.App.
-    parser.add_argument("--show", default="", help=argparse.SUPPRESS)
-    parser.add_argument("--name", default="", help=argparse.SUPPRESS)
-    parser.add_argument("--once", action="store_true", help=argparse.SUPPRESS)   # What's New, from update-result
-    parser.add_argument("--after-setup", action="store_true", help=argparse.SUPPRESS)   # What's New, from Setup
-    # Software: an AppImage opened in the file manager (pack 267).
-    parser.add_argument("--appimage", default="", help=argparse.SUPPRESS)
-    args = parser.parse_args()
-    if args.show and not re.fullmatch(r"(flathub|flatpark|ref|pkg|pacman|aur):[A-Za-z0-9._+-]{1,200}", args.show):
-        args.show = ""
-
-    # Software Update is part of Software: its Updates page.
-    if args.app == "update":
-        args.app, args.page = "store", "updates"
-    session_user = os.environ.get("USER") == "plasma-setup" or Path("/run/archiso").exists()
-    if args.weekly:
-        # Cleaner at login: once a week, the caches of this user (see weekly_cleaning).
-        return 0 if session_user else weekly_cleaning()
-    if args.background:
-        # Software in the background: checks for updates and tells about them with a
-        # notification. Not in the installer session or the first start wizard.
-        return 0 if session_user else background_service()
-    if args.autostart:
-        if session_user:
-            return 0
-        # Every user gets Software in the background once (Settings > Autostart);
-        # when it was added now, it starts at once for this session too.
-        if ensure_background_autostart():
-            try:
-                subprocess.Popen([sys.executable, os.path.abspath(sys.argv[0]), "--background"],
-                                 start_new_session=True, stdin=subprocess.DEVNULL,
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            except OSError:
-                pass
-        # The Welcome window: not in the first start wizard, and only while wanted.
-        if not show_at_login():
-            return 0
-    if args.selftest:
-        os.environ["QT_QPA_PLATFORM"] = "offscreen"
-        os.environ["QT_QUICK_BACKEND"] = "software"
-
-    from PyQt6.QtCore import (QEvent, QObject, QProcess, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot,
-                              qInstallMessageHandler)
-    from PyQt6.QtGui import QDesktopServices, QGuiApplication, QIcon, QPalette
-    from PyQt6.QtQml import QQmlApplicationEngine
-    from PyQt6 import sip
-
-    problems = []
-
-    def handler(mode, context, message):
-        text = f"{context.file or ''}:{context.line}: {message}" if context.file else message
-        print(text, file=sys.stderr)
-        # Only warnings about the ChoutesOS QML files count as problems.
-        if str(SHARE) not in (context.file or "") and str(SHARE) not in message:
-            return
-        # Images of other packages (the ChoutesOS logo from choutes-branding) may be missing
-        # on the computer that checks the package; the package depends on them.
-        missing = re.search(r"Cannot open: file://(\S+)", message)
-        if missing and not missing.group(1).startswith(str(SHARE)) and not Path(missing.group(1)).exists():
-            print(f"note: {missing.group(1)} is not installed on this computer; "
-                  "it is installed together with the package", file=sys.stderr)
-            return
-        problems.append(text)
-
-    qInstallMessageHandler(handler)
-
-    class Theme(QObject):
-        """Colours for the QML files (context property "theme"): dark or light, as the colour
-        scheme of the system; changes while the window is open when the scheme changes."""
-        changed = pyqtSignal()
-
-        def __init__(self, app):
-            super().__init__()
-            self._app = app
-            self._forced = None
-            self._pref = app_theme_pref()
-            self._dark = self._wanted()
-            self._accent = system_accent()
-            app.installEventFilter(self)
-
-        def _detect(self):
-            return self._app.palette().color(QPalette.ColorRole.Window).lightness() < 128
-
-        def _wanted(self):
-            return self._detect() if self._pref == "system" else self._pref == "dark"
-
-        @pyqtProperty(str, notify=changed)
-        def preference(self):
-            return self._pref
-
-        @pyqtSlot(str)
-        def setPreference(self, value):
-            """Settings of every application (pack 283): system, light, or dark, for all of them."""
-            if value not in ("system", "light", "dark"):
-                return
-            set_app_theme_pref(value)
-            self._pref = value
-            if self._forced is None:
-                self._dark = self._wanted()
-            self.changed.emit()
-
-        def eventFilter(self, obj, event):
-            # A new colour scheme or accent colour in Settings changes the palette.
-            if event.type() == QEvent.Type.ApplicationPaletteChange:
-                dark = self._wanted() if self._forced is None else self._dark
-                accent = system_accent() if self._forced is None else self._accent
-                if dark != self._dark or accent != self._accent:
-                    self._dark, self._accent = dark, accent
-                    self.changed.emit()
-            return False
-
-        def force(self, dark, accent=DEFAULT_ACCENT):
-            self._forced = dark
-            self._dark = dark
-            self._accent = accent
-            self.changed.emit()
-
-        @pyqtProperty(bool, notify=changed)
-        def dark(self):
-            return self._dark
-
-        @pyqtProperty("QVariantMap", notify=changed)
-        def c(self):
-            return palette(self._dark, self._accent)
+def root_session_class():
+    """The RootSession class (one password for 20 minutes), also for Settings > Updates."""
+    from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
     class RootSession(QObject):
         """Everything that needs root, with one password for 20 minutes.
@@ -4973,6 +4881,146 @@ def main():
 
         def close(self):
             pass        # the root session ends by itself 20 minutes after its last task
+    return RootSession
+
+
+def main():
+    parser = argparse.ArgumentParser(description="ChoutesOS desktop tools")
+    parser.add_argument("--app", choices=list(APPS_QML) + ["update"], default="welcome")
+    parser.add_argument("--page", choices=PAGES + list(PAGE_ALIASES), default="welcome")
+    parser.add_argument("--autostart", action="store_true")
+    parser.add_argument("--background", action="store_true")
+    parser.add_argument("--weekly", action="store_true")
+    parser.add_argument("--install", action="store_true")
+    parser.add_argument("--selftest", metavar="DIR")
+    # Software: open the page of one application (Get in Game Center), for example flathub:org.example.App.
+    parser.add_argument("--show", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--name", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--once", action="store_true", help=argparse.SUPPRESS)   # What's New, from update-result
+    parser.add_argument("--after-setup", action="store_true", help=argparse.SUPPRESS)   # What's New, from Setup
+    # Software: an AppImage opened in the file manager (pack 267).
+    parser.add_argument("--appimage", default="", help=argparse.SUPPRESS)
+    # Software in the background (started at login by --background): the window opens at once.
+    parser.add_argument("--hidden", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.show and not re.fullmatch(r"(flathub|flatpark|ref|pkg|pacman|aur):[A-Za-z0-9._+-]{1,200}", args.show):
+        args.show = ""
+
+    # Software Update is part of Software: its Updates page.
+    if args.app == "update":
+        args.app, args.page = "store", "updates"
+    session_user = os.environ.get("USER") == "plasma-setup" or Path("/run/archiso").exists()
+    if args.weekly:
+        # Cleaner at login: once a week, the caches of this user (see weekly_cleaning).
+        return 0 if session_user else weekly_cleaning()
+    if args.background:
+        # Software in the background: checks for updates and tells about them with a
+        # notification. Not in the installer session or the first start wizard.
+        return 0 if session_user else background_service()
+    if args.autostart:
+        if session_user:
+            return 0
+        # Every user gets Software in the background once (Settings > Autostart);
+        # when it was added now, it starts at once for this session too.
+        if ensure_background_autostart():
+            try:
+                subprocess.Popen([sys.executable, os.path.abspath(sys.argv[0]), "--background"],
+                                 start_new_session=True, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                pass
+        # The Welcome window: not in the first start wizard, and only while wanted.
+        if not show_at_login():
+            return 0
+    if args.selftest:
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+        os.environ["QT_QUICK_BACKEND"] = "software"
+
+    from PyQt6.QtCore import (QEvent, QObject, QProcess, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot,
+                              qInstallMessageHandler)
+    from PyQt6.QtGui import QDesktopServices, QGuiApplication, QIcon, QPalette
+    from PyQt6.QtQml import QQmlApplicationEngine
+    from PyQt6 import sip
+
+    problems = []
+
+    def handler(mode, context, message):
+        text = f"{context.file or ''}:{context.line}: {message}" if context.file else message
+        print(text, file=sys.stderr)
+        # Only warnings about the ChoutesOS QML files count as problems.
+        if str(SHARE) not in (context.file or "") and str(SHARE) not in message:
+            return
+        # Images of other packages (the ChoutesOS logo from choutes-branding) may be missing
+        # on the computer that checks the package; the package depends on them.
+        missing = re.search(r"Cannot open: file://(\S+)", message)
+        if missing and not missing.group(1).startswith(str(SHARE)) and not Path(missing.group(1)).exists():
+            print(f"note: {missing.group(1)} is not installed on this computer; "
+                  "it is installed together with the package", file=sys.stderr)
+            return
+        problems.append(text)
+
+    qInstallMessageHandler(handler)
+
+    class Theme(QObject):
+        """Colours for the QML files (context property "theme"): dark or light, as the colour
+        scheme of the system; changes while the window is open when the scheme changes."""
+        changed = pyqtSignal()
+
+        def __init__(self, app):
+            super().__init__()
+            self._app = app
+            self._forced = None
+            self._pref = app_theme_pref()
+            self._dark = self._wanted()
+            self._accent = system_accent()
+            app.installEventFilter(self)
+
+        def _detect(self):
+            return self._app.palette().color(QPalette.ColorRole.Window).lightness() < 128
+
+        def _wanted(self):
+            return self._detect() if self._pref == "system" else self._pref == "dark"
+
+        @pyqtProperty(str, notify=changed)
+        def preference(self):
+            return self._pref
+
+        @pyqtSlot(str)
+        def setPreference(self, value):
+            """Settings of every application (pack 283): system, light, or dark, for all of them."""
+            if value not in ("system", "light", "dark"):
+                return
+            set_app_theme_pref(value)
+            self._pref = value
+            if self._forced is None:
+                self._dark = self._wanted()
+            self.changed.emit()
+
+        def eventFilter(self, obj, event):
+            # A new colour scheme or accent colour in Settings changes the palette.
+            if event.type() == QEvent.Type.ApplicationPaletteChange:
+                dark = self._wanted() if self._forced is None else self._dark
+                accent = system_accent() if self._forced is None else self._accent
+                if dark != self._dark or accent != self._accent:
+                    self._dark, self._accent = dark, accent
+                    self.changed.emit()
+            return False
+
+        def force(self, dark, accent=DEFAULT_ACCENT):
+            self._forced = dark
+            self._dark = dark
+            self._accent = accent
+            self.changed.emit()
+
+        @pyqtProperty(bool, notify=changed)
+        def dark(self):
+            return self._dark
+
+        @pyqtProperty("QVariantMap", notify=changed)
+        def c(self):
+            return palette(self._dark, self._accent)
+
+    RootSession = root_session_class()
 
     class PacmanRelay:
         """paru builds AUR packages as the user and asks STORE_SUDO to install them; that
@@ -6455,11 +6503,11 @@ def main():
             if self._autoInstall and not error and not paused_until():
                 self._autoInstall = False
                 items = json.loads(data)
-                system = any(u.get("repo") in ("choutes", "arch") for u in items)
+                # The system updates are installed in Settings > Updates, not here.
                 flat = any(u.get("repo") == "flatpak" for u in items)
                 aur = any(u.get("repo") == "aur" for u in items)
-                if system or flat or aur:
-                    self.updateEverything(system, flat, aur)
+                if flat or aur:
+                    self.updateEverything(False, flat, aur)
 
         @pyqtProperty(str, notify=updatesChanged)
         def releaseUpdate(self):
@@ -7132,7 +7180,7 @@ def main():
             self._hiddenWait = True
             threading.Thread(target=lambda: notify(
                 "Software continues in the background",
-                "It finishes the installation or the update, then it closes by itself. Open Software to see it.", []),
+                "It finishes the installation or the update. Open Software to see it.", []),
                 daemon=True).start()
             if self._hiddenTimer is None:
                 self._hiddenTimer = QTimer(self)
@@ -7147,10 +7195,34 @@ def main():
             if self._task or self._queue or self._checking:
                 return
             self._hiddenTimer.stop()
+            self._hiddenWait = False
             text = re.sub(r"^(ok|error): ", "", self._result or "") or "Done."
             threading.Thread(target=lambda: notify("Software", text, []), daemon=True).start()
-            from PyQt6.QtCore import QCoreApplication
-            QTimer.singleShot(2500, QCoreApplication.quit)
+            # Software stays in the background (it opens at once next time), but a new version of
+            # Software starts again with its new code.
+            if self.selfUpdated:
+                QTimer.singleShot(2500, self._restartHidden)
+
+        def _restartHidden(self):
+            os.execv(sys.executable, [sys.executable, os.path.abspath(sys.argv[0]), "--app", "store", "--hidden"])
+
+        @pyqtSlot()
+        def openSettingsUpdates(self):
+            """Settings > Updates, where the system updates are installed."""
+            open_settings_updates(False)
+
+        @pyqtSlot()
+        def windowClosed(self):
+            """The window was closed: Software stays in the background, so that it opens at once.
+            While it works it says so; a new version of Software starts again with its new code."""
+            if self._task or self._queue:
+                self.continueHidden()
+            elif self.selfUpdated:
+                self._restartHidden()
+
+        @pyqtProperty(bool, constant=True)
+        def startHidden(self):
+            return bool(getattr(args, "hidden", False))
 
         @pyqtSlot(str)
         def wake(self, page):
@@ -8319,7 +8391,10 @@ def main():
         probe = QLocalSocket()
         probe.connectToServer(server_name)
         if probe.waitForConnected(400):
-            probe.write((args.page if args.page in ("updates", "installed", "appimages") else "").encode())
+            if args.hidden:
+                return 0          # already in the background
+            page = args.page if args.page in ("updates", "installed", "appimages") else ""
+            probe.write(("updates-install" if args.install and page == "updates" else page).encode())
             probe.flush()
             probe.waitForBytesWritten(500)
             probe.disconnectFromServer()
@@ -8342,7 +8417,7 @@ def main():
         # and again must not ask the servers again and again).
         if paused_until():
             backend._autoInstall = False      # updates are paused
-        elif args.install or time.time() - read_state().get("checked_at", 0) > STORE_OPEN_RECHECK:
+        elif not args.hidden and (args.install or time.time() - read_state().get("checked_at", 0) > STORE_OPEN_RECHECK):
             QTimer.singleShot(1500 if args.page != "updates" else 300, backend._check)
     if app_name == "drivers":
         QTimer.singleShot(200, backend.scanDrivers)
@@ -8360,6 +8435,11 @@ def main():
                 sock.waitForReadyRead(300)
                 page = bytes(sock.readAll()).decode("utf-8", "ignore")[:20]
                 sock.disconnectFromServer()
+            if page == "updates-install" and not paused_until():
+                # "Update Now" of a notification: the application updates after a check.
+                backend._autoInstall = True
+                QTimer.singleShot(300, backend._check)
+                page = "updates"
             backend.wake(page if page in ("updates", "installed", "appimages") else "")
         server.newConnection.connect(woken)
     return close(app.exec(), [engine])

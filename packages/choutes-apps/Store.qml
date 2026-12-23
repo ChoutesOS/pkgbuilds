@@ -17,19 +17,16 @@ Window {
     height: 780
     minimumWidth: 960
     minimumHeight: 640
-    visible: true
+    // Started at login in the background: the window shows when Software is opened.
+    visible: !backend.startHidden
     color: theme.c.sidebar
     title: qsTr("Software")
-    // Pack 280: closed while it installs or updates, Software goes on without a window and closes
-    // by itself when it is done; otherwise it closes now.
+    // Closed, Software stays in the background so that it opens at once (and goes on with what it
+    // installs or updates).
     onClosing: (close) => {
-        if (backend.task !== "" || root.queue.length > 0) {
-            close.accepted = false;
-            backend.continueHidden();
-            root.hide();
-        } else {
-            Qt.quit();
-        }
+        close.accepted = false;
+        root.hide();
+        backend.windowClosed();
     }
     Connections {
         target: backend
@@ -225,8 +222,11 @@ Window {
     readonly property var aurApps: JSON.parse(backend.aurResults)
     readonly property var categories: backend.storeCategories
 
-    readonly property var updates: JSON.parse(backend.updates)
-    readonly property var systemUpdates: updates.filter(function(u) { return u.repo === "choutes" || u.repo === "arch"; })
+    // Software updates only the applications; the system updates (ChoutesOS, Arch, the kernel)
+    // are in Settings > Updates.
+    readonly property var allUpdates: JSON.parse(backend.updates)
+    readonly property var updates: allUpdates.filter(function(u) { return u.repo !== "choutes" && u.repo !== "arch"; })
+    readonly property var systemUpdates: allUpdates.filter(function(u) { return u.repo === "choutes" || u.repo === "arch"; })
     readonly property var appUpdates: updates.filter(function(u) { return u.repo === "flatpak"; })
     readonly property var aurUpdates: updates.filter(function(u) { return u.repo === "aur"; })
     readonly property bool updating: backend.task === "update" || (backend.task === "store" && backend.storeBusy === "")
@@ -3463,17 +3463,17 @@ Window {
                 visible: root.view === "updates"
                 spacing: 16
 
-                // A new version of ChoutesOS: this one is out of date.
+                // The system updates are installed in Settings > Updates.
                 Rectangle {
                     width: parent.width
-                    visible: backend.releaseUpdate !== "" && !root.done
-                    height: releaseRow.implicitHeight + 36
+                    visible: root.systemUpdates.length > 0 || backend.releaseUpdate !== ""
+                    height: sysRow.implicitHeight + 36
                     radius: 16
-                    color: theme.c.warningSoft
+                    color: backend.releaseUpdate !== "" ? theme.c.warningSoft : theme.c.accentSoft
                     border.width: 1
-                    border.color: theme.c.warningBorder
+                    border.color: backend.releaseUpdate !== "" ? theme.c.warningBorder : theme.c.accentSoftBorder
                     Row {
-                        id: releaseRow
+                        id: sysRow
                         x: 22
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 44
@@ -3482,15 +3482,16 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             size: 46
                             glyph: "sparkles"
-                            tone: "warning"
+                            tone: backend.releaseUpdate !== "" ? "warning" : "accent"
                         }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 62
+                            width: parent.width - 62 - sysButton.width - 16
                             spacing: 4
                             Text {
                                 width: parent.width
-                                text: qsTr("ChoutesOS %1 is available").arg(backend.releaseUpdate)
+                                text: backend.releaseUpdate !== "" ? qsTr("ChoutesOS %1 is available").arg(backend.releaseUpdate)
+                                                                   : qsTr("%n system update(s) in Settings", "", root.systemUpdates.length)
                                 color: theme.c.text
                                 font.family: "Inter"
                                 font.pixelSize: 17
@@ -3499,14 +3500,19 @@ Window {
                             }
                             Text {
                                 width: parent.width
-                                text: (backend.currentVersion !== "" ? qsTr("This computer runs ChoutesOS %1, which is out of date. ").arg(backend.currentVersion)
-                                                                    : qsTr("The ChoutesOS on this computer is out of date. "))
-                                      + qsTr("Older versions can have bugs and security problems that are already fixed. Update All installs the new version.")
-                                color: theme.c.warningText
+                                text: qsTr("ChoutesOS, the kernel and the system packages are updated in Settings > Updates. Software updates your applications.")
+                                color: backend.releaseUpdate !== "" ? theme.c.warningText : theme.c.accentText
                                 font.family: "Inter"
                                 font.pixelSize: 13
                                 wrapMode: Text.WordWrap
                             }
+                        }
+                        SoftwareButton {
+                            id: sysButton
+                            anchors.verticalCenter: parent.verticalCenter
+                            glyph: "settings"
+                            label: qsTr("Open Settings")
+                            onActivated: backend.openSettingsUpdates()
                         }
                     }
                 }
@@ -3575,53 +3581,6 @@ Window {
                         glyph: "refresh"
                         active: backend.task === "" && !backend.checking && backend.pausedUntil === ""
                         onActivated: backend.checkNow()
-                    }
-                }
-
-                // The Choutes Kernel: one kernel for every computer, with NVIDIA and Secure Boot support.
-                // Shown until this computer runs it.
-                Rectangle {
-                    width: parent.width
-                    visible: !/-choutes$/.test(backend.runningKernel)
-                    height: kernelRow.implicitHeight + 36
-                    radius: 16
-                    color: theme.c.accentSoft
-                    border.width: 1
-                    border.color: theme.c.accentSoftBorder
-                    Row {
-                        id: kernelRow
-                        x: 22
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 44
-                        spacing: 16
-                        SoftwareIconTile {
-                            anchors.verticalCenter: parent.verticalCenter
-                            size: 46
-                            glyph: "kernel"
-                            tone: "accent"
-                        }
-                        Column {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 62
-                            spacing: 4
-                            Text {
-                                width: parent.width
-                                text: qsTr("The new Choutes Kernel supports NVIDIA and Secure Boot")
-                                color: theme.c.text
-                                font.family: "Inter"
-                                font.pixelSize: 17
-                                font.weight: Font.Bold
-                                wrapMode: Text.WordWrap
-                            }
-                            Text {
-                                width: parent.width
-                                text: qsTr("ChoutesOS now has one kernel for every computer, tuned for games and the desktop. It comes with NVIDIA drivers built for it, and it works with Secure Boot. The next system update moves this computer to it, then a restart starts it. To use Secure Boot, choose Set Up Secure Boot below, then turn it on in the firmware settings.")
-                                color: theme.c.accentText
-                                font.family: "Inter"
-                                font.pixelSize: 13
-                                wrapMode: Text.WordWrap
-                            }
-                        }
                     }
                 }
 
@@ -3769,13 +3728,6 @@ Window {
                 }
 
                 UpdateGroup {
-                    title: qsTr("ChoutesOS system update")
-                    subtitle: qsTr("%n package(s) of ChoutesOS and the system, installed together", "", root.systemUpdates.length)
-                              + (root.totalBytes(root.systemUpdates) > 0 ? "  ·  " + backend.sizeText(root.totalBytes(root.systemUpdates)) : "")
-                    glyph: "sparkles"
-                    items: root.systemUpdates
-                }
-                UpdateGroup {
                     title: qsTr("Applications")
                     subtitle: qsTr("%n update(s) from Flathub", "", root.appUpdates.length)
                               + (root.totalBytes(root.appUpdates) > 0 ? "  ·  " + backend.sizeText(root.totalBytes(root.appUpdates)) : "")
@@ -3799,7 +3751,7 @@ Window {
                     }
                     Text {
                         width: parent.width - 26
-                        text: qsTr("ChoutesOS and its system packages are always updated together, the safe way. On Btrfs, a snapshot is saved before and after the update, so it can be undone with Btrfs Assistant. The system update is downloaded first and installed while the computer restarts, with the progress on the screen: restart the computer when it suits you, or shut it down and it is installed at the next start. Applications are updated at once.")
+                        text: qsTr("Applications are updated at once, with no restart. ChoutesOS and its system packages are updated in Settings > Updates.")
                         color: theme.c.textFaint
                         font.family: "Inter"
                         font.pixelSize: 12
@@ -3814,7 +3766,7 @@ Window {
                     active: backend.task === "" && !backend.checking
                     onActivated: {
                         root.showLog = false;
-                        backend.updateEverything(root.systemUpdates.length > 0, root.appUpdates.length > 0, root.aurUpdates.length > 0);
+                        backend.updateEverything(false, root.appUpdates.length > 0, root.aurUpdates.length > 0);
                     }
                 }
 

@@ -19,7 +19,7 @@ SettingsPage {
     }
     Timer { interval: 15000; running: true; repeat: true; onTriggered: backend.refresh("network") }
 
-    // The connection in use, large, as in Raye Settings.
+    // The connection in use, large.
     Rectangle {
         id: current
         width: parent.width
