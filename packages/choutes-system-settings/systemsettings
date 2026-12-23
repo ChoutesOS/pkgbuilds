@@ -1,0 +1,700 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS Settings: the settings of the computer in one window, in place of KDE System Settings.
+
+It is installed as /usr/bin/systemsettings, so everything that opened KDE System Settings opens
+it instead: the Settings entry of the menu and the taskbar, Meta+I, "Configure..." in the panel
+and the system tray, and Info Center (kinfocenter, a link to systemsettings).
+  systemsettings                  the Home page
+  systemsettings --page NAME      a page: display, sound, power, about, bluetooth, network,
+                                  personalization, time, apps, accounts, accessibility, privacy,
+                                  system
+  systemsettings kcm_NAME [ARGS]  a KDE settings module: its ChoutesOS page when Settings has one
+                                  (kcm_kscreen opens Display), otherwise the module in its own
+                                  window (kcmshell6, package kcmutils)
+  systemsettings --selftest DIR   draw every page to DIR without a display, with sample values, and
+                                  fail on any QML warning (used when the package is checked)
+A second start shows the window that is already open, on the page asked for.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+SHARE = Path(os.environ.get("CHOUTES_SETTINGS_DATA", "/usr/share/choutes/settings"))
+APPS = os.environ.get("CHOUTES_APPS_PROGRAM", "/usr/lib/choutes/apps/choutes-apps")
+KCM_DIRS = ["/usr/lib/qt6/plugins/plasma/kcms/systemsettings",
+            "/usr/lib/qt6/plugins/plasma/kcms/systemsettings_qwidgets",
+            "/usr/lib/qt6/plugins/plasma/kcms/kinfocenter"]
+PAGES = ["home", "system", "display", "sound", "power", "about", "bluetooth", "network",
+         "personalization", "apps", "accounts", "time", "accessibility", "privacy"]
+# KDE modules that have a page of their own here; every other module opens in its own window.
+KCM_PAGES = {"kcm_kscreen": "display", "kcm_nightlight": "display", "kcm_nighttime": "display",
+             "kcm_pulseaudio": "sound", "kcm_powerdevilprofilesconfig": "power",
+             "kcm_mobile_power": "power", "kcm_bluetooth": "bluetooth",
+             "kcm_networkmanagement": "network", "kcm_mobile_wifi": "network",
+             "kcm_colors": "personalization", "kcm_lookandfeel": "personalization",
+             "kcm_wallpaper": "personalization", "kcm_about-distro": "about", "kcm_clock": "time"}
+ACCENTS = ["#9660F8", "#3B82F6", "#10B981", "#F59E0B", "#EF4444", "#EC4899", "#14B8A6", "#64748B"]
+SOCKET = f"choutes-settings-{os.getuid()}"
+
+
+def run(cmd, timeout=8):
+    """Output of a command, or "" when it is missing or fails."""
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def start(cmd):
+    try:
+        subprocess.Popen(cmd, start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except OSError:
+        return False
+
+
+def kcm_installed(name):
+    return any(Path(d, name + ".so").exists() for d in KCM_DIRS)
+
+
+def parse_args(argv, called_as):
+    """(page, kcm, kcm arguments, selftest dir) from the command line of systemsettings,
+    kinfocenter, or kcmshell-style calls ("systemsettings kscreen")."""
+    page, kcm, rest, selftest = "home", "", [], ""
+    if called_as == "kinfocenter":
+        page = "about"
+    args = list(argv)
+    while args:
+        a = args.pop(0)
+        if a == "--page" and args:
+            page = args.pop(0)
+        elif a.startswith("--page="):
+            page = a.split("=", 1)[1]
+        elif a == "--selftest" and args:
+            selftest = args.pop(0)
+        elif a.startswith("-"):
+            continue      # options of KDE System Settings (--args, --platform, ...): nothing to do
+        else:
+            name = a if a.startswith("kcm_") or a.startswith("kcm") else "kcm_" + a
+            name = name.removesuffix(".desktop")
+            kcm, rest = name, [x for x in args if not x.startswith("--")]
+            break
+    if kcm:
+        if kcm in KCM_PAGES:
+            page, kcm = KCM_PAGES[kcm], ""
+        elif called_as == "kinfocenter" and kcm in ("kcm_about-distro", "kcm_kinfocenter"):
+            page, kcm = "about", ""
+    if page not in PAGES:
+        page = "home"
+    return page, kcm, rest, selftest
+
+
+# ---------------------------------------------------------------------------------------------
+# What the pages show, read from the system. Every reader returns plain data (dicts and lists).
+
+def read_display():
+    """Screens from kscreen-doctor: name, resolution, modes, refresh rates, scale, rotation."""
+    try:
+        data = json.loads(run(["kscreen-doctor", "-j"]) or "{}")
+    except ValueError:
+        data = {}
+    screens = []
+    for o in data.get("outputs", []):
+        if not o.get("connected") or not o.get("enabled"):
+            continue
+        modes = {m["id"]: m for m in o.get("modes", [])}
+        current = modes.get(o.get("currentModeId"), {})
+        sizes, rates = [], []
+        for m in o.get("modes", []):
+            s = f'{m["size"]["width"]} x {m["size"]["height"]}'
+            if s not in sizes:
+                sizes.append(s)
+        cs = current.get("size", {})
+        size_now = f'{cs.get("width", 0)} x {cs.get("height", 0)}'
+        for m in o.get("modes", []):
+            if f'{m["size"]["width"]} x {m["size"]["height"]}' == size_now:
+                r = round(m.get("refreshRate", 0))
+                if r and r not in rates:
+                    rates.append(r)
+        preferred = modes.get((o.get("preferredModes") or [None])[0], {}).get("size", {})
+        screens.append({"name": o.get("name", ""), "label": o.get("name", ""),
+                        "size": size_now, "sizes": sorted(sizes, key=lambda s: -int(s.split(" x ")[0])),
+                        "preferred": f'{preferred.get("width", 0)} x {preferred.get("height", 0)}',
+                        "rate": round(current.get("refreshRate", 0)), "rates": sorted(rates, reverse=True),
+                        "scale": round(float(o.get("scale", 1)) * 100), "rotation": int(o.get("rotation", 1))})
+    return screens
+
+
+def busctl_value(*args):
+    out = run(["busctl", "--user", "get-property", "org.kde.ScreenBrightness", *args]).split()
+    return int(out[-1]) if out and out[-1].isdigit() else -1
+
+
+def read_brightness():
+    """Brightness of the built-in screen in percent (Plasma's org.kde.ScreenBrightness), or -1."""
+    now = busctl_value("/org/kde/ScreenBrightness/display0", "org.kde.ScreenBrightness.Display", "Brightness")
+    top = busctl_value("/org/kde/ScreenBrightness/display0", "org.kde.ScreenBrightness.Display", "MaxBrightness")
+    return round(now * 100 / top) if now >= 0 and top > 0 else -1
+
+
+def kconfig(file, group, key, default=""):
+    value = run(["kreadconfig6", "--file", file, "--group", group, "--key", key]).strip()
+    return value or default
+
+
+def read_nightlight():
+    return kconfig("kwinrc", "NightColor", "Active", "false") == "true"
+
+
+def read_sound():
+    """Speakers and microphones from pactl (PipeWire): devices, the default one, volume, mute."""
+    def devices(kind):
+        try:
+            items = json.loads(run(["pactl", "-f", "json", "list", kind]) or "[]")
+        except ValueError:
+            items = []
+        default = run(["pactl", "get-default-" + kind[:-1]]).strip()
+        out = []
+        for d in items:
+            if kind == "sources" and d.get("monitor_source") is not None and ".monitor" in d.get("name", ""):
+                continue
+            vols = [int(str(v.get("value_percent", "0")).rstrip("%") or 0) for v in d.get("volume", {}).values()]
+            out.append({"name": d.get("name", ""), "label": d.get("description", d.get("name", "")),
+                        "volume": max(vols) if vols else 0, "mute": bool(d.get("mute")),
+                        "default": d.get("name") == default})
+        return out
+    return {"outputs": devices("sinks"), "inputs": devices("sources")}
+
+
+def read_power():
+    profiles = [line.strip(" *:").strip() for line in run(["powerprofilesctl", "list"]).splitlines()
+                if line.rstrip().endswith(":")]
+    return {"profile": run(["powerprofilesctl", "get"]).strip(), "profiles": profiles,
+            "battery": read_battery()}
+
+
+def read_battery():
+    for b in sorted(Path("/sys/class/power_supply").glob("BAT*")):
+        try:
+            return {"percent": int((b / "capacity").read_text()), "status": (b / "status").read_text().strip()}
+        except (OSError, ValueError):
+            continue
+    return {}
+
+
+def read_bluetooth():
+    show = run(["bluetoothctl", "show"])
+    if not show.strip():
+        return {"present": False, "powered": False, "devices": []}
+    powered = "Powered: yes" in show
+    devices = []
+    for line in run(["bluetoothctl", "devices", "Paired"]).splitlines():
+        parts = line.split(" ", 2)
+        if len(parts) == 3 and parts[0] == "Device":
+            info = run(["bluetoothctl", "info", parts[1]])
+            icon = re.search(r"Icon: (\S+)", info)
+            devices.append({"address": parts[1], "label": parts[2], "connected": "Connected: yes" in info,
+                            "kind": icon.group(1) if icon else ""})
+    return {"present": True, "powered": powered, "devices": devices}
+
+
+def nmcli_fields(line):
+    """Fields of nmcli -t output: separated by ':', with '\\:' inside a value."""
+    return [f.replace("\\:", ":") for f in re.split(r"(?<!\\):", line)]
+
+
+def read_network():
+    wifi_on = run(["nmcli", "radio", "wifi"]).strip() == "enabled"
+    connections = []
+    for line in run(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"]).splitlines():
+        dev, kind, state, name = (nmcli_fields(line) + ["", "", "", ""])[:4]
+        if kind in ("ethernet", "wifi") and state == "connected":
+            connections.append({"device": dev, "kind": kind, "name": name})
+    networks, seen = [], set()
+    if wifi_on:
+        for line in run(["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list"]).splitlines():
+            used, ssid, signal, security = (nmcli_fields(line) + ["", "", "", ""])[:4]
+            if not ssid or ssid in seen:
+                continue
+            seen.add(ssid)
+            networks.append({"ssid": ssid, "signal": int(signal or 0), "secure": security not in ("", "--"),
+                             "active": used == "*"})
+    known = {nmcli_fields(l)[0] for l in run(["nmcli", "-t", "-f", "NAME,TYPE", "connection"]).splitlines()
+             if l.endswith(":802-11-wireless")}
+    for n in networks:
+        n["known"] = n["ssid"] in known
+    return {"wifi": wifi_on, "connections": connections, "networks": networks[:30]}
+
+
+def read_time():
+    values = dict(line.split("=", 1) for line in run(["timedatectl", "show"]).splitlines() if "=" in line)
+    zones = run(["timedatectl", "list-timezones"]).split()
+    return {"zone": values.get("Timezone", ""), "ntp": values.get("NTP") == "yes", "zones": zones}
+
+
+def read_wallpapers():
+    """One picture of every wallpaper of the system and of the user, light pictures first."""
+    found = {}
+    for root in (Path("/usr/share/wallpapers"), Path.home() / ".local/share/wallpapers"):
+        for folder in sorted(p for p in root.glob("*/contents/images") if p.is_dir()):
+            pictures = sorted(p for p in folder.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+            if pictures:
+                found[str(folder.parent.parent)] = str(pictures[-1])
+        for picture in sorted(root.glob("*")):
+            if picture.is_file() and picture.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+                found[str(picture)] = str(picture)
+    return list(found.values())[:24]
+
+
+def read_storage():
+    usage = shutil.disk_usage("/")
+    return {"total": usage.total, "free": usage.free}
+
+
+SAMPLE = {
+    "display": [{"name": "eDP-1", "label": "eDP-1", "size": "1920 x 1080",
+                 "sizes": ["2560 x 1440", "1920 x 1080", "1600 x 900", "1280 x 720"],
+                 "preferred": "1920 x 1080", "rate": 144, "rates": [144, 120, 60], "scale": 100, "rotation": 1}],
+    "brightness": 72, "nightlight": False,
+    "sound": {"outputs": [{"name": "speakers", "label": "Speakers (Built-in Audio)", "volume": 64, "mute": False, "default": True},
+                          {"name": "hdmi", "label": "HDMI / DisplayPort (Navi 22)", "volume": 100, "mute": False, "default": False}],
+              "inputs": [{"name": "mic", "label": "Microphone (Built-in Audio)", "volume": 80, "mute": False, "default": True}]},
+    "power": {"profile": "balanced", "profiles": ["performance", "balanced", "power-saver"],
+              "battery": {"percent": 86, "status": "Discharging"}},
+    "bluetooth": {"present": True, "powered": True,
+                  "devices": [{"address": "00:11:22:33:44:55", "label": "WH-1000XM5", "connected": True, "kind": "audio-headphones"},
+                              {"address": "66:77:88:99:AA:BB", "label": "Xbox Wireless Controller", "connected": False, "kind": "input-gaming"}]},
+    "network": {"wifi": True, "connections": [{"device": "wlan0", "kind": "wifi", "name": "Rumah_5G"}],
+                "networks": [{"ssid": "Rumah_5G", "signal": 92, "secure": True, "active": True, "known": True},
+                             {"ssid": "Rumah", "signal": 74, "secure": True, "active": False, "known": True},
+                             {"ssid": "Cafe Free WiFi", "signal": 48, "secure": False, "active": False, "known": False},
+                             {"ssid": "TIME-2.4G", "signal": 31, "secure": True, "active": False, "known": False}]},
+    "time": {"zone": "Asia/Kuala_Lumpur", "ntp": True,
+             "zones": ["Asia/Jakarta", "Asia/Kuala_Lumpur", "Asia/Singapore", "Europe/London", "UTC"]},
+    "storage": {"total": 512 * 1024 ** 3, "free": 341 * 1024 ** 3},
+    "about": {"name": "ChoutesOS", "version": "2026.12.22", "kernel": "7.3.8-2-choutes",
+              "plasma": "6.8.4", "cpu": "AMD Ryzen 7 5800X", "gpu": "AMD Radeon RX 6700 XT",
+              "memory": "32 GB", "device": "ASUS TUF Gaming B550-PLUS"},
+    "user": {"login": "wafiq", "name": "Wafiq", "host": "choutesos", "face": ""},
+}
+
+
+# ---------------------------------------------------------------------------------------------
+
+def load_apps_module():
+    """The shared parts of the ChoutesOS applications (colours, accent, system information)."""
+    import importlib.util
+    from importlib.machinery import SourceFileLoader
+    sys.dont_write_bytecode = True
+    loader = SourceFileLoader("choutes_apps", APPS)
+    spec = importlib.util.spec_from_loader("choutes_apps", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+def main():
+    called_as = os.path.basename(sys.argv[0])
+    page, kcm, kcm_args, selftest = parse_args(sys.argv[1:], called_as)
+    if kcm:
+        # A module without a ChoutesOS page: in its own window, as kcmshell6 shows it.
+        os.execvp("kcmshell6", ["kcmshell6", kcm, *kcm_args])
+    if selftest:
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+        os.environ["QT_QUICK_BACKEND"] = "software"
+
+    from PyQt6.QtCore import (QEvent, QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot,
+                              qInstallMessageHandler)
+    from PyQt6.QtGui import QGuiApplication, QIcon, QPalette
+    from PyQt6.QtNetwork import QLocalServer, QLocalSocket
+    from PyQt6.QtQml import QQmlApplicationEngine
+
+    if not selftest:
+        # Already open: that window comes to the front on the page asked for.
+        sock = QLocalSocket()
+        sock.connectToServer(SOCKET)
+        if sock.waitForConnected(300):
+            sock.write(page.encode())
+            sock.waitForBytesWritten(300)
+            return 0
+
+    shared = load_apps_module()
+    problems = []
+
+    def handler(mode, context, message):
+        text = f"{context.file or ''}:{context.line}: {message}" if context.file else message
+        print(text, file=sys.stderr)
+        if str(SHARE) in (context.file or "") or str(SHARE) in message:
+            problems.append(text)
+
+    qInstallMessageHandler(handler)
+    app = QGuiApplication(sys.argv)
+    app.setApplicationName("Settings")
+    app.setDesktopFileName("systemsettings")
+    app.setWindowIcon(QIcon.fromTheme("preferences-system"))
+
+    class Theme(QObject):
+        """Dark or light as the colour scheme of the system, with its accent colour."""
+        changed = pyqtSignal()
+
+        def __init__(self):
+            super().__init__()
+            self._dark = self._detect()
+            self._accent = shared.system_accent()
+            app.installEventFilter(self)
+
+        def _detect(self):
+            return app.palette().color(QPalette.ColorRole.Window).lightness() < 128
+
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Type.ApplicationPaletteChange and not selftest:
+                dark, accent = self._detect(), shared.system_accent()
+                if (dark, accent) != (self._dark, self._accent):
+                    self._dark, self._accent = dark, accent
+                    self.changed.emit()
+            return False
+
+        def force(self, dark, accent=shared.DEFAULT_ACCENT):
+            self._dark, self._accent = dark, accent
+            self.changed.emit()
+
+        @pyqtProperty(bool, notify=changed)
+        def dark(self):
+            return self._dark
+
+        @pyqtProperty("QVariantMap", notify=changed)
+        def c(self):
+            # The calm Raye-style colours of the new ChoutesOS applications (as Software).
+            return shared.palette(self._dark, self._accent, True)
+
+    class Backend(QObject):
+        changed = pyqtSignal(str)     # the name of the part that changed (display, sound, ...)
+        pageRequested = pyqtSignal(str)
+
+        def __init__(self):
+            super().__init__()
+            self._data = dict(SAMPLE) if selftest else {}
+            self._busy = set()
+            self._lock = threading.Lock()
+
+        # Reading -----------------------------------------------------------------------
+        READERS = {"display": read_display, "brightness": read_brightness, "nightlight": read_nightlight,
+                   "sound": read_sound, "power": read_power, "bluetooth": read_bluetooth,
+                   "network": read_network, "time": read_time, "storage": read_storage,
+                   "wallpapers": read_wallpapers}
+
+        @pyqtSlot(str, result="QVariant")
+        def get(self, part):
+            """The values of one part; read in the background the first time (see refresh)."""
+            if part not in self._data and not selftest:
+                if part in ("about", "user"):
+                    self._data[part] = self._about() if part == "about" else self._user()
+                else:
+                    self.refresh(part)
+            return self._data.get(part, SAMPLE.get(part) if selftest else None)
+
+        @pyqtSlot(str)
+        def refresh(self, part):
+            if selftest or part not in self.READERS:
+                return
+            with self._lock:
+                if part in self._busy:
+                    return
+                self._busy.add(part)
+
+            def work():
+                try:
+                    value = self.READERS[part]()
+                except Exception as error:          # one broken tool must not close the window
+                    shared.log_problem(f"Settings: reading {part}", error)
+                    value = None
+                self._data[part] = value
+                with self._lock:
+                    self._busy.discard(part)
+                self.changed.emit(part)
+            threading.Thread(target=work, daemon=True).start()
+
+        def _about(self):
+            info = dict(shared.system_info())
+            dmi = Path("/sys/class/dmi/id")
+            def field(name):
+                try:
+                    value = (dmi / name).read_text().strip()
+                except OSError:
+                    return ""
+                return "" if value.lower() in ("", "default string", "to be filled by o.e.m.", "system product name",
+                                               "system manufacturer", "o.e.m.", "not applicable") else value
+            vendor, product = field("sys_vendor"), field("product_name") or field("board_name")
+            info["device"] = (product if vendor and product.startswith(vendor) else f"{vendor} {product}").strip() \
+                or os.uname().nodename
+            return info
+
+        def _user(self):
+            import pwd
+            entry = pwd.getpwuid(os.getuid())
+            face = next((str(p) for p in (Path.home() / ".face.icon", Path.home() / ".face",
+                                          Path("/var/lib/AccountsService/icons", entry.pw_name)) if p.exists()), "")
+            return {"login": entry.pw_name, "name": entry.pw_gecos.split(",")[0] or entry.pw_name,
+                    "host": os.uname().nodename, "face": face}
+
+        def _apply(self, part, cmd, then=None):
+            """Runs a change in the background, then reads the part again."""
+            if selftest:
+                return
+
+            def work():
+                for c in (cmd if isinstance(cmd[0], list) else [cmd]):
+                    run(c, timeout=60)
+                if then:
+                    then()
+                self.refresh(part)
+            threading.Thread(target=work, daemon=True).start()
+
+        # Display ----------------------------------------------------------------------
+        @pyqtSlot(str, str, str)
+        def setDisplay(self, output, key, value):
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+", output):
+                return
+            if key == "size" and re.fullmatch(r"\d+ x \d+", value):
+                arg = f"output.{output}.mode.{value.replace(' x ', 'x')}"
+            elif key == "rate" and value.isdigit():
+                screen = next((s for s in self._data.get("display") or [] if s["name"] == output), None)
+                if not screen:
+                    return
+                arg = f"output.{output}.mode.{screen['size'].replace(' x ', 'x')}@{value}"
+            elif key == "scale" and value.isdigit() and 50 <= int(value) <= 300:
+                arg = f"output.{output}.scale.{int(value) / 100:g}"
+            elif key == "rotation" and value in ("none", "left", "inverted", "right"):
+                arg = f"output.{output}.rotation.{value}"
+            else:
+                return
+            self._apply("display", ["kscreen-doctor", arg])
+
+        @pyqtSlot(int)
+        def setBrightness(self, percent):
+            top = busctl_value("/org/kde/ScreenBrightness/display0", "org.kde.ScreenBrightness.Display", "MaxBrightness") \
+                if not selftest else 100
+            if top > 0:
+                self._data["brightness"] = max(1, min(100, percent))
+                self._apply("brightness", ["busctl", "--user", "call", "org.kde.ScreenBrightness",
+                                           "/org/kde/ScreenBrightness/display0", "org.kde.ScreenBrightness.Display",
+                                           "SetBrightness", "iu", str(round(top * self._data["brightness"] / 100)), "0"])
+
+        @pyqtSlot(bool)
+        def setNightLight(self, on):
+            self._data["nightlight"] = on
+            self._apply("nightlight", [["kwriteconfig6", "--file", "kwinrc", "--group", "NightColor",
+                                        "--key", "Active", "true" if on else "false"],
+                                       ["dbus-send", "--session", "--dest=org.kde.KWin", "/KWin",
+                                        "org.kde.KWin.reconfigure"]])
+
+        # Sound ------------------------------------------------------------------------
+        @pyqtSlot(str, str)
+        def setDefaultDevice(self, kind, name):
+            if kind in ("sink", "source") and re.fullmatch(r"[A-Za-z0-9_.:@-]+", name):
+                self._apply("sound", ["pactl", f"set-default-{kind}", name])
+
+        @pyqtSlot(str, str, int)
+        def setVolume(self, kind, name, percent):
+            if kind in ("sink", "source") and re.fullmatch(r"[A-Za-z0-9_.:@-]+", name):
+                self._apply("sound", ["pactl", f"set-{kind}-volume", name, f"{max(0, min(150, percent))}%"])
+
+        @pyqtSlot(str, str, bool)
+        def setMute(self, kind, name, mute):
+            if kind in ("sink", "source") and re.fullmatch(r"[A-Za-z0-9_.:@-]+", name):
+                self._apply("sound", ["pactl", f"set-{kind}-mute", name, "1" if mute else "0"])
+
+        # Power ------------------------------------------------------------------------
+        @pyqtSlot(str)
+        def setPowerProfile(self, profile):
+            if profile in ("performance", "balanced", "power-saver"):
+                self._apply("power", ["powerprofilesctl", "set", profile])
+
+        # Bluetooth --------------------------------------------------------------------
+        @pyqtSlot(bool)
+        def setBluetooth(self, on):
+            self._apply("bluetooth", ["bluetoothctl", "power", "on" if on else "off"])
+
+        @pyqtSlot(str, bool)
+        def connectDevice(self, address, connect):
+            if re.fullmatch(r"([0-9A-F]{2}:){5}[0-9A-F]{2}", address):
+                self._apply("bluetooth", ["bluetoothctl", "connect" if connect else "disconnect", address])
+
+        # Network ----------------------------------------------------------------------
+        @pyqtSlot(bool)
+        def setWifi(self, on):
+            self._apply("network", ["nmcli", "radio", "wifi", "on" if on else "off"])
+
+        @pyqtSlot(str, str)
+        def connectWifi(self, ssid, password):
+            if not ssid or len(ssid) > 64 or len(password) > 128:
+                return
+            if password:
+                cmd = ["nmcli", "device", "wifi", "connect", ssid, "password", password]
+            else:
+                known = any(n["ssid"] == ssid and n.get("known") for n in (self._data.get("network") or {}).get("networks", []))
+                cmd = ["nmcli", "connection", "up", "id", ssid] if known else ["nmcli", "device", "wifi", "connect", ssid]
+            self._apply("network", cmd)
+
+        @pyqtSlot(str)
+        def disconnectDevice(self, device):
+            if re.fullmatch(r"[A-Za-z0-9_.-]+", device):
+                self._apply("network", ["nmcli", "device", "disconnect", device])
+
+        # Personalization --------------------------------------------------------------
+        @pyqtProperty(str, constant=True)
+        def scheme(self):
+            return "light" if "light" in shared.kde_setting("General", "ColorScheme").lower() else "dark"
+
+        @pyqtProperty(str, constant=True)
+        def accent(self):
+            return shared.system_accent()
+
+        @pyqtProperty("QStringList", constant=True)
+        def accents(self):
+            return ACCENTS
+
+        @pyqtSlot(str)
+        def setScheme(self, scheme):
+            if selftest or scheme not in ("dark", "light"):
+                return
+            family = "horizon" if "horizon" in shared.kde_setting("KDE", "LookAndFeelPackage") else ""
+            package = f"org.choutes.{family + '.' if family else ''}{'light.' if scheme == 'light' else ''}desktop"
+            folders = [[shared.ACCENT_FOLDERS]] if os.access(shared.ACCENT_FOLDERS, os.X_OK) else []
+            self._apply("scheme", [["plasma-apply-lookandfeel", "--apply", package], *folders])
+
+        @pyqtSlot(str)
+        def setAccent(self, colour):
+            if selftest or not re.fullmatch(r"#[0-9A-Fa-f]{6}", colour):
+                return
+            folders = [[shared.ACCENT_FOLDERS]] if os.access(shared.ACCENT_FOLDERS, os.X_OK) else []
+            self._apply("accent", [["plasma-apply-colorscheme", "--accent-color", colour], *folders])
+
+        @pyqtSlot(str)
+        def setWallpaper(self, path):
+            if not selftest and path in (self._data.get("wallpapers") or []):
+                self._apply("wallpaper", ["plasma-apply-wallpaperimage", path])
+
+        # Time -------------------------------------------------------------------------
+        @pyqtSlot(str)
+        def setTimeZone(self, zone):
+            if zone in ((self._data.get("time") or {}).get("zones") or []):
+                self._apply("time", ["timedatectl", "set-timezone", zone])
+
+        @pyqtSlot(bool)
+        def setAutoTime(self, on):
+            self._apply("time", ["timedatectl", "set-ntp", "true" if on else "false"])
+
+        # Opening other windows --------------------------------------------------------
+        @pyqtSlot(str, result=bool)
+        def hasModule(self, kcm):
+            return bool(selftest) or kcm_installed(kcm)
+
+        @pyqtSlot(str)
+        def openModule(self, kcm):
+            """A KDE settings module in its own window (the parts Settings does not show itself)."""
+            if not selftest and re.fullmatch(r"kcm_[A-Za-z0-9_-]+", kcm):
+                start(["kcmshell6", kcm])
+
+        @pyqtSlot(str)
+        def openApp(self, name):
+            """Another ChoutesOS application: Software, its updates or library, Cleaner, Restore Points."""
+            commands = {"store": ["choutes-store"], "updates": ["choutes-store", "--app", "update"],
+                        "cleaner": ["choutes-cleaner"], "restore": ["choutes-restore-points"],
+                        "drivers": ["choutes-driver-manager"]}
+            if not selftest and name in commands:
+                start(commands[name])
+
+        @pyqtSlot(str)
+        def copyText(self, text):
+            app.clipboard().setText(text)
+
+        @pyqtProperty(str, constant=True)
+        def startPage(self):
+            return page
+
+    theme = Theme()
+    backend = Backend()
+    engine = QQmlApplicationEngine()
+    engine.rootContext().setContextProperty("theme", theme)
+    engine.rootContext().setContextProperty("backend", backend)
+    engine.load(QUrl.fromLocalFile(str(SHARE / "Settings.qml")))
+    if not engine.rootObjects():
+        print("Settings: the window could not be loaded", file=sys.stderr)
+        return 1
+    window = engine.rootObjects()[0]
+    from PyQt6 import sip
+    from PyQt6.QtQuick import QQuickWindow
+    if not isinstance(window, QQuickWindow):
+        window = sip.cast(window, QQuickWindow)
+
+    if selftest:
+        out = Path(selftest)
+        out.mkdir(parents=True, exist_ok=True)
+        # Sample backgrounds: soft gradients in ChoutesOS colours.
+        from PyQt6.QtGui import QColor, QImage, QLinearGradient, QPainter
+        samples = []
+        for i, (a, b) in enumerate([("#2A1B4D", "#9660F8"), ("#0F172A", "#3B82F6"), ("#052E2B", "#14B8A6"),
+                                    ("#3B0A1E", "#EC4899"), ("#1B1A1F", "#F59E0B"), ("#E9E4FF", "#9660F8")]):
+            img = QImage(480, 270, QImage.Format.Format_RGB32)
+            painter = QPainter(img)
+            gradient = QLinearGradient(0, 0, 480, 270)
+            gradient.setColorAt(0, QColor(a))
+            gradient.setColorAt(1, QColor(b))
+            painter.fillRect(img.rect(), gradient)
+            painter.end()
+            path = out / f"sample-wallpaper-{i}.png"
+            img.save(str(path))
+            samples.append(str(path))
+        backend._data["wallpapers"] = samples
+        backend.changed.emit("wallpapers")
+        shots = [(p, d) for d in (True, False) for p in PAGES]
+        state = {"i": 0}
+
+        def shoot():
+            i = state["i"]
+            if i > 0:
+                p, d = shots[i - 1]
+                window.grabWindow().save(str(out / f"{p}-{'dark' if d else 'light'}.png"))
+            if i == len(shots):
+                app.quit()
+                return
+            p, d = shots[i]
+            theme.force(d)
+            backend.pageRequested.emit(p)
+            state["i"] += 1
+            QTimer.singleShot(900, shoot)
+        QTimer.singleShot(600, shoot)
+        app.exec()
+        for p in problems:
+            print("problem:", p, file=sys.stderr)
+        return 1 if problems else 0
+
+    server = QLocalServer()
+    QLocalServer.removeServer(SOCKET)
+    server.listen(SOCKET)
+
+    def incoming():
+        conn = server.nextPendingConnection()
+        if conn is None:
+            return
+        conn.waitForReadyRead(300)
+        wanted = bytes(conn.readAll()).decode(errors="replace").strip()
+        conn.disconnectFromServer()
+        backend.pageRequested.emit(wanted if wanted in PAGES else "home")
+        window.showNormal()
+        window.raise_()
+        window.requestActivate()
+    server.newConnection.connect(incoming)
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

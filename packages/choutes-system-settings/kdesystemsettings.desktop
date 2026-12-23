@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Settings of ChoutesOS (the name other desktops and apps look for)
+Exec=systemsettings
+Icon=preferences-system
+NoDisplay=true
