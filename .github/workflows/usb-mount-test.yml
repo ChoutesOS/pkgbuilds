@@ -1,0 +1,18 @@
+name: USB mount test
+on:
+  push:
+    branches: [usb-automount]
+  workflow_dispatch:
+jobs:
+  udisks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plugged-in drives with the mount options of ChoutesOS
+        run: sudo bash scripts/usb-mount-test/udisks.sh "$PWD"
+  login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Automount switched on at login, in a ChoutesOS container
+        run: docker run --rm -v "$PWD:/src:ro" archlinux:latest bash /src/scripts/usb-mount-test/login.sh /src
