@@ -9,7 +9,7 @@ pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
 pkgver=5.5.18
-pkgrel=2
+pkgrel=3
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -124,7 +124,9 @@ source=('choutes-apps'
         'SoftwareIconTile.qml'
         'SoftwareMascot.qml'
         'SoftwareProgress.qml'
-        'SoftwareSwitch.qml')
+        'SoftwareSwitch.qml'
+        'ChoutesFrame.qml'
+        'ChoutesNavPane.qml')
 sha256sums=('fae0c2960fb417a806c629307bdd5ec68e640968c09d6d253c29324884d83bdf'
             '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
             '9abfbe989d06efae3c9f9631d2cdbfce2883110be867670bd2d6fce9ab862467'
@@ -236,9 +238,23 @@ sha256sums=('fae0c2960fb417a806c629307bdd5ec68e640968c09d6d253c29324884d83bdf'
             '4d582fa317be81a1e0898ba334affce742ba9bca9bf8c2ee9828c20b4dff67c2'
             '5e38e2d3d96ff6302235a1d02ecdce65fd0cb32bbef71a57cab1a0a5a448f6fb'
             'c712dc1070981107ef22e5cbba9555cb2691f93e40b57aa6db3acff7a80866ff'
-            'fdf16ed80cda66448fc8eee6ba5fdce4ce78aaf4c519baac303f1771c45ac14f')
+            'fdf16ed80cda66448fc8eee6ba5fdce4ce78aaf4c519baac303f1771c45ac14f'
+            '32897275c009d3ab803bcc90a6bfed4b4013d3a07353bf4ddab980f3e2bbf506'
+            '473b8fc8737934d7bf9c90faf14bb5507915007a338587f40fe7e1f0b408a317')
 
 _share=usr/share/choutes/apps
+
+# Every QML type of ChoutesOS (Choutes*, Software*) that an installed window uses must be a file of
+# this package or of choutes-app-base, or the window fails with "... is not a type" (5.5.16-5.5.18).
+_check_qml_types() {
+  local base="${pkgdir%/*}/choutes-app-base/${_share}" type missing=0
+  [[ -d "${pkgdir}/${_share}" ]] || return 0
+  for type in $(grep -ohE '\b(Choutes|Software)[A-Z][A-Za-z]*[[:space:]]*\{' "${pkgdir}/${_share}"/*.qml | grep -oE '^[A-Za-z]+' | sort -u); do
+    [[ -f "${pkgdir}/${_share}/${type}.qml" || -f "${base}/${type}.qml" ]] && continue
+    echo "QML type ${type} is used but not installed" >&2; missing=1
+  done
+  return "${missing}"
+}
 
 package_choutes-app-base() {
   install -Dm644 choutes-avatars.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-avatars.hook"
@@ -317,7 +333,7 @@ package_choutes-app-base() {
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-welcome"
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-restore-points"
   local qml
-  for qml in ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
+  for qml in ChoutesFrame.qml ChoutesNavPane.qml ChoutesSheen.qml ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
   done
   # The one password for 20 minutes, shared by Software and Driver Manager: a root
@@ -349,6 +365,7 @@ package_choutes-app-base() {
   # Pack 212: Reset System is no longer an application (Task Manager takes its place in Welcome);
   # its helper stays for a reset that was already prepared.
   rm -f "${pkgdir}/usr/bin/choutes-reset" "${pkgdir}/usr/share/applications/choutes-reset.desktop"
+  _check_qml_types
 }
 
 package_choutes-store() {
@@ -369,7 +386,7 @@ package_choutes-store() {
   # were part of Driver Manager; both packages update together, so the files move in one step.
   install -Dm644 SecureBootCard.qml "${pkgdir}/${_share}/SecureBootCard.qml"
   # The parts of the new design of Software (the other windows keep the Choutes* ones for now).
-  for qml in ChoutesSheen.qml SoftwareBadge.qml SoftwareButton.qml SoftwareCheck.qml SoftwareIconTile.qml SoftwareMascot.qml SoftwareProgress.qml SoftwareSwitch.qml; do
+  for qml in SoftwareBadge.qml SoftwareButton.qml SoftwareCheck.qml SoftwareIconTile.qml SoftwareMascot.qml SoftwareProgress.qml SoftwareSwitch.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
   done
   install -Dm755 choutes-secure-boot "${pkgdir}/usr/lib/choutes/secure-boot"
@@ -398,6 +415,7 @@ package_choutes-store() {
   # After login: one notification with the result of that update.
   install -Dm755 choutes-update-result "${pkgdir}/usr/lib/choutes/update-result"
   install -Dm644 choutes-update-result-autostart.desktop "${pkgdir}/etc/xdg/autostart/choutes-update-result.desktop"
+  _check_qml_types
 }
 
 package_choutes-driver-manager() {
@@ -424,6 +442,7 @@ package_choutes-driver-manager() {
   ln -s ../choutes-gpu-check.service "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/choutes-gpu-check.service"
   install -Dm755 choutes-gpu-notice "${pkgdir}/usr/lib/choutes/gpu-notice"
   install -Dm644 choutes-gpu-notice.desktop "${pkgdir}/etc/xdg/autostart/choutes-gpu-notice.desktop"
+  _check_qml_types
 }
 
 package_choutes-cleaner() {
@@ -445,6 +464,7 @@ package_choutes-cleaner() {
   install -Dm644 choutes-cleaner.service "${pkgdir}/usr/lib/systemd/system/choutes-cleaner.service"
   install -Dm644 choutes-cleaner.timer "${pkgdir}/usr/lib/systemd/system/choutes-cleaner.timer"
   install -Dm644 org.choutes.cleaner.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.cleaner.policy"
+  _check_qml_types
 }
 
 package_choutes-welcome() {
@@ -464,4 +484,5 @@ package_choutes-welcome() {
   # Autostart), which runs it in the background: it checks for updates of ChoutesOS and the
   # applications at every start and tells about them with a notification.
   install -Dm644 choutes-welcome-autostart.desktop "${pkgdir}/etc/xdg/autostart/choutes-welcome.desktop"
+  _check_qml_types
 }

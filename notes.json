@@ -77,7 +77,8 @@
         "2026.12.05-2": "The package mirror has a new address: packages.choutes.com. The earlier address, repo.choutes.com, closes on 14 December 2026; this update moves the computer to the new one. The backup server is now github.com/ChoutesOS.",
         "2026.12.19-1": "ChoutesOS 2026.12.19, with Software 5.5.5.",
         "2026.12.20-1": "ChoutesOS 2026.12.20: Secure Boot works on more computers, Restore Points keeps only the newest automatic point, a new Games & Applications folder, a computer name based on ChoutesOS, new ChoutesOS wallpapers, and new login, lock, welcome and shutdown screens.",
-        "2026.12.22-1": "ChoutesOS 2026.12.22: a text logo in fastfetch, a ChoutesOS window that shows the progress of file copies in Dolphin, Games and Applications as two folders with their own icons, and checked links in the ChoutesOS apps."
+        "2026.12.22-1": "ChoutesOS 2026.12.22: a text logo in fastfetch, a ChoutesOS window that shows the progress of file copies in Dolphin, Games and Applications as two folders with their own icons, and checked links in the ChoutesOS apps.",
+        "2026.12.23-1": "ChoutesOS 2026.12.23: the new ChoutesOS Task Manager replaces Mission Center on Ctrl+Shift+Esc, and Cleaner, Welcome, Reset System, Restore Points, What's New and Windows App Support open again."
     },
     "choutes-plasma-theme": {
         "0.7.0-9": "New Choutes Project login screen: a large clock, a login card with your picture, the password field with a Caps Lock warning, user and session choice, and Sleep, Restart, and Shut Down, on the Choutes Project contour lines. It replaces the Breeze login screen.",
@@ -262,7 +263,8 @@
         "5.5.16-1": "Software uses the same side panel as the other ChoutesOS applications, with Home, Apps, Games, Library, and Settings, and has a new icon.",
         "5.5.17-1": "Apps that you installed, such as wallpapers and widgets for KDE Plasma, can be removed again in Software and with choutes remove. Only the real parts of ChoutesOS stay protected, and a removal that is refused no longer makes a restore point.",
         "5.5.18-1": "Software no longer adds Mission Center: the Task Manager of ChoutesOS (Ctrl+Shift+Esc) replaces it.",
-        "5.5.18-2": "The list of the packages of ChoutesOS matches the packages of the current image: the old names of the earlier desktop are gone, and KDE Plasma, the ChoutesOS packages and the image's applications are on it. Software and choutes remove keep these, and choutes list leaves them out."
+        "5.5.18-2": "The list of the packages of ChoutesOS matches the packages of the current image: the old names of the earlier desktop are gone, and KDE Plasma, the ChoutesOS packages and the image's applications are on it. Software and choutes remove keep these, and choutes list leaves them out.",
+        "5.5.18-3": "Updated together with choutes-app-base 5.5.18-3; nothing changes in how Software looks or works."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -385,7 +387,8 @@
         "5.5.16-1": "Every ChoutesOS application has a new ChoutesOS design with rust-glass: a glass side panel with the application's icon and its pages, a title with the page name, glass cards, and the same animations everywhere. Restore Points, Reset System, Windows App Support, What's New, and ChoutesOS Setup have new icons. Game Center and System Health are removed.",
         "5.5.17-1": "Software no longer marks apps that only have a name like a system package (plasma6-..., kwin-..., python-...) as part of ChoutesOS, and such names no longer count as trusted in the AUR.",
         "5.5.18-1": "The new Task Manager of ChoutesOS replaces Mission Center. Ctrl+Shift+Esc opens it: processes, performance of the processor, memory, disks, network and graphics, startup apps, users, details and services, in the ChoutesOS look. Mission Center is removed by itself.",
-        "5.5.18-2": "The list of the packages of ChoutesOS matches the packages of the current image: the old names of the earlier desktop are gone, and KDE Plasma, the ChoutesOS packages and the image's applications are on it. Software and choutes remove keep these, and choutes list leaves them out."
+        "5.5.18-2": "The list of the packages of ChoutesOS matches the packages of the current image: the old names of the earlier desktop are gone, and KDE Plasma, the ChoutesOS packages and the image's applications are on it. Software and choutes remove keep these, and choutes list leaves them out.",
+        "5.5.18-3": "Cleaner, Welcome, Reset System, Restore Points, What's New and Windows App Support open again. Two window parts they need were missing from the package, and those windows stopped with \"ChoutesFrame is not a type\"."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
