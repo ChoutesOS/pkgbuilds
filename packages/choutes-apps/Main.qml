@@ -615,7 +615,7 @@ Window {
                     }
                     ToolTile {
                         width: (parent.width - 32) / 3
-                        icon: "io.missioncenter.MissionCenter"
+                        icon: "utilities-system-monitor"
                         fallback: "apps"
                         name: qsTr("Task Manager")
                         text: qsTr("What runs now, and how busy the processor, memory, and graphics are")
