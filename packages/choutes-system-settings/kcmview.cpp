@@ -521,9 +521,10 @@ int KcmView::depth() const
 
 QString KcmView::pageTitle() const
 {
-    if (!m_quick || m_quick->currentIndex() < 1)
+    // Page 0 is the main page; the pushed pages are subPage(0) and on.
+    if (!m_quick || m_quick->currentIndex() < 1 || m_quick->currentIndex() > m_quick->depth() - 1)
         return QString();
-    QQuickItem *page = m_quick->subPage(m_quick->currentIndex());
+    QQuickItem *page = m_quick->subPage(m_quick->currentIndex() - 1);
     return page ? page->property("title").toString() : QString();
 }
 
