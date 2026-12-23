@@ -1707,6 +1707,47 @@ def store_settings(state=None):
     return out
 
 
+# ---- Window size and state ------------------------------------------------------------------------
+# Every ChoutesOS app opens again as it was closed: its size, its place, and maximized or full screen
+# (5.5.18-4), like Dolphin and the other KDE apps.
+WINDOW_STATES = STATE_DIR / "windows.json"
+WINDOW_STATE_NAMES = ("normal", "maximized", "fullscreen")
+
+
+def window_states_read():
+    try:
+        data = json.loads(WINDOW_STATES.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def window_state_valid(saved):
+    """A saved state that can be used: {"w", "h", "x", "y", "state"} with sane numbers, else None."""
+    if not isinstance(saved, dict) or saved.get("state") not in WINDOW_STATE_NAMES:
+        return None
+    try:
+        w, h = int(saved["w"]), int(saved["h"])
+        x, y = (int(saved["x"]), int(saved["y"])) if saved.get("x") is not None else (None, None)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not (200 <= w <= 20000 and 200 <= h <= 20000):
+        return None
+    return {"w": w, "h": h, "x": x, "y": y, "state": saved["state"]}
+
+
+def window_state_write(name, saved):
+    data = window_states_read()
+    data[name] = saved
+    try:
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = WINDOW_STATES.with_name(WINDOW_STATES.name + ".new")
+        tmp.write_text(json.dumps(data, indent=1) + "\n")
+        tmp.replace(WINDOW_STATES)
+    except OSError:
+        pass
+
+
 # ---- AppImages (pack 267) ------------------------------------------------------------------------
 def appimage_type(path):
     """2 or 1 for an AppImage (ELF with the AppImage mark), else 0."""
@@ -1769,15 +1810,36 @@ def appimage_read(path):
         return info
     stem = re.sub(r"(?i)\.appimage$", "", os.path.basename(path))
     info["name"] = re.sub(r"[-_.]+(x86[-_]64|amd64|linux|\d[\w.+-]*)$", "", stem, flags=re.I).replace("_", " ") or stem
-    if kind != 2 or not shutil.which("unsquashfs"):
-        return info
     tmp = Path(tempfile.mkdtemp(prefix="choutes-appimage-"))
+    root = tmp / "root"
+
+    def fetch(*inner):   # files of the AppImage into root, without running it
+        if kind == 2 and shutil.which("unsquashfs"):
+            run(["unsquashfs", "-q", "-n", "-no-xattrs", "-f", "-o", str(offset), "-d", str(root), path,
+                 *inner], timeout=60)
+        elif kind == 1 and shutil.which("bsdtar"):   # type 1: an ISO 9660 image after the runtime
+            root.mkdir(parents=True, exist_ok=True)
+            run(["bsdtar", "-x", "-f", path, "-C", str(root), *[i.lstrip("/") for i in inner]], timeout=60)
+
+    def resolve(c):   # a link inside the AppImage (often into usr/share/icons) to the file it names
+        for _ in range(8):
+            if not c.is_symlink():
+                break
+            target = os.readlink(c)
+            inner = os.path.normpath(target.lstrip("/") if target.startswith("/")
+                                     else os.path.join(os.path.dirname(os.path.relpath(c, root)), target))
+            if inner.startswith(".."):
+                return None
+            c = root / inner
+            if not c.exists() and not c.is_symlink():
+                fetch(inner)
+        return c if c.is_file() and not c.is_symlink() else None
+
     try:
-        offset = _elf_end(path)
-        run(["unsquashfs", "-q", "-n", "-no-xattrs", "-f", "-o", str(offset), "-d", str(tmp / "root"), path,
-             "*.desktop", ".DirIcon", "*.png", "*.svg"], timeout=60)
-        root = tmp / "root"
-        desktops = sorted(root.glob("*.desktop")) if root.is_dir() else []
+        offset = _elf_end(path) if kind == 2 else 0
+        fetch("*.desktop", ".DirIcon", "*.png", "*.svg", "*.xpm")
+        # The .desktop file is often a link into usr/share/applications.
+        desktops = [d for d in (resolve(c) for c in sorted(root.glob("*.desktop"))) if d] if root.is_dir() else []
         entry = _desktop_entry(desktops[0].read_text(errors="replace")) if desktops else {}
         info["name"] = entry.get("Name") or info["name"]
         info["summary"] = entry.get("Comment", "")
@@ -1785,18 +1847,38 @@ def appimage_read(path):
         candidates = []
         icon = entry.get("Icon", "")
         if icon and "/" not in icon:
-            candidates += [root / f"{icon}.svg", root / f"{icon}.png"]
+            candidates += [root / f"{icon}.svg", root / f"{icon}.png", root / f"{icon}.xpm", root / icon]
         candidates.append(root / ".DirIcon")
+        if icon and "/" not in icon:   # only in the icon theme of the AppImage
+            fetch("usr/share/icons", "usr/share/pixmaps")
+            for size in ("scalable", "512x512", "256x256", "192x192", "128x128", "96x96", "64x64", "48x48"):
+                for ext in (".svg", ".png"):
+                    candidates.append(root / "usr/share/icons/hicolor" / size / "apps" / (icon + ext))
+            candidates += [root / "usr/share/pixmaps" / (icon + ".png"), root / "usr/share/pixmaps" / (icon + ".svg")]
         for c in candidates:
-            if c.is_symlink():
-                target = os.readlink(c)
-                c = root / os.path.basename(target)
-            if c.is_file() and c.stat().st_size < 4_000_000:
+            c = resolve(c) if (c.exists() or c.is_symlink()) else None
+            if c and 0 < c.stat().st_size < 4_000_000:
                 info["icon"] = str(c)
                 break
     except (OSError, ValueError):
         pass
     return info
+
+
+def _icon_ext(path):
+    """.svg, .png or .xpm, from what the file holds (.DirIcon has no extension)."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(512)
+    except OSError:
+        return ".png"
+    if head.startswith(b"\x89PNG"):
+        return ".png"
+    if head.startswith(b"/* XPM"):
+        return ".xpm"
+    if b"<svg" in head or head.lstrip().startswith(b"<?xml"):
+        return ".svg"
+    return ".png"
 
 
 def _desktop_quote(text):
@@ -1817,10 +1899,34 @@ def appimage_list():
             continue
         ident = launcher.name[len(APPIMAGE_PREFIX):-len(".desktop")]
         icon = entry.get("Icon", "")
+        if not entry.get("X-Choutes-Icon") and not entry.get("X-Choutes-IconRead") \
+                and not (icon.startswith("/") and os.path.isfile(icon)):
+            icon = _appimage_own_icon(ident, path) or icon
         found.append({"id": ident, "name": entry.get("Name", ident), "summary": entry.get("Comment", ""),
                       "icon": ("file://" + icon) if icon.startswith("/") and os.path.isfile(icon) else "",
                       "path": path, "size": os.path.getsize(path), "customIcon": bool(entry.get("X-Choutes-Icon"))})
     return found
+
+
+def _appimage_own_icon(ident, path):
+    """An AppImage added before 5.5.18-4 without its icon (the icon was a link into usr/share/icons):
+    its own icon now, once. Returns the icon file or ""."""
+    found = ""
+    try:
+        found = appimage_read(path).get("icon", "")
+        if not found:
+            _appimage_set(ident, {"X-Choutes-IconRead": "1"})   # none in the AppImage: not read again
+            return ""
+        APPIMAGE_ICONS.mkdir(parents=True, exist_ok=True)
+        icon_path = str(APPIMAGE_ICONS / (ident + _icon_ext(found)))
+        shutil.copyfile(found, icon_path)
+        _appimage_set(ident, {"Icon": icon_path, "X-Choutes-IconRead": "1"})
+        return icon_path
+    except OSError:
+        return ""
+    finally:
+        if "/choutes-appimage-" in found:
+            shutil.rmtree(found.split("/root/", 1)[0], ignore_errors=True)
 
 
 def appimage_install(source, info=None):
@@ -1849,9 +1955,11 @@ def appimage_install(source, info=None):
         icon_path = ""
         if info.get("icon"):
             APPIMAGE_ICONS.mkdir(parents=True, exist_ok=True)
-            ext = ".svg" if info["icon"].endswith(".svg") else ".png"
+            ext = _icon_ext(info["icon"])
             icon_path = str(APPIMAGE_ICONS / (ident + ext))
             shutil.copyfile(info["icon"], icon_path)
+            if "/choutes-appimage-" in info["icon"]:   # the files read from the AppImage
+                shutil.rmtree(info["icon"].split("/root/", 1)[0], ignore_errors=True)
         APPIMAGE_LAUNCHERS.mkdir(parents=True, exist_ok=True)
         categories = info.get("categories") or "Utility;"
         lines = ["[Desktop Entry]", "Type=Application", f"Name={name}",
@@ -8039,6 +8147,60 @@ def main():
         engine.load(QUrl.fromLocalFile(str(SHARE / APPS_QML[name])))
         return engine
 
+    def remember_window(window, name):
+        """Opens the window as it was closed last time, and keeps its size, place and state."""
+        from PyQt6.QtCore import QPoint, Qt
+        from PyQt6.QtGui import QWindow
+        from PyQt6.QtQuick import QQuickWindow
+        if not isinstance(window, QWindow):
+            window = sip.cast(window, QQuickWindow)
+        saved = window_state_valid(window_states_read().get(name))
+        normal = {"geometry": window.geometry()}   # the size and place when not maximized
+        if saved:
+            window.resize(max(saved["w"], window.minimumWidth()), max(saved["h"], window.minimumHeight()))
+            if saved["x"] is not None and app.screenAt(QPoint(saved["x"] + 40, saved["y"] + 40)) is not None:
+                window.setPosition(saved["x"], saved["y"])     # (Wayland places windows itself)
+            normal["geometry"] = window.geometry()
+            if saved["state"] == "maximized":
+                window.showMaximized()
+            elif saved["state"] == "fullscreen":
+                window.showFullScreen()
+
+        def plain():
+            return window.windowStates() == Qt.WindowState.WindowNoState and \
+                window.visibility() == QWindow.Visibility.Windowed
+
+        def track(*_):
+            if plain():
+                normal["geometry"] = window.geometry()
+        for signal_ in (window.widthChanged, window.heightChanged, window.xChanged, window.yChanged):
+            signal_.connect(track)
+
+        last = {"state": saved["state"] if saved else "normal"}
+
+        def save(*_):
+            if not window.isVisible():   # hidden (Software goes on without a window): saved already
+                return
+            states = window.windowStates()
+            if window.visibility() == QWindow.Visibility.FullScreen or states & Qt.WindowState.WindowFullScreen:
+                state = "fullscreen"
+            elif window.visibility() == QWindow.Visibility.Maximized or states & Qt.WindowState.WindowMaximized:
+                state = "maximized"
+            else:
+                state = "normal"
+            g = window.geometry() if state == "normal" else normal["geometry"]
+            last["state"] = state
+            window_state_write(name, {"w": g.width(), "h": g.height(), "x": g.x(), "y": g.y(), "state": state})
+
+        def shown(visible):   # shown again after it was hidden: as it was
+            if visible and last["state"] == "maximized" and window.visibility() != QWindow.Visibility.Maximized:
+                window.showMaximized()
+            elif visible and last["state"] == "fullscreen" and window.visibility() != QWindow.Visibility.FullScreen:
+                window.showFullScreen()
+        window.closing.connect(save)
+        window.visibleChanged.connect(shown)
+        app.aboutToQuit.connect(save)
+
     def close(code, engines):
         # Remove the windows before the backends, so that no binding runs without them.
         qInstallMessageHandler(None)
@@ -8350,6 +8512,33 @@ def main():
         (out / "accent").mkdir(exist_ok=True)
         for name, (window, backend) in windows.items():
             draw(window, f"accent/{name}.png")
+        # A window opens again as it was closed: maximized, with its size from before (5.5.18-4).
+        if "restore" in windows and "windows" in windows:
+            from PyQt6.QtGui import QWindow
+            from PyQt6.QtQuick import QQuickWindow
+            globals()["WINDOW_STATES"] = out / "windows.json"
+            first = sip.cast(windows["restore"][0], QQuickWindow)
+            remember_window(first, "selftest")
+            first.resize(1010, 700)
+            for _ in range(10):
+                app.processEvents()
+                time.sleep(0.01)
+            first.showMaximized()
+            for _ in range(30):
+                app.processEvents()
+                time.sleep(0.01)
+            first.close()
+            app.processEvents()
+            kept = window_state_valid(window_states_read().get("selftest"))
+            if not kept or kept["state"] != "maximized" or (kept["w"], kept["h"]) != (1010, 700):
+                problems.append(f"the state of a window is not kept when it closes: {kept}")
+            second = sip.cast(windows["windows"][0], QQuickWindow)
+            remember_window(second, "selftest")
+            for _ in range(30):
+                app.processEvents()
+                time.sleep(0.01)
+            if second.visibility() != QWindow.Visibility.Maximized:
+                problems.append(f"a window does not open maximized again: {second.visibility()}")
         for text in problems:
             print(f"QML problem: {text}", file=sys.stderr)
         if not problems:
@@ -8427,6 +8616,7 @@ def main():
     if not engine.rootObjects():
         print(f"error: {APPS_QML[app_name]} could not be loaded", file=sys.stderr)
         return 1
+    remember_window(engine.rootObjects()[0], app_name)
     if server is not None:
         def woken():
             sock = server.nextPendingConnection()
