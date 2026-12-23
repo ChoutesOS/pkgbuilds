@@ -16,7 +16,8 @@ Window {
     minimumWidth: 820
     minimumHeight: 600
     visible: true
-    color: theme.c.bg
+    // As in Raye Linux (Fluent): a darker window with lighter cards on it.
+    color: theme.c.sidebar
     title: qsTr("Drivers")
 
     ChoutesBackdrop { }
@@ -182,33 +183,110 @@ Window {
         pending = plan();
     }
 
-    // Pack 283: the settings of Drivers, at the top right as in Software.
-    ChoutesSettingsButton {
-        id: settingsButton
+    // The navigation pane of Raye Linux Settings (5.5.14): this computer, the updates, and every
+    // kind of device. Choosing a kind shows its drivers, as the shortcuts did before.
+    readonly property int navCurrent: {
+        if (root.category !== "") {
+            for (var i = 0; i < shortcuts.length; i++)
+                if (shortcuts[i].term === root.category) return i + 2;
+        }
+        return root.onlyUpdates ? 1 : 0;
+    }
+    ChoutesNavPane {
+        id: navPane
+        anchors.left: parent.left
         anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.margins: 10
+        width: root.width < 900 ? 220 : 264
+        appName: qsTr("Drivers")
+        appIcon: "file://" + backend.dataDir + "/choutes-drivers.svg"
+        appGlyph: "cpu"
+        sections: [{ label: qsTr("This computer"), glyph: "monitor" },
+                   { label: root.issueCount > 0 ? qsTr("Updates (%1)").arg(root.issueCount) : qsTr("Updates"), glyph: "download" }]
+                  .concat(root.shortcuts)
+        current: root.navCurrent
+        onChosen: (index) => {
+            driverSearch.text = "";
+            if (index === 0) {
+                root.onlyUpdates = false;
+                if (root.category !== "") root.chooseCategory(root.category);
+            } else if (index === 1) {
+                root.onlyUpdates = true;
+                if (root.category !== "") root.chooseCategory(root.category);
+            } else if (root.category !== root.shortcuts[index - 2].term) {
+                root.onlyUpdates = false;
+                root.chooseCategory(root.shortcuts[index - 2].term);
+            }
+            flick.contentY = 0;
+        }
+    }
+
+    // The breadcrumb title of Raye Linux Settings.
+    Column {
+        id: pageTitle
+        anchors.left: navPane.right
         anchors.right: parent.right
-        anchors.topMargin: 16
-        anchors.rightMargin: 24
-        appTitle: qsTr("Drivers")
+        anchors.top: parent.top
+        anchors.leftMargin: 42
+        anchors.rightMargin: 32
+        anchors.topMargin: 22
+        spacing: 4
+        Row {
+            spacing: 8
+            Text {
+                text: qsTr("Drivers")
+                color: theme.c.textMuted
+                font.family: "Inter Display"
+                font.pixelSize: 26
+                font.weight: Font.DemiBold
+            }
+            Text {
+                text: "\u203A"
+                color: theme.c.textMuted
+                font.family: "Inter Display"
+                font.pixelSize: 26
+            }
+            Text {
+                text: navPane.sections[root.navCurrent].label
+                color: theme.c.text
+                font.family: "Inter Display"
+                font.pixelSize: 26
+                font.weight: Font.DemiBold
+            }
+        }
+        Text {
+            width: parent.width
+            text: qsTr("The drivers this computer needs, and any other driver you look for.")
+            color: theme.c.textMuted
+            font.family: "Inter"
+            font.pixelSize: 13
+            elide: Text.ElideRight
+        }
     }
 
     // Header: scan gauge, state, and the main actions -------------------------------------
     Rectangle {
         id: header
-        anchors.left: parent.left
+        anchors.left: navPane.right
         anchors.right: parent.right
-        anchors.top: settingsButton.bottom
-        anchors.leftMargin: 24
-        anchors.rightMargin: 24
-        anchors.topMargin: 12
-        height: 184
-        radius: 24
+        anchors.top: pageTitle.bottom
+        anchors.leftMargin: 42
+        anchors.rightMargin: 32
+        anchors.topMargin: 18
+        height: 176
+        radius: 16
         clip: true
-        // A blue banner (Drivers), with white text in the dark and in the light colours.
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: "#0F2E73" }
-            GradientStop { position: 1.0; color: "#2F6FE4" }
+        // A calm card (Fluent), with the light of rust-glass that follows the pointer.
+        color: theme.c.surface
+        border.width: 1
+        border.color: theme.c.border
+        HoverHandler { id: headerHover }
+        ChoutesSheen {
+            radius: header.radius
+            hovered: headerHover.hovered
+            pointerX: headerHover.point.position.x
+            pointerY: headerHover.point.position.y
         }
 
         // Ring: turns while the hardware and the repositories are checked, then shows the result.
@@ -219,7 +297,7 @@ Window {
             width: 116
             height: 116
             readonly property color tone: root.scanning || root.online ? theme.c.accent
-                                        : root.offline ? "#B9CBF5"
+                                        : root.offline ? theme.c.textFaint
                                         : root.missingCount > 0 ? theme.c.danger
                                         : root.outdatedCount > 0 ? theme.c.warning
                                         : theme.c.success
@@ -230,9 +308,9 @@ Window {
                 width: parent.width - 18
                 height: width
                 radius: width / 2
-                color: "#1B3A86"
+                color: theme.c.surfaceAlt
                 border.width: 1
-                border.color: "#3A5BB0"
+                border.color: theme.c.border
             }
             Canvas {
                 id: ring
@@ -244,9 +322,9 @@ Window {
                     var c = getContext("2d");
                     c.reset();
                     var r = width / 2 - 5;
-                    c.lineWidth = 7;
+                    c.lineWidth = 6;
                     c.lineCap = "round";
-                    c.strokeStyle = "rgba(255,255,255,0.18)";
+                    c.strokeStyle = String(theme.c.track);
                     c.beginPath();
                     c.arc(width / 2, height / 2, r, 0, Math.PI * 2);
                     c.stroke();
@@ -283,7 +361,7 @@ Window {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: root.issueCount > 0
                     text: root.issueCount
-                    color: "#FFFFFF"
+                    color: theme.c.text
                     font.family: "Inter"
                     font.pixelSize: 34
                     font.weight: Font.Bold
@@ -292,7 +370,7 @@ Window {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: root.issueCount > 0
                     text: root.issueCount === 1 ? qsTr("issue") : qsTr("issues")
-                    color: "#DCE7FF"
+                    color: theme.c.textMuted
                     font.family: "Inter"
                     font.pixelSize: 12
                 }
@@ -303,7 +381,7 @@ Window {
                 name: "search"
                 size: 34
                 lineWidth: 2.4
-                color: "#BFD4FF"
+                color: theme.c.textFaint
             }
         }
 
@@ -311,7 +389,7 @@ Window {
         // (green: up to date, amber: newer driver, red: driver missing).
         Row {
             id: hardware
-            visible: root.width >= 900 && !root.scanning && !root.offline && root.hardwareGroups.length > 0
+            visible: header.width >= 860 && !root.scanning && !root.offline && root.hardwareGroups.length > 0
             anchors.right: actions.left
             anchors.rightMargin: 28
             anchors.verticalCenter: parent.verticalCenter
@@ -331,7 +409,7 @@ Window {
                             anchors.fill: parent
                             size: 48
                             glyph: group.modelData.glyph
-                            tone: "accent"
+                            tone: "neutral"
                         }
                         Rectangle {
                             anchors.right: parent.right
@@ -341,7 +419,7 @@ Window {
                             height: 14
                             radius: 7
                             border.width: 2
-                            border.color: "#1B3A86"
+                            border.color: theme.c.surface
                             color: group.modelData.missing > 0 ? theme.c.danger
                                  : group.modelData.outdated > 0 ? theme.c.warning : theme.c.success
                         }
@@ -350,7 +428,7 @@ Window {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         text: group.modelData.category
-                        color: "#DCE7FF"
+                        color: theme.c.textMuted
                         font.family: "Inter"
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
@@ -368,15 +446,6 @@ Window {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
             Text {
-                text: qsTr("Drivers")
-                color: "#BFD4FF"
-                font.family: "Inter"
-                font.pixelSize: 12
-                font.weight: Font.Bold
-                font.letterSpacing: 1.2
-                font.capitalization: Font.AllUppercase
-            }
-            Text {
                 width: parent.width
                 text: root.scanning ? qsTr("Getting to know your hardware…")
                       : root.checkFailed ? qsTr("Some checks did not finish")
@@ -387,10 +456,10 @@ Window {
                       : root.outdatedCount > 0 ? qsTr("%n newer driver(s) ready", "", root.outdatedCount)
                       : root.online ? qsTr("Checking for newer drivers…")
                       : qsTr("Everything is running smoothly")
-                color: "#FFFFFF"
+                color: theme.c.text
                 font.family: "Inter"
                 font.pixelSize: 22
-                font.weight: Font.Bold
+                font.weight: Font.DemiBold
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -403,7 +472,7 @@ Window {
                       : root.unreachable ? qsTr("The package repositories did not answer. Your installed drivers are shown below; Scan Again tries once more.")
                       : root.online ? qsTr("%n device(s) found. Comparing them with the latest drivers…", "", root.devices.length)
                       : qsTr("%n device(s) checked against the latest drivers. Search below for anything else you need.", "", root.devices.length)
-                color: "#DCE7FF"
+                color: theme.c.textMuted
                 font.family: "Inter"
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
@@ -453,10 +522,11 @@ Window {
     Item {
         id: failedPanel
         visible: root.checkFailed
-        anchors.left: parent.left
+        anchors.left: navPane.right
         anchors.right: parent.right
         anchors.top: header.bottom
         anchors.bottom: footer.top
+        anchors.leftMargin: 10
         Column {
             anchors.centerIn: parent
             width: Math.min(parent.width - 64, 520)
@@ -500,10 +570,11 @@ Window {
     Item {
         id: offlinePanel
         visible: root.offlineOnly && !root.checkFailed
-        anchors.left: parent.left
+        anchors.left: navPane.right
         anchors.right: parent.right
         anchors.top: header.bottom
         anchors.bottom: footer.top
+        anchors.leftMargin: 10
         Column {
             anchors.centerIn: parent
             width: Math.min(parent.width - 64, 520)
@@ -548,10 +619,11 @@ Window {
         id: flick
         visible: !root.offlineOnly && !root.checkFailed
         objectName: "page"    // found by the package check
-        anchors.left: parent.left
+        anchors.left: navPane.right
         anchors.right: parent.right
         anchors.top: header.bottom
         anchors.bottom: footer.top
+        anchors.leftMargin: 10
         contentHeight: searchArea.height + (root.searching ? 0 : (root.scanning ? skeleton.height : list.height)) + 80
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -564,15 +636,36 @@ Window {
             y: 24
             width: flick.width - 64
             spacing: 12
+            // rust-glass: the page comes into focus as it appears (opacity and a small spring of
+            // size; reduced motion of Plasma turns the animations of Qt off by itself).
+            transformOrigin: Item.Top
+            ParallelAnimation {
+                id: focusIn
+                NumberAnimation { target: searchArea; property: "opacity"; from: 0; to: 1; duration: 250; easing.type: Easing.OutQuint }
+                SpringAnimation { target: searchArea; property: "scale"; from: 0.985; to: 1; spring: 4; damping: 0.45; epsilon: 0.0005 }
+            }
+            Component.onCompleted: focusIn.start()
 
             Rectangle {
                 width: parent.width
-                height: 46
-                radius: 23
-                color: theme.c.surface
-                border.width: driverSearch.activeFocus ? 2 : 1
-                border.color: driverSearch.activeFocus ? theme.c.accent : theme.c.border
-                Behavior on border.color { ColorAnimation { duration: 140 } }
+                // The search field of Raye Linux (Fluent): a line at the bottom turns accent.
+                height: 38
+                radius: 10
+                color: driverSearch.activeFocus ? theme.c.codeBg : driverSearchHover.hovered ? theme.c.btnHover : theme.c.btnBg
+                border.width: 1
+                border.color: theme.c.btnBorder
+                Behavior on color { ColorAnimation { duration: 83 } }
+                HoverHandler { id: driverSearchHover; cursorShape: Qt.IBeamCursor }
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.leftMargin: 1
+                    anchors.rightMargin: 1
+                    height: driverSearch.activeFocus ? 2 : 1
+                    radius: 1
+                    color: driverSearch.activeFocus ? theme.c.accent : theme.c.borderStrong
+                }
                 ChoutesGlyph {
                     id: driverSearchGlyph
                     x: 16
@@ -641,105 +734,15 @@ Window {
                 }
             }
 
-            // Shortcuts: one click shows every driver of a kind of device; a second click closes it.
-            Flow {
-                width: parent.width
-                spacing: 8
-                visible: driverSearch.text.trim().length < 2
-                // Updates (pack 220): only the drivers that are missing or have a newer version.
-                Rectangle {
-                    id: updatesChip
-                    visible: root.issueCount > 0 || root.onlyUpdates
-                    width: updatesRow.implicitWidth + 26
-                    height: 36
-                    radius: 18
-                    color: root.onlyUpdates ? theme.c.accent : updatesArea.containsMouse ? theme.c.accentSoft : theme.c.surface
-                    border.width: 1
-                    border.color: root.onlyUpdates || updatesArea.containsMouse ? theme.c.accent : theme.c.border
-                    Row {
-                        id: updatesRow
-                        anchors.centerIn: parent
-                        spacing: 8
-                        ChoutesGlyph {
-                            anchors.verticalCenter: parent.verticalCenter
-                            size: 16
-                            name: "download"
-                            color: root.onlyUpdates ? theme.c.onAccent : theme.c.accentText
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("Updates (%1)").arg(root.issueCount)
-                            color: root.onlyUpdates ? theme.c.onAccent : theme.c.text
-                            font.family: "Inter"
-                            font.pixelSize: 13
-                            font.weight: Font.Medium
-                        }
-                    }
-                    MouseArea {
-                        id: updatesArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.onlyUpdates = !root.onlyUpdates;
-                            if (root.category !== "") root.chooseCategory(root.category);
-                        }
-                    }
-                }
-                Repeater {
-                    model: root.shortcuts
-                    Rectangle {
-                        id: chip
-                        required property var modelData
-                        readonly property bool current: root.category === chip.modelData.term
-                        width: chipRow.implicitWidth + 26
-                        height: 36
-                        radius: 18
-                        color: chip.current ? theme.c.accent : chipArea.containsMouse ? theme.c.accentSoft : theme.c.surface
-                        border.width: 1
-                        border.color: chip.current || chipArea.containsMouse ? theme.c.accent : theme.c.border
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-                        Row {
-                            id: chipRow
-                            anchors.centerIn: parent
-                            spacing: 8
-                            ChoutesGlyph {
-                                anchors.verticalCenter: parent.verticalCenter
-                                size: 16
-                                name: chip.modelData.glyph
-                                color: chip.current ? theme.c.onAccent : theme.c.accentText
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: chip.modelData.label
-                                color: chip.current ? theme.c.onAccent : theme.c.text
-                                font.family: "Inter"
-                                font.pixelSize: 13
-                                font.weight: Font.Medium
-                            }
-                        }
-                        MouseArea {
-                            id: chipArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.chooseCategory(chip.modelData.term)
-                        }
-                    }
-                }
-            }
 
             Text {
                 visible: !root.searching && !root.scanning
                 topPadding: 10
                 text: qsTr("This computer")
-                color: theme.c.textFaint
+                color: theme.c.text
                 font.family: "Inter"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                font.letterSpacing: 1.2
-                font.capitalization: Font.AllUppercase
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
             }
 
             // State of the search.
@@ -894,7 +897,7 @@ Window {
                 width: parent.width
                 visible: root.aurProblem
                 height: aurText.implicitHeight + 24
-                radius: 12
+                radius: 10
                 color: theme.c.warningSoft
                 border.width: 1
                 border.color: theme.c.warningBorder
@@ -1156,7 +1159,7 @@ Window {
                                     readonly property bool selected: { root.revision; return root.choices[card.dev.id] === index; }
                                     width: cardColumn.width
                                     height: Math.max(58, choiceText.implicitHeight + 22)
-                                    radius: 12
+                                    radius: 10
                                     color: selected ? theme.c.accentSoft : (choiceArea.containsMouse ? theme.c.surfaceHover : theme.c.surfaceAlt)
                                     border.width: selected ? 1.5 : 1
                                     border.color: selected ? theme.c.accent : theme.c.border
@@ -1169,7 +1172,7 @@ Window {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 20
                                         height: 20
-                                        radius: 10
+                                        radius: 16
                                         color: "transparent"
                                         border.width: 2
                                         border.color: choiceRow.selected ? theme.c.accent : theme.c.checkBorder
@@ -1270,12 +1273,17 @@ Window {
     // Footer: progress, result, and the chosen changes -----------------------------------
     Rectangle {
         id: footer
-        anchors.left: parent.left
+        anchors.left: navPane.right
+        anchors.leftMargin: 10
         anchors.right: parent.right
+        anchors.rightMargin: 12
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: 12
         height: 80
-        color: theme.c.surface
-        Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: theme.c.divider }
+        color: theme.c.bar
+        radius: 22
+        border.width: 1
+        border.color: theme.c.border
 
         Column {
             anchors.left: parent.left

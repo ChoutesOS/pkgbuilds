@@ -26,7 +26,8 @@ Item {
     // Read the file again every 10 minutes (a new address, so QML does not keep the old one).
     property int round: 0
     Timer {
-        interval: 600000
+        // Every 30 seconds until the first report is there (the report comes 30 seconds after boot), then every 10 minutes.
+        interval: weather.shown ? 600000 : 30000
         repeat: true
         running: true
         onTriggered: weather.round++

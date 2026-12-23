@@ -19,7 +19,7 @@ Window {
     minimumWidth: 640
     minimumHeight: 520
     visible: true
-    color: theme.c.bg
+    color: theme.c.sidebar
     title: ok ? qsTr("What's New") : qsTr("Update did not finish")
 
     ChoutesBackdrop { }
@@ -30,33 +30,35 @@ Window {
     readonly property var changes: info.changes || []
     property bool showAll: false
 
-    Flickable {
-        id: flick
-        objectName: "page"    // found by the package check
-        anchors.fill: parent
-        anchors.bottomMargin: bottom.height
-        contentHeight: content.height + 56
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: Controls.ScrollBar { }
+    ChoutesFrame {
+        id: frame
+        appName: qsTr("What's New")
+        appIcon: "file://" + backend.dataDir + "/choutes-whats-new.svg"
+        appGlyph: "sparkles"
+        footerHeight: bottom.height
+        settings: false
+        sections: [
+            { label: qsTr("Overview"), glyph: "sparkles", target: headCard },
+            { label: qsTr("Kernel"), glyph: "kernel", target: kernelCard },
+            { label: qsTr("Report a problem"), glyph: "help", target: reportCard },
+            { label: qsTr("New in ChoutesOS"), glyph: "package", target: notesHeader },
+            { label: qsTr("Everything updated"), glyph: "layers", target: othersCard }
+        ]
 
         Column {
             id: content
-            x: 36
-            y: 30
-            width: flick.width - 72
+            width: parent.width
             spacing: 18
 
-            // The heading, on a band in the accent colour.
+            // The heading, on a calm card (an error card when the update did not finish).
             Rectangle {
+                id: headCard
                 width: parent.width
                 height: heroRow.implicitHeight + 48
-                radius: 22
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: root.ok ? theme.c.accent : theme.c.danger }
-                    GradientStop { position: 1.0; color: root.ok ? theme.c.heroTop : theme.c.dangerText }
-                }
+                radius: 16
+                color: root.ok ? theme.c.surface : theme.c.dangerSoft
+                border.width: 1
+                border.color: root.ok ? theme.c.border : theme.c.dangerBorder
                 Row {
                     id: heroRow
                     x: 24
@@ -80,7 +82,7 @@ Window {
                         Text {
                             width: parent.width
                             text: root.ok ? qsTr("What's new in ChoutesOS") : qsTr("The update did not finish")
-                            color: "#FFFFFF"
+                            color: root.ok ? theme.c.text : theme.c.dangerText
                             font.family: "Inter"
                             font.pixelSize: 26
                             font.weight: Font.Bold
@@ -92,7 +94,7 @@ Window {
                                   ? (root.info.release ? qsTr("Your computer now runs ChoutesOS %1. Your files and settings are as they were.").arg(root.info.release.new)
                                                        : qsTr("The update was installed at the restart. Your files and settings are as they were."))
                                   : qsTr("Your files and settings are as they were. Software can start the update again.")
-                            color: "#F1ECFF"
+                            color: theme.c.textMuted
                             font.family: "Inter"
                             font.pixelSize: 14
                             lineHeight: 1.3
@@ -101,7 +103,7 @@ Window {
                         Text {
                             text: root.info.date || ""
                             visible: text !== ""
-                            color: "#E2D9FF"
+                            color: theme.c.textFaint
                             font.family: "Inter"
                             font.pixelSize: 12
                         }
@@ -114,7 +116,7 @@ Window {
                 visible: !root.ok
                 width: parent.width
                 height: visible ? failColumn.implicitHeight + 40 : 0
-                radius: 18
+                radius: 16
                 color: theme.c.dangerSoft
                 border.width: 1
                 border.color: theme.c.dangerBorder
@@ -160,10 +162,11 @@ Window {
 
             // The kernel: new version, and whether it runs already.
             Rectangle {
+                id: kernelCard
                 visible: root.ok && !!root.info.kernel
                 width: parent.width
                 height: visible ? kernelColumn.implicitHeight + 36 : 0
-                radius: 18
+                radius: 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -282,6 +285,7 @@ Window {
 
             // The notes of the ChoutesOS packages.
             Text {
+                id: notesHeader
                 visible: root.ok && root.highlights.length > 0
                 text: qsTr("New in ChoutesOS")
                 color: theme.c.text
@@ -336,10 +340,11 @@ Window {
 
             // Everything else that was updated.
             Rectangle {
+                id: othersCard
                 visible: root.ok && root.changes.length > 0
                 width: parent.width
                 height: visible ? allColumn.implicitHeight + 36 : 0
-                radius: 18
+                radius: 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -399,7 +404,7 @@ Window {
                                 width: allColumn.width
                                 height: 30
                                 color: index % 2 ? "transparent" : theme.c.surfaceAlt
-                                radius: 6
+                                radius: 10
                                 Text {
                                     x: 10
                                     anchors.verticalCenter: parent.verticalCenter
@@ -435,11 +440,16 @@ Window {
     Rectangle {
         id: bottom
         anchors.left: parent.left
+        anchors.leftMargin: frame.paneWidth
         anchors.right: parent.right
+        anchors.rightMargin: 12
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: 12
         height: 76
-        color: theme.c.sidebar
-        Rectangle { width: parent.width; height: 1; color: theme.c.divider }
+        color: theme.c.bar
+        radius: 22
+        border.width: 1
+        border.color: theme.c.border
         Text {
             x: 36
             anchors.verticalCenter: parent.verticalCenter

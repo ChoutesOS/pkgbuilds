@@ -19,7 +19,7 @@ Window {
     minimumWidth: 740
     minimumHeight: 600
     visible: true
-    color: theme.c.bg
+    color: theme.c.sidebar
     title: qsTr("Reset System")
 
     ChoutesBackdrop { }
@@ -32,51 +32,27 @@ Window {
     // The last two of the three warnings (the first is "I understand"): 1, then 2.
     property int confirmStep: 1
 
-    Flickable {
-        id: flick
-        objectName: "page"    // found by the package check
-        anchors.fill: parent
-        anchors.bottomMargin: bottom.height
-        contentHeight: content.height + 56
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: Controls.ScrollBar { }
+    ChoutesFrame {
+        id: frame
+        appName: qsTr("Reset System")
+        appIcon: "file://" + backend.dataDir + "/choutes-reset.svg"
+        appGlyph: "refresh"
+        subtitle: qsTr("Start over with a fresh ChoutesOS, as if it was just installed.")
+        footerHeight: bottom.height
+        settings: false
+        sections: [
+            { label: qsTr("Before you start"), glyph: "alert", target: warningCard },
+            { label: qsTr("What happens"), glyph: "layers", target: happensHeader }
+        ]
 
         Column {
             id: content
-            x: 36
-            y: 32
-            width: flick.width - 72
+            width: parent.width
             spacing: 18
-
-            // Heading, with the stick figure at work.
-            Row {
-                spacing: 18
-                ChoutesMascot {
-                    scene: "repair"
-                    size: 104
-                }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-                    Text {
-                        text: qsTr("Reset System")
-                        color: theme.c.text
-                        font.family: "Inter"
-                        font.pixelSize: 26
-                        font.weight: Font.Bold
-                    }
-                    Text {
-                        text: qsTr("Start over with a fresh ChoutesOS, as if it was just installed.")
-                        color: theme.c.textMuted
-                        font.family: "Inter"
-                        font.pixelSize: 14
-                    }
-                }
-            }
 
             // The big warning.
             Rectangle {
+                id: warningCard
                 width: parent.width
                 height: warnColumn.implicitHeight + 40
                 radius: 18
@@ -130,6 +106,7 @@ Window {
 
             // What happens.
             Text {
+                id: happensHeader
                 text: qsTr("What happens")
                 color: theme.c.text
                 font.family: "Inter"
@@ -268,15 +245,20 @@ Window {
     Rectangle {
         id: bottom
         anchors.left: parent.left
+        anchors.leftMargin: frame.paneWidth
         anchors.right: parent.right
+        anchors.rightMargin: 12
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: 12
         height: 76
-        color: theme.c.sidebar
-        Rectangle { width: parent.width; height: 1; color: theme.c.divider }
+        color: theme.c.bar
+        radius: 22
+        border.width: 1
+        border.color: theme.c.border
         Text {
-            x: 36
+            x: 20
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - buttons.width - 96
+            width: parent.width - buttons.width - 56
             text: backend.resetArmed ? qsTr("Restarting to reset…")
                   : root.busy ? backend.taskStatus
                   : backend.taskResult.indexOf("error: ") === 0 ? backend.taskResult.replace(/^error: /, "")
@@ -284,6 +266,8 @@ Window {
             color: backend.taskResult.indexOf("error: ") === 0 && !root.busy ? theme.c.dangerText : theme.c.textMuted
             font.family: "Inter"
             font.pixelSize: 13
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
             elide: Text.ElideRight
         }
         Row {

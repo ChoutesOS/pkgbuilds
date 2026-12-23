@@ -19,11 +19,7 @@ Rectangle {
     Rectangle {
         height: parent.height
         radius: height / 2
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: theme.c.accentHover }
-            GradientStop { position: 1.0; color: theme.c.accentDeep }
-        }
+        color: theme.c.accent
         width: bar.value < 0 ? bar.width * 0.32 : bar.width * Math.max(0, Math.min(1, bar.value))
         x: bar.value < 0 ? (bar.phase * 1.32 - 0.32) * bar.width : 0
         Behavior on width { enabled: bar.value >= 0; NumberAnimation { duration: 200 } }

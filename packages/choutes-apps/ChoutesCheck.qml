@@ -20,7 +20,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: 20
         height: 20
-        radius: 7
+        radius: 4
         color: check.checked ? theme.c.accent : "transparent"
         border.width: check.checked ? 0 : 1.5
         border.color: area.containsMouse ? theme.c.accent : theme.c.checkBorder
@@ -32,7 +32,8 @@ Item {
             opacity: check.checked ? 1 : 0
             scale: check.checked ? 1 : 0.5
             Behavior on opacity { NumberAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+            // rust-glass checkbox spring (0.32 s, damping 0.62).
+            Behavior on scale { SpringAnimation { spring: 6; damping: 0.3; epsilon: 0.002 } }
             onPaint: {
                 var c = getContext("2d");
                 c.reset();

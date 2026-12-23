@@ -1,7 +1,8 @@
 /*
-    Button of the ChoutesOS applications. Follows the light or dark colours of the system
-    (context property "theme"). Primary buttons use the ChoutesOS purple. "glyph" names a
-    ChoutesOS line icon (ChoutesGlyph.qml).
+    Button of the ChoutesOS applications since 5.5.14: a capsule of rust-glass glass. The main
+    button is lit ChoutesOS purple, the others clear glass with a rim of light. Pressed, it
+    squashes like a drop and springs back; a light follows the pointer over it. "glyph" names
+    a ChoutesOS line icon (ChoutesGlyph.qml).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -13,39 +14,53 @@ Rectangle {
     property bool primary: false
     property bool active: true
     property bool compact: false
-    // Pack 267: a progress ring instead of the line icon while its work runs (Software).
+    // A progress ring instead of the line icon while its work runs (Software).
     property bool ring: false
     property real ringValue: -1
     signal activated()
 
-    implicitWidth: Math.max(compact ? 64 : 88, row.implicitWidth + (compact ? 24 : 32))
-    implicitHeight: compact ? 34 : 40
+    implicitWidth: Math.max(compact ? 64 : 92, row.implicitWidth + (compact ? 24 : 34))
+    implicitHeight: compact ? 30 : 36
     width: implicitWidth
     height: implicitHeight
-    radius: compact ? 10 : 12
+    radius: height / 2
     opacity: active || ring ? 1 : 0.45
-    scale: area.pressed ? 0.97 : 1
     color: btn.primary
-           ? (area.pressed ? theme.c.accentPressed : area.containsMouse ? theme.c.accentHover : theme.c.accent)
-           : (area.pressed ? theme.c.btnPressed : area.containsMouse ? theme.c.btnHover : theme.c.btnBg)
-    border.width: btn.primary ? 0 : 1
-    border.color: area.containsMouse && btn.active ? theme.c.borderStrong : theme.c.btnBorder
+           ? (area.pressed ? theme.c.accentPressed : area.containsMouse && btn.active ? theme.c.accentHover : theme.c.accent)
+           : (area.pressed ? theme.c.btnPressed : area.containsMouse && btn.active ? theme.c.btnHover : theme.c.btnBg)
+    border.width: 1
+    border.color: btn.primary ? Qt.lighter(theme.c.accent, 1.25) : theme.c.btnBorder
+    // rust-glass: a drop pressed flat grows wider and lower, then springs back.
+    transform: Scale {
+        origin.x: btn.width / 2
+        origin.y: btn.height / 2
+        xScale: area.pressed ? 1.05 : 1
+        yScale: area.pressed ? 0.9 : 1
+        Behavior on xScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
+        Behavior on yScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
+    }
 
-    Behavior on color { ColorAnimation { duration: 140 } }
-    Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutQuad } }
-    Behavior on opacity { NumberAnimation { duration: 160 } }
+    Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }
+    Behavior on opacity { NumberAnimation { duration: 167 } }
 
-    // Primary: the purple of the logo, from light to deep, as in the installer.
+    // The lit glass of the main button: brighter at the top, as light falls from above.
     Rectangle {
         anchors.fill: parent
-        radius: parent.radius
+        radius: btn.radius
         visible: btn.primary
-        opacity: area.pressed ? 0.85 : 1
         gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: area.containsMouse && btn.active ? theme.c.accentHover : theme.c.accent }
-            GradientStop { position: 1.0; color: theme.c.accentDeep }
+            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.22) }
+            GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, 0.02) }
+            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.08) }
         }
+    }
+
+    ChoutesSheen {
+        radius: btn.radius
+        hovered: area.containsMouse && btn.active
+        pointerX: area.mouseX
+        pointerY: area.mouseY
+        rim: true
     }
     Row {
         id: row
@@ -54,9 +69,9 @@ Rectangle {
         ChoutesRing {
             anchors.verticalCenter: parent.verticalCenter
             visible: btn.ring
-            width: btn.compact ? 16 : 18
+            width: btn.compact ? 14 : 16
             height: width
-            lineWidth: 2.4
+            lineWidth: 2.2
             value: btn.ringValue
             color: btn.primary ? theme.c.onAccent : theme.c.accent
             trackColor: btn.primary ? Qt.rgba(1, 1, 1, 0.3) : theme.c.track
@@ -66,7 +81,7 @@ Rectangle {
             visible: btn.glyph !== "" && !btn.ring
             name: btn.glyph
             size: btn.compact ? 14 : 16
-            lineWidth: 2.2
+            lineWidth: 1.8
             color: btn.primary ? theme.c.onAccent : theme.c.text
         }
         Text {

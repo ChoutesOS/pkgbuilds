@@ -1,8 +1,8 @@
 /*
     ChoutesOS Setup: after the update, people who installed 2026.11.14 choose what the computer
     is for (Gaming, Daily Use, or both) and its look (dark or light). Accounts, files, and settings are
-    not touched; no new account is made. The look follows the installer: dark, cards with soft borders,
-    the ChoutesOS purple. Opened at login after the update until it is done: full screen, above
+    not touched; no new account is made. Since 5.5.14 it is laid out as Raye Linux Setup: the steps at
+    the top, one pane of glass with a picture and the step. Opened at login after the update until it is done: full screen, above
     every other window, and it cannot be skipped or closed (like the first start of a new computer).
     When it is done, the desktop comes back as it was, and What's New opens.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -20,19 +20,22 @@ Window {
     visible: true
     visibility: Window.FullScreen
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
-    color: "#15131F"
+    color: "#0B0912"
     title: qsTr("ChoutesOS Setup")
 
-    // The colours of the installer.
-    readonly property color card: "#1A1726"
-    readonly property color cardHover: "#221D33"
-    readonly property color line: "#2E2843"
-    readonly property color text: "#FFFFFF"
-    readonly property color muted: "#B4AFC8"
-    readonly property color faint: "#8C86A3"
+    // The night glass of the ChoutesOS applications (5.5.14): see-through cards on the aurora.
+    readonly property color card: "#14FFFFFF"
+    readonly property color cardHover: "#1FFFFFFF"
+    readonly property color line: "#2EFFFFFF"
+    readonly property color text: "#F1F0F4"
+    readonly property color muted: "#B5B3BC"
+    readonly property color faint: "#97949F"
     readonly property color accent: "#9660F8"
-    readonly property color accentDeep: "#5B18E5"
-    readonly property color soft: "#CDB8FF"
+    readonly property color accentDeep: "#8550EA"
+    readonly property color soft: "#C4A8FF"
+    readonly property color softBg: "#2E9660F8"
+
+    ChoutesBackdrop { dark: true }
 
     property int page: 0                 // 0 welcome, 1 usage, 2 look, 3 working, 4 done
     property string profile: backend.currentProfile || "both"
@@ -66,41 +69,77 @@ Window {
           items: [qsTr("Everything of Gaming"), qsTr("Everything of Daily Use")], recommended: true }
     ]
 
-    // Background glow, as in the installer.
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#1B1433" }
-            GradientStop { position: 0.6; color: "#15131F" }
-        }
+
+    readonly property var stepNames: [qsTr("Welcome"), qsTr("Usage"), qsTr("Look"), qsTr("Setting up"), qsTr("Done")]
+    readonly property var chosenProfile: {
+        for (var i = 0; i < profiles.length; i++) if (profiles[i].id === profile) return profiles[i];
+        return profiles[2];
     }
 
-    // Steps.
-    Row {
-        id: steps
+    // The top of Raye Linux Setup: the name on the left, the steps on the right.
+    Item {
+        id: topBar
+        anchors.left: parent.left
+        anchors.right: parent.right
         anchors.top: parent.top
-        anchors.topMargin: 28
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 10
-        Repeater {
-            model: [qsTr("Welcome"), qsTr("Usage"), qsTr("Look"), qsTr("Setting up"), qsTr("Done")]
-            Rectangle {
-                required property int index
-                required property string modelData
-                height: 32
-                width: stepText.implicitWidth + 28
-                radius: 16
-                color: index === root.page ? root.accent : (index < root.page ? "#2A1F4A" : root.card)
-                border.width: 1
-                border.color: index === root.page ? root.accent : root.line
-                Text {
-                    id: stepText
-                    anchors.centerIn: parent
-                    text: modelData
-                    color: index <= root.page ? root.text : root.faint
-                    font.family: "Inter"
-                    font.pixelSize: 13
-                    font.weight: index === root.page ? Font.DemiBold : Font.Normal
+        anchors.leftMargin: card.x
+        anchors.rightMargin: card.x
+        height: 72
+        Row {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 12
+            Image {
+                anchors.verticalCenter: parent.verticalCenter
+                source: "file://" + backend.dataDir + "/choutes-setup.svg"
+                sourceSize.width: 56
+                sourceSize.height: 56
+                width: 28
+                height: 28
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("ChoutesOS Setup")
+                color: root.text
+                font.family: "Inter"
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+            }
+        }
+        Row {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 10
+            Repeater {
+                model: root.stepNames
+                Row {
+                    required property int index
+                    required property string modelData
+                    spacing: 10
+                    Rectangle {
+                        visible: index > 0
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 22
+                        height: 1
+                        color: index <= root.page ? root.accent : root.line
+                        Behavior on color { ColorAnimation { duration: 250 } }
+                    }
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: index === root.page ? 10 : 7
+                        height: width
+                        radius: width / 2
+                        color: index <= root.page ? root.accent : root.faint
+                        Behavior on width { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.05 } }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData
+                        color: index === root.page ? root.text : index < root.page ? root.muted : root.faint
+                        font.family: "Inter"
+                        font.pixelSize: 14
+                        font.weight: index === root.page ? Font.DemiBold : Font.Normal
+                    }
                 }
             }
         }
@@ -113,12 +152,18 @@ Window {
         property bool active: true
         signal activated()
         width: btnText.implicitWidth + 48
-        height: 46
-        radius: 12
+        height: 38
+        radius: height / 2
         opacity: active ? 1 : 0.45
-        color: primary ? (hover.hovered ? "#A97BFF" : root.accent) : (hover.hovered ? root.cardHover : root.card)
-        border.width: primary ? 0 : 1
-        border.color: root.line
+        transform: Scale {
+            origin.x: btn.width / 2; origin.y: btn.height / 2
+            xScale: tap.pressed ? 1.05 : 1; yScale: tap.pressed ? 0.9 : 1
+            Behavior on xScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
+            Behavior on yScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
+        }
+        color: primary ? (hover.hovered ? "#A475FA" : root.accent) : (hover.hovered ? root.cardHover : root.card)
+        border.width: 1
+        border.color: primary ? Qt.lighter(root.accent, 1.25) : root.line
         Text {
             id: btnText
             anchors.centerIn: parent
@@ -129,375 +174,453 @@ Window {
             font.weight: Font.DemiBold
         }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { enabled: btn.active; onTapped: btn.activated() }
+        TapHandler { id: tap; enabled: btn.active; onTapped: btn.activated() }
     }
 
-    Item {
-        id: body
-        anchors.top: steps.bottom
-        anchors.topMargin: 24
-        anchors.bottom: footer.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-
-        // 0: Welcome back.
-        Column {
-            visible: root.page === 0
-            anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 720)
-            spacing: 18
-            Image {
-                anchors.horizontalCenter: parent.horizontalCenter
-                source: "file:///usr/share/choutes/logo/choutesos-lockup-white.svg"
-                sourceSize.width: 360
-                width: 360
-                fillMode: Image.PreserveAspectFit
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Welcome to the new ChoutesOS")
-                color: root.text
-                font.family: "Inter"
-                font.pixelSize: 34
-                font.weight: Font.Bold
-                wrapMode: Text.WordWrap
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Your computer is up to date. Two short questions make it yours: what you use it for, and how it looks. Your account, files, and settings stay exactly as they are.")
-                color: root.muted
-                font.family: "Inter"
-                font.pixelSize: 16
-                lineHeight: 1.35
-                wrapMode: Text.WordWrap
-            }
-        }
-
-        // 1: Usage profile.
-        Column {
-            visible: root.page === 1
-            anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 1040)
-            spacing: 22
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("What do you want to do with this computer?")
-                color: root.text
-                font.family: "Inter"
-                font.pixelSize: 30
-                font.weight: Font.Bold
-                wrapMode: Text.WordWrap
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("ChoutesOS installs what you need and keeps the rest out of your way. This is for the whole computer, for every account.")
-                color: root.muted
-                font.family: "Inter"
-                font.pixelSize: 15
-                wrapMode: Text.WordWrap
-            }
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 18
-                Repeater {
-                    model: root.profiles
-                    Rectangle {
-                        id: pcard
-                        required property var modelData
-                        readonly property bool chosen: root.profile === modelData.id
-                        width: Math.min(320, (body.width - 140) / 3)
-                        height: 360
-                        radius: 20
-                        color: chosen ? "#221A3D" : (cardHover.hovered ? root.cardHover : root.card)
-                        border.width: chosen ? 2 : 1
-                        border.color: chosen ? root.accent : root.line
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-                        Column {
-                            x: 24
-                            y: 24
-                            width: parent.width - 48
-                            spacing: 12
-                            Image {
-                                source: "file:///usr/share/icons/hicolor/scalable/apps/" + pcard.modelData.icon + ".svg"
-                                sourceSize.width: 160
-                                width: 80
-                                height: 80
-                            }
-                            Row {
-                                spacing: 10
-                                Text {
-                                    text: pcard.modelData.title
-                                    color: root.text
-                                    font.family: "Inter"
-                                    font.pixelSize: 22
-                                    font.weight: Font.Bold
-                                }
-                                Rectangle {
-                                    visible: pcard.modelData.recommended === true
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: rec.implicitWidth + 16
-                                    height: 24
-                                    radius: 12
-                                    color: "#2A1F4A"
-                                    Text { id: rec; anchors.centerIn: parent; text: qsTr("Recommended"); color: root.soft; font.family: "Inter"; font.pixelSize: 12 }
-                                }
-                            }
-                            Text {
-                                width: parent.width
-                                text: pcard.modelData.line
-                                color: root.muted
-                                font.family: "Inter"
-                                font.pixelSize: 14
-                                wrapMode: Text.WordWrap
-                            }
-                            Repeater {
-                                model: pcard.modelData.items
-                                Row {
-                                    required property string modelData
-                                    spacing: 8
-                                    Rectangle { width: 6; height: 6; radius: 3; color: root.accent; anchors.verticalCenter: parent.verticalCenter }
-                                    Text { text: modelData; color: root.text; font.family: "Inter"; font.pixelSize: 13 }
-                                }
-                            }
-                        }
-                        HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: root.profile = pcard.modelData.id }
-                    }
-                }
-            }
-            // What will change.
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                color: root.faint
-                font.family: "Inter"
-                font.pixelSize: 13
-                wrapMode: Text.WordWrap
-                text: {
-                    var add = root.summary.install || [], drop = root.summary.remove || [];
-                    var parts = [];
-                    if (add.length) parts.push(qsTr("Installs: %1").arg(add.join(", ")));
-                    if (drop.length) parts.push(qsTr("Removes: %1 (your saves and files stay)").arg(drop.join(", ")));
-                    return parts.length ? parts.join("   ·   ") : qsTr("Nothing to install or remove.");
-                }
-            }
-        }
-
-        // 2: Look.
-        Column {
-            visible: root.page === 2
-            anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 900)
-            spacing: 22
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Choose your look")
-                color: root.text
-                font.family: "Inter"
-                font.pixelSize: 30
-                font.weight: Font.Bold
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("You can change it later in System Settings > Colors & Themes.")
-                color: root.muted
-                font.family: "Inter"
-                font.pixelSize: 15
-            }
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 22
-                Repeater {
-                    model: [{ id: "dark", title: qsTr("Dark"), bg: "#15131F", panel: "#1E1A2C", fg: "#FFFFFF" },
-                            { id: "light", title: qsTr("Light"), bg: "#F4F1FA", panel: "#FFFFFF", fg: "#1E1B2A" }]
-                    Rectangle {
-                        id: lcard
-                        required property var modelData
-                        readonly property bool chosen: root.look === modelData.id
-                        width: 340
-                        height: 260
-                        radius: 20
-                        color: root.card
-                        border.width: chosen ? 2 : 1
-                        border.color: chosen ? root.accent : root.line
-                        Rectangle {
-                            x: 20; y: 20
-                            width: parent.width - 40
-                            height: 170
-                            radius: 12
-                            color: lcard.modelData.bg
-                            Rectangle { x: 16; y: 16; width: 120; height: 80; radius: 10; color: lcard.modelData.panel }
-                            Rectangle { x: 150; y: 16; width: 104; height: 80; radius: 10; color: lcard.modelData.panel }
-                            Rectangle { x: 16; y: 108; width: 238; height: 14; radius: 7; color: root.accent; opacity: 0.85 }
-                            Rectangle { x: 0; y: parent.height - 26; width: parent.width; height: 26; radius: 12; color: lcard.modelData.panel }
-                        }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: 204
-                            text: lcard.modelData.title
-                            color: root.text
-                            font.family: "Inter"
-                            font.pixelSize: 18
-                            font.weight: Font.DemiBold
-                        }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: { root.look = lcard.modelData.id; backend.setColourScheme(lcard.modelData.id); } }
-                    }
-                }
-            }
-        }
-
-        // 3: Setting up, with the mascot.
-        Column {
-            visible: root.page === 3
-            anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 680)
-            spacing: 20
-            Item {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 160
-                height: 150
-                // The mascot: the ">_" of the logo, hopping while it works.
-                Rectangle {
-                    id: mascot
-                    width: 110
-                    height: 110
-                    radius: 34
-                    x: 25
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#B05AEA" }
-                        GradientStop { position: 1.0; color: "#5B18E5" }
-                    }
-                    Text {
-                        anchors.centerIn: parent
-                        text: ">_"
-                        color: "#FFFFFF"
-                        font.family: "Inter"
-                        font.pixelSize: 44
-                        font.weight: Font.Bold
-                    }
-                    SequentialAnimation on y {
-                        running: root.page === 3
-                        loops: Animation.Infinite
-                        NumberAnimation { from: 30; to: 0; duration: 380; easing.type: Easing.OutQuad }
-                        NumberAnimation { from: 0; to: 30; duration: 380; easing.type: Easing.InQuad }
-                    }
-                }
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 144
-                    width: 90 - (30 - mascot.y)
-                    height: 6
-                    radius: 3
-                    color: "#000000"
-                    opacity: 0.35
-                }
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Please wait, we are setting things up for you")
-                color: root.text
-                font.family: "Inter"
-                font.pixelSize: 26
-                font.weight: Font.Bold
-                wrapMode: Text.WordWrap
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: backend.taskStatus || qsTr("Getting ready…")
-                color: root.muted
-                font.family: "Inter"
-                font.pixelSize: 15
-                wrapMode: Text.WordWrap
-            }
-            Controls.ProgressBar { anchors.horizontalCenter: parent.horizontalCenter; width: 420; indeterminate: true }
-        }
-
-        // 4: Done.
-        Column {
-            visible: root.page === 4
-            anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 680)
-            spacing: 18
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 96
-                height: 96
-                radius: 48
-                color: root.failed ? "#6B3340" : "#1F4D36"
-                Text {
-                    anchors.centerIn: parent
-                    text: root.failed ? "!" : "✓"
-                    color: root.failed ? "#FF9AA8" : "#43C57A"
-                    font.pixelSize: 46
-                    font.weight: Font.Bold
-                }
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: root.failed ? qsTr("Not everything could be set up") : qsTr("All set")
-                color: root.text
-                font.family: "Inter"
-                font.pixelSize: 30
-                font.weight: Font.Bold
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: root.failed
-                      ? qsTr("Your computer works as before. Check the internet connection and try again. If you continue later, this setup opens again at the next login.")
-                      : qsTr("Your files, accounts, and settings are all here. Enjoy ChoutesOS.")
-                color: root.muted
-                font.family: "Inter"
-                font.pixelSize: 16
-                wrapMode: Text.WordWrap
-            }
-        }
-    }
-
-    // Buttons.
+    // One pane of glass, split as in Raye Linux Setup: a picture on the left, the step on the right.
     Rectangle {
-        id: footer
-        anchors.left: parent.left
-        anchors.right: parent.right
+        id: card
+        x: Math.max(32, (root.width - 1180) / 2)
+        anchors.top: topBar.bottom
         anchors.bottom: parent.bottom
-        height: 88
-        color: "#120F1B"
+        anchors.bottomMargin: 48
+        width: root.width - 2 * x
+        radius: 24
+        clip: true
+        color: root.card
         border.width: 1
         border.color: root.line
-        Button {
-            anchors.left: parent.left
-            anchors.leftMargin: 32
-            anchors.verticalCenter: parent.verticalCenter
-            visible: (root.page > 0 && root.page < 3) || (root.page === 4 && root.failed)
-            label: root.page === 4 ? qsTr("Continue Later") : qsTr("Back")
-            onActivated: {
-                if (root.page === 4) { root.leave(); return; }
-                root.page -= 1;
+        // The rim of rust-glass: brightest at the top.
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: "transparent"
+            border.width: 1
+            border.color: "#26FFFFFF"
+            opacity: 0.8
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#0FFFFFFF" }
+                GradientStop { position: 0.35; color: "#00FFFFFF" }
             }
         }
-        Button {
+
+        // The picture of the step.
+        Rectangle {
+            id: picture
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: Math.round(parent.width * 0.42)
+            color: "#0AFFFFFF"
+            Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: root.line }
+
+            Item {
+                id: art
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 64, 360)
+                height: 300
+
+                // 0: the ChoutesOS lockup.
+                Image {
+                    visible: root.page === 0
+                    anchors.centerIn: parent
+                    source: "file:///usr/share/choutes/logo/choutesos-lockup-white.svg"
+                    sourceSize.width: 640
+                    width: parent.width
+                    fillMode: Image.PreserveAspectFit
+                }
+                // 1: the use chosen.
+                Column {
+                    visible: root.page === 1
+                    anchors.centerIn: parent
+                    spacing: 18
+                    Image {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        source: "file:///usr/share/icons/hicolor/scalable/apps/" + root.chosenProfile.icon + ".svg"
+                        sourceSize.width: 320
+                        width: 160
+                        height: 160
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: root.chosenProfile.title
+                        color: root.text
+                        font.family: "Inter"
+                        font.pixelSize: 22
+                        font.weight: Font.DemiBold
+                    }
+                }
+                // 2: the look chosen, as a small desktop.
+                Rectangle {
+                    visible: root.page === 2
+                    anchors.centerIn: parent
+                    width: parent.width
+                    height: 220
+                    radius: 14
+                    color: root.look === "light" ? "#F9F9FB" : "#1B1A1F"
+                    border.width: 1
+                    border.color: root.line
+                    Behavior on color { ColorAnimation { duration: 300 } }
+                    readonly property color panel: root.look === "light" ? "#FFFFFF" : "#232228"
+                    Rectangle { x: 18; y: 18; width: parent.width * 0.45; height: 110; radius: 10; color: parent.panel }
+                    Rectangle { x: parent.width * 0.45 + 30; y: 18; width: parent.width * 0.55 - 48; height: 110; radius: 10; color: parent.panel }
+                    Rectangle { x: 18; y: 142; width: parent.width - 36; height: 14; radius: 7; color: root.accent; opacity: 0.85 }
+                    Rectangle { x: 0; y: parent.height - 30; width: parent.width; height: 30; radius: 14; color: parent.panel }
+                }
+                // 3: the mascot, the ">_" of the logo, hopping while it works.
+                Item {
+                    visible: root.page === 3
+                    anchors.centerIn: parent
+                    width: 160
+                    height: 170
+                    Rectangle {
+                        id: mascot
+                        width: 120
+                        height: 120
+                        radius: 24
+                        x: 20
+                        color: root.softBg
+                        border.width: 1
+                        border.color: "#669660F8"
+                        Text {
+                            anchors.centerIn: parent
+                            text: ">_"
+                            color: root.soft
+                            font.family: "Inter"
+                            font.pixelSize: 48
+                            font.weight: Font.Bold
+                        }
+                        SequentialAnimation on y {
+                            running: root.page === 3
+                            loops: Animation.Infinite
+                            NumberAnimation { from: 34; to: 0; duration: 380; easing.type: Easing.OutQuad }
+                            NumberAnimation { from: 0; to: 34; duration: 380; easing.type: Easing.InQuad }
+                        }
+                    }
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 162
+                        width: 96 - (34 - mascot.y)
+                        height: 6
+                        radius: 3
+                        color: "#000000"
+                        opacity: 0.35
+                    }
+                }
+                // 4: done, the ring and check of Raye Linux Setup.
+                Rectangle {
+                    visible: root.page === 4
+                    anchors.centerIn: parent
+                    width: 156
+                    height: 156
+                    radius: 78
+                    color: "#14FFFFFF"
+                    border.width: 3
+                    border.color: root.failed ? "#FF9AA8" : "#D9D6E0"
+                    scale: root.page === 4 ? 1 : 0.6
+                    Behavior on scale { SpringAnimation { spring: 3.5; damping: 0.3; epsilon: 0.002 } }
+                    ChoutesGlyph {
+                        visible: !root.failed
+                        anchors.centerIn: parent
+                        name: "check"
+                        size: 72
+                        lineWidth: 4
+                        color: root.soft
+                    }
+                    Text {
+                        visible: root.failed
+                        anchors.centerIn: parent
+                        text: "!"
+                        color: "#FF9AA8"
+                        font.family: "Inter"
+                        font.pixelSize: 64
+                        font.weight: Font.Bold
+                    }
+                }
+            }
+        }
+
+        // The step.
+        Item {
+            id: body
+            anchors.left: picture.right
             anchors.right: parent.right
-            anchors.rightMargin: 32
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.page !== 3
-            primary: true
-            label: root.page === 4 ? (root.failed ? qsTr("Try Again") : qsTr("Go to Desktop"))
-                 : (root.page === 2 ? qsTr("Set Up My Computer") : qsTr("Continue"))
-            onActivated: {
-                if (root.page === 4 && root.failed) { root.page = 3; backend.applyProfile(root.profile); return; }
-                if (root.page === 4) { root.leave(); return; }
-                if (root.page === 2) { root.page = 3; backend.applyProfile(root.profile); return; }
-                root.page += 1;
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.margins: 48
+
+            // Each step comes in from the right, as the panes of rust-glass.
+            Item {
+                id: stepPane
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: buttons.top
+                anchors.bottomMargin: 20
+                transform: Translate { id: stepShift }
+                ParallelAnimation {
+                    id: stepIn
+                    NumberAnimation { target: stepPane; property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutQuint }
+                    NumberAnimation { target: stepShift; property: "x"; from: 28; to: 0; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+                }
+                Connections {
+                    target: root
+                    function onPageChanged() { stepIn.restart(); }
+                }
+
+                Column {
+                    id: stepText
+                    width: parent.width
+                    spacing: 10
+                    Text {
+                        width: parent.width
+                        text: [qsTr("Welcome to the new ChoutesOS"),
+                               qsTr("What do you want to do with this computer?"),
+                               qsTr("Choose your look"),
+                               qsTr("Please wait, we are setting things up for you"),
+                               root.failed ? qsTr("Not everything could be set up") : qsTr("All set")][root.page]
+                        color: root.text
+                        font.family: "Inter Display"
+                        font.pixelSize: 30
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.WordWrap
+                    }
+                    Text {
+                        width: parent.width
+                        text: [qsTr("Your computer is up to date. Two short questions make it yours: what you use it for, and how it looks. Your account, files, and settings stay exactly as they are."),
+                               qsTr("ChoutesOS installs what you need and keeps the rest out of your way. This is for the whole computer, for every account."),
+                               qsTr("You can change it later in System Settings > Colors & Themes."),
+                               backend.taskStatus || qsTr("Getting ready…"),
+                               root.failed
+                                   ? qsTr("Your computer works as before. Check the internet connection and try again. If you continue later, this setup opens again at the next login.")
+                                   : qsTr("Your files, accounts, and settings are all here. Enjoy ChoutesOS.")][root.page]
+                        color: root.muted
+                        font.family: "Inter"
+                        font.pixelSize: 15
+                        lineHeight: 1.3
+                        wrapMode: Text.WordWrap
+                    }
+                }
+
+                // 1: the uses, as the rows of Raye Linux Setup.
+                Column {
+                    visible: root.page === 1
+                    anchors.top: stepText.bottom
+                    anchors.topMargin: 24
+                    width: parent.width
+                    spacing: 10
+                    Repeater {
+                        model: root.profiles
+                        Rectangle {
+                            id: prow
+                            required property var modelData
+                            readonly property bool chosen: root.profile === modelData.id
+                            width: parent.width
+                            height: 84
+                            radius: 16
+                            color: chosen ? root.softBg : (rowHover.hovered ? root.cardHover : root.card)
+                            border.width: 1
+                            border.color: chosen ? root.accent : root.line
+                            Behavior on color { ColorAnimation { duration: 140 } }
+                            Image {
+                                x: 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                source: "file:///usr/share/icons/hicolor/scalable/apps/" + prow.modelData.icon + ".svg"
+                                sourceSize.width: 96
+                                width: 48
+                                height: 48
+                            }
+                            Column {
+                                x: 80
+                                width: parent.width - 80 - 56
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 4
+                                Row {
+                                    spacing: 10
+                                    Text {
+                                        text: prow.modelData.title
+                                        color: root.text
+                                        font.family: "Inter"
+                                        font.pixelSize: 16
+                                        font.weight: Font.DemiBold
+                                    }
+                                    Rectangle {
+                                        visible: prow.modelData.recommended === true
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: rec.implicitWidth + 16
+                                        height: 22
+                                        radius: 11
+                                        color: root.softBg
+                                        Text { id: rec; anchors.centerIn: parent; text: qsTr("Recommended"); color: root.soft; font.family: "Inter"; font.pixelSize: 12 }
+                                    }
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: prow.modelData.line
+                                    color: root.muted
+                                    font.family: "Inter"
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: prow.modelData.items.join(" · ")
+                                    color: root.faint
+                                    font.family: "Inter"
+                                    font.pixelSize: 12
+                                    elide: Text.ElideRight
+                                }
+                            }
+                            // The choice: a ring that fills.
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 20
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                radius: 10
+                                color: "transparent"
+                                border.width: 2
+                                border.color: prow.chosen ? root.accent : root.faint
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: prow.chosen ? 10 : 0
+                                    height: width
+                                    radius: width / 2
+                                    color: root.accent
+                                    Behavior on width { SpringAnimation { spring: 5; damping: 0.3; epsilon: 0.05 } }
+                                }
+                            }
+                            HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: root.profile = prow.modelData.id }
+                        }
+                    }
+                    // What will change.
+                    Text {
+                        width: parent.width
+                        topPadding: 6
+                        color: root.faint
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                        wrapMode: Text.WordWrap
+                        text: {
+                            var add = root.summary.install || [], drop = root.summary.remove || [];
+                            var parts = [];
+                            if (add.length) parts.push(qsTr("Installs: %1").arg(add.join(", ")));
+                            if (drop.length) parts.push(qsTr("Removes: %1 (your saves and files stay)").arg(drop.join(", ")));
+                            return parts.length ? parts.join("   ·   ") : qsTr("Nothing to install or remove.");
+                        }
+                    }
+                }
+
+                // 2: dark or light.
+                Column {
+                    visible: root.page === 2
+                    anchors.top: stepText.bottom
+                    anchors.topMargin: 24
+                    width: parent.width
+                    spacing: 10
+                    Repeater {
+                        model: [{ id: "dark", title: qsTr("Dark"), line: qsTr("Easy on the eyes, the look of ChoutesOS."), bg: "#1B1A1F", panel: "#232228" },
+                                { id: "light", title: qsTr("Light"), line: qsTr("Bright and clear, for well-lit rooms."), bg: "#F9F9FB", panel: "#FFFFFF" }]
+                        Rectangle {
+                            id: lrow
+                            required property var modelData
+                            readonly property bool chosen: root.look === modelData.id
+                            width: parent.width
+                            height: 76
+                            radius: 16
+                            color: chosen ? root.softBg : (lookHover.hovered ? root.cardHover : root.card)
+                            border.width: 1
+                            border.color: chosen ? root.accent : root.line
+                            Behavior on color { ColorAnimation { duration: 140 } }
+                            Rectangle {
+                                x: 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 64
+                                height: 44
+                                radius: 8
+                                color: lrow.modelData.bg
+                                border.width: 1
+                                border.color: root.line
+                                Rectangle { x: 6; y: 6; width: 24; height: 18; radius: 4; color: lrow.modelData.panel }
+                                Rectangle { x: 34; y: 6; width: 24; height: 18; radius: 4; color: lrow.modelData.panel }
+                                Rectangle { x: 6; y: 30; width: 52; height: 5; radius: 2.5; color: root.accent }
+                            }
+                            Column {
+                                x: 96
+                                width: parent.width - 96 - 56
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 3
+                                Text { text: lrow.modelData.title; color: root.text; font.family: "Inter"; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Text { width: parent.width; text: lrow.modelData.line; color: root.muted; font.family: "Inter"; font.pixelSize: 13; elide: Text.ElideRight }
+                            }
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 20
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                radius: 10
+                                color: "transparent"
+                                border.width: 2
+                                border.color: lrow.chosen ? root.accent : root.faint
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: lrow.chosen ? 10 : 0
+                                    height: width
+                                    radius: width / 2
+                                    color: root.accent
+                                    Behavior on width { SpringAnimation { spring: 5; damping: 0.3; epsilon: 0.05 } }
+                                }
+                            }
+                            HoverHandler { id: lookHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: { root.look = lrow.modelData.id; backend.setColourScheme(lrow.modelData.id); } }
+                        }
+                    }
+                }
+
+                // 3: working.
+                Controls.ProgressBar {
+                    visible: root.page === 3
+                    anchors.top: stepText.bottom
+                    anchors.topMargin: 28
+                    width: Math.min(parent.width, 420)
+                    indeterminate: true
+                }
+            }
+
+            // The buttons, at the bottom of the step as in Raye Linux Setup.
+            Item {
+                id: buttons
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 40
+                Button {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: (root.page > 0 && root.page < 3) || (root.page === 4 && root.failed)
+                    label: root.page === 4 ? qsTr("Continue Later") : qsTr("Back")
+                    onActivated: {
+                        if (root.page === 4) { root.leave(); return; }
+                        root.page -= 1;
+                    }
+                }
+                Button {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.page !== 3
+                    primary: true
+                    label: root.page === 4 ? (root.failed ? qsTr("Try Again") : qsTr("Go to Desktop"))
+                         : (root.page === 2 ? qsTr("Set Up My Computer") : qsTr("Continue"))
+                    onActivated: {
+                        if (root.page === 4 && root.failed) { root.page = 3; backend.applyProfile(root.profile); return; }
+                        if (root.page === 4) { root.leave(); return; }
+                        if (root.page === 2) { root.page = 3; backend.applyProfile(root.profile); return; }
+                        root.page += 1;
+                    }
+                }
             }
         }
     }

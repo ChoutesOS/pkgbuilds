@@ -6,6 +6,7 @@
 */
 import QtQuick
 import QtQuick.Effects
+import QtCore
 import org.kde.plasma.private.mpris as Mpris
 import "@SDDM@" as Login
 
@@ -19,6 +20,13 @@ Item {
     visible: shown
 
     function px(n) { return theme ? theme.px(n) : n; }
+    // A picture on the web: the copy of choutes-lock-notify (file name: md5 of the address).
+    readonly property string artCache: String(StandardPaths.writableLocation(StandardPaths.GenericCacheLocation))
+                                       + "/choutes/lock-art/"
+    function artSource(url) {
+        url = String(url || "");
+        return /^https?:\/\//.test(url) ? media.artCache + Qt.md5(url) : url;
+    }
     function clock(us) {
         var s = Math.max(0, Math.floor(us / 1000000));
         var m = Math.floor(s / 60);
@@ -96,7 +104,18 @@ Item {
                         Image {
                             id: artImage
                             anchors.fill: parent
-                            source: box.model.artUrl || ""
+                            // The copy may still be on its way when a new song starts: look again
+                            // (a new address each time, so the picture is read again).
+                            readonly property string wanted: media.artSource(box.model.artUrl)
+                            property int tries: 0
+                            onWantedChanged: tries = 0
+                            source: wanted === "" ? "" : tries > 0 ? wanted + "?try=" + tries : wanted
+                            cache: false
+                            Timer {
+                                interval: 2000
+                                running: artImage.status === Image.Error && artImage.tries < 15
+                                onTriggered: artImage.tries++
+                            }
                             sourceSize.width: width * 2
                             sourceSize.height: height * 2
                             fillMode: Image.PreserveAspectCrop
