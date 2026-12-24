@@ -585,6 +585,11 @@ EOT
   sed -i 's/^widgetStyle=Breeze$/widgetStyle=Klassy/' "${pkgdir}/etc/xdg/kdeglobals" "${dark}/contents/defaults" "${light}/contents/defaults"
   printf '\n[KDE Control Module Restrictions][$i]\nkcm_icons=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
   grep -qx 'widgetStyle=Klassy' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the application style is not set" >&2; return 1; }
+  # 0.21.1: no yearly request to donate from the desktop's own background service: ChoutesOS
+  # is its own desktop (the service reads kded5rc, later versions kded6rc).
+  for _kded in kded5rc kded6rc; do
+    printf '[Module-donationmessage]\nautoload=false\n' | install -Dm644 /dev/stdin "${pkgdir}/etc/xdg/${_kded}"
+  done
   grep -qx 'widgetStyle=Klassy' "${light}/contents/defaults" || { echo "the light theme has not the application style" >&2; return 1; }
   # Fail the build when the light theme does not differ from the dark one where it must.
   grep -qx 'ColorScheme=ChoutesLight' "${light}/contents/defaults" || { echo "light colours not set" >&2; return 1; }
