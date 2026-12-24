@@ -9,8 +9,10 @@
 # - ChoutesOS Minimise: windows shrink into their task in the panel and spring back out
 #   (based on the KWin effect Squash by Vlad Zahorodnii, GPL-2.0-or-later).
 # choutes-motion.sh turns the older animations off once in every account.
+# 1.1.0: windows open from further away, and minimising flows into the taskbar like a genie
+# (the Magic Lamp effect of KWin, turned on once in every account), as on a Mac.
 pkgname=choutes-motion
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
 pkgdesc='Motion of the ChoutesOS desktop after rust-glass: windows, menus, pop-ups, notifications, panels and minimising'
 arch=('any')
@@ -21,13 +23,13 @@ source=('choutes_windows.js' 'choutes_windows.json'
         'choutes_popups.js' 'choutes_popups.json'
         'choutes_minimize.js' 'choutes_minimize.json'
         'choutes-motion.sh')
-sha256sums=('ca755f170c03e9c2880f8d9f4ee349a028023cc1de31ad67a836797b8a1f5f7b'
+sha256sums=('522a7db3e540a3a1247a930372ba7a6f1105461dac7bd95f24bacb1345a4e2f5'
             'c4725da2bd66c335fa7fc34b2f3ab1003b894f901ee5d7bcfef744f9ec709856'
             'a81e9d9c76b75671f2ad994fa86d0208a48471233cf30cd56d31ad2036f9d982'
             'aef2601b9cce8321e2467d4d7e04653ff68d28813781303bf2651a0a06a4e0d3'
             'f3014216c267cb39d45e26b09a69b7c16a605fd6816b472353d9992e21aebf07'
             'a3561a1a36d924d7cab030edcc9b77f8ac9f04ce23ec004fb673366590ee4880'
-            '5348b6dacd70c6ace5e379c7dfa6e8263798ad33cd56090d309c3dab5dbe75c2')
+            '88542ee81c71b1f894e9d2cfd9ff0eb6064cef9747a3fe8d4b5073fb13d6f1c0')
 
 package() {
   local _id

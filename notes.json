@@ -518,7 +518,8 @@
         "1.2.0-1": "The lyrics on the desktop no longer sit in a box: only the words show on the wallpaper, with a soft shadow. The music widgets now show for Spotify in a web browser, YouTube Music and any music player, not only the Spotify app."
     },
     "choutes-motion": {
-        "1.0.0-1": "The ChoutesOS desktop moves like rust-glass: windows grow in with a small spring and shrink away when they close, menus grow from the pointer, applet pop-ups from their panel, notifications slide in from their side, volume and brightness pop-ups spring in, a panel that hides itself springs back, and minimised windows shrink into their task and bounce back out."
+        "1.0.0-1": "The ChoutesOS desktop moves like rust-glass: windows grow in with a small spring and shrink away when they close, menus grow from the pointer, applet pop-ups from their panel, notifications slide in from their side, volume and brightness pop-ups spring in, a panel that hides itself springs back, and minimised windows shrink into their task and bounce back out.",
+        "1.1.0-1": "Windows open and close with a larger, clearer motion, and minimising works like on a Mac: the window flows into the taskbar like a genie and flows back out."
     },
     "choutes-decoration": {
         "1.0.0-1": "One window decoration for every window, like the ChoutesOS file transfer window: the app's icon and title on the left, rounded minimise, maximise and close buttons that light up under the pointer (close turns red), and round corners. It is Klassy with the ChoutesOS settings.",
