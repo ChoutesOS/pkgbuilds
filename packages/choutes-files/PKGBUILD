@@ -11,7 +11,7 @@
 # is built from the KDE Dolphin release in the repositories (dolphinvcs.cmake).
 pkgname=choutes-files
 pkgver=25.12.3.r20261126
-pkgrel=1
+pkgrel=2
 _src=choutes-files-src-20261126                           # Files and its archive library, 26 Nov 2026
 _dolphin=26.12.0                                          # KDE Dolphin, for libdolphinvcs
 pkgdesc='ChoutesOS Files: file manager with tabs in the title bar, Home and Quick access (based on Dolphin)'
