@@ -6,7 +6,7 @@ _assets=0.7.0
 _extras=0.11.0
 _glass=1.0.0
 # The Application Launcher of this Plasma version is the base of the ChoutesOS menu.
-_plasma=6.8.4
+_plasma=6.8.2
 pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Konsole profile'
 arch=('any')
 url='https://choutes.com'
@@ -144,10 +144,10 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
             '7e1aa8b69f6112b5ce39eb4159762b9d282d705c2894063dc6eb3b87214f1eaa'
             '804312c1af57fef6b4358293acb3297b5f9c9acfd03402d19699e3c65f21ca1f'
-            '06cc20933f77929813752c4f20a25ddb8e8b45d1439fc72d48baf80ab00661c0'
+            'e7e64f9ad26d39b859a4df9def3e300e8231555e4389f71e4cd99236e17cf0e1'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
-            '9fed275583c064a960dc0c4d140747a8a98f99dfd990e0fc77543207a10a4dfd'
-            'e74661b237a6266629088f3e6fef7d860ebe30a3fb9aff6bff6a9af2fe6f855f'
+            '49d8723f0e0ba149606acd55617a12c443cee3370828292542403fc83756672d'
+            '2f9f697bb669f16fd9c3d34d33f0ccdd32479297e893bc64a1a43b702ab0beba'
             'b877ff5fc4a060ba1e6bb2c041df1744de1c517df910d19fed2dcc5eee3c3dea'
             '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
