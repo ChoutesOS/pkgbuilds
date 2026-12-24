@@ -123,6 +123,143 @@ edit(config / "main.xml",
      "        </entry>\n"
      '        <entry name="icon" type="String">\n')
 
+# The icon of the menu button is the ChoutesOS one, also after "Reset to default icon".
+edit(config / "main.xml",
+     "            <default>start-here-kde-symbolic</default>\n",
+     "            <default>choutes-start</default>\n")
+
+# Right-click on the menu button: quick links to the parts of the system, like the menu of the
+# start button on other systems, instead of the editing entries of the Application Launcher.
+# Edit Mode is not part of ChoutesOS: it is hidden and turned off again at once, whatever opens it.
+edit(ui / "main.qml",
+     """    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18ndc("plasma_applet_org.kde.plasma.kickoff", "@action:inmenu launches kmenuedit", "Edit Applications…")
+            icon.name: "kmenuedit"
+            visible: Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
+            onTriggered: processRunner.runMenuEditor()
+        }
+    ]
+
+    Component.onCompleted: {
+        Plasmoid.activationTogglesExpanded = true
+    }
+""",
+     """    // ChoutesOS: the quick links of the right-click menu of the menu button.
+    function choutesRun(command) {
+        choutesRunner.connectSource(command + " # " + Date.now())
+    }
+    P5Support.DataSource {
+        id: choutesRunner
+        engine: "executable"
+        onNewData: (source, data) => disconnectSource(source)
+    }
+    PlasmaCore.Action {
+        id: choutesSeparator1
+        isSeparator: true
+    }
+    PlasmaCore.Action {
+        id: choutesSeparator2
+        isSeparator: true
+    }
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Task Manager")
+            icon.name: "utilities-system-monitor"
+            onTriggered: kickoff.choutesRun("kstart --application org.choutes.taskmanager")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Settings")
+            icon.name: "preferences-system"
+            onTriggered: kickoff.choutesRun("kstart --application systemsettings")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Files")
+            icon.name: "system-file-manager"
+            onTriggered: kickoff.choutesRun("kstart --application org.kde.dolphin")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Terminal")
+            icon.name: "utilities-terminal"
+            onTriggered: kickoff.choutesRun("kstart --application org.kde.konsole")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Software")
+            icon.name: "choutes-store"
+            onTriggered: kickoff.choutesRun("kstart --application choutes-store")
+        },
+        choutesSeparator1,
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Lock")
+            icon.name: "system-lock-screen"
+            onTriggered: kickoff.choutesRun("loginctl lock-session")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Sign Out")
+            icon.name: "system-log-out"
+            onTriggered: kickoff.choutesRun("qdbus6 org.kde.Shutdown /Shutdown logout")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Sleep")
+            icon.name: "system-suspend"
+            onTriggered: kickoff.choutesRun("systemctl suspend")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Restart")
+            icon.name: "system-reboot"
+            onTriggered: kickoff.choutesRun("qdbus6 org.kde.Shutdown /Shutdown logoutAndReboot")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Shut Down")
+            icon.name: "system-shutdown"
+            onTriggered: kickoff.choutesRun("qdbus6 org.kde.Shutdown /Shutdown logoutAndShutdown")
+        },
+        choutesSeparator2,
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Desktop")
+            icon.name: "user-desktop"
+            onTriggered: kickoff.choutesRun("qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut 'Show Desktop'")
+        }
+    ]
+
+    // ChoutesOS: Edit Mode is not part of ChoutesOS. Its entry is hidden everywhere (desktop,
+    // widgets, panels) and it is turned off at once if a shortcut or anything else opens it.
+    readonly property var choutesCorona: Plasmoid.containment ? Plasmoid.containment.corona : null
+    function choutesNoEditMode() {
+        if (!choutesCorona) {
+            return
+        }
+        const action = choutesCorona.action("edit mode")
+        if (action) {
+            action.visible = false
+            action.enabled = false
+        }
+        if (choutesCorona.editMode) {
+            choutesCorona.editMode = false
+        }
+    }
+    onChoutesCoronaChanged: choutesNoEditMode()
+    Connections {
+        target: kickoff.choutesCorona
+        function onEditModeChanged() {
+            kickoff.choutesNoEditMode()
+        }
+    }
+
+    Component.onCompleted: {
+        Plasmoid.activationTogglesExpanded = true
+        // No editing entries on the menu button: no settings, alternatives or removal.
+        Plasmoid.removeInternalAction("configure")
+        Plasmoid.removeInternalAction("alternatives")
+        Plasmoid.removeInternalAction("remove")
+        choutesNoEditMode()
+    }
+""")
+edit(ui / "main.qml",
+     "import org.kde.plasma.private.kicker as Kicker\n",
+     "import org.kde.plasma.private.kicker as Kicker\n"
+     "import org.kde.plasma.plasma5support as P5Support\n")
+
 # The widget.
 meta = json.loads((src / "metadata.json").read_text(encoding="utf-8"))
 plugin = {k: v for k, v in meta["KPlugin"].items() if "[" not in k and k != "BugReportUrl"}

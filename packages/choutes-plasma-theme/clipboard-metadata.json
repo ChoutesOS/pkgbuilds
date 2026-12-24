@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "admin@choutes.com",
+                "Name": "ChoutesOS"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Clipboard history, opened with Win+V",
+        "EnabledByDefault": true,
+        "Icon": "klipper-symbolic",
+        "Id": "org.choutes.clipboard",
+        "License": "GPL-2.0-or-later",
+        "Name": "Clipboard (Win+V)",
+        "Version": "1.0.0",
+        "Website": "https://choutes.com"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationAreaCategory": "SystemServices"
+}

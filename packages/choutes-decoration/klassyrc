@@ -213,3 +213,8 @@ ExceptionWindowPropertyType=ExceptionWindowClassName
 ExceptionWindowPropertyPattern=org\\.kde\\.dolphin|^dolphin dolphin$
 HideTitleBarChecked=true
 HideTitleBar=Always
+
+[Style]
+FrameCornerRadius=FCR_Custom
+FrameCustomCornerRadius=8
+MenuOpacity=92
