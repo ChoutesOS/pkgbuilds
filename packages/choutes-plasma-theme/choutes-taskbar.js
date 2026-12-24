@@ -148,3 +148,44 @@ function choutesMenu(panel) {
         print("ChoutesOS: menu " + oldId + " is now the ChoutesOS menu " + menu.id + " on bar " + panel.id);
     }
 }
+
+// 0.21.1: the left bar of the ChoutesOS taskbar (the menu and the search bar) is made again as a
+// new bar. A left bar split from the long taskbar of 0.19.5 could keep a length of almost nothing
+// at some screen sizes (1366x768), so the menu and the search bar did not show. The new bar holds
+// the ChoutesOS menu, with the settings, favourites (and their order) and shortcut of the old
+// menu, and the search bar. A left bar with other widgets stays as it is.
+function choutesLeftBar(panel) {
+    if ((panel.location !== "bottom" && panel.location !== "top") || panel.lengthMode !== "fit"
+            || panel.alignment !== "left")
+        return false;
+    var widgets = panel.widgets(), menu = null, search = false;
+    for (var w = 0; w < widgets.length; w++) {
+        var type = widgets[w].type;
+        if ((type === "org.kde.plasma.kickoff" || type === "org.choutes.menu") && menu === null)
+            menu = widgets[w];
+        else if (type === "org.choutes.search" && !search)
+            search = true;
+        else
+            return false;
+    }
+    if (menu === null)
+        return false;
+
+    menu.currentConfigGroup = ["General"];
+    var kickoffId = menu.type === "org.kde.plasma.kickoff" ? String(menu.id)
+                  : String(menu.readConfig("choutesKickoffId", "") || menu.id);
+    var shortcut = menu.globalShortcut;
+    var bar = choutesBar("left", panel.location, panel.screen, panel.height, panel.hiding);
+    var newMenu = bar.addWidget("org.choutes.menu");
+    choutesCopyConfig(menu, newMenu, "General", choutesMenuKeys);
+    newMenu.currentConfigGroup = ["General"];
+    newMenu.writeConfig("choutesKickoffId", kickoffId);
+    bar.addWidget("org.choutes.search");
+    var oldId = panel.id;
+    panel.remove();
+    if (shortcut)
+        newMenu.globalShortcut = shortcut;
+    print("ChoutesOS: left bar " + oldId + " made again as " + bar.id + " (menu favourites of " + kickoffId + ")");
+    return true;
+}
+
