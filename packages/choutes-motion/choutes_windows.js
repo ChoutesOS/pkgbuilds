@@ -1,6 +1,6 @@
 /*
     ChoutesOS window motion: windows open and close on a spring, in the manner of rust-glass
-    (github.com/MasterKPG/rust-glass, MIT or Apache-2.0): a window grows from 86 % of its size
+    (github.com/MasterKPG/rust-glass, MIT or Apache-2.0): a window grows from 78 % of its size
     with a small bounce and fades in; it closes quickly, without a bounce. Dialogs settle from a
     little larger than their size, like the dialogs of rust-glass.
 
@@ -61,7 +61,7 @@ class ChoutesWindowsEffect {
             animations: [
                 {
                     type: Effect.Scale,
-                    from: dialog ? 1.08 : 0.86,
+                    from: dialog ? 1.08 : 0.78,
                     to: 1.0
                 },
                 {
@@ -94,7 +94,7 @@ class ChoutesWindowsEffect {
                 {
                     type: Effect.Scale,
                     from: 1.0,
-                    to: dialog ? 1.04 : 0.9
+                    to: dialog ? 1.04 : 0.84
                 },
                 {
                     type: Effect.Opacity,

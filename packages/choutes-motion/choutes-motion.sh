@@ -15,4 +15,11 @@ if [ "$(cat "${_choutes_state}/motion" 2>/dev/null)" != "1.0.0" ] && command -v 
   done
   mkdir -p "${_choutes_state}" 2>/dev/null && echo 1.0.0 > "${_choutes_state}/motion" 2>/dev/null
 fi
+# Once per account (1.1.0): minimising works like on a Mac: the window flows into its task in the
+# taskbar like a genie (the Magic Lamp effect of KWin). The ChoutesOS Minimise effect then leaves
+# minimising to it. A user who turns it off later keeps it off.
+if [ "$(cat "${_choutes_state}/motion" 2>/dev/null)" = "1.0.0" ] && command -v kwriteconfig6 >/dev/null 2>&1; then
+  kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled --type bool true 2>/dev/null || true
+  echo 1.1.0 > "${_choutes_state}/motion" 2>/dev/null
+fi
 unset _choutes_state _choutes_effect
