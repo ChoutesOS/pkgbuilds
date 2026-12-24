@@ -11,7 +11,9 @@
 # of every user once, with the ChoutesOS settings; users can remove them like any widget.
 # 1.1.0: the look of the ChoutesOS desktop (rust-glass): glass panes for the lyrics and the music
 # player card, ChoutesOS purple visualizer bars (choutes-music-widgets-1.1.0.js).
-# 1.2.0: the lyrics line has no pane behind it, only the words and their shadow
+# 1.2.0: the lyrics line has no pane behind it, only the words and their shadow; the widgets
+# follow the music that plays (the Spotify app, any music player, or a music site such as
+# Spotify or YouTube Music in a web browser), not only the Spotify app
 # (choutes-music-widgets-1.2.0.js).
 pkgname=choutes-music-widgets
 pkgver=1.2.0

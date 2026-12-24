@@ -38,7 +38,7 @@ var visualizerSettings = {
 };
 
 var lyricsSettings = {
-    playerIdentity: "Spotify", volumeStep: 2,
+    playerIdentity: "", volumeStep: 2,
     lyricsPosition: "left", lyricsWidth: 600, lyricsGap: 0,
     infoPosition: "left", infoWidth: 400, infoGap: 42, infoAlignment: "auto",
     infoVerticalAlignment: "center", infoOverflow: "scroll",
@@ -64,7 +64,7 @@ var lyricsSettings = {
     textShadowDistance: 6, textShadowAngle: 60
 };
 
-var playerGeneral = { preferredPlayer: "spotify", showPlayerBadge: false };
+var playerGeneral = { preferredPlayer: "", showPlayerBadge: false };
 var playerAppearance = {
     edgeMargin: 10, backgroundOpacity: 1.0,
     showPanelControls: true, panelLayoutMode: 0, panelAutoButtonSize: true, panelButtonSize: 32,

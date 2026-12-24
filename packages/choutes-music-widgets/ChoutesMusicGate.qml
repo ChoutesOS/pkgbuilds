@@ -1,7 +1,8 @@
 // ChoutesOS: decides when a music widget on the desktop is shown.
 //
-// The widget is shown only while music plays in a music player, and is hidden
-// completely as soon as a video plays (a web browser or a video player that
+// The widget is shown only while music plays, in a music player or on a music
+// site in a web browser (Spotify, YouTube Music and the like), and is hidden
+// completely as soon as a video plays (a video site or a video player that
 // reports itself through MPRIS). When the music stops or pauses, the widget
 // stays for a few seconds and then fades out.
 //
@@ -50,6 +51,30 @@ Item {
         return false;
     }
 
+    // Music sites played in a web browser (Spotify, YouTube Music, SoundCloud, Deezer, Tidal and
+    // others) give the song an album or a cover from the music service; video sites do not.
+    readonly property var _musicCovers: ["scdn.co", "spotifycdn", "googleusercontent.com", "sndcdn.com",
+        "dzcdn.net", "tidal.com", "mzstatic.com", "bandcamp"]
+
+    function _isWebMusic(p) {
+        if (String(p.album || "").trim().length > 0) {
+            return true;
+        }
+        const art = String(p.artUrl || "").toLowerCase();
+        for (let i = 0; i < _musicCovers.length; i++) {
+            if (art.indexOf(_musicCovers[i]) !== -1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The music service a browser plays, so "spotify" also matches Spotify in a browser.
+    function _webService(p) {
+        const art = String(p.artUrl || "").toLowerCase();
+        return (art.indexOf("scdn.co") !== -1 || art.indexOf("spotifycdn") !== -1) ? " spotify" : "";
+    }
+
     function scan() {
         let music = false;
         let video = false;
@@ -59,10 +84,15 @@ Item {
             if (!p || p.playbackStatus !== Mpris.PlaybackStatus.Playing) {
                 continue;
             }
-            const name = (String(p.identity || "") + " " + String(p.desktopEntry || "")).toLowerCase();
+            let name = (String(p.identity || "") + " " + String(p.desktopEntry || "")).toLowerCase();
             if (_isVideo(name)) {
-                video = true;
-            } else if (wanted.length === 0 || name.indexOf(wanted) !== -1) {
+                if (!_isWebMusic(p)) {
+                    video = true;
+                    continue;
+                }
+                name += _webService(p);
+            }
+            if (wanted.length === 0 || name.indexOf(wanted) !== -1) {
                 music = true;
             }
         }
