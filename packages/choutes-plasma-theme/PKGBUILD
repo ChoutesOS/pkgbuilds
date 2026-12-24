@@ -941,7 +941,8 @@ PY
     cmp -s "${srcdir}/sddm-${_bg}.jpg" "${pkgdir}/usr/share/sddm/themes/choutes/${_bg}.jpg" || { echo "${_bg}.jpg is not the new one" >&2; return 1; }
   done
   # The login screen (version 3, Wafiq's design of 20 Dec 2026): the ChoutesOS logo at the top
-  # left, no computer name and no version; Restart and Shut Down ask first. The lock screen (0.19.4,
+  # left, no computer name and no version; Restart and Shut Down act at once (0.21.1, Wafiq on
+  # 23 Dec 2026: no question in between). The lock screen (0.19.4,
   # Wafiq on 20 Dec 2026) has the same layout: the logo, the clock and the card on the left, the
   # square buttons at the bottom right, and the right side free.
   local _sd="${pkgdir}/usr/share/sddm/themes/choutes/Main.qml"
@@ -950,7 +951,8 @@ PY
   local _f; for _f in Network Battery BatteryIcon; do
     [[ -f "${pkgdir}/usr/share/sddm/themes/choutes/${_f}.qml" ]] || { echo "the login screen misses ${_f}.qml" >&2; return 1; }
   done
-  grep -q 'confirm.ask(entry.value)' "${_sd}" || { echo "Restart and Shut Down do not ask first" >&2; return 1; }
+  grep -q 'confirmDialog' "${_sd}" && { echo "Restart and Shut Down still ask first" >&2; return 1; }
+  grep -q 'else if (entry.value === "powerOff") sddm.powerOff();' "${_sd}" || { echo "Shut Down does not act at once" >&2; return 1; }
   local _lk="${pkgdir}/usr/share/choutes/lockscreen/ChoutesLock.qml"
   grep -qE 'hostName|osVersion' "${_lk}" && { echo "the lock screen shows the computer name or version" >&2; return 1; }
   grep -q '@LOGO@choutes-horizontal-white.svg' "${_lk}" || { echo "the lock screen has not the ChoutesOS logo" >&2; return 1; }
