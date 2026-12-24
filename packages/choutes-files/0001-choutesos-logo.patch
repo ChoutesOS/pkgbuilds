@@ -1,0 +1,13 @@
+diff --git a/src/choutes/qml/home/HomeEmptyState.qml b/src/choutes/qml/home/HomeEmptyState.qml
+index aeaede2..d8852c5 100644
+--- a/src/choutes/qml/home/HomeEmptyState.qml
++++ b/src/choutes/qml/home/HomeEmptyState.qml
+@@ -21,7 +21,7 @@ ColumnLayout {
+         Layout.alignment: Qt.AlignHCenter
+         implicitWidth: 96
+         implicitHeight: 96
+-        source: "choutes-eye"
++        source: "choutes"
+         fallback: "folder-open"
+         opacity: 0.55
+     }

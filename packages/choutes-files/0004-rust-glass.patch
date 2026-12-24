@@ -1,0 +1,353 @@
+diff --git a/src/dolphinmainwindow.cpp b/src/dolphinmainwindow.cpp
+index ea91e32..6d644da 100644
+--- a/src/dolphinmainwindow.cpp
++++ b/src/dolphinmainwindow.cpp
+@@ -24,6 +24,7 @@
+ #include "dolphinurlnavigatorscontroller.h"
+ #include "dolphinviewcontainer.h"
+ #include "choutes/jobs/adminaccess.h"
++#include "choutes/ui/shadow.h"
+ #include "global.h"
+ #include "middleclickactioneventfilter.h"
+ #include "panels/folders/folderspanel.h"
+@@ -145,6 +146,8 @@ DolphinMainWindow::DolphinMainWindow()
+ #endif
+     setComponentName(QStringLiteral("dolphin"), QGuiApplication::applicationDisplayName());
+     setObjectName(QStringLiteral("Dolphin#"));
++    // ChoutesOS rust-glass: before setupGUI() creates the window to restore its size.
++    Choutes::Ui::makeGlass(this);
+ 
+     setStateConfigGroup("State");
+ 
+diff --git a/src/choutes/titlebar/tabbar.cpp b/src/choutes/titlebar/tabbar.cpp
+index e1fe474..5ea6906 100644
+--- a/src/choutes/titlebar/tabbar.cpp
++++ b/src/choutes/titlebar/tabbar.cpp
+@@ -9,6 +9,7 @@
+ #include "tabwidth.h"
+ 
+ #include "ui/motion.h"
++#include "ui/shadow.h"
+ #include "ui/tokens.h"
+ 
+ #include <KLocalizedString>
+@@ -139,7 +140,7 @@ public:
+             return; // no base line, no tear: the row is one surface
+         case PE_PanelButtonTool:
+             if (isScrollButton(widget)) {
+-                drawScrollPanel(option, painter);
++                drawScrollPanel(option, painter, widget);
+                 return;
+             }
+             break;
+@@ -160,7 +161,7 @@ public:
+         // The scroll arrows, drawn whole: the base style would add its bevel.
+         if (control == CC_ToolButton && isScrollButton(widget)) {
+             if (const auto *button = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
+-                drawScrollPanel(option, painter);
++                drawScrollPanel(option, painter, widget);
+                 if (button->arrowType == Qt::LeftArrow || button->arrowType == Qt::RightArrow) {
+                     drawChevron(button->arrowType == Qt::LeftArrow, option, painter);
+                 }
+@@ -234,12 +235,14 @@ private:
+         return widget && qobject_cast<const QToolButton *>(widget) && barOf(widget->parentWidget());
+     }
+ 
+-    static void drawScrollPanel(const QStyleOption *option, QPainter *p)
++    static void drawScrollPanel(const QStyleOption *option, QPainter *p, const QWidget *widget)
+     {
+         const TokenSet &t = Tokens::current();
+         p->save();
+         p->setRenderHint(QPainter::Antialiasing);
+-        p->fillRect(option->rect, t.color(TokenSet::bgBase)); // covers the tabs scrolled under it
++        p->setCompositionMode(QPainter::CompositionMode_Source);
++        p->fillRect(option->rect, Ui::glass(widget, t.color(TokenSet::bgBase))); // covers the tabs scrolled under it
++        p->setCompositionMode(QPainter::CompositionMode_SourceOver);
+         if (option->state & (State_MouseOver | State_Sunken)) {
+             p->setPen(Qt::NoPen);
+             p->setBrush(t.color(option->state & State_Sunken ? TokenSet::fillSubtlePressed : TokenSet::fillSubtleHover));
+@@ -287,8 +290,11 @@ private:
+         p->setRenderHint(QPainter::Antialiasing);
+         p->setPen(Qt::NoPen);
+         if (selected || moving) {
+-            p->setBrush(t.color(TokenSet::bgLayerSolid));
++            // Same glass as the address row it flows into (Source keeps its alpha).
++            p->setCompositionMode(QPainter::CompositionMode_Source);
++            p->setBrush(Ui::glass(widget, t.color(TokenSet::bgLayerSolid), 0x18));
+             p->drawPath(selectedShape(tab->rect));
++            p->setCompositionMode(QPainter::CompositionMode_SourceOver);
+         } else if (hovered) {
+             p->setBrush(t.color(TokenSet::fillSubtleHover));
+             p->drawRoundedRect(bodyOf(tab->rect).adjusted(0, 2, 0, -4), Ui::Metrics::radiusControl, Ui::Metrics::radiusControl);
+@@ -595,7 +601,7 @@ void TabBar::animateScale(quint64 id, qreal from, qreal to, const std::function<
+     m_states[index].scale = from;
+     Ui::Motion::run(
+         this,
+-        Ui::Motion::Fast,
++        to > from ? Ui::Motion::Spring : Ui::Motion::Fast, // ChoutesOS: new tabs spring in
+         [this, id, from, to](qreal t) {
+             const int i = indexOfId(id);
+             if (i < 0) {
+diff --git a/src/choutes/titlebar/titlebar.cpp b/src/choutes/titlebar/titlebar.cpp
+index e5308d0..c2315d0 100644
+--- a/src/choutes/titlebar/titlebar.cpp
++++ b/src/choutes/titlebar/titlebar.cpp
+@@ -10,6 +10,7 @@
+ #include "tabwidth.h"
+ 
+ #include "ui/motion.h"
++#include "ui/shadow.h"
+ #include "ui/tokens.h"
+ 
+ #include <KConfigGroup>
+@@ -519,8 +520,22 @@ void TitleBar::updateCaptionStates()
+ 
+ void TitleBar::paintEvent(QPaintEvent *event)
+ {
++    const auto &t = Tokens::current();
+     QPainter p(this);
+-    p.fillRect(event->rect(), Tokens::current().color(TokenSet::bgBase));
++    p.setCompositionMode(QPainter::CompositionMode_Source);
++    p.fillRect(event->rect(), Ui::glass(this, t.color(TokenSet::bgBase)));
++    p.setCompositionMode(QPainter::CompositionMode_SourceOver);
++    if (Ui::isGlass(this)) {
++        // ChoutesOS rust-glass: a soft accent glow from the top left and a
++        // lit rim along the top edge of the window.
++        QRadialGradient glow(QPointF(width() * 0.12, 0), qMax(1.0, width() * 0.4));
++        glow.setColorAt(0, t.color(TokenSet::glow));
++        glow.setColorAt(1, Qt::transparent);
++        p.fillRect(rect(), glow);
++        if (!window()->isMaximized()) {
++            p.fillRect(QRect(0, 0, width(), 1), t.color(TokenSet::edgeLit));
++        }
++    }
+     if (!m_caption.isEmpty()) {
+         const int right = m_own ? (m_maximizeAllowed ? 3 : 2) * Metrics::captionWidth : 0;
+         const QRect room(Metrics::leftMargin + 4, 0, width() - Metrics::leftMargin - 4 - right, Metrics::rowHeight);
+diff --git a/src/choutes/ui/flyout.cpp b/src/choutes/ui/flyout.cpp
+index 9840606..8802cc8 100644
+--- a/src/choutes/ui/flyout.cpp
++++ b/src/choutes/ui/flyout.cpp
+@@ -183,15 +183,15 @@ void Flyout::animateIn()
+     if (m_animation) {
+         m_animation->stop();
+     }
+-    if (m_content && Motion::duration(Motion::Fast) > 0) {
++    if (m_content && Motion::duration(Motion::Spring) > 0) {
+         m_fade = new QGraphicsOpacityEffect(m_content);
+         m_content->setGraphicsEffect(m_fade);
+     }
+     m_animation = Motion::run(
+         this,
+-        Motion::Fast,
++        Motion::Spring,
+         [this](qreal t) {
+-            m_progress = t;
++            m_progress = qMin(t, 1.0);
+             // The content comes in from the anchor's side, 6 px.
+             const int slide = qRound((1 - t) * Metrics::flyoutSlide);
+             int top = m_padding;
+@@ -205,7 +205,7 @@ void Flyout::animateIn()
+             }
+             m_layout->setContentsMargins(m_padding, top, m_padding, bottom);
+             if (m_fade) {
+-                m_fade->setOpacity(t);
++                m_fade->setOpacity(qBound(0.0, t, 1.0));
+             }
+             update();
+         },
+diff --git a/src/choutes/ui/motion.cpp b/src/choutes/ui/motion.cpp
+index 9998c29..02997d1 100644
+--- a/src/choutes/ui/motion.cpp
++++ b/src/choutes/ui/motion.cpp
+@@ -83,6 +83,7 @@ int baseDuration(Speed speed)
+     case Normal:
+         return 250;
+     case Slow:
++    case Spring:
+         return 333;
+     }
+     return 0;
+@@ -110,6 +111,11 @@ QEasingCurve easing(Speed speed)
+         return QEasingCurve(QEasingCurve::OutQuint);
+     case Exit:
+         return QEasingCurve(QEasingCurve::InCubic);
++    case Spring: {
++        QEasingCurve spring(QEasingCurve::OutBack);
++        spring.setOvershoot(1.2);
++        return spring;
++    }
+     }
+     return QEasingCurve(QEasingCurve::Linear);
+ }
+diff --git a/src/choutes/ui/motion.h b/src/choutes/ui/motion.h
+index 945d08b..f418bc8 100644
+--- a/src/choutes/ui/motion.h
++++ b/src/choutes/ui/motion.h
+@@ -32,6 +32,7 @@ enum Speed {
+     Slow, // 333 ms OutQuint: large panels
+     Exit, // 167 ms InCubic: anything leaving
+     ExitShort, // 83 ms linear: popups closing
++    Spring, // 333 ms OutBack: ChoutesOS rust-glass, things that arrive (flyouts, new tabs); t overshoots 1
+ };
+ 
+ CHOUTES_UI_EXPORT int baseDuration(Speed speed);
+diff --git a/src/choutes/ui/shadow.cpp b/src/choutes/ui/shadow.cpp
+index b10bc93..dab8578 100644
+--- a/src/choutes/ui/shadow.cpp
++++ b/src/choutes/ui/shadow.cpp
+@@ -7,6 +7,9 @@
+ #include "shadow.h"
+ #include "tokens.h"
+ 
++#include <KConfigGroup>
++#include <KSharedConfig>
++#include <KWindowEffects>
+ #include <KWindowShadow>
+ #include <KWindowSystem>
+ #include <KX11Extras>
+@@ -66,6 +69,49 @@ bool compositorActive()
+     return false;
+ }
+ 
++void makeGlass(QWidget *window)
++{
++    if (!window || !compositorActive()) {
++        return;
++    }
++    if (window->windowHandle()) {
++        qWarning("Choutes glass: the window exists already, it stays solid");
++        return; // a created window cannot turn translucent any more
++    }
++    const KConfigGroup choutes = KSharedConfig::openConfig(QStringLiteral("dolphinrc"))->group(QStringLiteral("Choutes"));
++    if (!choutes.readEntry("Glass", true)) {
++        return;
++    }
++    window->setAttribute(Qt::WA_TranslucentBackground);
++    window->setProperty("choutesGlass", true);
++}
++
++bool isGlass(const QWidget *widget)
++{
++    return widget && widget->window()->property("choutesGlass").toBool();
++}
++
++QColor glass(const QWidget *widget, const QColor &solid, int lift)
++{
++    if (!isGlass(widget)) {
++        return solid;
++    }
++    QColor c = solid;
++    // Enough to read text on, light enough to see the blurred desktop.
++    c.setAlpha(qMin(255, (Tokens::current().night() ? 0xc8 : 0xd8) + lift));
++    return c;
++}
++
++void blurBehind(QWidget *widget)
++{
++    if (!isGlass(widget)) {
++        return;
++    }
++    if (QWindow *handle = widget->window()->windowHandle()) {
++        KWindowEffects::enableBlurBehind(handle, true); // empty region: the whole window
++    }
++}
++
+ namespace Shadow
+ {
+ 
+diff --git a/src/choutes/ui/shadow.h b/src/choutes/ui/shadow.h
+index c70fa4b..d89f94d 100644
+--- a/src/choutes/ui/shadow.h
++++ b/src/choutes/ui/shadow.h
+@@ -8,6 +8,7 @@
+ 
+ #include "uiexport.h"
+ 
++#include <QColor>
+ #include <QImage>
+ #include <QSize>
+ 
+@@ -29,6 +30,20 @@ enum class Elevation {
+ // Without one (a bare X server) Choutes surfaces are solid with square corners.
+ CHOUTES_UI_EXPORT bool compositorActive();
+ 
++// ChoutesOS rust-glass: a top-level window whose own surfaces are
++// translucent, with the compositor blurring what lies behind it. Call
++// makeGlass() before the window is created; it does nothing without a
++// compositor or with dolphinrc [Choutes] Glass=false.
++CHOUTES_UI_EXPORT void makeGlass(QWidget *window);
++// True for the window of widget when makeGlass() took effect.
++CHOUTES_UI_EXPORT bool isGlass(const QWidget *widget);
++// solid with the glass alpha when widget sits on a glass window, else solid.
++// Fill with QPainter::CompositionMode_Source so the alpha is kept.
++// lift raises the alpha for a layer above the window (address row, tab).
++CHOUTES_UI_EXPORT QColor glass(const QWidget *widget, const QColor &solid, int lift = 0);
++// Asks the compositor to blur behind the whole window (its handle must exist).
++CHOUTES_UI_EXPORT void blurBehind(QWidget *widget);
++
+ namespace Shadow
+ {
+ struct Params {
+diff --git a/src/choutes/window/shell.cpp b/src/choutes/window/shell.cpp
+index a625ce1..6c7b3d2 100644
+--- a/src/choutes/window/shell.cpp
++++ b/src/choutes/window/shell.cpp
+@@ -11,6 +11,7 @@
+ #include "navpane/navigationpane.h"
+ #include "search/searchbox.h"
+ #include "titlebar/titlebar.h"
++#include "ui/shadow.h"
+ #include "ui/tokens.h"
+ #include "window/statusbar.h"
+ 
+@@ -42,7 +43,9 @@ protected:
+     {
+         const auto &t = Tokens::current();
+         QPainter p(this);
+-        p.fillRect(event->rect(), t.color(TokenSet::bgLayerSolid));
++        p.setCompositionMode(QPainter::CompositionMode_Source);
++        p.fillRect(event->rect(), Ui::glass(this, t.color(TokenSet::bgLayerSolid), 0x18));
++        p.setCompositionMode(QPainter::CompositionMode_SourceOver);
+         p.setPen(t.color(TokenSet::strokeDividerSolid));
+         p.drawLine(0, height() - 1, width(), height() - 1);
+     }
+@@ -205,8 +208,25 @@ void Shell::applySizes()
+ 
+ void Shell::paintEvent(QPaintEvent *event)
+ {
++    const QColor base = Tokens::current().color(TokenSet::bgBase);
+     QPainter p(this);
+-    p.fillRect(event->rect(), Tokens::current().color(TokenSet::bgBase));
++    p.setCompositionMode(QPainter::CompositionMode_Source);
++    p.fillRect(event->rect(), Ui::glass(this, base));
++    if (Ui::isGlass(this)) {
++        // ChoutesOS rust-glass: the files stay on a solid page, the frame
++        // around them (navigation pane, rows, status bar) is glass.
++        for (QWidget *pane : {m_content.data(), m_right.data()}) {
++            if (pane && pane->isVisible()) {
++                p.fillRect(QRect(pane->mapTo(this, QPoint(0, 0)), pane->size()).intersected(event->rect()), base);
++            }
++        }
++    }
++}
++
++void Shell::showEvent(QShowEvent *event)
++{
++    QWidget::showEvent(event);
++    Ui::blurBehind(this);
+ }
+ 
+ void Shell::changeEvent(QEvent *event)
+diff --git a/src/choutes/window/shell.h b/src/choutes/window/shell.h
+index aaf5e00..f619f0f 100644
+--- a/src/choutes/window/shell.h
++++ b/src/choutes/window/shell.h
+@@ -114,6 +114,7 @@ public:
+ 
+ protected:
+     void paintEvent(QPaintEvent *event) override;
++    void showEvent(QShowEvent *event) override;
+     void changeEvent(QEvent *event) override;
+ 
+ private:

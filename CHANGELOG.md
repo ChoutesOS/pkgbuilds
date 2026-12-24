@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### ChoutesOS, 24 December 2026
 
+- `choutes-files` 25.12.3: ChoutesOS Files replaces Dolphin as the file manager. Folders are purple in the ChoutesOS look, tabs sit in the title bar, and Home and This PC show your folders and drives (the system drive is called ChoutesOS). The right-click menu is short, with Show more options for the rest; the Recycle Bin has its own properties window; network drives reconnect when you sign in. Your files, bookmarks and settings stay as they are.
 - `choutes-apps` 5.5.19-2: every ChoutesOS app opens again the way it was closed (maximized, full screen, or its size and place), kept in `~/.local/state/choutes/windows.json`. An AppImage added in Software gets the icon its developers put in it, also when that icon is a link into `usr/share/icons` inside the AppImage, in the menu and in Software; AppImages added before without an icon get theirs when Software opens.
 
 ### ChoutesOS, 23 December 2026
