@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# ChoutesOS taskbar styles: the taskbar, the window decoration and the accent colour together.
+# Run as the user, in the desktop session (Settings > Taskbar runs it).
+#
+#   taskbar-style --list         the styles, one per line: id<TAB>name<TAB>description
+#   taskbar-style --current      the style of this account (islands when none was chosen)
+#   taskbar-style <id>           changes to that style
+#
+# The favourites of the menu, the pinned apps, the clock settings and the menu shortcut stay.
+# Panels with widgets the user added stay as they are. The light or dark look, the wallpaper
+# and the rest of the user's settings are not changed.
+set -euo pipefail
+
+data=/usr/share/choutes/taskbar-styles
+config="${XDG_CONFIG_HOME:-${HOME}/.config}"
+
+# id, name, description, accent colour, buttons on the left and on the right of the title bar
+styles=(
+  "islands|ChoutesOS Islands|Three round glass bars: menu and search, apps, tray and clock|#7C46F3|M|IAX"
+  "classic|ChoutesOS Classic|One long glass bar along the bottom, the first ChoutesOS taskbar|#6A2DEB|M|IAX"
+  "seven|Classic Seven|A full bar along the bottom with the menu, apps and tray, like the classic desktop|#2F7BD9|M|IAX"
+  "dock|Dock|A thin bar at the top and a floating dock of apps at the bottom|#5E5CE6||XIA"
+  "side|Side Bar|One bar along the left side of the screen|#0F9D8A|M|IAX"
+)
+
+field() { local IFS='|'; read -r -a f <<<"$1"; printf '%s' "${f[$2]}"; }
+
+case "${1:-}" in
+  --list)
+    for s in "${styles[@]}"; do printf '%s\t%s\t%s\n' "$(field "$s" 0)" "$(field "$s" 1)" "$(field "$s" 2)"; done
+    exit 0 ;;
+  --current)
+    kreadconfig6 --file choutesrc --group Taskbar --key Style --default islands
+    exit 0 ;;
+  ""|-h|--help)
+    sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0 ;;
+esac
+
+style="" ; for s in "${styles[@]}"; do [[ "$(field "$s" 0)" == "$1" ]] && style="$s"; done
+[[ -n "${style}" ]] || { echo "taskbar-style: no style named '$1' (see --list)" >&2; exit 2; }
+id="$(field "$style" 0)"
+
+# The taskbar, made by Plasma itself.
+script="$(cat "${data}/styles.js")"$'\n'"choutesStyle(\"${id}\");"
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "${script}"
+
+# The window decoration of the style (Klassy settings of the account; islands uses the
+# ChoutesOS decoration of /etc/xdg/klassy). A file that this script did not write is kept aside.
+klassy="${config}/klassy/klassyrc"
+if [[ -f "${klassy}" ]] && ! head -n1 "${klassy}" | grep -q '^# ChoutesOS taskbar style'; then
+  mv -f "${klassy}" "${klassy}.before-taskbar-style"
+fi
+if [[ -f "${data}/klassyrc-${id}" ]]; then
+  install -Dm644 "${data}/klassyrc-${id}" "${klassy}"
+else
+  rm -f "${klassy}"
+fi
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "$(field "$style" 4)"
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight "$(field "$style" 5)"
+qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+
+# The accent colour of the style, unless the accent follows the wallpaper.
+if [[ "$(kreadconfig6 --file kdeglobals --group General --key AccentColorFromWallpaper)" != true ]]; then
+  timeout 60 plasma-apply-colorscheme --accent-color "$(field "$style" 3)" >/dev/null 2>&1 || true
+fi
+
+kwriteconfig6 --file choutesrc --group Taskbar --key Style "${id}"
+
+# A new system tray shows Plasma's clipboard again: Plasma is started again with the ChoutesOS
+# clipboard (Win+V) in its place, so the taskbar comes back as it should within a few seconds.
+if systemctl --user -q is-active plasma-plasmashell.service; then
+  systemctl --user stop plasma-plasmashell.service
+  /usr/lib/choutes/favorites-fix --clipboard || true
+  systemctl --user start plasma-plasmashell.service
+fi
+echo "taskbar-style: ${id}"
