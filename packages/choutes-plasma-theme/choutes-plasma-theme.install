@@ -6,6 +6,8 @@ post_install() {
   /usr/lib/choutes/lockscreen-build || true
   # The ChoutesOS sign out, restart and shut down screens (also made again by choutes-logout.hook).
   /usr/lib/choutes/logout-build || true
+  # The apps and notifications of the desktop with ChoutesOS names (also choutes-desktop-names.hook).
+  /usr/lib/choutes/desktop-names || true
 }
 
 post_upgrade() {
