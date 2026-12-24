@@ -1,0 +1,104 @@
+#!/usr/bin/python3 -I
+# ChoutesOS: the weather for the weather widget of the desktop (org.choutes.weather).
+# Usage: weather-widget CITY LATITUDE LONGITUDE UNIT
+#   CITY       the place by name, found with the Open-Meteo geocoding service; empty: the city of
+#              the time zone of this computer
+#   LATITUDE   with LONGITUDE, the place picked in the settings of the widget (then CITY is only
+#              its name); empty: find CITY by its name
+#   UNIT       c or f
+# Prints one line of JSON: {"place", "current", "days"} or {"error"}. The places found by name
+# are kept in ~/.cache/choutes/weather-places.json, so a city is looked up once.
+# Each request gives up after 15 seconds, so the widget never waits for ever; it asks again.
+# SPDX-License-Identifier: GPL-3.0-or-later
+import json
+import os
+import sys
+import urllib.parse
+import urllib.request
+
+AGENT = "ChoutesOS-weather/1.0"
+LOCALTIME = os.environ.get("CHOUTES_LOCALTIME", "/etc/localtime")
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+                     "choutes", "weather-places.json")
+
+
+def get_json(url):
+    request = urllib.request.Request(url, headers={"User-Agent": AGENT})
+    with urllib.request.urlopen(request, timeout=15) as reply:
+        return json.load(reply)
+
+
+def zone_city():
+    """Asia/Kuala_Lumpur -> ("Kuala Lumpur", "Asia/Kuala_Lumpur"); (None, None) for UTC and the like."""
+    target = os.path.realpath(LOCALTIME)
+    if "zoneinfo/" not in target:
+        return None, None
+    zone = target.split("zoneinfo/", 1)[1]
+    for prefix in ("posix/", "right/"):
+        if zone.startswith(prefix):
+            zone = zone[len(prefix):]
+    if "/" not in zone or zone.split("/")[0] in ("Etc", "SystemV"):
+        return None, None
+    return zone.rsplit("/", 1)[1].replace("_", " "), zone
+
+
+def find(city, zone):
+    try:
+        with open(CACHE, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    if city in cache:
+        return cache[city]
+    url = "https://geocoding-api.open-meteo.com/v1/search?" + urllib.parse.urlencode(
+        {"name": city, "count": 10, "language": "en", "format": "json"})
+    results = get_json(url).get("results") or []
+    if not results:
+        return None
+    best = next((r for r in results if zone and r.get("timezone") == zone), results[0])
+    cache[city] = {"name": best.get("name", city), "latitude": best["latitude"], "longitude": best["longitude"]}
+    try:
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        with open(CACHE + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(cache, f)
+        os.replace(CACHE + ".tmp", CACHE)
+    except OSError:
+        pass
+    return cache[city]
+
+
+def main(argv):
+    city, latitude, longitude, unit = (argv + ["", "", "", "c"])[:4]
+    city = city.strip()
+    if latitude and longitude:
+        at = {"name": city, "latitude": float(latitude), "longitude": float(longitude)}
+    else:
+        zone = None
+        if not city:
+            city, zone = zone_city()
+            if not city:
+                return {"error": "no-place"}
+        at = find(city, zone)
+        if not at:
+            return {"error": "no-place", "city": city}
+    query = {
+        "latitude": at["latitude"], "longitude": at["longitude"],
+        "current": "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min",
+        "forecast_days": 4, "timezone": "auto"}
+    if unit == "f":
+        query.update({"temperature_unit": "fahrenheit", "wind_speed_unit": "mph"})
+    weather = get_json("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(query))
+    daily = weather["daily"]
+    days = [{"day": daily["time"][i], "code": daily["weather_code"][i],
+             "high": daily["temperature_2m_max"][i], "low": daily["temperature_2m_min"][i]}
+            for i in range(1, len(daily["time"]))]
+    return {"place": at["name"], "current": weather["current"], "days": days}
+
+
+if __name__ == "__main__":
+    try:
+        answer = main(sys.argv[1:])
+    except Exception as error:  # no network yet, or Open-Meteo is slow: the widget asks again
+        answer = {"error": "network", "detail": str(error)[:200]}
+    print(json.dumps(answer))

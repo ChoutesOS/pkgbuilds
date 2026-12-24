@@ -1,4 +1,4 @@
-// The clock and weather widget at the top right of a desktop, unless it is there already.
+// The weather widget at the top right of a desktop, unless it is there already.
 function choutesWeather(desktop) {
     var widgets = desktop.widgets();
     for (var w = 0; w < widgets.length; w++) {
