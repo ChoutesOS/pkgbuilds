@@ -1,0 +1,12 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = usr/share/applications/*.desktop
+Target = usr/share/knotifications6/*.notifyrc
+
+[Action]
+Description = Giving the apps of the desktop their ChoutesOS names...
+When = PostTransaction
+Exec = /usr/lib/choutes/desktop-names

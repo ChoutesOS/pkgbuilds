@@ -71,6 +71,8 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-menu-make'
         'choutes-menu-check'
         'choutes-menu.hook'
+        'choutes-desktop-names'
+        'choutes-desktop-names.hook'
         "${pkgname}-glass-${_glass}.tar.gz"
         'plasma-update.js'
         'plasma-update-0.8.1.js'
@@ -161,6 +163,8 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'acf90bba79c62d497afd42040145d539619baa2c985e42e1bf57638bc2f19989'
             '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
+            'ddfa1b2f1b61db4616216e7fa4d01b5d3d8548bb20c2440976c8faacd3c371f8'
+            'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
             'b8337ebb0cf13a901080ee2434e14a19678ca90f23973f4a55bd288824e5a16c'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
@@ -285,6 +289,14 @@ PY
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-choutes-menu"
   install -Dm755 "${srcdir}/choutes-menu-check" "${pkgdir}/usr/lib/choutes/menu-check"
   install -Dm644 "${srcdir}/choutes-menu.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-menu.hook"
+  # The apps and notifications of the desktop with ChoutesOS names, for every user: the apps
+  # that come with it named by what they do (Terminal, Screenshot...), and no upstream names
+  # in the menu, the search or the notifications (made again by the hook after app changes).
+  install -Dm755 "${srcdir}/choutes-desktop-names" "${pkgdir}/usr/lib/choutes/desktop-names"
+  install -Dm644 "${srcdir}/choutes-desktop-names.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-desktop-names.hook"
+  # About this computer names ChoutesOS, with its logo and website.
+  printf '[General]\nName=ChoutesOS\nLogoPath=/usr/share/pixmaps/choutes.svg\nWebsite=https://choutes.com\n' \
+    | install -Dm644 /dev/stdin "${pkgdir}/etc/xdg/kcm-about-distrorc"
   cat "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.21.1.js" \
     > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.21.1.js"
   chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.21.1.js"

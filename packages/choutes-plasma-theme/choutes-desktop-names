@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""ChoutesOS desktop names: the apps and notifications of the desktop carry ChoutesOS names.
+
+The desktop of ChoutesOS is its own, so the menu, the search and the notifications do not
+show the names of the upstream project it is built from. For each launcher and notification
+file of the system this writes a copy with the ChoutesOS name to /var/lib/choutes/xdg, which
+comes before /usr/share for every user (environment.d/60-choutes-xdg.conf):
+
+  - the apps that come with the desktop are named by what they do (Terminal, Screenshot,
+    Image Viewer...), in every language, from the description their own launcher gives;
+  - anywhere else in a name or description, the upstream names read ChoutesOS.
+
+Only the names change: what the app runs, its icon and its file name stay the same, so
+favourites and pinned apps keep working. Run again by a pacman hook after each change of
+launchers or notification files; copies of launchers that are gone are removed. Files in the
+folder that this script did not write (the Helium launchers) are left alone.
+
+  choutes-desktop-names [--root DIR] [--test]
+"""
+import re
+import sys
+from pathlib import Path
+
+# Apps of the desktop named by what they do: their GenericName becomes their Name.
+BY_WHAT_THEY_DO = {
+    "org.kde.konsole", "org.kde.spectacle", "org.kde.gwenview", "org.kde.okular",
+    "org.kde.ark", "org.kde.kate", "org.kde.kwrite", "org.kde.kcalc", "org.kde.kinfocenter",
+    "org.kde.plasma-systemmonitor", "org.kde.partitionmanager", "org.kde.kdeconnect.app",
+    "org.kde.kdeconnect-settings", "org.kde.kdeconnect.sms", "org.kde.kdeconnect.nonplasma",
+    "org.kde.filelight", "org.kde.kwalletmanager", "org.kde.kwalletmanager5",
+    "org.kde.discover", "org.kde.khelpcenter", "org.kde.plasma.emojier", "org.kde.kmenuedit",
+    "org.kde.elisa", "org.kde.dragonplayer", "org.kde.haruna", "org.kde.kcolorchooser",
+    "org.kde.sweeper", "org.kde.kfind", "org.kde.kcharselect", "org.kde.kdialog",
+    "org.kde.ksystemlog", "org.kde.kgpg", "org.kde.kleopatra", "org.kde.isoimagewriter",
+    "org.kde.kmousetool", "org.kde.kmag", "org.kde.kruler", "org.kde.skanlite",
+    "org.kde.skanpage", "org.kde.kamoso", "org.kde.krdc", "org.kde.krfb",
+}
+# Launchers of the upstream project that ChoutesOS replaces: kept out of the menu.
+HIDDEN = {"org.kde.plasma-welcome", "org.kde.plasma-welcome.desktop"}
+
+UPSTREAM = [(re.compile(r"\bKDE\s+Plasma\b"), "ChoutesOS"),
+            (re.compile(r"\bPlasma\b"), "ChoutesOS"),
+            (re.compile(r"\bKDE\b"), "ChoutesOS")]
+TEXT_KEYS = re.compile(r"^(Name|GenericName|Comment)(\[[^\]]+\])?=")
+MARK = ".choutes-desktop-names"
+
+
+def ours(text):
+    for pattern, name in UPSTREAM:
+        text = pattern.sub(name, text)
+    return text.replace("ChoutesOS ChoutesOS", "ChoutesOS")
+
+
+def rename_launcher(app_id, text):
+    """The launcher with ChoutesOS names, or None when nothing in it changes."""
+    lines = text.split("\n")
+    entry = [False] * len(lines)
+    inside = False
+    for i, line in enumerate(lines):
+        if line.startswith("["):
+            inside = line.strip() == "[Desktop Entry]"
+        entry[i] = inside
+    generic = {}
+    if app_id in BY_WHAT_THEY_DO:
+        for i, line in enumerate(lines):
+            m = TEXT_KEYS.match(line)
+            if entry[i] and m and m.group(1) == "GenericName":
+                generic[m.group(2) or ""] = line[m.end():]
+    out = []
+    for i, line in enumerate(lines):
+        m = TEXT_KEYS.match(line) if entry[i] else None
+        if m and m.group(1) == "Name" and generic:
+            locale = m.group(2) or ""
+            if locale in generic:
+                line = f"Name{locale}={generic[locale]}"
+            elif locale:
+                continue  # a translation of the old name, where no description is translated
+        if m:
+            line = m.group(0) + ours(line[m.end():])
+        out.append(line)
+        if line.strip() == "[Desktop Entry]" and app_id in HIDDEN:
+            out.append("NoDisplay=true")
+    new = "\n".join(out)
+    return None if new == text else new
+
+
+def rename_notifications(text):
+    """The notification file with ChoutesOS names in its [Global] group, or None."""
+    out, inside = [], False
+    for line in text.split("\n"):
+        if line.startswith("["):
+            inside = line.strip() == "[Global]"
+        m = TEXT_KEYS.match(line) if inside else None
+        if m:
+            line = m.group(0) + ours(line[m.end():])
+        out.append(line)
+    new = "\n".join(out)
+    return None if new == text else new
+
+
+def sync(root):
+    target = root / "var/lib/choutes/xdg"
+    mark = target / MARK
+    old = set(mark.read_text().split("\n")) - {""} if mark.exists() else set()
+    written = set()
+    jobs = [("applications", "*.desktop", lambda p, t: rename_launcher(p.stem, t)),
+            ("knotifications6", "*.notifyrc", lambda p, t: rename_notifications(t))]
+    for folder, glob, rename in jobs:
+        for path in sorted((root / "usr/share" / folder).glob(glob)):
+            rel = f"{folder}/{path.name}"
+            dest = target / rel
+            if dest.exists() and rel not in old:
+                continue  # written by someone else (the Helium launchers)
+            try:
+                new = rename(path, path.read_text(encoding="utf-8"))
+            except (UnicodeDecodeError, OSError):
+                continue
+            if new is None:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.exists() or dest.read_text(encoding="utf-8") != new:
+                dest.write_text(new, encoding="utf-8")
+            written.add(rel)
+    for rel in old - written:
+        (target / rel).unlink(missing_ok=True)
+    target.mkdir(parents=True, exist_ok=True)
+    mark.write_text("".join(f"{r}\n" for r in sorted(written)))
+    print(f"choutes-desktop-names: {len(written)} files with ChoutesOS names")
+
+
+def test():
+    import tempfile
+    konsole = ("[Desktop Entry]\nType=Application\nName=Konsole\nName[ms]=Konsole\n"
+               "Name[de]=Konsole\nGenericName=Terminal\nGenericName[ms]=Terminal\n"
+               "Comment=Terminal of KDE\nExec=konsole\nIcon=utilities-terminal\n"
+               "[Desktop Action NewWindow]\nName=New Window\nExec=konsole\n")
+    got = rename_launcher("org.kde.konsole", konsole)
+    assert "\nName=Terminal\n" in got and "Name[ms]=Terminal" in got, got
+    assert "Name[de]" not in got and "Comment=Terminal of ChoutesOS" in got, got
+    assert "Exec=konsole" in got and "Name=New Window" in got, got
+    monitor = "[Desktop Entry]\nName=Plasma System Monitor\nExec=plasma-systemmonitor\n"
+    assert "Name=ChoutesOS System Monitor" in rename_launcher("x", monitor)
+    assert rename_launcher("org.kde.ark", "[Desktop Entry]\nName=Ark\nExec=ark\n") is None
+    assert rename_launcher("vlc", "[Desktop Entry]\nName=VLC\nExec=vlc\n") is None
+    assert "NoDisplay=true" in rename_launcher(
+        "org.kde.plasma-welcome", "[Desktop Entry]\nName=Welcome Center\nExec=plasma-welcome\n")
+    assert rename_launcher("kdenlive", "[Desktop Entry]\nName=Kdenlive\nExec=kdenlive\n") is None
+    rc = "[Global]\nIconName=plasmashell\nComment=Plasma Workspace\n[Event/x]\nName=KDE thing\n"
+    got = rename_notifications(rc)
+    assert "Comment=ChoutesOS Workspace" in got and "Name=KDE thing" in got, got
+    assert ours("KDE Plasma Desktop") == "ChoutesOS Desktop"
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        apps = root / "usr/share/applications"
+        apps.mkdir(parents=True)
+        (apps / "org.kde.konsole.desktop").write_text(konsole)
+        (apps / "vlc.desktop").write_text("[Desktop Entry]\nName=VLC\n")
+        helium = root / "var/lib/choutes/xdg/applications/helium.desktop"
+        helium.parent.mkdir(parents=True)
+        helium.write_text("ours")
+        sync(root)
+        made = root / "var/lib/choutes/xdg/applications/org.kde.konsole.desktop"
+        assert made.exists() and not (helium.parent / "vlc.desktop").exists()
+        (apps / "org.kde.konsole.desktop").unlink()
+        sync(root)
+        assert not made.exists() and helium.read_text() == "ours"
+    print("choutes-desktop-names: test passed")
+
+
+if __name__ == "__main__":
+    if "--test" in sys.argv:
+        test()
+    else:
+        root = Path(sys.argv[sys.argv.index("--root") + 1]) if "--root" in sys.argv else Path("/")
+        sync(root)
