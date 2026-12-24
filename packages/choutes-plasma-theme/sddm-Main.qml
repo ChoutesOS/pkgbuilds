@@ -824,7 +824,10 @@ Rectangle {
                 if (what === "sessions") root.sessionIndex = entry.value;
                 else if (what === "layouts") keyboard.currentLayout = entry.value;
                 else if (what === "power") {
-                    if (entry.value === "suspend") sddm.suspend(); else confirm.ask(entry.value);
+                    // At once, like the power menu of the desktop: no question in between.
+                    if (entry.value === "suspend") sddm.suspend();
+                    else if (entry.value === "reboot") sddm.reboot();
+                    else if (entry.value === "powerOff") sddm.powerOff();
                     return;
                 }
                 root.focusEntry();
@@ -884,119 +887,6 @@ Rectangle {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: popups.choose(choice.modelData)
-                        }
-                    }
-                }
-            }
-        }
-
-        // --- "Are you sure?" before Restart and Shut Down --------------------------------
-        Item {
-            id: confirm
-            objectName: "confirmDialog"
-            property string action: ""
-            function ask(what) {
-                popups.close();
-                action = what;
-                confirmCard.forceActiveFocus();
-            }
-            function cancel() {
-                action = "";
-                root.focusEntry();
-            }
-            function accept() {
-                var what = action;
-                action = "";
-                if (what === "reboot") sddm.reboot(); else if (what === "powerOff") sddm.powerOff();
-            }
-            anchors.fill: parent
-            z: 20
-            visible: opacity > 0
-            opacity: action !== "" ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 160 } }
-            Rectangle {
-                anchors.fill: parent
-                color: root.light ? "#66F2F0F8" : "#990B0A13"
-            }
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: confirm.cancel()
-            }
-            Rectangle {
-                id: confirmCard
-                anchors.centerIn: parent
-                width: Math.min(root.px(420), parent.width - root.side * 2)
-                height: confirmColumn.implicitHeight + root.px(48)
-                radius: root.px(18)
-                color: root.popup
-                border.width: 1
-                border.color: root.line
-                scale: confirm.action !== "" ? 1 : 0.96
-                Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                focus: confirm.action !== ""
-                Keys.onEscapePressed: confirm.cancel()
-                Keys.onReturnPressed: confirm.accept()
-                Keys.onEnterPressed: confirm.accept()
-                MouseArea { anchors.fill: parent }
-                Column {
-                    id: confirmColumn
-                    x: root.px(24)
-                    y: root.px(24)
-                    width: parent.width - root.px(48)
-                    spacing: root.px(8)
-                    Text {
-                        width: parent.width
-                        text: confirm.action === "reboot" ? qsTr("Restart the computer?") : qsTr("Shut down the computer?")
-                        color: root.text
-                        font.family: "Inter"
-                        font.pixelSize: root.px(19)
-                        font.weight: Font.DemiBold
-                        wrapMode: Text.WordWrap
-                    }
-                    Text {
-                        width: parent.width
-                        text: qsTr("Are you sure? Work that is not saved in other accounts is lost.")
-                        color: root.textMuted
-                        font.family: "Inter"
-                        font.pixelSize: root.px(13)
-                        wrapMode: Text.WordWrap
-                    }
-                    Item { width: 1; height: root.px(12) }
-                    Row {
-                        anchors.right: parent.right
-                        spacing: root.px(10)
-                        Repeater {
-                            model: ["cancel", "accept"]
-                            Rectangle {
-                                id: answer
-                                required property string modelData
-                                readonly property bool main: modelData === "accept"
-                                width: Math.max(root.px(104), answerText.implicitWidth + root.px(32))
-                                height: root.px(40)
-                                radius: root.px(10)
-                                color: main ? (answerArea.pressed ? root.accentPressed : answerArea.containsMouse ? root.accentHover : root.accent)
-                                     : (answerArea.pressed ? root.surfacePressed : answerArea.containsMouse ? root.surfaceHover : root.surface)
-                                border.width: main ? 0 : 1
-                                border.color: root.line
-                                Text {
-                                    id: answerText
-                                    anchors.centerIn: parent
-                                    text: !answer.main ? qsTr("Cancel")
-                                        : confirm.action === "reboot" ? qsTr("Restart") : qsTr("Shut Down")
-                                    color: answer.main ? "#FFFFFF" : root.text
-                                    font.family: "Inter"
-                                    font.pixelSize: root.px(14)
-                                    font.weight: Font.Medium
-                                }
-                                MouseArea {
-                                    id: answerArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: answer.main ? confirm.accept() : confirm.cancel()
-                                }
-                            }
                         }
                     }
                 }
