@@ -101,6 +101,7 @@ function choutesTaskbar(panel) {
     }
     if (desktop !== null)
         right.addWidget("org.kde.plasma.showdesktop");
+    right.addWidget("org.choutes.power");
 
     var moved = [tasks, tray, clock, desktop].concat(extra);
     for (var m = 0; m < moved.length; m++) {
@@ -189,3 +190,26 @@ function choutesLeftBar(panel) {
     return true;
 }
 
+
+// 0.21.1: the power button (org.choutes.power) at the end of the right bar of the taskbar, the bar
+// with the tray and the clock. A bar that already has one, or has widgets the user added, stays.
+function choutesPowerButton(panel) {
+    if ((panel.location !== "bottom" && panel.location !== "top") || panel.lengthMode !== "fit"
+            || panel.alignment !== "right")
+        return false;
+    var widgets = panel.widgets(), tray = false;
+    var ours = ["org.kde.plasma.systemtray", "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop",
+                "org.kde.plasma.marginsseparator", "org.kde.plasma.panelspacer"];
+    for (var w = 0; w < widgets.length; w++) {
+        var type = widgets[w].type;
+        if (type === "org.choutes.power" || ours.indexOf(type) < 0)
+            return false;
+        if (type === "org.kde.plasma.systemtray" || type === "org.kde.plasma.digitalclock")
+            tray = true;
+    }
+    if (!tray)
+        return false;
+    panel.addWidget("org.choutes.power");
+    print("ChoutesOS: power button on bar " + panel.id);
+    return true;
+}

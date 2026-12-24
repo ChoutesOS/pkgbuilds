@@ -48,7 +48,7 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:" + browser + ",applications:steam.desktop,applications:choutes-store.desktop,applications:systemsettings.desktop");
 tasks.writeConfig("fill", "false");
 
-// The tray (with the battery), the clock and Show Desktop on the right.
+// The tray (with the battery), the clock, Show Desktop and the power button on the right.
 right.addWidget("org.kde.plasma.systemtray");
 
 var clock = right.addWidget("org.kde.plasma.digitalclock");
@@ -57,3 +57,4 @@ clock.writeConfig("showDate", "true");
 clock.writeConfig("dateDisplayFormat", "BelowTime");
 
 right.addWidget("org.kde.plasma.showdesktop");
+right.addWidget("org.choutes.power");
