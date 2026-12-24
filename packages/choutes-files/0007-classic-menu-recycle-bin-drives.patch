@@ -1,0 +1,531 @@
+diff --git a/src/dolphincontextmenu.cpp b/src/dolphincontextmenu.cpp
+index c5648e0..0cad604 100644
+--- a/src/dolphincontextmenu.cpp
++++ b/src/dolphincontextmenu.cpp
+@@ -26,6 +26,7 @@
+ #include "menu/menuactions.h"
+ #include "menu/menuplan.h"
+ #include "netdrive/mapdrivedialog.h"
++#include "options/recyclebinoptions.h"
+ #include "openwith/openwithdialog.h"
+ #include "pages/homemodel.h"
+ #include "ui/carddialog.h"
+@@ -151,7 +152,7 @@ void DolphinContextMenu::addTrashContextMenu()
+ {
+     Q_ASSERT(m_context & TrashContext);
+ 
+-    QAction *emptyTrashAction = addAction(QIcon::fromTheme(QStringLiteral("edit-delete")), i18nc("@action:inmenu", "Empty Trash"), this, [this]() {
++    QAction *emptyTrashAction = addAction(QIcon::fromTheme(QStringLiteral("edit-delete")), i18nc("@action:inmenu", "Empty Recycle Bin"), this, [this]() {
+         Trash::empty(m_mainWindow);
+     });
+     emptyTrashAction->setEnabled(!Trash::isEmpty());
+@@ -173,17 +174,15 @@ void DolphinContextMenu::addTrashContextMenu()
+ 
+     addSeparator();
+ 
+-    auto *configureTrashAction = new QAction(QIcon::fromTheme(QStringLiteral("configure")), i18nc("@action:inmenu", "Configure Trash…"), this);
++    auto *configureTrashAction = new QAction(QIcon::fromTheme(QStringLiteral("document-properties")), i18nc("@action:inmenu", "Recycle Bin properties"), this);
+     connect(configureTrashAction, &QAction::triggered, this, &DolphinContextMenu::configureTrash);
+     addAction(configureTrashAction);
+ }
+ 
+ void DolphinContextMenu::configureTrash()
+ {
+-    DolphinSettingsDialog *settingsDialog = new DolphinSettingsDialog(m_baseUrl, m_mainWindow);
+-    settingsDialog->setCurrentPage(settingsDialog->trashSettings);
+-    settingsDialog->setAttribute(Qt::WA_DeleteOnClose);
+-    settingsDialog->show();
++    // ChoutesOS: Files' own Recycle Bin properties, not Dolphin's settings dialog.
++    Choutes::Options::recycleBinDialog(m_mainWindow)->show();
+ }
+ 
+ void DolphinContextMenu::addTrashItemContextMenu()
+@@ -548,7 +547,9 @@ void DolphinContextMenu::addAdditionalActions(const KFileItemListProperties &pro
+     }
+     // Choutes: Files compresses and extracts by itself (Ark's entries are left
+     // out), and "Open as administrator" comes back in Choutes's words.
+-    m_fileItemActions->addActionsTo(this, KFileItemActions::MenuActionSource::All, additionalActions, Choutes::Menu::excludedPlugins());
++    // ChoutesOS: service menus only. The plugins (colour labels, Activities,
++    // Tags, KDE Connect) are KDE's own rows, not Windows' classic menu.
++    m_fileItemActions->addActionsTo(this, KFileItemActions::MenuActionSource::Services, additionalActions, Choutes::Menu::excludedPlugins());
+     if (props.isLocal() && Choutes::Menu::adminAvailable()) {
+         const KFileItemList items = props.items();
+         const bool oneFolder = items.count() == 1 && items.first().isDir();
+@@ -679,6 +680,10 @@ QAction *DolphinContextMenu::choutesWindowAction(const QString &id)
+         return named(KStandardAction::name(KStandardAction::DeleteFile));
+     }
+     if (id == QLatin1String("properties")) {
++        // ChoutesOS: Properties of the Recycle Bin itself is its own card (choutesTrigger).
++        if (background && m_baseUrl.scheme() == QLatin1String("trash")) {
++            return nullptr;
++        }
+         return named(QStringLiteral("properties"));
+     }
+     if (id == QLatin1String("undo")) {
+@@ -707,6 +712,9 @@ bool DolphinContextMenu::choutesAvailable(const QString &id)
+     if (id == QLatin1String("rotate_right")) {
+         return Choutes::Menu::canRotate(true);
+     }
++    if (id == QLatin1String("properties") && m_baseUrl.scheme() == QLatin1String("trash") && (m_fileInfo.isNull() || m_selectedItems.isEmpty())) {
++        return true;
++    }
+     if (id == QLatin1String("open_terminal") || id == QLatin1String("undo") || id == QLatin1String("refresh") || id == QLatin1String("properties")) {
+         return choutesWindowAction(id) != nullptr;
+     }
+@@ -939,6 +947,8 @@ void DolphinContextMenu::choutesTrigger(const QString &id)
+         Trash::empty(m_mainWindow);
+     } else if (id == QLatin1String("more_options")) {
+         openFullMenu();
++    } else if (id == QLatin1String("properties")) {
++        configureTrash();
+     }
+ }
+ 
+diff --git a/src/choutes/locations/locationnames.cpp b/src/choutes/locations/locationnames.cpp
+index 1331d19..92e7af3 100644
+--- a/src/choutes/locations/locationnames.cpp
++++ b/src/choutes/locations/locationnames.cpp
+@@ -194,6 +194,17 @@ QUrl thisPcUrl()
+     return QUrl(QStringLiteral("choutes:thispc"));
+ }
+ 
++QString driveIconName(const QString &solidIcon)
++{
++    if (solidIcon.isEmpty() || solidIcon.startsWith(QLatin1String("drive-harddisk"))) {
++        return QStringLiteral("choutes-files-drive");
++    }
++    if (solidIcon.startsWith(QLatin1String("drive-removable")) || solidIcon.startsWith(QLatin1String("media-flash"))) {
++        return QStringLiteral("choutes-files-usb");
++    }
++    return solidIcon;
++}
++
+ QUrl recycleBinUrl()
+ {
+     return QUrl(QStringLiteral("trash:/"));
+diff --git a/src/choutes/locations/locationnames.h b/src/choutes/locations/locationnames.h
+index 5be6caa..d05772f 100644
+--- a/src/choutes/locations/locationnames.h
++++ b/src/choutes/locations/locationnames.h
+@@ -35,6 +35,10 @@ DOLPHIN_EXPORT QUrl thisPcUrl();
+ DOLPHIN_EXPORT QUrl recycleBinUrl();
+ DOLPHIN_EXPORT QUrl networkUrl();
+ 
++// ChoutesOS: the icon Files shows for a drive, from the one Solid gives:
++// Files' own purple drive and USB stick, any other kind as it is.
++DOLPHIN_EXPORT QString driveIconName(const QString &solidIcon);
++
+ enum class Kind {
+     Folder, // any other folder, local or not
+     HomePage,
+diff --git a/src/choutes/navpane/navigationmodel.cpp b/src/choutes/navpane/navigationmodel.cpp
+index dcb849d..4406b30 100644
+--- a/src/choutes/navpane/navigationmodel.cpp
++++ b/src/choutes/navpane/navigationmodel.cpp
+@@ -6,6 +6,8 @@
+ 
+ #include "navigationmodel.h"
+ 
++#include "locations/locationnames.h"
++
+ #include <KCoreDirLister>
+ #include <KFileItem>
+ #include <KFilePlacesModel>
+@@ -330,7 +332,7 @@ void NavigationModel::reloadDrives()
+         const QList<NavPane::Drive> list = m_drives->drives();
+         for (const NavPane::Drive &d : list) {
+             // ChoutesOS: a partition with no label still gets a name, as on Windows.
+-            auto node = makeNode(Drive, d.url, d.name.isEmpty() ? i18nc("@item a drive with no label", "Local Disk") : d.name, d.iconName.isEmpty() ? QStringLiteral("drive-harddisk") : d.iconName);
++            auto node = makeNode(Drive, d.url, d.name.isEmpty() ? i18nc("@item a drive with no label", "Local Disk") : d.name, Choutes::Locations::driveIconName(d.iconName));
+             node->driveId = d.id;
+             node->removable = d.removable;
+             node->usage = d.usage;
+diff --git a/src/choutes/options/recyclebinoptions.cpp b/src/choutes/options/recyclebinoptions.cpp
+new file mode 100644
+index 0000000..010a9cc
+--- /dev/null
++++ b/src/choutes/options/recyclebinoptions.cpp
+@@ -0,0 +1,138 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ChoutesOS
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "recyclebinoptions.h"
++
++#include "jobs/quickhost.h"
++#include "ui/carddialog.h"
++#include "ui/commandbutton.h"
++
++#include <KConfig>
++#include <KConfigGroup>
++#include <KLocalizedString>
++#include <KSharedConfig>
++
++#include <QPointer>
++#include <QQuickWidget>
++#include <QStandardPaths>
++
++namespace Choutes::Options
++{
++
++RecycleBinOptions::RecycleBinOptions(QObject *parent)
++    : QObject(parent)
++    , m_group(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Trash"))
++{
++    load();
++}
++
++template<typename T>
++void RecycleBinOptions::set(T Values::*field, T value)
++{
++    if (m_v.*field == value) {
++        return;
++    }
++    m_v.*field = value;
++    Q_EMIT changed();
++}
++
++void RecycleBinOptions::setUseTimeLimit(bool on) { set(&Values::useTimeLimit, on); }
++void RecycleBinOptions::setDays(int days) { set(&Values::days, qBound(1, days, 3650)); }
++void RecycleBinOptions::setUseSizeLimit(bool on) { set(&Values::useSizeLimit, on); }
++void RecycleBinOptions::setPercent(int percent) { set(&Values::percent, qBound(1, percent, 100)); }
++void RecycleBinOptions::setLimitAction(int action) { set(&Values::limitAction, qBound(0, action, 2)); }
++void RecycleBinOptions::setConfirmTrash(bool on) { set(&Values::confirmTrash, on); }
++
++bool RecycleBinOptions::dirty() const
++{
++    return !(m_v == m_saved);
++}
++
++void RecycleBinOptions::load()
++{
++    const KConfigGroup bin = KSharedConfig::openConfig(QStringLiteral("ktrashrc"), KConfig::SimpleConfig)->group(m_group);
++    const Values d;
++    m_v.useTimeLimit = bin.readEntry("UseTimeLimit", d.useTimeLimit);
++    m_v.days = bin.readEntry("Days", d.days);
++    m_v.useSizeLimit = bin.readEntry("UseSizeLimit", d.useSizeLimit);
++    m_v.percent = qRound(bin.readEntry("Percent", double(d.percent)));
++    m_v.limitAction = bin.readEntry("LimitReachedAction", d.limitAction);
++    // Files' delete question reads the same key, with the same default.
++    m_v.confirmTrash = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals)->group(QStringLiteral("Confirmations")).readEntry("ConfirmTrash", d.confirmTrash);
++    m_saved = m_v;
++    Q_EMIT changed();
++}
++
++bool RecycleBinOptions::apply()
++{
++    KSharedConfig::Ptr trash = KSharedConfig::openConfig(QStringLiteral("ktrashrc"), KConfig::SimpleConfig);
++    KConfigGroup bin = trash->group(m_group);
++    bin.writeEntry("UseTimeLimit", m_v.useTimeLimit);
++    bin.writeEntry("Days", m_v.days);
++    bin.writeEntry("UseSizeLimit", m_v.useSizeLimit);
++    bin.writeEntry("Percent", double(m_v.percent));
++    bin.writeEntry("LimitReachedAction", m_v.limitAction);
++    KSharedConfig::Ptr kio = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals);
++    kio->group(QStringLiteral("Confirmations")).writeEntry("ConfirmTrash", m_v.confirmTrash);
++    const bool ok = trash->sync() && kio->sync();
++    if (ok) {
++        m_saved = m_v;
++        Q_EMIT changed();
++    }
++    return ok;
++}
++
++using Choutes::Ui::CardDialog;
++
++CardDialog *recycleBinDialog(QWidget *parent)
++{
++    constexpr int bodyWidth = 460;
++    auto *dialog = new CardDialog(parent);
++    dialog->setAttribute(Qt::WA_DeleteOnClose);
++    dialog->setFixedWidth(bodyWidth + 48);
++    dialog->setTitle(i18nc("@title:window", "Recycle Bin properties"));
++    auto *options = new RecycleBinOptions(dialog);
++    QQuickWidget *view = Choutes::Jobs::quickPage(QStringLiteral("RecycleBinPage"),
++                                               {{QStringLiteral("options"), QVariant::fromValue<QObject *>(options)}},
++                                               nullptr,
++                                               "bgCardSolid");
++    dialog->setContentWidget(view);
++    Choutes::Jobs::fitToPage(view, bodyWidth, dialog);
++
++    dialog->setButtonText(CardDialog::Primary, i18nc("@action:button", "OK"));
++    dialog->setButtonText(CardDialog::Secondary, i18nc("@action:button", "Apply"));
++    dialog->setButtonText(CardDialog::Close, i18nc("@action:button", "Cancel"));
++    dialog->setClosesOnButton(false);
++
++    QPointer<CardDialog> guard(dialog);
++    QPointer<RecycleBinOptions> opts(options);
++    auto updateApply = [guard, opts] {
++        if (guard && opts) {
++            if (auto *b = guard->button(CardDialog::Secondary)) {
++                b->setEnabled(opts->dirty());
++            }
++        }
++    };
++    QObject::connect(options, &RecycleBinOptions::changed, dialog, updateApply);
++    updateApply();
++    QObject::connect(dialog, &CardDialog::buttonClicked, dialog, [guard, opts](CardDialog::ButtonRole role) {
++        if (!guard || !opts) {
++            return;
++        }
++        if (role == CardDialog::Primary) {
++            if (opts->apply()) {
++                guard->accept();
++            }
++        } else if (role == CardDialog::Secondary) {
++            opts->apply();
++        } else {
++            guard->reject();
++        }
++    });
++    return dialog;
++}
++
++}
+diff --git a/src/choutes/options/recyclebinoptions.h b/src/choutes/options/recyclebinoptions.h
+new file mode 100644
+index 0000000..a51c5a6
+--- /dev/null
++++ b/src/choutes/options/recyclebinoptions.h
+@@ -0,0 +1,83 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ChoutesOS
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#pragma once
++
++#include "dolphin_export.h"
++
++#include <QObject>
++#include <QString>
++
++class QWidget;
++
++namespace Choutes::Ui
++{
++class CardDialog;
++}
++
++namespace Choutes::Options
++{
++
++// ChoutesOS: the Recycle Bin properties, in place of the Trash page of
++// Dolphin's settings dialog. Read from and written to ktrashrc (the group of
++// the home bin, which KIO's trash reads) and kiorc [Confirmations].
++class DOLPHIN_EXPORT RecycleBinOptions : public QObject
++{
++    Q_OBJECT
++    Q_PROPERTY(bool useTimeLimit READ useTimeLimit WRITE setUseTimeLimit NOTIFY changed)
++    Q_PROPERTY(int days READ days WRITE setDays NOTIFY changed)
++    Q_PROPERTY(bool useSizeLimit READ useSizeLimit WRITE setUseSizeLimit NOTIFY changed)
++    Q_PROPERTY(int percent READ percent WRITE setPercent NOTIFY changed)
++    // 0 warn, 1 delete the oldest items, 2 delete the biggest items (KIO's values)
++    Q_PROPERTY(int limitAction READ limitAction WRITE setLimitAction NOTIFY changed)
++    Q_PROPERTY(bool confirmTrash READ confirmTrash WRITE setConfirmTrash NOTIFY changed)
++    Q_PROPERTY(bool dirty READ dirty NOTIFY changed)
++
++public:
++    explicit RecycleBinOptions(QObject *parent = nullptr);
++
++    bool useTimeLimit() const { return m_v.useTimeLimit; }
++    int days() const { return m_v.days; }
++    bool useSizeLimit() const { return m_v.useSizeLimit; }
++    int percent() const { return m_v.percent; }
++    int limitAction() const { return m_v.limitAction; }
++    bool confirmTrash() const { return m_v.confirmTrash; }
++    void setUseTimeLimit(bool on);
++    void setDays(int days);
++    void setUseSizeLimit(bool on);
++    void setPercent(int percent);
++    void setLimitAction(int action);
++    void setConfirmTrash(bool on);
++
++    bool dirty() const;
++    void load();
++    bool apply();
++
++Q_SIGNALS:
++    void changed();
++
++private:
++    struct Values {
++        bool useTimeLimit = false;
++        int days = 30;
++        bool useSizeLimit = true;
++        int percent = 5;
++        int limitAction = 1;
++        bool confirmTrash = false;
++        bool operator==(const Values &) const = default;
++    };
++    template<typename T>
++    void set(T Values::*field, T value);
++
++    QString m_group;
++    Values m_v;
++    Values m_saved;
++};
++
++// The card: the options above, then OK / Apply / Cancel. Deleted on close.
++DOLPHIN_EXPORT Choutes::Ui::CardDialog *recycleBinDialog(QWidget *parent);
++
++}
+diff --git a/src/choutes/pages/thispcmodel.cpp b/src/choutes/pages/thispcmodel.cpp
+index cbfe6b2..ac681d4 100644
+--- a/src/choutes/pages/thispcmodel.cpp
++++ b/src/choutes/pages/thispcmodel.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include "thispcmodel.h"
+ 
++#include "locations/locationnames.h"
+ #include "locations/safespace.h"
+ 
+ #include "menu/menuplan.h"
+@@ -174,7 +175,7 @@ QVariant ThisPcModel::data(const QModelIndex &index, int role) const
+     case NameRole:
+         return r.drive.name;
+     case IconRole:
+-        return r.drive.iconName;
++        return r.section == QLatin1String("drives") ? Choutes::Locations::driveIconName(r.drive.iconName) : r.drive.iconName;
+     case UsageRole:
+         return r.space.total > 0 ? qreal(r.space.total - r.space.free) / qreal(r.space.total) : 0.0;
+     case SpaceRole:
+diff --git a/src/choutes/qml/options/RecycleBinPage.qml b/src/choutes/qml/options/RecycleBinPage.qml
+new file mode 100644
+index 0000000..33f016a
+--- /dev/null
++++ b/src/choutes/qml/options/RecycleBinPage.qml
+@@ -0,0 +1,129 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ChoutesOS
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++import QtQuick
++import QtQuick.Layouts
++import org.choutes.files
++import org.choutes.files.kit
++
++// ChoutesOS: the body of Recycle Bin properties, on the cards of Folder
++// options. Every choice changes the options object in memory; OK and Apply
++// (the card's buttons) write them.
++Item {
++    id: page
++
++    property var options: null
++
++    implicitWidth: 460
++    implicitHeight: column.implicitHeight
++
++    function focusField() {
++        timeBox.forceActiveFocus()
++    }
++
++    component NumberField: ArchiveTextField {
++        property int value: 0
++        signal edited(int value)
++        implicitWidth: 64
++        horizontalAlignment: TextInput.AlignRight
++        validator: IntValidator { bottom: 1; top: 3650 }
++        text: value
++        onTextEdited: if (acceptableInput) edited(parseInt(text))
++    }
++
++    ColumnLayout {
++        id: column
++        width: page.width
++        spacing: 8
++
++        OptionGroup {
++            title: i18nc("@title:group", "Clean up old items")
++            description: i18nc("@info", "Items you delete stay in the Recycle Bin until you empty it, unless you choose this.")
++            iconName: "user-trash"
++            RowLayout {
++                spacing: 8
++                OptionCheckBox {
++                    id: timeBox
++                    text: i18nc("@option:check followed by a number of days", "Delete items older than")
++                    checked: page.options && page.options.useTimeLimit
++                    onClicked: page.options.useTimeLimit = checked
++                }
++                NumberField {
++                    enabled: timeBox.checked
++                    value: page.options ? page.options.days : 30
++                    Accessible.name: i18nc("@label", "Days")
++                    onEdited: v => page.options.days = v
++                }
++                Text {
++                    text: i18nc("@label after a number", "days")
++                    font: Kit.body
++                    color: timeBox.checked ? Kit.colors.textPrimary : Kit.colors.textDisabled
++                }
++            }
++        }
++
++        OptionGroup {
++            title: i18nc("@title:group", "Maximum size")
++            description: i18nc("@info", "How much of the drive the Recycle Bin may use.")
++            iconName: "drive-harddisk"
++            RowLayout {
++                spacing: 8
++                OptionCheckBox {
++                    id: sizeBox
++                    text: i18nc("@option:check followed by a percentage", "Limit to")
++                    checked: page.options && page.options.useSizeLimit
++                    onClicked: page.options.useSizeLimit = checked
++                }
++                NumberField {
++                    enabled: sizeBox.checked
++                    validator: IntValidator { bottom: 1; top: 100 }
++                    value: page.options ? page.options.percent : 5
++                    Accessible.name: i18nc("@label", "Percent of the drive")
++                    onEdited: v => page.options.percent = v
++                }
++                Text {
++                    text: i18nc("@label after a number", "% of the drive")
++                    font: Kit.body
++                    color: sizeBox.checked ? Kit.colors.textPrimary : Kit.colors.textDisabled
++                }
++            }
++            Text {
++                Layout.topMargin: 8
++                text: i18nc("@label", "When the Recycle Bin is full:")
++                font: Kit.body
++                color: sizeBox.checked ? Kit.colors.textSecondary : Kit.colors.textDisabled
++            }
++            OptionRadio {
++                enabled: sizeBox.checked
++                text: i18nc("@option:radio", "Delete the oldest items")
++                checked: page.options && page.options.limitAction === 1
++                onClicked: page.options.limitAction = 1
++            }
++            OptionRadio {
++                enabled: sizeBox.checked
++                text: i18nc("@option:radio", "Delete the biggest items")
++                checked: page.options && page.options.limitAction === 2
++                onClicked: page.options.limitAction = 2
++            }
++            OptionRadio {
++                enabled: sizeBox.checked
++                text: i18nc("@option:radio", "Warn me and keep the item where it is")
++                checked: page.options && page.options.limitAction === 0
++                onClicked: page.options.limitAction = 0
++            }
++        }
++
++        OptionGroup {
++            title: i18nc("@title:group", "Confirmation")
++            iconName: "dialog-question"
++            OptionCheckBox {
++                text: i18nc("@option:check", "Display delete confirmation dialog")
++                checked: page.options && page.options.confirmTrash
++                onClicked: page.options.confirmTrash = checked
++            }
++        }
++    }
++}

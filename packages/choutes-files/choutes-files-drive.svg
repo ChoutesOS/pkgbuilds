@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- ChoutesOS: a drive in Files (This PC, the side bar), flat and purple -->
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c4a8ff"/>
+      <stop offset="1" stop-color="#9660f8"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c45ea"/>
+      <stop offset="1" stop-color="#5b2bc8"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="8" width="26" height="12" rx="3" fill="url(#top)"/>
+  <rect x="3" y="16" width="26" height="9" rx="3" fill="url(#front)"/>
+  <rect x="4" y="16" width="24" height="1" fill="#ffffff" opacity="0.35"/>
+  <rect x="7" y="19.75" width="11" height="1.5" rx="0.75" fill="#ffffff" opacity="0.55"/>
+  <circle cx="24.5" cy="20.5" r="1.4" fill="#5ef2a0"/>
+</svg>

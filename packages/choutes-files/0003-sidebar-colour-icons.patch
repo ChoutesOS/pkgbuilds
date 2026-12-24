@@ -1,0 +1,20 @@
+diff --git a/src/choutes/navpane/navigationpane.cpp b/src/choutes/navpane/navigationpane.cpp
+index 2655f44..f42d736 100644
+--- a/src/choutes/navpane/navigationpane.cpp
++++ b/src/choutes/navpane/navigationpane.cpp
+@@ -400,7 +400,14 @@ void NavigationPane::drawRow(QPainter *painter, const QStyleOptionViewItem &opti
+     const QRect iconRect(chevron.right() + 1 + 4, row.top() + (row.height() - iconSize) / 2, iconSize, iconSize);
+     const QIcon icon = index.data(Qt::DecorationRole).value<QIcon>();
+     if (!icon.isNull()) {
+-        icon.paint(painter, iconRect);
++        // ChoutesOS: drawn from the 32 px icon, so the folders keep their colour
++        // (the small sizes of the ChoutesOS icons are plain outlines).
++        const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : 1.0;
++        const QPixmap pixmap = icon.pixmap(QSize(32, 32), dpr);
++        painter->save();
++        painter->setRenderHint(QPainter::SmoothPixmapTransform);
++        painter->drawPixmap(iconRect, pixmap);
++        painter->restore();
+     }
+ 
+     // Pins show their glyph on hover, at the right, like Quick access.

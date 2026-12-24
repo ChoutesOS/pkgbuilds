@@ -1,0 +1,26 @@
+diff --git a/src/choutes/titlebar/titlebar.cpp b/src/choutes/titlebar/titlebar.cpp
+index 8f7f9ec..e5308d0 100644
+--- a/src/choutes/titlebar/titlebar.cpp
++++ b/src/choutes/titlebar/titlebar.cpp
+@@ -304,11 +304,19 @@ bool TitleBar::decorationHidesTitleBar(const QString &windowClass)
+ {
+     // Only the Choutes decoration reads the exceptions of choutesrc; with any other
+     // one Files would draw its buttons under a second title bar.
++    // ChoutesOS: Breeze reads the same exceptions from breezerc (Breeze is
++    // what the Files decoration was made from), and ChoutesOS uses Breeze.
+     const KConfigGroup kwin(KSharedConfig::openConfig(QStringLiteral("kwinrc")), QStringLiteral("org.kde.kdecoration2"));
+-    if (kwin.readEntry("library", QString()) != QLatin1String("org.choutes.decoration")) {
++    const QString library = kwin.readEntry("library", QStringLiteral("org.kde.breeze"));
++    QString exceptionsFile;
++    if (library == QLatin1String("org.choutes.decoration")) {
++        exceptionsFile = QStringLiteral("choutesrc");
++    } else if (library == QLatin1String("org.kde.breeze")) {
++        exceptionsFile = QStringLiteral("breezerc");
++    } else {
+         return false;
+     }
+-    const KSharedConfig::Ptr choutesrc = KSharedConfig::openConfig(QStringLiteral("choutesrc"));
++    const KSharedConfig::Ptr choutesrc = KSharedConfig::openConfig(exceptionsFile);
+     for (int i = 0;; ++i) {
+         const QString name = QStringLiteral("Windeco Exception %1").arg(i);
+         if (!choutesrc->hasGroup(name)) {
