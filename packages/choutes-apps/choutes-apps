@@ -75,8 +75,9 @@ NO_PASSWORD_TASKS = {"install", "remove", "flatpakref", "keyring", "offline-canc
 # The system updates (ChoutesOS and Arch packages, the kernel) are installed in Settings > Updates,
 # together and at a restart; Software installs only the applications (Flatpak, AUR).
 SYSTEM_REPOS = ("choutes", "arch")
-APP_ONLY_PACKAGES = {"choutes-app-base", "choutes-store", "choutes-driver-manager", "choutes-cleaner",
-                     "choutes-welcome"}
+# Every ChoutesOS package is a system update: installed at the next start, with the progress on the
+# boot splash. No package is installed at once any more (Settings reads this list too).
+APP_ONLY_PACKAGES = frozenset()
 RESET_HELPER = "/usr/lib/choutes/system-reset"       # Reset System (choutes-app-base)
 AUTOLOGIN_HELPER = "/usr/lib/choutes/autologin"      # automatic login (no password, polkit)
 RESTORE_HELPER = "/usr/lib/choutes/restore-points"   # Restore Points: list and create (no password)
@@ -7025,12 +7026,6 @@ def main():
             self._updMark(system, apps, aur)
             kernels = [u for u in items if KERNEL_PACKAGE.match(u.get("name", "")) and u.get("repo") != "flatpak"
                        and (system or (aur and u.get("repo") == "aur"))]
-            packages = [u for u in items if u.get("repo") in ("choutes", "arch")]
-            if (system and packages and not kernels and not self._task
-                    and all(u.get("name") in APP_ONLY_PACKAGES for u in packages)):
-                # Only ChoutesOS applications: installed now, no restart.
-                self._appUpdate([u["name"] for u in packages], apps, aur and bool(aur_items))
-                return
             if (kernels or system) and not self._task:
                 self._offlineUpdate(system, apps, aur and bool(aur_items))
                 return
@@ -7050,25 +7045,6 @@ def main():
             self.updateNow(system, apps)
 
         _afterUpdate = None
-
-        def _appUpdate(self, names, apps, aur):
-            """An update of only the ChoutesOS applications: installed at once (no restart); the
-            applications are closed and opened again to use it. Then Flatpak and AUR updates."""
-            def next_steps():
-                if not self._result.startswith("ok: "):
-                    self._check()
-                    return
-                if apps:
-                    self._start("update", "flatpak", ["update", "-y", "--noninteractive"], restart=False,
-                                after=lambda: self._aurUpdate() if aur else self._check(),
-                                status="Updating the applications…")
-                elif aur:
-                    self._aurUpdate()
-                else:
-                    self._check()
-            self._start("update", "pkexec", [UPDATE_HELPER, "choutes", *names], restart=False, after=next_steps,
-                        done="Done. Close the ChoutesOS applications and open them again to use the new version.",
-                        status="Updating the ChoutesOS applications…")
 
         def _offlineUpdate(self, system, apps, aur, task="update", after=None, aur_names=None):
             """A new kernel: everything is downloaded and built now, while the computer is online

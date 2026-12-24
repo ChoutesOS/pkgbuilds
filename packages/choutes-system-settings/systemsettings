@@ -642,7 +642,8 @@ def main():
         # Updates: the system (ChoutesOS, Arch, the kernel) -------------------------------
         # Downloaded now and installed at the next start of the computer (offline update, with the
         # progress on the boot splash); Restart Now when it is ready, or a shutdown and a new start.
-        # Only ChoutesOS applications: installed at once. Software updates the applications.
+        # Every ChoutesOS package goes this way, also the ChoutesOS applications. Software updates
+        # the other applications.
         updatesChanged = pyqtSignal()
         _checked = pyqtSignal(str)
         _root = None
@@ -778,13 +779,6 @@ def main():
             u = self._u
             items = self._system()
             if selftest or u["task"] or u["checking"] or not items or self._waiting() or shared.paused_until():
-                return
-            names = [x["name"] for x in items]
-            kernel = any(shared.KERNEL_PACKAGE.match(n) for n in names)
-            if not kernel and all(n in shared.APP_ONLY_PACKAGES for n in names):
-                # Only ChoutesOS applications: installed now, no restart.
-                self._run([["choutes", *names]],
-                          "Done. Close the ChoutesOS applications and open them again to use the new version.")
                 return
             self._run([["offline-prepare", "system"], ["offline-arm"]],
                       "The update is ready. Restart the computer to install it.", ready=True)
