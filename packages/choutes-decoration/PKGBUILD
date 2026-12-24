@@ -3,18 +3,18 @@
 # window (the application's icon and title on the left, rounded buttons that light up on hover,
 # red behind the close button, round corners). It is Klassy by Paul A McAuley and its
 # contributors (a Breeze fork, GPL), from a fixed release, with the ChoutesOS settings in
-# /etc/xdg/klassy/klassyrc. Only the window decoration and its settings page are kept: Klassy's
-# application style, colour schemes, global themes, Plasma styles, panel layouts and icons are
-# not part of ChoutesOS.
+# /etc/xdg/klassy/klassyrc. The window decoration and the application style (the look of
+# buttons, fields and menus in every app, named ChoutesOS) are kept, with roomier menus. Klassy's
+# colour schemes, global themes, Plasma styles, panel layouts and icons are not part of ChoutesOS.
 # The decoration uses only the public KDecoration interface. If a new Plasma ever stops loading
 # it, KWin falls back to Breeze by itself, so an update never leaves windows without a title bar;
 # the package is then built again.
 pkgname=choutes-decoration
 _klassy=6.7.4
 _commit=e131805ea1576c2195a41ed712c6a37cfad5fb44
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
-pkgdesc='Window decoration of ChoutesOS (Klassy with the ChoutesOS settings)'
+pkgdesc='Window decoration and application style of ChoutesOS (Klassy with the ChoutesOS settings)'
 arch=('x86_64')
 url='https://github.com/paulmcauley/klassy'
 license=('GPL-2.0-or-later' 'GPL-3.0-only' 'MIT' 'BSD-3-Clause' 'CC0-1.0' 'LicenseRef-KDE-Accepted-GPL')
@@ -27,7 +27,19 @@ conflicts=('klassy' 'klassy-git')
 source=("klassy::git+https://github.com/paulmcauley/klassy.git#commit=${_commit}"
         'klassyrc')
 sha256sums=('SKIP'
-            '62ae6160a8f55bfe288f1f2cbf3137e3742fc4b30231813018523d70d0b2b750')
+            '54f6c9c3f3481ac07ee324b36bf5ec258f046a38d6be1a466ea3b0c1be3f1d85')
+
+prepare() {
+  # Roomier menus, like the rest of ChoutesOS: more space around each menu entry.
+  sed -i -e 's/^static constexpr int MenuItem_MarginWidth = 4;/static constexpr int MenuItem_MarginWidth = 6;/' \
+         -e 's/^static constexpr int MenuItem_MarginHeight = 4;/static constexpr int MenuItem_MarginHeight = 6;/' \
+    klassy/kstyle/breezemetrics.h
+  grep -qx 'static constexpr int MenuItem_MarginHeight = 6;' klassy/kstyle/breezemetrics.h \
+    || { echo "the menu spacing was not changed" >&2; return 1; }
+  # The style is listed as ChoutesOS.
+  printf '[Misc]\nName=ChoutesOS\nConfigPage=kstyle_config/klassystyleconfig\nComment=Application style of ChoutesOS\n\n[KDE]\nWidgetStyle=Klassy\n' \
+    > klassy/kstyle/klassy.themerc
+}
 
 build() {
   cmake -B build -S klassy \
@@ -44,17 +56,17 @@ build() {
 package() {
   DESTDIR="${pkgdir}" cmake --install build
   local u="${pkgdir}/usr"
-  # Not part of ChoutesOS: the application style, colour schemes, global themes, Plasma styles,
-  # panel layouts, icon themes, and the separate settings application (the decoration's own
-  # settings page stays in System Settings, Window Decorations).
-  rm -rf "${u}"/lib/qt6/plugins/styles "${u}"/share/kstyle \
-         "${u}"/share/color-schemes \
+  # Not part of ChoutesOS: colour schemes, global themes, Plasma styles, panel layouts, icon
+  # themes, and the separate settings application.
+  rm -rf "${u}"/share/color-schemes \
          "${u}"/share/plasma/look-and-feel "${u}"/share/plasma/desktoptheme "${u}"/share/plasma/layout-templates \
          "${u}"/share/icons/klassy "${u}"/share/icons/klassy-dark \
          "${u}"/share/applications/klassy-settings.desktop
   rmdir "${u}"/share/plasma 2>/dev/null || true
   test -f "${u}"/lib/qt6/plugins/org.kde.kdecoration3/org.kde.klassy.so \
     || { echo "the window decoration was not built" >&2; return 1; }
+  test -f "${u}"/lib/qt6/plugins/styles/klassy6.so \
+    || { echo "the application style was not built" >&2; return 1; }
   install -Dm644 klassyrc "${pkgdir}/etc/xdg/klassy/klassyrc"
   install -d "${pkgdir}/usr/share/licenses/${pkgname}"
   cp klassy/LICENSES/* "${pkgdir}/usr/share/licenses/${pkgname}/"

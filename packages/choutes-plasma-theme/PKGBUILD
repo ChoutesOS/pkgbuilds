@@ -16,7 +16,7 @@ conflicts=('choutesos-plasma-theme')
 replaces=('choutesos-plasma-theme')
 install=choutes-plasma-theme.install
 depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'konsole'
-         'choutes-motion' 'choutes-decoration' 'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono'
+         'choutes-motion' 'choutes-decoration>=1.1.0' 'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono'
          'choutes-music-widgets' 'systemd')
 makedepends=('git' 'gtk-update-icon-cache')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
@@ -97,6 +97,8 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'weather-config.qml'
         'weather-main.xml'
         'weather-metadata.json'
+        'clipboard-main.qml'
+        'clipboard-metadata.json'
         'choutes-weather.service'
         'choutes-weather.timer'
         'choutes-greeter-sync'
@@ -119,7 +121,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'f4bb18a10f10be7aae622a453b6d5faf663ff35a5cd867a6bf6810ff72958be0'
             '1b909f1f3030348f84bf67b057fb3774cfa6fa0e8303ae8b43807a33c397a077'
             '1c0e906ca29f2ed65d28326f09a409ed63de349ed901a5624a4798f62fd7ebe9'
-            '6ad9f8a9f221b43be3fb4aa90c6c13d27cba54638b31b6163d1fd1c41dfa6039'
+            'd010cecade9342598cc06804f7c31f60bb49e1c0322365cfc46388af8bd8575d'
             '9cb526ad674c2ea1844f87c754276f9d1a22f5770ff6285871be1738def72419'
             '93cb71e783ce38b62e7827ef9272324ed5a9bc7066990574a1fcbfa001ee2f76'
             '94b699fda62ee9420bdc25869d3a284d3d120bd8c05d97c479b028d316011fc6'
@@ -154,7 +156,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
             '49d8723f0e0ba149606acd55617a12c443cee3370828292542403fc83756672d'
             '2f9f697bb669f16fd9c3d34d33f0ccdd32479297e893bc64a1a43b702ab0beba'
-            'b877ff5fc4a060ba1e6bb2c041df1744de1c517df910d19fed2dcc5eee3c3dea'
+            '4a55e9d4fba9be992293a1a6930fc756bd7b769cb1dc64fd436d39bfa926e7da'
             '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
             'b8337ebb0cf13a901080ee2434e14a19678ca90f23973f4a55bd288824e5a16c'
@@ -174,7 +176,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '35cd0d441ee37709ba64fede7b3b1c3b56c8de2db44d4361b5cb0294a5fd8324'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
-            'a99e78034a5cc84e023ebe348034690dfb2674a4e0f22957f3bda864e73b4598'
+            '28b295f20efc731ba1429dfaa1563086b77a274028a26a260d32d01a3e7066a7'
             '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
             'f6b12169069505aab8562ec30c306461957a50de381e65fd0e80452400e73bdf'
             'b9edcb2ac35f71b9eb9e9139697430852af50c5b22feb37e49f7382440b60e35'
@@ -183,6 +185,8 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '55f21cf240276b7ecd43ed92a2734b233d14d3e8864f9f602592e1b8c6044b94'
             '79dea37b6af0a00b2ff94396f8021280372b2d832ffcea5c1fdfc85a919f9891'
             'b7711eda46406781a3ba19fce6e409235a1e38ced68a7a2ce16da709834561b7'
+            '02dd5ed56e9d811d5b818587a024a2a3e3e0e522382bfaaeb03338a5186f8b1d'
+            '5faae05f1d8b4127d19be2982114169e5cdcc9e31e34f0d67fb481d869c4b824'
             '0145674c3152ae5bdf4502a75ad119864174c09a2427e9079feaf6931f8c8445'
             '62ba66fcdaef29ba65b860ba10e5d84454152f887a016a68c8a1cd064792c8a4'
             '1154141d526f2b9678d0926d4bd75685e4a505c39f7fadd7c6bc64ffd261fe83'
@@ -254,6 +258,10 @@ PY
   install -Dm644 "${srcdir}/weather-config.qml" "${weather}/contents/config/config.qml"
   install -Dm644 "${srcdir}/weather-main.xml" "${weather}/contents/config/main.xml"
   install -Dm755 "${srcdir}/choutes-weather-widget" "${pkgdir}/usr/lib/choutes/weather-widget"
+  # 0.21.1: the clipboard has no icon on the taskbar; its history opens with Win+V.
+  local clipboard="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.clipboard"
+  install -Dm644 "${srcdir}/clipboard-metadata.json" "${clipboard}/metadata.json"
+  install -Dm644 "${srcdir}/clipboard-main.qml" "${clipboard}/contents/ui/main.qml"
   # The ChoutesOS search bar of the taskbar.
   install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search"
   cp -a "${srcdir}/plasmoids/org.choutes.search/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/"
@@ -563,6 +571,13 @@ EOT
   install -Dm644 "${srcdir}/ChoutesLight.colors" "${pkgdir}/usr/share/color-schemes/ChoutesLight.colors"
   printf '\n[KDE]\nDefaultDarkLookAndFeel=org.choutes.desktop\nDefaultLightLookAndFeel=org.choutes.light.desktop\n' \
     >> "${pkgdir}/etc/xdg/kdeglobals"
+  # 0.21.1: the apps use the ChoutesOS application style (choutes-decoration): rounder, roomier
+  # menus, like the rest of ChoutesOS. The icons are the ChoutesOS icons for everyone: the icon
+  # theme cannot be changed (choutes-favorites-fix puts back one chosen before).
+  sed -i 's/^widgetStyle=Breeze$/widgetStyle=Klassy/' "${pkgdir}/etc/xdg/kdeglobals" "${dark}/contents/defaults" "${light}/contents/defaults"
+  printf '\n[KDE Control Module Restrictions][$i]\nkcm_icons=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
+  grep -qx 'widgetStyle=Klassy' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the application style is not set" >&2; return 1; }
+  grep -qx 'widgetStyle=Klassy' "${light}/contents/defaults" || { echo "the light theme has not the application style" >&2; return 1; }
   # Fail the build when the light theme does not differ from the dark one where it must.
   grep -qx 'ColorScheme=ChoutesLight' "${light}/contents/defaults" || { echo "light colours not set" >&2; return 1; }
   grep -qx 'Theme=Choutes-Light' "${light}/contents/defaults" || { echo "light icons not set" >&2; return 1; }
@@ -804,12 +819,8 @@ PY
     install -d "${pkgdir}/usr/share/icons/${_theme}/scalable/apps"
     for _icon in start-here start-here-symbolic start-here-kde start-here-kde-symbolic \
                  start-here-kde-plasma start-here-kde-plasma-symbolic; do
-      _src="${pkgdir}/usr/share/icons/${_theme}/scalable/apps/choutes-menu.svg"
-      if [[ -f "${_src}" ]]; then
-        install -m644 "${_src}" "${pkgdir}/usr/share/icons/${_theme}/scalable/apps/${_icon}.svg"
-      else
-        ln -sf ../../../hicolor/scalable/apps/choutes-menu.svg "${pkgdir}/usr/share/icons/${_theme}/scalable/apps/${_icon}.svg"
-      fi
+      # 0.21.1: the new menu button (choutes-start), not the old one.
+      ln -sf ../../../hicolor/scalable/apps/choutes-start.svg "${pkgdir}/usr/share/icons/${_theme}/scalable/apps/${_icon}.svg"
     done
   done
   # Pack 215 made the window decoration Breeze and removed the own Aurorae design (ChoutesDark,

@@ -22,7 +22,14 @@
    the decoration ChoutesOS used to set, gets it, once, with the ChoutesOS buttons and no border.
    A decoration that the user chose stays.
 6. choutes-plasma-theme 0.19.6: the right-click menu of the desktop has no "Enter Edit Mode",
-   for every account, new or old, once. Widgets are still added from the panel."""
+   for every account, new or old, once. Widgets are still added from the panel.
+7. choutes-plasma-theme 0.21.1, once: the right-click menu of the taskbar has no "Add or Manage
+   Widgets" and no "Show Panel Configuration" (Edit Mode is not part of ChoutesOS), and the
+   apps use the ChoutesOS application style (rounder, roomier menus) instead of Breeze, the
+   style ChoutesOS used to set. A style that the user chose stays.
+8. choutes-plasma-theme 0.21.1, at every login: the icons are the ChoutesOS icons for every
+   account (ChoutesOS Light keeps its own); an icon theme chosen before is put back to them.
+   The clipboard has no icon on the taskbar; it opens with Win+V."""
 import os
 import sqlite3
 from pathlib import Path
@@ -38,6 +45,7 @@ MARKER4 = STATE / "light-panel-back-2026.11.13"
 MARKER5 = STATE / "glass-style-0.19.6"
 MARKER6 = STATE / "window-decoration-0.19.6"
 MARKER7 = STATE / "desktop-menu-0.19.6"
+MARKER8 = STATE / "taskbar-menu-0.21.1"
 AGENT = "org.kde.plasma.favorites.applications"
 REPLACE = {"preferred://browser": "applications:helium.desktop",
            "preferred://filemanager": "applications:org.kde.dolphin.desktop"}
@@ -246,6 +254,104 @@ def desktop_menu(config):
         ini_set(appletsrc, group + "][RightButton;NoModifier", "desktop edit mode", "false")
 
 
+def taskbar_menu(config):
+    """No "Add or Manage Widgets" and no "Show Panel Configuration" on the taskbar.
+
+    [ActionPlugins][1] holds the right-click menu of every panel (1 is the panel type). Once the
+    group has a value Plasma no longer uses its own defaults, so the right button keeps its
+    usual plugin. The menus of the widgets themselves stay."""
+    appletsrc = config / "plasma-org.kde.plasma.desktop-appletsrc"
+    group = "ActionPlugins][1"
+    if not ini_get(appletsrc, group, "RightButton;NoModifier"):
+        ini_set(appletsrc, group, "RightButton;NoModifier", "org.kde.contextmenu")
+    if ini_get(appletsrc, group, "RightButton;NoModifier") == "org.kde.contextmenu":
+        for entry in ("add widgets", "configure", "remove"):
+            ini_set(appletsrc, group + "][RightButton;NoModifier", entry, "false")
+
+
+def app_style(config):
+    """Breeze (or nothing), set by ChoutesOS before 0.21.1: the ChoutesOS application style."""
+    if not Path("/usr/lib/qt6/plugins/styles/klassy6.so").is_file():
+        return
+    if ini_get(config / "kdeglobals", "KDE", "widgetStyle") in ("", "Breeze"):
+        ini_set(config / "kdeglobals", "KDE", "widgetStyle", "Klassy")
+
+
+def ini_del(path, group, key):
+    """Removes one value of a KDE configuration file; everything else stays as it is."""
+    if not path.is_file():
+        return
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    out, inside, changed = [], False, False
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("["):
+            inside = stripped == f"[{group}]"
+        elif inside and "=" in stripped and stripped.split("=", 1)[0].strip() == key:
+            changed = True
+            continue
+        out.append(line)
+    if changed:
+        tmp = path.with_name(path.name + ".choutes")
+        tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
+        tmp.replace(path)
+
+
+def icons(config):
+    """The ChoutesOS icons for every account: an icon theme set in the account is put back."""
+    kdeglobals = config / "kdeglobals"
+    light = ini_get(kdeglobals, "KDE", "LookAndFeelPackage") == "org.choutes.light.desktop"
+    theme = ini_get(kdeglobals, "Icons", "Theme")
+    if light and theme != "Choutes-Light":
+        ini_set(kdeglobals, "Icons", "Theme", "Choutes-Light")
+    elif not light and theme and theme != "Choutes":
+        ini_del(kdeglobals, "Icons", "Theme")
+
+
+def clipboard(config):
+    """No clipboard icon in the system tray; the ChoutesOS clipboard (Win+V) is there instead.
+
+    The clipboard of Plasma is taken out of "extraItems" (the entries that are on) and stays in
+    "knownItems", so the system tray does not turn it on again."""
+    appletsrc = config / "plasma-org.kde.plasma.desktop-appletsrc"
+    if not appletsrc.is_file() or not Path("/usr/share/plasma/plasmoids/org.choutes.clipboard").is_dir():
+        return
+    plasma, choutes = "org.kde.plasma.clipboard", "org.choutes.clipboard"
+    trays, current = [], None
+    for line in appletsrc.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if line.startswith("[Containments][") and line.count("][") == 1:
+            current = line[1:-1]
+        elif line.startswith("["):
+            current = None
+        elif line == "plugin=org.kde.plasma.private.systemtray" and current:
+            trays.append(current)
+    for tray in trays:
+        group = tray + "][General"
+        def items(key):
+            value = ini_get(appletsrc, group, key)
+            return [i for i in value.split(",") if i] if value else []
+        extra, known = items("extraItems"), items("knownItems")
+        if plasma in extra or choutes not in extra:
+            ini_set(appletsrc, group, "extraItems",
+                    ",".join([i for i in extra if i != plasma] + ([choutes] if choutes not in extra else [])))
+        if plasma not in known or choutes not in known:
+            ini_set(appletsrc, group, "knownItems",
+                    ",".join(known + [i for i in (plasma, choutes) if i not in known]))
+        for key in ("shownItems", "hiddenItems"):
+            listed = items(key)
+            if plasma in listed:
+                ini_set(appletsrc, group, key, ",".join(i for i in listed if i != plasma))
+
+
+def every_login(steps):
+    for step, path in steps:
+        try:
+            step(path)
+        except OSError as error:
+            print(f"choutes-favorites-fix: {error}")
+
+
 def run_once(marker, steps):
     if marker.exists():
         return 0
@@ -273,6 +379,8 @@ def main():
     run_once(MARKER5, [(glass_style, CONFIG)])
     run_once(MARKER6, [(window_decoration, CONFIG)])
     run_once(MARKER7, [(desktop_menu, CONFIG)])
+    run_once(MARKER8, [(taskbar_menu, CONFIG), (app_style, CONFIG)])
+    every_login([(icons, CONFIG), (clipboard, CONFIG)])
     return status
 
 

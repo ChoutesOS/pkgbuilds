@@ -204,3 +204,8 @@ WindowOutlineThicknessColorized=2
 
 [Global]
 MigratedPre674=true
+
+[Style]
+FrameCornerRadius=FCR_Custom
+FrameCustomCornerRadius=8
+MenuOpacity=92
