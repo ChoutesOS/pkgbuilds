@@ -272,6 +272,21 @@ functions_test() {
   vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var b = panels(); for (var i = 0; i < b.length; i++) { var w = b[i].widgets(\"org.kde.plasma.digitalclock\"); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = [\"Appearance\"]; w[j].writeConfig(\"use24hFormat\", 1); w[j].reloadConfig(); } }'"
   echo "--- memory of the session (MB):"
   vs 'for p in plasmashell kwin_wayland kded6 ksmserver xdg-desktop-portal-kde; do ps -C $p -o rss= | awk -v n=$p "{s+=\$1} END {printf \"%s %d\n\", n, s/1024}"; done; free -m | head -2'
+  vs 'ps -u "$(id -u)" -o rss=,comm= | sort -rn | head -15 | awk "{printf \"%6d MB %s\n\", \$1/1024, \$2}"; ps -u "$(id -u)" -o rss= | awk "{s+=\$1} END {printf \"session total %d MB\n\", s/1024}"'
+  echo "--- ChoutesOS names of the apps:"
+  vs 'grep -h "^Name=" /var/lib/choutes/xdg/applications/org.kde.*.desktop 2>/dev/null | sort | head -20; grep -rl "KDE\|Plasma" /var/lib/choutes/xdg/applications/*.desktop 2>/dev/null | head -3; cat /etc/xdg/kcm-about-distrorc'
+  q move 26 $((H - 26)); sleep 1; q click; sleep 3
+  shot "${tag}-33-menu-names"
+  q keys esc; sleep 2
+  # The five taskbar styles, with a window open to show the decoration of each.
+  vs 'setsid -f konsole > /dev/null 2>&1'; sleep 6
+  for style in classic seven dock side islands; do
+    vs "/usr/lib/choutes/taskbar-style ${style}" || true
+    sleep 18
+    q move $((W / 2)) $((H / 2)); sleep 1
+    shot "${tag}-4x-style-${style}"
+  done
+  vs 'kreadconfig6 --file choutesrc --group Taskbar --key Style; kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft'
 }
 
 ssh-keygen -q -t ed25519 -N '' -f "${work}/key"
