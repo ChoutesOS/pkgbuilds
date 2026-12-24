@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// The taskbar styles of ChoutesOS (choutes-plasma-theme 0.21.1), run by choutes-taskbar-style
+// after choutes-taskbar.js. The ChoutesOS taskbar of every screen is taken down and made again in
+// the chosen style. The favourites of the menu (and their order), the pinned apps, the clock
+// settings and the menu shortcut stay. Panels with widgets the user added stay as they are.
+//
+//   islands  three round glass bars: menu and search, apps, tray and clock (the default)
+//   classic  one long glass bar along the bottom, the ChoutesOS taskbar of the first releases
+//   seven    a full-width bar like the classic desktop of other systems: menu, apps, tray
+//   dock     a thin bar along the top and a floating dock of apps at the bottom
+//   side     one bar along the left side of the screen
+
+var choutesStyleWidgets = ["org.choutes.menu", "org.kde.plasma.kickoff", "org.choutes.search",
+    "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager", "org.kde.plasma.systemtray",
+    "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop", "org.choutes.power",
+    "org.kde.plasma.panelspacer", "org.kde.plasma.marginsseparator", "org.kde.plasma.appmenu"];
+var choutesClockKeys = ["showDate", "dateDisplayFormat", "dateFormat", "customDateFormat", "use24hFormat",
+    "showSeconds", "displayTimezoneFormat", "showLocalTimezone", "selectedTimeZones", "lastSelectedTimezone",
+    "wheelChangesTimezone", "firstDayOfWeek", "autoFontAndSize", "fontFamily", "boldText", "italicText",
+    "fontSize", "fontWeight"];
+
+// Reads one setting of a widget, or "" when it has none.
+function choutesStyleRead(widget, group, key) {
+    widget.currentConfigGroup = [group];
+    var value = widget.readConfig(key, "");
+    return value === undefined || value === null ? "" : String(value);
+}
+
+// Takes down the ChoutesOS taskbar of every screen and returns what stays: the screens it was
+// on, the menu (its settings, favourites and shortcut), the pinned apps and the clock settings.
+function choutesStyleTakeDown() {
+    var saved = { screens: [], menu: null, kickoffId: "", shortcut: "", launchers: "", clock: null, found: false };
+    var bars = panels();
+    for (var p = 0; p < bars.length; p++) {
+        var bar = bars[p], widgets = bar.widgets(), ours = widgets.length > 0;
+        for (var w = 0; w < widgets.length; w++) {
+            if (choutesStyleWidgets.indexOf(widgets[w].type) < 0)
+                ours = false;
+        }
+        if (!ours)
+            continue;
+        for (var v = 0; v < widgets.length; v++) {
+            var widget = widgets[v], type = widget.type;
+            if ((type === "org.choutes.menu" || type === "org.kde.plasma.kickoff") && saved.menu === null) {
+                saved.menu = {};
+                for (var k = 0; k < choutesMenuKeys.length; k++)
+                    saved.menu[choutesMenuKeys[k]] = choutesStyleRead(widget, "General", choutesMenuKeys[k]);
+                saved.kickoffId = type === "org.kde.plasma.kickoff" ? String(widget.id)
+                    : (choutesStyleRead(widget, "General", "choutesKickoffId") || String(widget.id));
+                saved.shortcut = widget.globalShortcut || "";
+            } else if ((type === "org.kde.plasma.icontasks" || type === "org.kde.plasma.taskmanager") && !saved.launchers) {
+                saved.launchers = choutesStyleRead(widget, "General", "launchers");
+            } else if (type === "org.kde.plasma.digitalclock" && saved.clock === null) {
+                saved.clock = {};
+                for (var c = 0; c < choutesClockKeys.length; c++)
+                    saved.clock[choutesClockKeys[c]] = choutesStyleRead(widget, "Appearance", choutesClockKeys[c]);
+            }
+        }
+        if (saved.screens.indexOf(bar.screen) < 0)
+            saved.screens.push(bar.screen);
+        saved.found = true;
+        bar.remove();
+    }
+    if (saved.screens.length === 0)
+        saved.screens.push(0);
+    return saved;
+}
+
+function choutesStyleMenu(bar, saved, searchField) {
+    var menu = bar.addWidget("org.choutes.menu");
+    menu.currentConfigGroup = ["General"];
+    if (saved.menu !== null) {
+        for (var key in saved.menu) {
+            if (saved.menu[key] !== "")
+                menu.writeConfig(key, saved.menu[key]);
+        }
+    }
+    if (saved.kickoffId)
+        menu.writeConfig("choutesKickoffId", saved.kickoffId);
+    menu.writeConfig("choutesSearchField", searchField ? "true" : "false");
+    var icon = String(saved.menu !== null ? saved.menu.icon : "");
+    if (icon === "" || icon === "undefined" || icon.indexOf("start-here") === 0)
+        menu.writeConfig("icon", choutesMenuIcon);
+    if (saved.shortcut && !choutesStyleShortcutSet) {
+        menu.globalShortcut = saved.shortcut;
+        choutesStyleShortcutSet = true;
+    }
+    return menu;
+}
+var choutesStyleShortcutSet = false;
+
+function choutesStyleApps(bar, saved, fill) {
+    var tasks = bar.addWidget("org.kde.plasma.icontasks");
+    tasks.currentConfigGroup = ["General"];
+    if (saved.launchers)
+        tasks.writeConfig("launchers", saved.launchers);
+    tasks.writeConfig("fill", fill ? "true" : "false");
+    return tasks;
+}
+
+function choutesStyleClock(bar, saved) {
+    var clock = bar.addWidget("org.kde.plasma.digitalclock");
+    clock.currentConfigGroup = ["Appearance"];
+    if (saved.clock !== null) {
+        for (var key in saved.clock) {
+            if (saved.clock[key] !== "")
+                clock.writeConfig(key, saved.clock[key]);
+        }
+    } else {
+        clock.writeConfig("showDate", "true");
+        clock.writeConfig("dateDisplayFormat", "BelowTime");
+    }
+    return clock;
+}
+
+// A bar that runs the whole length of one side of the screen.
+function choutesStyleLongBar(location, screen, height, floating) {
+    var bar = new Panel;
+    if (screen >= 0)
+        bar.screen = screen;
+    bar.location = location;
+    bar.floating = floating;
+    bar.lengthMode = "fill";
+    bar.alignment = "center";
+    bar.height = height > 0 ? height : choutesBarHeight(bar);
+    return bar;
+}
+
+function choutesStyleBuild(style, saved, screen) {
+    if (style === "classic") {
+        var bar = choutesStyleLongBar("bottom", screen, 0, true);
+        choutesStyleMenu(bar, saved, false);
+        bar.addWidget("org.choutes.search");
+        choutesStyleApps(bar, saved, true);
+        bar.addWidget("org.kde.plasma.systemtray");
+        choutesStyleClock(bar, saved);
+        bar.addWidget("org.kde.plasma.showdesktop");
+        bar.addWidget("org.choutes.power");
+    } else if (style === "seven") {
+        var seven = choutesStyleLongBar("bottom", screen, 0, false);
+        choutesStyleMenu(seven, saved, true);
+        choutesStyleApps(seven, saved, true);
+        seven.addWidget("org.kde.plasma.systemtray");
+        choutesStyleClock(seven, saved);
+        seven.addWidget("org.choutes.power");
+        seven.addWidget("org.kde.plasma.showdesktop");
+    } else if (style === "dock") {
+        var top = choutesStyleLongBar("top", screen, 30, false);
+        choutesStyleMenu(top, saved, true);
+        top.addWidget("org.kde.plasma.panelspacer");
+        top.addWidget("org.kde.plasma.systemtray");
+        var clock = choutesStyleClock(top, saved);
+        clock.currentConfigGroup = ["Appearance"];
+        clock.writeConfig("dateDisplayFormat", "BesideTime");
+        top.addWidget("org.choutes.power");
+        var dock = choutesBar("center", "bottom", screen, 56);
+        choutesStyleApps(dock, saved, false);
+        dock.hiding = "dodgewindows";
+    } else if (style === "side") {
+        var side = choutesStyleLongBar("left", screen, 56, false);
+        choutesStyleMenu(side, saved, true);
+        choutesStyleApps(side, saved, false);
+        side.addWidget("org.kde.plasma.panelspacer");
+        side.addWidget("org.kde.plasma.systemtray");
+        choutesStyleClock(side, saved);
+        side.addWidget("org.choutes.power");
+    } else {
+        var left = choutesBar("left", "bottom", screen);
+        choutesStyleMenu(left, saved, false);
+        left.addWidget("org.choutes.search");
+        var middle = choutesBar("center", "bottom", left.screen, left.height);
+        choutesStyleApps(middle, saved, false);
+        var right = choutesBar("right", "bottom", left.screen, left.height);
+        right.addWidget("org.kde.plasma.systemtray");
+        choutesStyleClock(right, saved);
+        right.addWidget("org.kde.plasma.showdesktop");
+        right.addWidget("org.choutes.power");
+    }
+}
+
+function choutesStyle(style) {
+    choutesStyleShortcutSet = false;
+    var saved = choutesStyleTakeDown();
+    for (var s = 0; s < saved.screens.length; s++)
+        choutesStyleBuild(style, saved, saved.screens[s]);
+    print("ChoutesOS: taskbar style " + style + " on " + saved.screens.length + " screen(s)"
+          + (saved.found ? "" : " (no ChoutesOS taskbar was found, a new one was made)"));
+}

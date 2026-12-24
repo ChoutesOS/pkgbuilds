@@ -73,7 +73,8 @@ for name in qml:
 (ui / "qmldir").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 # No search field: the search is the search bar of the taskbar. The field stays, hidden and
-# off, because the rest of the menu refers to it.
+# off, because the rest of the menu refers to it. A taskbar style without a search bar turns
+# it on (choutesSearchField, written by choutes-taskbar-style).
 header = ui / "Header.qml"
 edit(header,
      "                PlasmaExtras.SearchField {\n"
@@ -82,22 +83,26 @@ edit(header,
      "                    Layout.fillWidth: true\n"
      "                    Layout.leftMargin: kickoff.backgroundMetrics.leftPadding\n"
      "                    focus: true\n",
-     "                // ChoutesOS: no search field here; the search is the search bar of the taskbar.\n"
+     "                // ChoutesOS: no search field here; the search is the search bar of the taskbar\n"
+     "                // (a taskbar style without a search bar turns the field on).\n"
      "                Item {\n"
+     "                    visible: !Plasmoid.configuration.choutesSearchField\n"
      "                    Layout.fillWidth: true\n"
      "                }\n"
      "                PlasmaExtras.SearchField {\n"
      "                    id: searchField\n"
-     "                    visible: false\n"
-     "                    enabled: false\n"
+     "                    visible: Plasmoid.configuration.choutesSearchField\n"
+     "                    enabled: Plasmoid.configuration.choutesSearchField\n"
      "                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter\n"
+     "                    Layout.fillWidth: Plasmoid.configuration.choutesSearchField\n"
      "                    Layout.leftMargin: kickoff.backgroundMetrics.leftPadding\n"
-     "                    focus: false\n"
+     "                    focus: Plasmoid.configuration.choutesSearchField\n"
      "                    // ChoutesOS: the menu opens on its list, so the arrow keys move through it.\n"
      "                    Connections {\n"
      "                        target: kickoff\n"
      "                        function onExpandedChanged() {\n"
-     "                            if (kickoff.expanded && kickoff.contentArea) {\n"
+     "                            if (kickoff.expanded && kickoff.contentArea\n"
+     "                                    && !Plasmoid.configuration.choutesSearchField) {\n"
      "                                kickoff.contentArea.forceActiveFocus(Qt.ShortcutFocusReason)\n"
      "                            }\n"
      "                        }\n"
@@ -105,10 +110,11 @@ edit(header,
 # Typing in the open menu does not go to the (hidden) search field.
 edit(header,
      "            Keys.forwardTo: searchField.activeFocus ? null : searchField\n",
-     "            Keys.forwardTo: []\n")
+     "            Keys.forwardTo: Plasmoid.configuration.choutesSearchField && !searchField.activeFocus\n"
+     "                ? searchField : []\n")
 edit(ui / "FullRepresentation.qml",
      "        Keys.forwardTo: kickoff.searchField\n",
-     "        Keys.forwardTo: []\n")
+     "        Keys.forwardTo: Plasmoid.configuration.choutesSearchField ? kickoff.searchField : []\n")
 
 # The order of the favourites of the menu this one replaced.
 edit(ui / "main.qml",
@@ -120,6 +126,10 @@ edit(config / "main.xml",
      '        <!-- ChoutesOS: the id of the Application Launcher this menu replaced. -->\n'
      '        <entry name="choutesKickoffId" type="String">\n'
      "            <default></default>\n"
+     "        </entry>\n"
+     '        <!-- ChoutesOS: the search field of the menu, for taskbar styles without a search bar. -->\n'
+     '        <entry name="choutesSearchField" type="Bool">\n'
+     "            <default>false</default>\n"
      "        </entry>\n"
      '        <entry name="icon" type="String">\n')
 
