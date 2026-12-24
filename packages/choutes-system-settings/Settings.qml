@@ -12,17 +12,36 @@ Window {
     id: settings
     width: 1180
     height: 760
-    minimumWidth: 820
-    minimumHeight: 560
+    minimumWidth: 640
+    minimumHeight: 480
+    // Small screens (a 1366 x 768 laptop): the window opens no larger than the free part of the screen.
+    Component.onCompleted: {
+        if (Screen.desktopAvailableWidth > 0 && Screen.desktopAvailableHeight > 0) {
+            width = Math.min(width, Math.round(Screen.desktopAvailableWidth * 0.92));
+            height = Math.min(height, Math.round(Screen.desktopAvailableHeight * 0.92));
+        }
+    }
     // Started at login in the background: the window shows when Settings is opened.
     visible: !backend.startHidden
     color: theme.c.sidebar
+
+    // rust-glass, as Software: the night (or day) of the login screen behind see-through glass.
+    // Transparency off (Personalization): the plain window colour.
+    Loader {
+        anchors.fill: parent
+        z: -1
+        Component.onCompleted: setSource(appsDir + "/ChoutesBackdrop.qml", { entrance: false })
+    }
     title: qsTr("Settings")
 
     property string page: backend.startPage
     property string query: ""
     property var user: backend.get("user") || ({})
     readonly property bool wide: page === "home" && query === ""    // Home: no menu
+    // A narrow window shows the menu as a row of icons; the search button opens the whole menu.
+    readonly property bool narrow: width < 900
+    property bool menuOpen: false
+    readonly property bool rail: narrow && !menuOpen
 
     // A KDE settings module open inside Settings: which, its title as the row named it, the page
     // it was opened from (the way back) and its arguments.
@@ -38,6 +57,7 @@ Window {
             return;
         query = "";
         navSearch.text = "";
+        menuOpen = false;
         page = name;
     }
     function entryOf(name) {
@@ -138,6 +158,7 @@ Window {
         { s: "bluetooth", t: qsTr("Removable storage"), d: qsTr("USB drives and external disks open by themselves"), g: "drive", kcm: "kcm_device_automounter", k: "usb pendrive flash external disk drive mount automount" },
         { s: "network", t: qsTr("Advanced network settings"), d: qsTr("Ethernet, Wi-Fi details, VPN, hotspot"), g: "network", kcm: "kcm_networkmanagement", k: "vpn ethernet ip dns hotspot" },
         { s: "network", t: qsTr("Proxy"), d: qsTr("Proxy server for the internet"), g: "globe", kcm: "kcm_proxy" },
+        { s: "personalization", t: qsTr("Weather"), d: qsTr("Place and unit of the weather on the desktop, login and lock screens"), g: "cloud", page: "weather", k: "weather location city temperature celsius fahrenheit widget lock login" },
         { s: "personalization", t: qsTr("Themes"), d: qsTr("Global themes of the desktop"), g: "sparkles", kcm: "kcm_lookandfeel", k: "global theme look and feel" },
         { s: "personalization", t: qsTr("Colours"), d: qsTr("Colour schemes in detail"), g: "palette", kcm: "kcm_colors", k: "color scheme" },
         { s: "personalization", t: qsTr("Window decorations"), d: qsTr("Title bars and window buttons"), g: "window", kcm: "kcm_kwindecoration" },
@@ -199,7 +220,7 @@ Window {
     Item {
         id: menu
         visible: !settings.wide
-        width: 280
+        width: settings.rail ? 64 : settings.width < 1100 ? 240 : 280
         anchors.top: parent.top
         anchors.bottom: parent.bottom
 
@@ -207,23 +228,42 @@ Window {
             id: profile
             x: 16; y: 16
             spacing: 12
-            Avatar { size: 52; anchors.verticalCenter: parent.verticalCenter }
+            Avatar { size: settings.rail ? 32 : 52; anchors.verticalCenter: parent.verticalCenter }
             Column {
+                visible: !settings.rail
+                width: menu.width - 16 - 52 - 12 - 12
                 anchors.verticalCenter: parent.verticalCenter
-                Text { text: settings.user.name || ""; color: theme.c.text; font.pixelSize: 15; font.weight: Font.DemiBold }
-                Text { text: settings.user.login ? settings.user.login + "@" + settings.user.host : ""; color: theme.c.textMuted; font.pixelSize: 12 }
+                Text { text: settings.user.name || ""; color: theme.c.text; font.pixelSize: 15; font.weight: Font.DemiBold; elide: Text.ElideRight; width: parent.width }
+                Text { text: settings.user.login ? settings.user.login + "@" + settings.user.host : ""; color: theme.c.textMuted; font.pixelSize: 12; elide: Text.ElideRight; width: parent.width }
             }
         }
         SettingsSearch {
             id: navSearch
+            visible: !settings.rail
             x: 12; y: profile.y + 52 + 18
             width: parent.width - 24
+            height: settings.rail ? 0 : implicitHeight
             onTextChanged: settings.query = text
+        }
+        // The search button of the row of icons.
+        Rectangle {
+            visible: settings.rail
+            x: 8; y: navSearch.y - 6
+            width: 48; height: 38; radius: 6
+            color: railSearch.containsMouse ? theme.c.surfaceAlt : "transparent"
+            SettingsGlyph { name: "search"; size: 16; color: theme.c.textMuted; anchors.centerIn: parent }
+            MouseArea {
+                id: railSearch
+                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                onClicked: { settings.menuOpen = true; navSearch.focusEnd(); }
+            }
+            Controls.ToolTip.visible: railSearch.containsMouse
+            Controls.ToolTip.text: qsTr("Find a setting")
         }
         ListView {
             id: navList
             anchors.top: navSearch.bottom
-            anchors.topMargin: 12
+            anchors.topMargin: settings.rail ? 40 : 12
             anchors.bottom: parent.bottom
             x: 8
             width: parent.width - 16
@@ -236,9 +276,11 @@ Window {
                 Rectangle {
                     anchors.fill: parent; anchors.topMargin: 2; radius: 6
                     color: settings.page === "updates" && settings.query === "" ? theme.c.surfaceHover : upArea.containsMouse ? theme.c.surfaceAlt : "transparent"
-                    SettingsTile { glyph: "refresh"; size: 18; x: 12; anchors.verticalCenter: parent.verticalCenter }
-                    Text { x: 42; text: qsTr("ChoutesOS Update"); color: theme.c.text; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                    SettingsTile { glyph: "refresh"; size: 18; x: settings.rail ? (parent.width - width) / 2 : 12; anchors.verticalCenter: parent.verticalCenter }
+                    Text { visible: !settings.rail; x: 42; text: qsTr("ChoutesOS Update"); color: theme.c.text; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                     MouseArea { id: upArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: settings.go("updates") }
+                    Controls.ToolTip.visible: settings.rail && upArea.containsMouse
+                    Controls.ToolTip.text: qsTr("ChoutesOS Update")
                 }
             }
             delegate: Rectangle {
@@ -259,9 +301,12 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     Behavior on height { SpringAnimation { spring: 5; damping: 0.55; epsilon: 0.3 } }
                 }
-                SettingsTile { glyph: item.modelData.g; size: 18; x: 12; anchors.verticalCenter: parent.verticalCenter }
+                SettingsTile { glyph: item.modelData.g; size: 18; x: settings.rail ? (parent.width - width) / 2 : 12; anchors.verticalCenter: parent.verticalCenter }
                 Text {
+                    visible: !settings.rail
                     x: 42
+                    width: parent.width - x - 8
+                    elide: Text.ElideRight
                     text: item.modelData.t
                     color: theme.c.text
                     font.pixelSize: 13
@@ -269,6 +314,8 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 MouseArea { id: itemArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: settings.go(item.modelData.id) }
+                Controls.ToolTip.visible: settings.rail && itemArea.containsMouse
+                Controls.ToolTip.text: item.modelData.t
             }
         }
     }
@@ -278,15 +325,14 @@ Window {
         anchors.left: settings.wide ? parent.left : menu.right
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.topMargin: settings.wide ? 0 : 8
+        anchors.margins: settings.wide ? 0 : 8
+        anchors.leftMargin: 0
         anchors.bottom: parent.bottom
-        color: theme.c.bg
-        radius: settings.wide ? 0 : 10
+        // A pane of glass over the night of the login screen, as the page of Software.
+        color: settings.wide ? (theme.glass ? "transparent" : theme.c.bg) : theme.glass ? theme.c.glassTint : theme.c.bg
+        radius: settings.wide ? 0 : 12
         border.width: settings.wide ? 0 : 1
         border.color: theme.c.border
-        // The rounded corner only at the top left.
-        Rectangle { visible: !settings.wide; width: 12; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right; color: theme.c.bg }
-        Rectangle { visible: !settings.wide; height: 12; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; color: theme.c.bg }
 
         Loader {
             id: home
@@ -298,7 +344,7 @@ Window {
             anchors.fill: parent
             anchors.margins: 1
             active: settings.page !== "home" && settings.query === ""
-            source: !active ? "" : settings.page === "module" ? "pages/Module.qml" : ["display", "sound", "power", "about", "bluetooth", "network", "personalization", "time", "updates"]
+            source: !active ? "" : settings.page === "module" ? "pages/Module.qml" : ["display", "sound", "power", "about", "bluetooth", "network", "personalization", "time", "updates", "weather"]
                 .indexOf(settings.page) >= 0 ? "pages/" + settings.page.charAt(0).toUpperCase() + settings.page.slice(1) + ".qml"
                 : settings.tools.indexOf(settings.page) >= 0 ? "pages/Tool.qml" : "pages/List.qml"
         }

@@ -58,6 +58,17 @@ SettingsPage {
         }
     }
 
+    SettingsRow {
+        glyph: "layers"
+        title: qsTr("Transparency (rust-glass)")
+        subtitle: qsTr("See-through glass in Settings, Software and the other ChoutesOS apps. Off: plain, solid windows")
+        SettingsSwitch {
+            anchors.verticalCenter: parent.verticalCenter
+            checked: theme.glass
+            onToggled: value => theme.setGlass(value)
+        }
+    }
+
     SettingsSection { text: qsTr("Background"); visible: page.wallpapers.length > 0 }
     Rectangle {
         visible: page.wallpapers.length > 0

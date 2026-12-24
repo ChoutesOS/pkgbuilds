@@ -37,7 +37,7 @@ KCM_DIRS = ["/usr/lib/qt6/plugins/plasma/kcms/systemsettings",
             "/usr/lib/qt6/plugins/plasma/kcms/kinfocenter",
             "/usr/lib/qt6/plugins/plasma/kcms/desktop"]
 PAGES = ["home", "system", "display", "sound", "power", "about", "bluetooth", "network",
-         "personalization", "apps", "accounts", "time", "accessibility", "privacy", "updates",
+         "personalization", "weather", "apps", "accounts", "time", "accessibility", "privacy", "updates",
          # the system tools of ChoutesOS (pages/Tool.qml, drawn by choutes-apps)
          "drivers", "cleaner", "restore", "reset", "secureboot", "windows"]
 # KDE modules that have a page of their own here; every other module opens in its own window.
@@ -190,7 +190,66 @@ def read_power():
     profiles = [line.strip(" *:").strip() for line in run(["powerprofilesctl", "list"]).splitlines()
                 if line.rstrip().endswith(":")]
     return {"profile": run(["powerprofilesctl", "get"]).strip(), "profiles": profiles,
-            "battery": read_battery()}
+            "battery": read_battery(), "care": read_battery_care()}
+
+
+def read_conf_file(path):
+    conf = {}
+    try:
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                key, value = line.split("=", 1)
+                conf[key.strip().lower()] = value.strip().strip('"')
+    except OSError:
+        pass
+    return conf
+
+
+def read_battery_care():
+    """Battery care (battery-care): what this battery can do, and whether it is on."""
+    how = ""
+    for b in sorted(Path("/sys/class/power_supply").glob("BAT*")):
+        try:
+            choices = [w.strip("[]") for w in (b / "charge_behaviour").read_text().split()]
+        except OSError:
+            choices = []
+        how = "force-discharge" if "force-discharge" in choices else "inhibit-charge" if "inhibit-charge" in choices \
+            else "threshold" if (b / "charge_control_end_threshold").exists() else how
+        if how:
+            break
+    conf = read_conf_file("/etc/choutes/battery.conf")
+    level = conf.get("level", "20")
+    return {"mode": how, "on": conf.get("enabled", "no") == "yes",
+            "level": int(level) if level.isdigit() else 20}
+
+
+def zone_city():
+    """Asia/Kuala_Lumpur -> Kuala Lumpur (the place of the weather when none is picked)."""
+    zone = os.path.realpath("/etc/localtime").split("zoneinfo/", 1)[-1]
+    return zone.rsplit("/", 1)[-1].replace("_", " ") if "/" in zone else ""
+
+
+def read_weather():
+    """The weather of the login and lock screens and the desktop widget: /etc/choutes/weather.conf."""
+    conf = read_conf_file("/etc/choutes/weather.conf")
+    return {"on": conf.get("enabled", "yes").lower() not in ("no", "false", "0", "off"),
+            "unit": conf.get("unit", "auto") if conf.get("unit") in ("celsius", "fahrenheit") else "auto",
+            "name": conf.get("name") or conf.get("city", ""), "latitude": conf.get("latitude", ""),
+            "longitude": conf.get("longitude", ""), "zoneCity": zone_city()}
+
+
+def search_places(text):
+    """Places for a name, from the Open-Meteo place search (no account), as the weather uses."""
+    import urllib.parse
+    import urllib.request
+    url = "https://geocoding-api.open-meteo.com/v1/search?" + urllib.parse.urlencode(
+        {"name": text, "count": 8, "language": "en", "format": "json"})
+    request = urllib.request.Request(url, headers={"User-Agent": "ChoutesOS-settings/1.0"})
+    with urllib.request.urlopen(request, timeout=15) as reply:
+        results = json.load(reply).get("results") or []
+    return [{"name": r.get("name", ""), "detail": ", ".join(x for x in (r.get("admin1"), r.get("country")) if x),
+             "latitude": f"{r['latitude']:.4f}", "longitude": f"{r['longitude']:.4f}"}
+            for r in results if "latitude" in r and "longitude" in r]
 
 
 def read_battery():
@@ -280,7 +339,12 @@ SAMPLE = {
                           {"name": "hdmi", "label": "HDMI / DisplayPort (Navi 22)", "volume": 100, "mute": False, "default": False}],
               "inputs": [{"name": "mic", "label": "Microphone (Built-in Audio)", "volume": 80, "mute": False, "default": True}]},
     "power": {"profile": "balanced", "profiles": ["performance", "balanced", "power-saver"],
-              "battery": {"percent": 86, "status": "Discharging"}},
+              "battery": {"percent": 86, "status": "Discharging"},
+              "care": {"mode": "force-discharge", "on": False, "level": 20}},
+    "weather": {"on": True, "unit": "auto", "name": "Kuala Lumpur", "latitude": "3.1412", "longitude": "101.6865",
+                "zoneCity": "Kuala Lumpur"},
+    "places": [{"name": "Kuala Lumpur", "detail": "Kuala Lumpur, Malaysia", "latitude": "3.1412", "longitude": "101.6865"},
+               {"name": "Kuala Terengganu", "detail": "Terengganu, Malaysia", "latitude": "5.3302", "longitude": "103.1408"}],
     "bluetooth": {"present": True, "powered": True,
                   "devices": [{"address": "00:11:22:33:44:55", "label": "WH-1000XM5", "connected": True, "kind": "audio-headphones"},
                               {"address": "66:77:88:99:AA:BB", "label": "Xbox Wireless Controller", "connected": False, "kind": "input-gaming"}]},
@@ -392,10 +456,21 @@ def main():
             super().__init__()
             self._dark = self._detect()
             self._accent = shared.system_accent()
+            self._glass = shared.app_glass_pref()
             app.installEventFilter(self)
 
         def _detect(self):
             return app.palette().color(QPalette.ColorRole.Window).lightness() < 128
+
+        @pyqtSlot(bool)
+        def setGlass(self, on):
+            """Settings > Personalization > Transparency, for every ChoutesOS application."""
+            shared.set_app_glass_pref(on)
+            self._glass = on
+            for t in tool_themes:
+                t._glass = on
+                t.changed.emit()
+            self.changed.emit()
 
         def eventFilter(self, obj, event):
             if event.type() == QEvent.Type.ApplicationPaletteChange and not selftest:
@@ -415,10 +490,14 @@ def main():
         def dark(self):
             return self._dark
 
+        @pyqtProperty(bool, notify=changed)
+        def glass(self):
+            return self._glass
+
         @pyqtProperty("QVariantMap", notify=changed)
         def c(self):
-            # The calm colours of the new ChoutesOS applications (as Software).
-            return shared.palette(self._dark, self._accent)
+            # The colours of the ChoutesOS applications (as Software), glass or solid.
+            return shared.palette(self._dark, self._accent, self._glass)
 
     class Backend(QObject):
         changed = pyqtSignal(str)     # the name of the part that changed (display, sound, ...)
@@ -434,7 +513,7 @@ def main():
         # Reading -----------------------------------------------------------------------
         READERS = {"display": read_display, "brightness": read_brightness, "nightlight": read_nightlight,
                    "sound": read_sound, "power": read_power, "bluetooth": read_bluetooth,
-                   "network": read_network, "time": read_time, "storage": read_storage,
+                   "network": read_network, "time": read_time, "storage": read_storage, "weather": read_weather,
                    "wallpapers": read_wallpapers}
 
         @pyqtSlot(str, result="QVariant")
@@ -563,6 +642,73 @@ def main():
         def setPowerProfile(self, profile):
             if profile in ("performance", "balanced", "power-saver"):
                 self._apply("power", ["powerprofilesctl", "set", profile])
+
+        def _root_task(self, part, args, then=None):
+            """A change that needs root, in the ChoutesOS root session (the password once for 20
+            minutes); the answer of the helper is kept as PART + "Said" for the page."""
+            if selftest:
+                return
+            said = []
+
+            def done(code):
+                if code != 0:
+                    self._data[part + "Said"] = (said[-1] if said else "") or self.tr("The change could not be saved.")
+                else:
+                    self._data[part + "Said"] = ""
+                    if then:
+                        then()
+                self.refresh(part)
+                self.changed.emit(part + "Said")
+            self._session().run("settings", args, lambda text: said.extend(t for t in text.splitlines() if t.strip()),
+                                done)
+
+        @pyqtSlot(bool, int)
+        def setBatteryCare(self, on, level):
+            level = max(5, min(95, level))
+            if self._data.get("power"):
+                self._data["power"]["care"] = dict(self._data["power"].get("care") or {}, on=on, level=level)
+                self.changed.emit("power")
+            self._root_task("power", ["battery", "on", level] if on else ["battery", "off"])
+
+        # Weather ----------------------------------------------------------------------
+        @pyqtSlot(str)
+        def searchPlaces(self, text):
+            text = text.strip()
+            if selftest or len(text) < 2:
+                return
+
+            def work():
+                try:
+                    self._data["places"] = search_places(text)
+                except Exception as error:      # no network: the page says so
+                    shared.log_problem("Settings: place search", error)
+                    self._data["places"] = None
+                self.changed.emit("places")
+            threading.Thread(target=work, daemon=True).start()
+
+        @pyqtSlot(bool, str, str, str, str)
+        def setWeather(self, on, unit, latitude, longitude, name):
+            """The place and unit of the weather everywhere: the login and lock screens
+            (/etc/choutes/weather.conf, needs root) and every ChoutesOS weather widget."""
+            if unit not in ("auto", "celsius", "fahrenheit"):
+                return
+            place = [latitude, longitude, name] if latitude and longitude else []
+            self._data["weather"] = dict(self._data.get("weather") or {}, on=on, unit=unit, name=name,
+                                         latitude=latitude, longitude=longitude)
+            self.changed.emit("weather")
+
+            def widgets():
+                values = {"city": name if place else "", "latitude": latitude if place else "",
+                          "longitude": longitude if place else ""}
+                script = ("desktops().concat(panels()).forEach(function (c) { c.widgets(\"org.choutes.weather\")"
+                          ".forEach(function (w) { w.currentConfigGroup = [\"General\"]; "
+                          + " ".join(f"w.writeConfig({json.dumps(k)}, {json.dumps(v)});" for k, v in values.items())
+                          + f" w.writeConfig(\"unit\", {['auto', 'celsius', 'fahrenheit'].index(unit)}); }}); }});")
+                run(["dbus-send", "--session", "--type=method_call", "--dest=org.kde.plasmashell", "/PlasmaShell",
+                     "org.kde.PlasmaShell.evaluateScript", "string:" + script], timeout=15)
+            if not selftest:
+                threading.Thread(target=widgets, daemon=True).start()
+            self._root_task("weather", ["weather", "yes" if on else "no", unit, *place])
 
         # Bluetooth --------------------------------------------------------------------
         @pyqtSlot(bool)
@@ -965,6 +1111,7 @@ def main():
     backend._checked.connect(backend._onChecked)
     engine = QQmlApplicationEngine()
     engine.rootContext().setContextProperty("theme", theme)
+    engine.rootContext().setContextProperty("appsDir", QUrl.fromLocalFile(str(shared.SHARE)).toString())
     engine.rootContext().setContextProperty("backend", backend)
     engine.load(QUrl.fromLocalFile(str(SHARE / "Settings.qml")))
     if not engine.rootObjects():
@@ -998,6 +1145,12 @@ def main():
     if selftest:
         out = Path(selftest)
         out.mkdir(parents=True, exist_ok=True)
+        # The size of the window (a small screen) and Transparency, as the test asks.
+        size = re.fullmatch(r"(\d+)x(\d+)", os.environ.get("CHOUTES_SELFTEST_SIZE", ""))
+        if size:
+            window.resize(int(size.group(1)), int(size.group(2)))
+        if os.environ.get("CHOUTES_SELFTEST_GLASS") == "0":
+            theme._glass = False
         # Sample backgrounds: soft gradients in ChoutesOS colours.
         from PyQt6.QtGui import QColor, QImage, QLinearGradient, QPainter
         samples = []

@@ -9,6 +9,8 @@ can open, runs the tasks of Software and Drivers one after the other, and
 ends 20 minutes after the last task. Only these tasks exist:
   update ARGUMENTS   /usr/lib/choutes/system-update ARGUMENTS (it checks them itself)
   driver ARGUMENTS   /usr/lib/choutes/driver-install ARGUMENTS (it checks them itself)
+  reset ARGUMENTS    /usr/lib/choutes/system-reset ARGUMENTS (it checks them itself)
+  settings ARGUMENTS /usr/lib/choutes/settings-helper ARGUMENTS (Settings: weather, battery care)
 A request is one line: ID, task, arguments, separated by tabs. The answer is the output of the
 task, then a line with the byte 0x1E, "CHOUTES-DONE", the ID, and the exit code.
 A task can be stopped while it downloads: the line ID, "cancel", and the ID of the task (of the
@@ -27,7 +29,7 @@ import time
 IDLE = 20 * 60
 RUN = "/run/choutes"
 TOOLS = {"update": "/usr/lib/choutes/system-update", "driver": "/usr/lib/choutes/driver-install",
-         "reset": "/usr/lib/choutes/system-reset"}
+         "reset": "/usr/lib/choutes/system-reset", "settings": "/usr/lib/choutes/settings-helper"}
 
 
 def main():

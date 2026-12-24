@@ -1,0 +1,119 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS battery care (Settings > System > Power), off unless the user turns it on.
+
+Run as root every minute by choutes-battery.timer, which Settings turns on and off.
+/etc/choutes/battery.conf: enabled=yes and level=20 (5 to 95).
+
+When the battery is full (100%) on the charger, the laptop stops taking power from the charger
+and runs on the battery; at LEVEL% it takes power from the charger again and charges to 100%.
+This needs a battery whose driver offers charge_behaviour "force-discharge" (many ThinkPads
+and some other laptops). A battery that can only pause charging (charge_behaviour
+"inhibit-charge", or charge_control_start/end_threshold) gets the nearest thing: charging
+stops at 100% and starts again at LEVEL%, while the laptop runs on the charger.
+"--reset" (or enabled=no): normal charging again.
+"""
+import os
+import sys
+from pathlib import Path
+
+CONF = os.environ.get("CHOUTES_BATTERY_CONF", "/etc/choutes/battery.conf")
+SUPPLY = Path(os.environ.get("CHOUTES_POWER_SUPPLY", "/sys/class/power_supply"))
+
+
+def read_conf():
+    conf = {}
+    try:
+        for line in Path(CONF).read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                key, value = line.split("=", 1)
+                conf[key.strip()] = value.strip()
+    except OSError:
+        pass
+    return conf
+
+
+def read(path):
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return ""
+
+
+def put(path, value):
+    try:
+        path.write_text(value)
+        return True
+    except OSError:
+        return False
+
+
+def behaviours(battery):
+    """(the choices of charge_behaviour, the current one)."""
+    words = read(battery / "charge_behaviour").split()
+    current = next((w.strip("[]") for w in words if w.startswith("[")), "")
+    return [w.strip("[]") for w in words], current
+
+
+def mode(battery):
+    """force-discharge, inhibit-charge, threshold or ""."""
+    choices, _ = behaviours(battery)
+    if "force-discharge" in choices:
+        return "force-discharge"
+    if "inhibit-charge" in choices:
+        return "inhibit-charge"
+    if (battery / "charge_control_end_threshold").exists():
+        return "threshold"
+    return ""
+
+
+def reset(battery):
+    choices, current = behaviours(battery)
+    if current and current != "auto" and "auto" in choices:
+        put(battery / "charge_behaviour", "auto")
+    if (battery / "charge_control_end_threshold").exists():
+        put(battery / "charge_control_end_threshold", "100")
+        if (battery / "charge_control_start_threshold").exists():
+            put(battery / "charge_control_start_threshold", "0")
+
+
+def care(battery, level):
+    how = mode(battery)
+    if how == "threshold":
+        # The firmware keeps it: charging starts below LEVEL% and stops at 100%.
+        put(battery / "charge_control_end_threshold", "100")
+        if (battery / "charge_control_start_threshold").exists():
+            put(battery / "charge_control_start_threshold", str(level))
+        return
+    if not how:
+        return
+    try:
+        percent = int(read(battery / "capacity"))
+    except ValueError:
+        return
+    _, current = behaviours(battery)
+    if percent >= 100 and current == "auto":
+        put(battery / "charge_behaviour", how)
+    elif percent <= level and current != "auto":
+        put(battery / "charge_behaviour", "auto")
+
+
+def main():
+    conf = read_conf()
+    off = "--reset" in sys.argv[1:] or conf.get("enabled", "no").lower() not in ("yes", "true", "1", "on")
+    try:
+        level = max(5, min(95, int(conf.get("level", "20"))))
+    except ValueError:
+        level = 20
+    for battery in sorted(SUPPLY.glob("BAT*")):
+        if read(battery / "type") not in ("", "Battery"):
+            continue
+        if off:
+            reset(battery)
+        else:
+            care(battery, level)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

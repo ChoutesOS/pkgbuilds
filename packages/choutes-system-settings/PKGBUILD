@@ -43,15 +43,16 @@ source=('systemsettings' 'systemsettings.desktop' 'kdesystemsettings.desktop'
         'page-List.qml' 'page-Search.qml' 'page-Related.qml' 'page-Display.qml'
         'page-Sound.qml' 'page-Power.qml' 'page-About.qml' 'page-Bluetooth.qml'
         'page-Network.qml' 'page-Personalization.qml' 'page-Time.qml'
-        'page-Updates.qml' 'page-Tool.qml')
-sha256sums=('d561758de9ff5e87843f44e69caddb0a560478a34c022765a428b9561db8a45f'
+        'page-Updates.qml' 'page-Tool.qml' 'page-Weather.qml'
+        'settings-helper' 'battery-care' 'choutes-battery.service' 'choutes-battery.timer')
+sha256sums=('fd4a5a5064ce2e421ffd9dac4e34618f4413dfd281f2317ee0f98736f28e0908'
             '2abd6f0f1bdcea33fee202a2f9b811cab41ab2903b114e04c00c1ac917f4741f'
             '541846c832eb29b8f41902b8626c42cc2def3b7479379f745c5de17ee6fe7a3b'
             'a02121d9f837e8ee1beb1026e23d26e689aa38ab2593f97499413b70dbeb1189'
             'cab97e9392c03a81eee5fbbd09541a34ca8f980903ccc8b431a153c83e0c9cb9'
             '217a34a4aff03e012491b3848c8daf3491aaea3a49fcbdfbcbb4e6a8077e85b4'
             'c4141b76781081c1cf72d394f6a8b13aa3eff0dcfd6c6cb7e5b6aea7f5bb7693'
-            'af2381330ba3ee892a4e58ab863a962a25bb31511ad9449850db0e4984ef205b'
+            '5bb5f351d82213415402c9e3331368b9c3b88cbb36e00288d1bc8866e1d1ec67'
             '1f9d81af3d564b06d0bc31616036d20f35fb670d4f32f541bd7dd0a7b2a1b8ce'
             'a86bd24fdbb25f12be12eda83b01a3548239e5d80b0a457dfc164b966779771f'
             '95a32b78a3595d34b85eb43335dfadeadc5f2b5bf53863b7876d0ccbe09bf896'
@@ -67,20 +68,25 @@ sha256sums=('d561758de9ff5e87843f44e69caddb0a560478a34c022765a428b9561db8a45f'
             '9808e64043f169a15f5e64cab3b0f4bfb1226c3e48b7ccb49abaf944904f1997'
             'dd7baacccd8095b07b4cc49799a32e0d238dd4f2cb7257fc6a084dd196e61889'
             '399a71c63d7f1d8b3d47381198281e468fc848d250bf91b225b9493e4e688fd6'
-            '756f8c61760a4142ca34e0860f69d9b0a41672f6d69318d60715290bee5ba1cc'
+            '1e48fbe590657ceb91acf74ecac5c4a1caa824fe84fe5cc7e1af9b8ce4a38536'
             'c1221c7c04d691da6beeb8c72bc9bd0eb63edb0c7bf74f293cb0588716910f99'
             '32bc77c51f49568807dfda238f71cc89a367d465a63a1f3d63e716975881178e'
             '45888c9930a3d56c12ef3e6fc251120ec5376a21c52e0c6fde6627304a1fc1ec'
             '6bda4e86dd3a3c78b516d54cbc8fc935e5846a5c3f2eea5057c60eea3e9851ca'
             'e7d700adeb5aa4225a049a8c5af9f82d4088390996dba5680ee7a43c17c2e2d7'
-            '4653d7efd4894dd130724dfabfc0f65ceb0503863bf9ea7999b9aede5f1042c1'
+            '9cb87c7c86bff20e86c968bbacabf1df544e9f7e6121b82cca45568cfded37a8'
             'ee58618455cdb4d4121babc8ffc04c05c77e601ef324dc8ac5b3545a4b781920'
             '035d0645b80df418ff2ce0afe49089380ca2c4a7288faca0e4e7f6eb43c063d2'
             '9bdbc2517245c0e788f10a495a61fa2afadf887a997a118ef33387ea479b861e'
-            '267ec41ea82c3cd5f60f663341b21d546a5bb247ef0d42b326602d396858c5d5'
+            '8d254b4cc127b3ed8c663568afb76deeee66debe820f4e4bea02d4fdbcee9625'
             'ba04e87653310f22788c6d8f066a34c13d19206417fbcabd41f82e3ba052263e'
             'e054501165ed27be83724e2a9d27b589b48a19e2b6db6a4b8362b4f1e765b3e8'
-            '3be40ee98aa02a1a20e2d7cb227969961cb553194e1ab1e3ecf15e725335f321')
+            '3be40ee98aa02a1a20e2d7cb227969961cb553194e1ab1e3ecf15e725335f321'
+            '896e4fed7afc1912ca19b345aee5b17cdc1f031a91513b3ede8811c151fe8b97'
+            '72a20ddcde3cc9ee5ba173dbbe4384beee6cc0ee789e9372addfe78224283bac'
+            'bd507ca0ce41be8a6111bd222a05fba7e16c0da611f68d0bd82ce074c398c55e'
+            'c2c37d37103bd3df9d834890cdc13ff49c3f381f07caa20c36cb8c0128467995'
+            'ba7bdee7d48a57613e55448b2d36c72951c17a2e8cb55d53bca37b5752e0bc33')
 
 build() {
   cmake -B build -S . -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -Wno-dev
@@ -96,6 +102,13 @@ package() {
   # Meta+I, as KDE System Settings had it.
   install -d "${pkgdir}/usr/share/kglobalaccel"
   ln -s ../applications/systemsettings.desktop "${pkgdir}/usr/share/kglobalaccel/systemsettings.desktop"
+  # The changes that need root (weather of the login and lock screens, battery care), run by
+  # the ChoutesOS root session (choutes-app-base), and battery care itself (off until it is
+  # turned on in Settings > System > Power).
+  install -Dm755 settings-helper "${pkgdir}/usr/lib/choutes/settings-helper"
+  install -Dm755 battery-care "${pkgdir}/usr/lib/choutes/battery-care"
+  install -Dm644 choutes-battery.service "${pkgdir}/usr/lib/systemd/system/choutes-battery.service"
+  install -Dm644 choutes-battery.timer "${pkgdir}/usr/lib/systemd/system/choutes-battery.timer"
   # page-X.qml in the sources is pages/X.qml (makepkg keeps local sources in one folder).
   for f in "${source[@]}"; do
     case "${f}" in

@@ -18,9 +18,17 @@ Item {
 
     property bool dark: theme.dark      // Setup sets it: Setup is always dark
     property bool entrance: true
+    // Transparency off (Settings > Personalization): a plain window colour, no picture.
+    readonly property bool glass: theme.glass !== false
 
     Rectangle {
         anchors.fill: parent
+        visible: !backdrop.glass
+        color: theme.c.bg
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: backdrop.glass
         gradient: Gradient {
             GradientStop { position: 0; color: backdrop.dark ? "#141022" : "#F4F1FA" }
             GradientStop { position: 0.55; color: backdrop.dark ? "#100D1B" : "#EEEAF6" }
@@ -36,7 +44,7 @@ Item {
         fillMode: Image.PreserveAspectCrop
         horizontalAlignment: Image.AlignRight
         smooth: true
-        visible: status === Image.Ready
+        visible: backdrop.glass && status === Image.Ready
     }
 
     // --- The entrance (rust-glass): every other part of the window rises into place ------------
