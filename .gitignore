@@ -35,3 +35,4 @@ Thumbs.db
 /packages/choutes-calamares-config/choutes-calamares-config/
 /packages/choutes-plasma-theme/WhiteSur-icon-theme/
 /packages/plasma-setup/plasma-setup/
+__pycache__/

@@ -91,6 +91,12 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-favorites-fix'
         'choutes-favorites.sh'
         'choutes-weather'
+        'choutes-weather-widget'
+        'weather-main.qml'
+        'weather-configGeneral.qml'
+        'weather-config.qml'
+        'weather-main.xml'
+        'weather-metadata.json'
         'choutes-weather.service'
         'choutes-weather.timer'
         'choutes-greeter-sync'
@@ -143,7 +149,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
             '7e1aa8b69f6112b5ce39eb4159762b9d282d705c2894063dc6eb3b87214f1eaa'
-            '804312c1af57fef6b4358293acb3297b5f9c9acfd03402d19699e3c65f21ca1f'
+            '78d2e1e9ee3d11b32df4e38413aa53933bb812fae9e7b300589d4af90826d6c7'
             'e7e64f9ad26d39b859a4df9def3e300e8231555e4389f71e4cd99236e17cf0e1'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
             '49d8723f0e0ba149606acd55617a12c443cee3370828292542403fc83756672d'
@@ -171,6 +177,12 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'a99e78034a5cc84e023ebe348034690dfb2674a4e0f22957f3bda864e73b4598'
             '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
             'f6b12169069505aab8562ec30c306461957a50de381e65fd0e80452400e73bdf'
+            'b9edcb2ac35f71b9eb9e9139697430852af50c5b22feb37e49f7382440b60e35'
+            '0d4dc71b8e88635eaf9a0ee7825c5d4c713cb05ee6ad1570a222cdd5fb60ff38'
+            '347ea418be2c0822205fddd60d9aab4e21f7780b31bfeae97dee3d3002d32deb'
+            '55f21cf240276b7ecd43ed92a2734b233d14d3e8864f9f602592e1b8c6044b94'
+            '79dea37b6af0a00b2ff94396f8021280372b2d832ffcea5c1fdfc85a919f9891'
+            'b7711eda46406781a3ba19fce6e409235a1e38ced68a7a2ce16da709834561b7'
             '0145674c3152ae5bdf4502a75ad119864174c09a2427e9079feaf6931f8c8445'
             '62ba66fcdaef29ba65b860ba10e5d84454152f887a016a68c8a1cd064792c8a4'
             '1154141d526f2b9678d0926d4bd75685e4a505c39f7fadd7c6bc64ffd261fe83'
@@ -233,6 +245,15 @@ PY
   # The ChoutesOS clock and weather widget.
   install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather"
   cp -a "${srcdir}/plasmoids/org.choutes.weather/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather/"
+  # 0.21.1: the weather alone (the time and date are on the taskbar), fetched by weather-widget
+  # with a time limit, so a restart without network never leaves "Loading" on the desktop.
+  local weather="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather"
+  install -Dm644 "${srcdir}/weather-metadata.json" "${weather}/metadata.json"
+  install -Dm644 "${srcdir}/weather-main.qml" "${weather}/contents/ui/main.qml"
+  install -Dm644 "${srcdir}/weather-configGeneral.qml" "${weather}/contents/ui/configGeneral.qml"
+  install -Dm644 "${srcdir}/weather-config.qml" "${weather}/contents/config/config.qml"
+  install -Dm644 "${srcdir}/weather-main.xml" "${weather}/contents/config/main.xml"
+  install -Dm755 "${srcdir}/choutes-weather-widget" "${pkgdir}/usr/lib/choutes/weather-widget"
   # The ChoutesOS search bar of the taskbar.
   install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search"
   cp -a "${srcdir}/plasmoids/org.choutes.search/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/"
