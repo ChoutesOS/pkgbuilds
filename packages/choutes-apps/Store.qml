@@ -1299,141 +1299,6 @@ Window {
             }
         }
     }
-    // Pause updates (pack 267): choose how long and see the day they come back, then Pause; while
-    // paused, how much of the pause is over and Resume.
-    component PauseCard: Rectangle {
-        id: pauseBox
-        readonly property var info: JSON.parse(backend.pauseInfo)
-        readonly property bool paused: !!pauseBox.info.paused
-        property int choice: 7
-        width: parent ? parent.width : 400
-        height: pauseColumn.implicitHeight + 40
-        radius: 16
-        color: pauseBox.paused ? theme.c.warningSoft : theme.c.surface
-        border.width: 1
-        border.color: pauseBox.paused ? theme.c.warningBorder : theme.c.border
-        Column {
-            id: pauseColumn
-            x: 20
-            y: 20
-            width: parent.width - 40
-            spacing: 14
-            Row {
-                width: parent.width
-                spacing: 14
-                SoftwareIconTile {
-                    id: pauseIcon
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: 44
-                    glyph: "clock"
-                    tone: pauseBox.paused ? "warning" : "neutral"
-                }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - pauseIcon.width - 14
-                    spacing: 3
-                    Text {
-                        width: parent.width
-                        text: pauseBox.paused ? qsTr("Updates are paused") : qsTr("Pause updates")
-                        color: pauseBox.paused ? theme.c.warningText : theme.c.text
-                        font.family: "Inter"
-                        font.pixelSize: 16
-                        font.weight: Font.Bold
-                    }
-                    Text {
-                        width: parent.width
-                        text: pauseBox.paused ? qsTr("They come back by themselves on %1.").arg(pauseBox.info.until)
-                                              : qsTr("No checks, no notifications, and no updates for a while, for example during a trip or before an exam. At most one month.")
-                        color: pauseBox.paused ? theme.c.warningText : theme.c.textMuted
-                        font.family: "Inter"
-                        font.pixelSize: 12
-                        wrapMode: Text.WordWrap
-                    }
-                }
-            }
-            Column {
-                visible: pauseBox.paused
-                width: parent.width
-                spacing: 10
-                SoftwareProgress {
-                    width: parent.width
-                    height: 8
-                    value: pauseBox.info.fraction !== undefined ? pauseBox.info.fraction : 0
-                }
-                Item {
-                    width: parent.width
-                    height: 34
-                    Text {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("%n day(s) left", "", pauseBox.info.daysLeft || 0)
-                        color: theme.c.warningText
-                        font.family: "Inter"
-                        font.pixelSize: 13
-                        font.weight: Font.DemiBold
-                    }
-                    SoftwareButton {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        primary: true
-                        compact: true
-                        glyph: "refresh"
-                        label: qsTr("Resume updates now")
-                        active: backend.task === ""
-                        onActivated: backend.resumeUpdates()
-                    }
-                }
-                Text {
-                    width: parent.width
-                    text: qsTr("Fixes for security problems wait too, so do not pause for longer than you need.")
-                    color: theme.c.warningText
-                    font.family: "Inter"
-                    font.pixelSize: 12
-                    wrapMode: Text.WordWrap
-                }
-            }
-            Column {
-                visible: !pauseBox.paused
-                width: parent.width
-                spacing: 12
-                Segments {
-                    width: parent.width
-                    options: [{ value: 7, label: qsTr("1 week") }, { value: 14, label: qsTr("2 weeks") },
-                              { value: 21, label: qsTr("3 weeks") }, { value: 30, label: qsTr("1 month") }]
-                    current: pauseBox.choice
-                    active: backend.task === "" && !backend.checking
-                    onPicked: (value) => pauseBox.choice = value
-                }
-                Item {
-                    width: parent.width
-                    height: 34
-                    Text {
-                        anchors.left: parent.left
-                        anchors.right: pauseNow.left
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: backend.requiredPending
-                              ? qsTr("Not now: the new kernel (or the keys of ChoutesOS) must be installed first.")
-                              : qsTr("Updates come back on %1").arg(backend.pausePreview(pauseBox.choice))
-                        color: theme.c.textMuted
-                        font.family: "Inter"
-                        font.pixelSize: 13
-                        elide: Text.ElideRight
-                    }
-                    SoftwareButton {
-                        id: pauseNow
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        compact: true
-                        glyph: "clock"
-                        label: qsTr("Pause")
-                        active: backend.task === "" && !backend.checking && !backend.requiredPending
-                        onActivated: backend.pauseUpdates(pauseBox.choice)
-                    }
-                }
-            }
-        }
-    }
     // Featured on the home page (pack 267): a large card with an icon, a text, and its button.
     component FeatureCard: Rectangle {
         id: feature
@@ -2116,7 +1981,6 @@ Window {
                         onToggled: (value) => backend.setStoreSetting("notify", value ? "true" : "false")
                     }
                 }
-                PauseCard { }
                 SettingSection {
                     title: qsTr("Where applications come from")
                     glyph: "globe"
@@ -3590,11 +3454,7 @@ Window {
                     busy: backend.task !== ""
                 }
 
-                // Pause updates: 1, 2, or 3 weeks, or 1 month, never longer (new card, pack 267).
-                PauseCard {
-                    width: parent.width
-                    visible: !root.updating && (backend.pausedUntil !== "" || !backend.updateWaiting)
-                }
+                // Pause updates is in Settings > Updates.
 
                 // An update that waits for the next start: only a message, no Restart button. A restart or a
                 // shutdown and a new start both install it (/system-update stays until then).
