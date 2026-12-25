@@ -38,6 +38,8 @@ BY_WHAT_THEY_DO = {
 }
 # Launchers of the upstream project that ChoutesOS replaces: kept out of the menu.
 HIDDEN = {"org.kde.plasma-welcome", "org.kde.plasma-welcome.desktop"}
+# The search at the top of the screen has no keys: Alt+Space opens the search of the taskbar.
+NO_SHORTCUTS = {"org.kde.krunner"}
 
 UPSTREAM = [(re.compile(r"\bKDE\s+Plasma\b"), "ChoutesOS"),
             (re.compile(r"\bPlasma\b"), "ChoutesOS"),
@@ -78,6 +80,8 @@ def rename_launcher(app_id, text):
                 continue  # a translation of the old name, where no description is translated
         if m:
             line = m.group(0) + ours(line[m.end():])
+        if entry[i] and app_id in NO_SHORTCUTS and line.startswith("X-KDE-Shortcuts="):
+            line = "X-KDE-Shortcuts="
         out.append(line)
         if line.strip() == "[Desktop Entry]" and app_id in HIDDEN:
             out.append("NoDisplay=true")
@@ -135,6 +139,8 @@ def test():
                "Name[de]=Konsole\nGenericName=Terminal\nGenericName[ms]=Terminal\n"
                "Comment=Terminal of KDE\nExec=konsole\nIcon=utilities-terminal\n"
                "[Desktop Action NewWindow]\nName=New Window\nExec=konsole\n")
+    krunner = "[Desktop Entry]\nName=KRunner\nX-KDE-Shortcuts=Alt+Space,Alt+F2,Search\nExec=krunner\n"
+    assert "\nX-KDE-Shortcuts=\n" in rename_launcher("org.kde.krunner", krunner)
     got = rename_launcher("org.kde.konsole", konsole)
     assert "\nName=Terminal\n" in got and "Name[ms]=Terminal" in got, got
     assert "Name[de]" not in got and "Comment=Terminal of ChoutesOS" in got, got

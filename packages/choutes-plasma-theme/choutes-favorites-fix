@@ -365,8 +365,8 @@ def clipboard(config):
 
 def no_top_search(config):
     """The search at the top of the screen has no shortcut; Alt+Space opens the taskbar's search."""
-    ini_set(config / "kglobalshortcutsrc", "services][org.kde.krunner.desktop", "_launch",
-            "none,Alt+Space\\tAlt+F2\\tSearch,KRunner")
+    # The services group keeps only the current keys; "none" is no key at all.
+    ini_set(config / "kglobalshortcutsrc", "services][org.kde.krunner.desktop", "_launch", "none")
 
 
 def every_login(steps):
