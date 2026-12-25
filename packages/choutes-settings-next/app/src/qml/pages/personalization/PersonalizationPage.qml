@@ -67,14 +67,6 @@ PageScaffold {
 
     NavCard {
         Layout.fillWidth: true
-        iconName: "org.choutes.settings-personalization"
-        iconFallback: "preferences-desktop"
-        title: i18nc("@title settings page", "Desktop environment")
-        description: i18nc("@info", "KDE Plasma or Hyprland, the desktop you sign in to")
-        target: "personalization/desktop"
-    }
-    NavCard {
-        Layout.fillWidth: true
         iconName: "org.choutes.settings-background"
         iconFallback: "preferences-desktop-wallpaper"
         title: i18nc("@title settings page", "Background")

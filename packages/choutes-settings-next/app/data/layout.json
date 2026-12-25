@@ -1060,27 +1060,6 @@
                     ]
                 },
                 {
-                    "id": "personalization/desktop",
-                    "icon": "org.choutes.settings-personalization",
-                    "icon_fallback": "preferences-desktop",
-                    "name": "Desktop environment",
-                    "name_fr": "Environnement de bureau",
-                    "name_es": "Entorno de escritorio",
-                    "name_de": "Desktopumgebung",
-                    "name_pt": "Ambiente de área de trabalho",
-                    "name_it": "Ambiente desktop",
-                    "name_uk": "Середовище робочого стола",
-                    "summary": "KDE Plasma or Hyprland",
-                    "summary_fr": "KDE Plasma ou Hyprland",
-                    "summary_es": "KDE Plasma o Hyprland",
-                    "summary_de": "KDE Plasma oder Hyprland",
-                    "summary_pt": "KDE Plasma ou Hyprland",
-                    "summary_it": "KDE Plasma o Hyprland",
-                    "summary_uk": "KDE Plasma або Hyprland",
-                    "type": "qml",
-                    "component": "pages/personalization/DesktopEnvironmentPage.qml"
-                },
-                {
                     "id": "personalization/lock-screen",
                     "icon": "org.choutes.settings-lock-screen",
                     "icon_fallback": "system-lock-screen",

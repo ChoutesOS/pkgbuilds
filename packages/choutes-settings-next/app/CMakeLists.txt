@@ -194,6 +194,8 @@ foreach(extra recovery:choutes-recovery fontpreview:choutes-fontpreview btagent:
 endforeach()
 
 install(FILES data/layout.json DESTINATION ${KDE_INSTALL_DATADIR}/choutes-settings)
+# the live wallpaper (GIF, MP4, WebM) that Personalization > Background sets
+install(DIRECTORY data/wallpaper/org.choutes.animated DESTINATION ${KDE_INSTALL_DATADIR}/plasma/wallpapers)
 # a WireGuard .conf is its own kind of file, and opens the Add VPN dialog
 install(FILES data/mime/choutes-wireguard.xml DESTINATION ${KDE_INSTALL_DATADIR}/mime/packages)
 file(GLOB CHOUTES_DESKTOP_FILES CONFIGURE_DEPENDS data/*.desktop)
@@ -238,13 +240,7 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/data/icons-avatars)
     install(DIRECTORY data/icons-avatars/ DESTINATION ${KDE_INSTALL_DATADIR}/choutes-settings/avatars)
 endif()
 
-# SDDM's automatic sign-in defaults, read first: a desktop switch's one
-# automatic sign-in really ends when its file goes (desktop-session).
-install(FILES data/sddm/00-choutes-autologin-defaults.conf DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/sddm/sddm.conf.d)
 
-# PAM runs session-guard around SDDM sign-ins: Plasma on X11 when Plasma on
-# Wayland cannot start (pam-auth-update, from the package scripts).
-install(FILES data/pam-configs/choutes-session-guard DESTINATION ${CMAKE_INSTALL_PREFIX}/share/pam-configs)
 
 # Sign in with a PIN, and a new PIN or password from the security
 # questions: choutes-signind (root, one process per request) and the PAM
@@ -281,6 +277,9 @@ endif()
 
 # Device Portal, in System > Advanced
 add_subdirectory(portal)
+
+# The password prompt of the session (polkit agent)
+add_subdirectory(polkit-agent)
 
 file(GLOB CHOUTES_RUNNER_PLUGIN CONFIGURE_DEPENDS data/krunner/*.desktop)
 if(CHOUTES_RUNNER_PLUGIN)
