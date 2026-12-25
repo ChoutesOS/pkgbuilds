@@ -1,0 +1,13 @@
+Software for ChoutesOS
+
+The window of Software (the QML files in this folder, its icons and layout) is adapted
+from the open source store by techoraye, licensed GPL-3.0-or-later. ChoutesOS keeps that
+licence: see the LICENSE file at the top of this repository.
+
+ChoutesOS changes: the Python side (software_backend.py) that connects the window to the
+ChoutesOS install engine (Flatpak, FlatPark, the AUR, ChoutesOS packages and AppImages), the
+ChoutesOS colours and names, AppImages in Library, and app updates only (system updates
+are in Settings > Updates).
+
+Ratings and reviews come from the Open Desktop Ratings Service (odrs.gnome.org), and the
+popular and new apps from Flathub (flathub.org).

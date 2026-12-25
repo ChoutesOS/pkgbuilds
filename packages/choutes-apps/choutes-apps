@@ -43,7 +43,7 @@ CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) 
 # The steps of Welcome; the older page names still open the step that has replaced them.
 PAGES = ["welcome", "performance", "look", "system", "apps", "done"]
 PAGE_ALIASES = {"drivers": "system", "updates": "system", "gaming": "performance", "help": "done"}
-APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "Store.qml",
+APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "org/choutes/software/Software.qml",
             "cleaner": "Cleaner.qml", "reset": "Reset.qml", "whatsnew": "WhatsNew.qml",
             "setup": "Setup.qml",
             "restore": "RestorePoints.qml", "windows": "WindowsApps.qml"}   # Game Center and System Health are gone since 5.5.16   # About is part of Settings since 5.0
@@ -141,7 +141,7 @@ REQUIRED_UPDATE = re.compile(r"^(linux-choutes(-headers)?|linux-choutes-nvidia-.
 def own_stamp():
     """When the files of Software were last changed (a new version arrived)."""
     out = []
-    for path in (Path(__file__).resolve(), SHARE / "Store.qml"):
+    for path in (Path(__file__).resolve(), SHARE / "org/choutes/software/Software.qml"):
         try:
             out.append(path.stat().st_mtime_ns)
         except OSError:
@@ -8156,7 +8156,14 @@ def main():
               "cleaner": "Cleaner", "reset": "Reset System", "whatsnew": "What's New",
               "setup": "ChoutesOS Setup", "games": "Game Center",
               "restore": "Restore Points", "health": "System Health", "windows": "Windows App Support"}
-    app = QGuiApplication(sys.argv)
+    qt_args = list(sys.argv)
+    if args.selftest:
+        # A 1920x1080 test screen, so the windows can be drawn at 1280x720, 1366x768 and 1920x1080.
+        screen = Path(tempfile.mkdtemp()) / "screen.json"
+        screen.write_text(json.dumps({"screens": [{"name": "test", "x": 0, "y": 0, "width": 1920, "height": 1080,
+                                                   "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}]}))
+        qt_args += ["-platform", f"offscreen:configfile={screen}"]
+    app = QGuiApplication(qt_args)
     app.setApplicationName(f"choutes-{app_name}")
     app.setApplicationDisplayName(titles[app_name])
     app.setDesktopFileName({"welcome": "choutes-welcome", "drivers": "choutes-drivers",
@@ -8179,6 +8186,13 @@ def main():
         engine = QQmlApplicationEngine()
         engine.rootContext().setContextProperty("theme", theme)
         engine.rootContext().setContextProperty("backend", backend)
+        if name == "store":
+            # Software: its pages read the objects of software_backend (catalog, installer, ...).
+            sys.path.insert(0, str(SHARE))
+            import software_backend
+            start = backend._showKey.split(":", 1)[-1] if backend._showKey else ""
+            engine._software = software_backend.setup(engine, backend, globals(), start)
+            backend.showRequested.connect(engine._software[7].showPage)
         engine.load(QUrl.fromLocalFile(str(SHARE / APPS_QML[name])))
         return engine
 
@@ -8262,6 +8276,8 @@ def main():
         def find_page(item):
             # The scrolling area of a window has the object name "page".
             for child in item.childItems():
+                if not child.isVisible():
+                    continue        # a page of Software that is not shown
                 if child.objectName() == "page":
                     return child
                 found = find_page(child)
@@ -8311,7 +8327,7 @@ def main():
         for name in sorted(named - glyphs):
             problems.append(f"the line icon {name} does not exist in ChoutesGlyph.qml")
 
-        windows = {}
+        windows, windows_extra = {}, {}
         for name in APPS_QML:
             backend = Backend(name)
             backends.append(backend)    # kept alive as long as its window
@@ -8360,6 +8376,8 @@ def main():
                 problems.append(f"{APPS_QML[name]} could not be loaded")
                 continue
             windows[name] = (engine.rootObjects()[0], backend)
+            if name == "store":
+                windows_extra["store"] = engine._software
 
         # Every window in the dark and in the light colours.
         for mode in ("dark", "light"):
@@ -8440,109 +8458,73 @@ def main():
                     draw(window, f"{mode}/drivers-scanning.png")
                     backend._setDevices(real, "done")
                 if name == "store":
-                    # Every page of Software; then installing, an update, and its result.
-                    for view, prop, value in (("category", "categoryId", "games"), ("search", "query", "sober"),
-                                              ("details", "detailKey", "flathub:org.mozilla.firefox"),
-                                              ("aur", "detailKey", "aur:sober-bin"),
-                                              ("winboat", "detailKey", "winboat:" + WINBOAT_ID),
-                                              ("easyssh", "detailKey", "flathub:" + EASYSSH_ID),
-                                              ("utilities", "categoryId", "utilities"),
-                                              ("installed", "", ""),
-                                              ("everything", "showEverything", True), ("appimages", "", ""),
-                                              ("updates", "", ""), ("settings", "", "")):
-                        if prop:
-                            window.setProperty(prop, value)
-                        window.setProperty("view", {"aur": "details", "everything": "installed", "winboat": "details",
-                                                    "easyssh": "details", "utilities": "category"}.get(view, view))
+                    # Every screen of Software (Home, Apps, Games, Library, Settings, a search, an app,
+                    # the AUR, an AppImage); then installs waiting in turn, and the app updates.
+                    catalog, installer = windows_extra["store"][0], windows_extra["store"][3]
+                    screens = (("apps", {"page": "apps"}), ("games", {"page": "games"}),
+                               ("search", {"page": "search", "query": "fire"}),
+                               ("details", {"page": "app", "app": catalog.find("org.mozilla.firefox")}),
+                               ("details-system", {"page": "app", "app": catalog.find("Steam")}),
+                               ("aur", {"page": "app", "app": catalog.find("vesktop-bin")}),
+                               ("library", {"page": "library"}), ("settings", {"page": "settings"}))
+                    for view, route in screens:
+                        if route.get("app") == {}:
+                            problems.append(f"Software: the sample app of {view} is not in the catalog")
+                            continue
+                        window.setProperty("route", route)
                         draw(window, f"{mode}/store-{view}.png")
                         check_scroll(window, f"{mode}/store-{view}.png")
-                    window.setProperty("showEverything", False)
-                    backend._task, backend._status = "update", "Installing mesa (3/5)…"
-                    backend._log = "\n".join(["Installing the ChoutesOS system update…",
-                                              ":: Synchronizing package databases...", "(3/5) upgrading mesa"])
-                    # Pack 276b: the rings on the icons of the updates.
-                    backend._updMark(True, True, True)
-                    backend._taskArgv = ["offline-prepare", "system"]
-                    for sample_line in ("choutes-release-2026.11.20-1-any downloading...", "mesa-1:26.2.2-1-x86_64  12.4 MiB  45%"):
-                        backend._updTrack(sample_line)
-                    backend._taskArgv = []
-                    backend.taskChanged.emit()
-                    window.setProperty("view", "updates")
-                    window.setProperty("showLog", True)
-                    draw(window, f"{mode}/store-updating.png")
-                    backend._task, backend._status = "", ""
-                    backend._result = "ok: Done. ChoutesOS and your applications are up to date."
-                    backend._restart = True
-                    backend.taskChanged.emit()
-                    backend.useState({"updates": [], "checked_at": time.time()})
-                    window.setProperty("showLog", False)
-                    draw(window, f"{mode}/store-updated.png")
-                    check_scroll(window, f"{mode}/store-updated.png")
-                    # An update that waits for the next start: the result after the download, then the
-                    # message that stays until a restart or a shutdown and a new start installs it.
-                    real_waiting = globals()["update_waiting"]
-                    globals()["update_waiting"] = lambda: True
-                    backend._result = "ok: The update is ready. It is installed the next time the computer starts."
-                    backend.taskChanged.emit()
-                    draw(window, f"{mode}/store-update-ready.png")
-                    backend._result, backend._restart = "", False
-                    backend.taskChanged.emit()
-                    draw(window, f"{mode}/store-update-waiting.png")
-                    globals()["update_waiting"] = real_waiting
-                    backend._result, backend._restart, backend._log = "", False, ""
-                    backend.taskChanged.emit()
-                    backend.useState({"updates": SAMPLE_UPDATES, "checked_at": time.time()})
-                    window.setProperty("detailKey", "flathub:org.mozilla.firefox")
-                    window.setProperty("view", "details")
+                    # An install that runs, with two waiting after it.
+                    firefox = catalog.find("org.mozilla.firefox")
+                    installer._running = {"id": 90, "action": "install", "app": firefox}
+                    installer._queue = [{"id": 91, "action": "install", "app": catalog.find("org.gimp.GIMP")},
+                                        {"id": 92, "action": "install", "app": catalog.find("org.videolan.VLC")}]
                     backend._task, backend._storeBusy, backend._status = "store", "flatpak:org.mozilla.firefox", "Installing Firefox…"
                     backend._progress = 0.62
                     backend.taskChanged.emit()
+                    window.setProperty("route", {"page": "app", "app": firefox})
                     draw(window, f"{mode}/store-installing.png")
-                    # Pack 276: the installation on the icons of the home page, with no bar below.
-                    window.setProperty("view", "home")
-                    draw(window, f"{mode}/store-home-installing.png")
-                    # Pack 276b: the sheet of the installs (one installed, two waiting).
-                    backend._storeBusyName = "Firefox"
-                    backend._queue = [("flatpak", "org.vinegarhq.Sober", "Sober"), ("aur", "sober-bin", "sober-bin")]
-                    backend.taskChanged.emit()
-                    window.setProperty("jobsOpen", True)
+                    window.setProperty("route", {"page": "library"})
                     draw(window, f"{mode}/store-jobs.png")
-                    window.setProperty("jobsOpen", False)
-                    backend._queue = []
+                    installer._running, installer._queue = None, []
+                    backend._task, backend._storeBusy, backend._status, backend._progress = "", "", "", -1.0
                     backend.taskChanged.emit()
-                    window.setProperty("view", "details")
-                    # WinBoat: what it needs, before it is installed (pack 270).
-                    backend._task, backend._storeBusy, backend._status = "", "", ""
-                    backend.taskChanged.emit()
-                    window.setProperty("detailKey", "winboat:" + WINBOAT_ID)
-                    window.setProperty("winboatAsk", True)
-                    draw(window, f"{mode}/store-winboat-ask.png")
-                    window.setProperty("winboatAsk", False)
-                    backend._task, backend._storeBusy, backend._status = "store", "flatpak:org.mozilla.firefox", "Installing Firefox…"
-                    backend.taskChanged.emit()
-                    # An AppImage that waits for Add, and a pause of updates (pack 267).
-                    backend._appImagePending = json.dumps({"path": "/home/user/Downloads/krita-5.2.AppImage", "name": "Krita",
-                                                           "summary": "Digital painting, creative freedom", "iconUrl": "",
-                                                           "size": 312_000_000, "type": 2})
-                    backend.appImageChanged.emit()
-                    window.setProperty("view", "home")
+                    installer._publish()
+                    # "See all" on a row of Home.
+                    window.setProperty("route", {"page": "list", "title": "Top free apps",
+                                                 "spec": {"title": "Top free apps", "kind": "app"}})
+                    draw(window, f"{mode}/store-list.png")
+                    check_scroll(window, f"{mode}/store-list.png")
+                    window.setProperty("route", {"page": "home"})
+                    # Suggestions under the search box while typing.
+                    suggest = getattr(sys.modules.get("software_backend"), "SearchSuggestions", None)
+                    suggest = getattr(suggest, "shown_last", None)
+                    if suggest is None:
+                        problems.append("Software: no search suggestions")
+                    else:
+                        suggest.type("vl")
+                        suggest._apply()
+                        draw(window, f"{mode}/store-suggestions.png")
+                        suggest.dismiss()
+                    # An AppImage opened in Files: Software asks before adding it.
+                    backend._appImageLoaded(json.dumps({"id": "krita", "name": "Krita", "summary": "Digital painting",
+                                                        "path": "/home/user/Downloads/krita.AppImage", "icon": ""}))
                     draw(window, f"{mode}/store-appimage.png")
-                    backend._appImagePending = ""
-                    backend.appImageChanged.emit()
-                    # The name and the icon of an AppImage (pack 273).
-                    window.setProperty("view", "appimages")
-                    window.setProperty("appImageEditId", "krita")
-                    draw(window, f"{mode}/store-appimage-edit.png")
-                    window.setProperty("appImageEditId", "")
-                    window.setProperty("view", "home")
-                    state = read_state()
-                    backend.useState({"updates": [], "checked_at": time.time()})
-                    window.setProperty("view", "settings")
-                    draw(window, f"{mode}/store-settings-installing.png")
-                    backend._task, backend._storeBusy, backend._status = "", "", ""
-                    backend.taskChanged.emit()
-                    window.setProperty("view", "home")
-        # Another accent colour chosen in Settings: the windows follow it.
+                    backend.cancelAppImage()
+                    draw(window, f"{mode}/store-appimage-closed.png")
+                    # Small and large screens: 1280x720, 1366x768 and 1920x1080.
+                    qwin = window if isinstance(window, QQuickWindow) else sip.cast(window, QQuickWindow)
+                    size = (qwin.width(), qwin.height())
+                    for w, h in ((1280, 720), (1366, 768), (1920, 1080)):
+                        qwin.resize(w, h)
+                        for view, route in (("home", {"page": "home"}), ("details", screens[3][1]),
+                                            ("library", {"page": "library"}), ("apps", {"page": "apps"})):
+                            window.setProperty("route", route)
+                            draw(window, f"{mode}/store-{w}x{h}-{view}.png")
+                            check_scroll(window, f"{mode}/store-{w}x{h}-{view}.png")
+                    qwin.resize(*size)
+                    window.setProperty("route", {"page": "home"})
+        # Another accent colour chosen in Settings: the windows follow it.        # Another accent colour chosen in Settings: the windows follow it.
         theme.force(True, "#3DAEE9")
         (out / "accent").mkdir(exist_ok=True)
         for name, (window, backend) in windows.items():

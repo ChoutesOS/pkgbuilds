@@ -1,0 +1,50 @@
+module org.choutes.software
+AppPage 1.0 AppPage.qml
+BrowsePage 1.0 BrowsePage.qml
+HomePage 1.0 HomePage.qml
+JobStatus 1.0 JobStatus.qml
+LibraryPage 1.0 LibraryPage.qml
+ListPage 1.0 ListPage.qml
+SettingsPage 1.0 SettingsPage.qml
+Software 1.0 Software.qml
+AppCard 1.0 ui/AppCard.qml
+Button 1.0 ui/Button.qml
+CardRow 1.0 ui/CardRow.qml
+CategoryTile 1.0 ui/CategoryTile.qml
+Chip 1.0 ui/Chip.qml
+singleton Collections 1.0 ui/Collections.qml
+ConfirmDialog 1.0 ui/ConfirmDialog.qml
+EmptyState 1.0 ui/EmptyState.qml
+FocusRing 1.0 ui/FocusRing.qml
+singleton Format 1.0 ui/Format.qml
+GetButton 1.0 ui/GetButton.qml
+Glow 1.0 ui/Glow.qml
+Glyph 1.0 ui/Glyph.qml
+Hero 1.0 ui/Hero.qml
+HeroShot 1.0 ui/HeroShot.qml
+InfoBar 1.0 ui/InfoBar.qml
+LauncherSpotlight 1.0 ui/LauncherSpotlight.qml
+LazyBlock 1.0 ui/LazyBlock.qml
+ListRow 1.0 ui/ListRow.qml
+Menu 1.0 ui/Menu.qml
+NavItem 1.0 ui/NavItem.qml
+PageScroll 1.0 ui/PageScroll.qml
+RecommendedPill 1.0 ui/RecommendedPill.qml
+ReviewCard 1.0 ui/ReviewCard.qml
+ReviewDialog 1.0 ui/ReviewDialog.qml
+RoundArrow 1.0 ui/RoundArrow.qml
+ScreenshotThumb 1.0 ui/ScreenshotThumb.qml
+ScreenshotViewer 1.0 ui/ScreenshotViewer.qml
+SearchBox 1.0 ui/SearchBox.qml
+SectionHeader 1.0 ui/SectionHeader.qml
+SectionRow 1.0 ui/SectionRow.qml
+Shimmer 1.0 ui/Shimmer.qml
+ShortcutsDialog 1.0 ui/ShortcutsDialog.qml
+StarPicker 1.0 ui/StarPicker.qml
+Stars 1.0 ui/Stars.qml
+SuggestionsFlyout 1.0 ui/SuggestionsFlyout.qml
+singleton Theme 1.0 ui/Theme.qml
+ThinScrollBar 1.0 ui/ThinScrollBar.qml
+TileBlock 1.0 ui/TileBlock.qml
+UninstallDialog 1.0 ui/UninstallDialog.qml
+WheelScroll 1.0 ui/WheelScroll.qml
