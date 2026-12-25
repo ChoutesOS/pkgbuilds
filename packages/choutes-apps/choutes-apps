@@ -1122,6 +1122,8 @@ def package_info(names, conf, db):
                 current = info.setdefault(value, {})
             elif current is not None and key == "Description":
                 current["description"] = value
+            elif current is not None and key == "Replaces" and value != "None":
+                current["replaces"] = [re.sub(r"[<>=].*", "", r) for r in value.split()]
             elif current is not None and key == "Download Size":
                 parts = value.split()
                 try:
@@ -1486,17 +1488,15 @@ def check_updates(full):
                                    "--config", conf, "--dbpath", str(db)],
                                   capture_output=True, text=True, errors="replace", timeout=120)
             planned = plan.stdout if plan.returncode == 0 else ""
-            asked = plan.stdout + plan.stderr       # the replace question goes to either stream
         except subprocess.SubprocessError:
-            planned = asked = ""
-        replaced = {m.group(2): m.group(1) for m in re.finditer(r"Replace (\S+) with \S+/(\S+)", asked)}
+            planned = ""
         known = {u["name"] for u in updates}
         for line in planned.splitlines():
             match = re.fullmatch(r"(\S+) (\S+) (\S+)", line.strip())
             if match and match.group(1) not in known:
                 name = match.group(1)
                 known.add(name)
-                updates.append({"name": name, "old": "", "new": match.group(2), "replaces": replaced.get(name, ""),
+                updates.append({"name": name, "old": "", "new": match.group(2),
                                 "repo": "choutes" if name in ours else "arch"})
         if full:
             # A KDE Plasma version that ChoutesOS has not released yet: the system updates wait
@@ -1516,6 +1516,13 @@ def check_updates(full):
                     pass
         updates += [u for u in kernel_switch(conf, db) if u["name"] not in {x["name"] for x in updates}]
         info = package_info([u["name"] for u in updates], conf, db) if updates else {}
+        # A new package names in its Replaces line the installed package that it takes the place of.
+        if any(not u["old"] for u in updates):
+            installed = set(run(["pacman", "-Qq"], timeout=30).split())
+            for u in updates:
+                hit = [r for r in info.get(u["name"], {}).get("replaces", []) if r in installed]
+                if not u["old"] and hit:
+                    u["replaces"] = hit[0]
     except (OSError, subprocess.SubprocessError) as error:
         return [], str(error)
     finally:

@@ -127,7 +127,7 @@ source=('choutes-apps'
         'SoftwareSwitch.qml'
         'ChoutesFrame.qml'
         'ChoutesNavPane.qml')
-sha256sums=('814cb460e9c4f16a156bf03bc494a0b1530ac5caebb689a7c9b07404aa8c782d'
+sha256sums=('99b0fbde27cfc6e8706a5f98241af43da070e45ec240ba8068056dd9b251894a'
             '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
             '9abfbe989d06efae3c9f9631d2cdbfce2883110be867670bd2d6fce9ab862467'
             'f62843b42f21f260b8835f10ed4f81ab70e8b56dc4de838fd3dbc16c8baa6fbc'
