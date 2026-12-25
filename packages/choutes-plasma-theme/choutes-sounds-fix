@@ -1,0 +1,41 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: once for every account, before Plasma starts (plasma-workspace/env/choutes-sounds.sh).
+# The system sounds (start of the session, sign out, restart and shut down, notifications) are
+# switched on again with the ChoutesOS sound theme. Some accounts had them switched off or
+# pointing to a sound theme that no longer exists, so those sounds were silent while music and
+# videos played. Settings > Sound > System sounds and Settings > Notifications still change
+# them afterwards; this runs only once.
+state="${XDG_STATE_HOME:-$HOME/.local/state}/choutes"
+marker="${state}/system-sounds-2026.12.25"
+[ -e "${marker}" ] && exit 0
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+r() { kreadconfig6 --file "$1" --group "$2" --key "$3"; }
+d() { kwriteconfig6 --file "$1" --group "$2" --key "$3" --delete; }
+
+# Sounds switched off for the whole account.
+[ "$(r kdeglobals Sounds Enable)" = false ] && d kdeglobals Sounds Enable
+
+# A sound theme that is not installed: the sounds are looked up by its folder name, so nothing
+# plays. Back to the theme of the system (ChoutesOS).
+theme="$(r kdeglobals Sounds Theme)"
+if [ -n "${theme}" ]; then
+    found=0
+    IFS=: read -ra dirs <<< "${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    for dir in "${dirs[@]}"; do
+        [ -f "${dir%/}/sounds/${theme}/index.theme" ] && { found=1; break; }
+    done
+    [ "${found}" = 1 ] || d kdeglobals Sounds Theme
+fi
+
+# Start, sign out, restart and the system notifications follow the ChoutesOS defaults
+# (/etc/xdg/plasma_workspace.notifyrc) again instead of a copy kept in the account.
+file="${config}/plasma_workspace.notifyrc"
+if [ -f "${file}" ]; then
+    grep -o '^\[Event/[^]]*\]' "${file}" | tr -d '[]' | while read -r group; do
+        d plasma_workspace.notifyrc "${group}" Action
+        d plasma_workspace.notifyrc "${group}" Sound
+    done
+fi
+
+mkdir -p "${state}" && : > "${marker}"

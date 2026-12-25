@@ -1,0 +1,12 @@
+name: System sounds test
+on:
+  push:
+    branches: [system-sounds]
+  workflow_dispatch:
+jobs:
+  sounds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start, sign out and notification sounds in a ChoutesOS container
+        run: docker run --rm -v "$PWD:/src:ro" archlinux:latest bash /src/scripts/system-sounds-test/run.sh /src

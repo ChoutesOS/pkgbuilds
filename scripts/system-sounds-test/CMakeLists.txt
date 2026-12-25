@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(event CXX)
+find_package(Qt6 REQUIRED COMPONENTS Gui)
+find_package(KF6Notifications REQUIRED)
+add_executable(event event.cpp)
+target_link_libraries(event Qt6::Gui KF6::Notifications)
