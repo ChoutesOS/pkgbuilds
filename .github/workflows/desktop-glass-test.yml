@@ -29,13 +29,14 @@ jobs:
             plasma-desktop plasma-workspace kwin breeze papirus-icon-theme inter-font ttf-jetbrains-mono \
             noto-fonts sddm ocean-sound-theme kirigami-addons qt6-tools imagemagick kconfig \
             cmake extra-cmake-modules gettext libplasma plasma5support qt6-websockets qt6-5compat kirigami \
-            kdecoration kcmutils kcolorscheme kguiaddons kiconthemes kwindowsystem qt6-svg polkit layer-shell-qt qt6-declarative
+            kdecoration kcmutils kcolorscheme kguiaddons kiconthemes kwindowsystem qt6-svg polkit layer-shell-qt qt6-declarative \
+            ninja git kio kglobalaccel kservice kjobwidgets kcoreaddons plasma-activities plasma-activities-stats
       - uses: actions/checkout@v4
       - name: Build the packages
         run: |
           useradd -m builder
           chown -R builder: "${GITHUB_WORKSPACE}"
-          for p in choutes-decoration choutes-motion choutes-music-widgets choutes-polkit-agent choutes-memory choutes-plasma-theme; do
+          for p in choutes-decoration choutes-motion choutes-music-widgets choutes-polkit-agent choutes-memory choutes-ui choutes-shell choutes-plasma-theme; do
             runuser -u builder -- bash -c "cd packages/${p} && PKGDEST=/tmp/pkg makepkg --nodeps --force --noconfirm" || exit 1
           done
           ls -l /tmp/pkg
@@ -67,7 +68,7 @@ jobs:
       - name: Plasma in the VM, screenshots
         run: |
           timeout 3900 bash scripts/desktop-glass-test/vm.sh /tmp/shots "${GITHUB_WORKSPACE}" \
-            /tmp/pkg/choutes-decoration-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-motion-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-music-widgets-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-polkit-agent-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-memory-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-plasma-theme-[0-9]*.pkg.tar.zst
+            /tmp/pkg/choutes-decoration-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-motion-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-music-widgets-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-polkit-agent-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-memory-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-ui-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-shell-[0-9]*.pkg.tar.zst /tmp/pkg/choutes-plasma-theme-[0-9]*.pkg.tar.zst
       - uses: actions/upload-artifact@v4
         if: always()
         with:

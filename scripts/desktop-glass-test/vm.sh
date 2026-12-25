@@ -185,6 +185,11 @@ popups() {
   q type "dolp"; sleep 3
   shot "${tag}-02d-search"
   q keys esc; sleep 2
+  # The quick settings panel (Meta+A, as a click on the network, volume and battery pill does).
+  q keys meta_l+a; sleep 4
+  shot "${tag}-02e-quick-settings"
+  q keys esc; sleep 2
+  vs "grep -E '^plugin=org\\.(choutes|kde)\\.' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | sort | uniq -c" || true
   vs "grep -A3 ActionPlugins ~/.config/plasma-org.kde.plasma.desktop-appletsrc" || true
   q keys esc; sleep 2
   # The clock of the panel: the calendar pop-up.
@@ -420,12 +425,12 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   inter-font ttf-jetbrains-mono noto-fonts mesa xorg-server kactivitymanagerd kglobalacceld qt6-tools \
   kirigami-addons ocean-sound-theme xdg-desktop-portal-kde plasma-nm networkmanager plasma-pa pipewire-pulse \
   wireplumber libnotify krunner kdeplasma-addons plasma-integration \
-  elisa playerctl wl-clipboard ffmpeg cava kdialog layer-shell-qt qt6-multimedia-ffmpeg qt6-5compat qt6-websockets python-websockets plasma5support noto-fonts-cjk > /tmp/pacman.log 2>&1; echo "pacman: $?"; tail -3 /tmp/pacman.log
+  elisa playerctl wl-clipboard ffmpeg cava kdialog layer-shell-qt qt6-multimedia-ffmpeg qt6-5compat qt6-websockets python-websockets plasma5support bluez-qt plasma-nm plasma-pa powerdevil kitemmodels plasma-activities-stats noto-fonts-cjk > /tmp/pacman.log 2>&1; echo "pacman: $?"; tail -3 /tmp/pacman.log
   sudo pacman-key --add ~/choutes.gpg > /dev/null 2>&1
   while read -r line; do sudo pacman-key --lsign-key "${line%%:*}" > /dev/null 2>&1; done < ~/choutes-trusted
   printf "\n[choutes]\nServer = https://packages.choutes.com/\$arch\n" | sudo tee -a /etc/pacman.conf > /dev/null
   sudo pacman -Sy --noconfirm --needed choutes-wallpapers > /tmp/choutes.log 2>&1; echo "wallpapers: $?"; tail -2 /tmp/choutes.log
-  sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-polkit-agent-*.pkg.tar.zst ~/choutes-memory-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
+  sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-polkit-agent-*.pkg.tar.zst ~/choutes-memory-*.pkg.tar.zst ~/choutes-ui-*.pkg.tar.zst ~/choutes-shell-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
   # A test song: tones with the tags of a known song, so that the lyrics line finds its words.
   mkdir -p ~/Music
   ffmpeg -loglevel error -f lavfi -i "sine=frequency=220:duration=369" -f lavfi -i "sine=frequency=330:duration=369" -f lavfi -i "anoisesrc=d=369:c=pink:a=0.08" -filter_complex "[0][1][2]amix=inputs=3,volume=2,apulsator=hz=2" -metadata title="Get Lucky" -metadata artist="Daft Punk" -metadata album="Random Access Memories" ~/Music/song.ogg; ls -l ~/Music
