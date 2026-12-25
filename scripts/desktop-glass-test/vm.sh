@@ -299,6 +299,23 @@ functions_test() {
   shot "${tag}-32-lock-power"
   vm 'sudo loginctl unlock-sessions'; sleep 6
   vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var b = panels(); for (var i = 0; i < b.length; i++) { var w = b[i].widgets(\"org.kde.plasma.digitalclock\"); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = [\"Appearance\"]; w[j].writeConfig(\"use24hFormat\", 1); w[j].reloadConfig(); } }'"
+  echo "--- administrator prompt (polkit agent):"
+  vs 'systemctl --user is-active choutes-polkit-agent.service plasma-polkit-agent.service; systemctl --user status choutes-polkit-agent.service --no-pager | head -5' || true
+  vs 'setsid -f konsole > /dev/null 2>&1'; sleep 6
+  vs 'setsid -f pkexec /usr/bin/true > /tmp/pkexec.log 2>&1'; sleep 5
+  shot "${tag}-35-admin-prompt"
+  q type "abc"; sleep 1
+  shot "${tag}-35b-admin-typed"
+  q keys ret; sleep 5
+  shot "${tag}-35c-admin-wrong"
+  q keys esc; sleep 3
+  vs 'cat /tmp/pkexec.log; journalctl --user -b --no-pager -u choutes-polkit-agent.service | tail -8' || true
+  vs 'pkill -x konsole' || true; sleep 2
+  echo "--- file picker:"
+  vs 'setsid -f kdialog --getopenfilename ~ > /dev/null 2>&1'; sleep 6
+  shot "${tag}-36-file-picker"
+  q keys esc; sleep 2
+  vs 'grep -A8 "KFileDialog Settings" /etc/xdg/kdeglobals' || true
   echo "--- lively wallpaper with an animated GIF:"
   vs 'ffmpeg -loglevel error -y -f lavfi -i "testsrc2=size=640x360:rate=10:duration=3" ~/lively.gif && ls -l ~/lively.gif' || true
   vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var d = desktops(); for (var i = 0; i < d.length; i++) { d[i].wallpaperPlugin = \"org.choutes.animated\"; d[i].currentConfigGroup = [\"Wallpaper\", \"org.choutes.animated\", \"General\"]; d[i].writeConfig(\"Source\", \"file:///home/tester/lively.gif\"); d[i].reloadConfig(); }'" || true
@@ -357,12 +374,12 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   inter-font ttf-jetbrains-mono noto-fonts mesa xorg-server kactivitymanagerd kglobalacceld qt6-tools \
   kirigami-addons ocean-sound-theme xdg-desktop-portal-kde plasma-nm networkmanager plasma-pa pipewire-pulse \
   wireplumber libnotify krunner kdeplasma-addons plasma-integration \
-  elisa playerctl wl-clipboard ffmpeg cava qt6-5compat qt6-websockets python-websockets plasma5support noto-fonts-cjk > /tmp/pacman.log 2>&1; echo "pacman: $?"; tail -3 /tmp/pacman.log
+  elisa playerctl wl-clipboard ffmpeg cava kdialog layer-shell-qt qt6-multimedia-ffmpeg qt6-5compat qt6-websockets python-websockets plasma5support noto-fonts-cjk > /tmp/pacman.log 2>&1; echo "pacman: $?"; tail -3 /tmp/pacman.log
   sudo pacman-key --add ~/choutes.gpg > /dev/null 2>&1
   while read -r line; do sudo pacman-key --lsign-key "${line%%:*}" > /dev/null 2>&1; done < ~/choutes-trusted
   printf "\n[choutes]\nServer = https://packages.choutes.com/\$arch\n" | sudo tee -a /etc/pacman.conf > /dev/null
   sudo pacman -Sy --noconfirm --needed choutes-wallpapers > /tmp/choutes.log 2>&1; echo "wallpapers: $?"; tail -2 /tmp/choutes.log
-  sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
+  sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-polkit-agent-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
   # A test song: tones with the tags of a known song, so that the lyrics line finds its words.
   mkdir -p ~/Music
   ffmpeg -loglevel error -f lavfi -i "sine=frequency=220:duration=369" -f lavfi -i "sine=frequency=330:duration=369" -f lavfi -i "anoisesrc=d=369:c=pink:a=0.08" -filter_complex "[0][1][2]amix=inputs=3,volume=2,apulsator=hz=2" -metadata title="Get Lucky" -metadata artist="Daft Punk" -metadata album="Random Access Memories" ~/Music/song.ogg; ls -l ~/Music
