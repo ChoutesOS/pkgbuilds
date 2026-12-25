@@ -9,7 +9,7 @@ class Server : public QDBusAbstractAdaptor
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Notifications")
 public:
-    using QDBusAbstractAdaptor::QDBusAbstractAdaptor;
+    explicit Server(QObject *parent) : QDBusAbstractAdaptor(parent) {}
 public Q_SLOTS:
     QStringList GetCapabilities() { return {QStringLiteral("body"), QStringLiteral("actions")}; }
     uint Notify(const QString &, uint, const QString &, const QString &, const QString &,
