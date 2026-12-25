@@ -32,7 +32,7 @@ echo "== plain player (other audio works)"
 measure "paplay desktop-login" paplay /usr/share/sounds/choutes/stereo/desktop-login.oga || fail=1
 
 echo "== new account"; fresh; all sound
-bash "$fix"; echo "   after fix: kdeglobals $(cat $HOME/.config/kdeglobals 2>/dev/null | tr '\n' ' ')"; all sound
+"$fix"; echo "   after fix: kdeglobals $(cat $HOME/.config/kdeglobals 2>/dev/null | tr '\n' ' ')"; all sound
 
 for case in theme enable notifyrc reset; do
   fresh
@@ -47,17 +47,17 @@ for case in theme enable notifyrc reset; do
   esac
   [ -f "$HOME/.config/plasma_workspace.notifyrc" ] && { echo " account file:"; sed 's/^/   /' "$HOME/.config/plasma_workspace.notifyrc"; }
   echo " before fix:"; all silent
-  bash "$fix"; [ -f "$HOME/.config/plasma_workspace.notifyrc" ] && { echo " account file after fix:"; sed 's/^/   /' "$HOME/.config/plasma_workspace.notifyrc"; }
+  "$fix"; [ -f "$HOME/.config/plasma_workspace.notifyrc" ] && { echo " account file after fix:"; sed 's/^/   /' "$HOME/.config/plasma_workspace.notifyrc"; }
   echo " after fix:"; all sound
   v=$(kreadconfig6 --group Sounds --key Theme); echo "   sound theme: $v"; [ "$v" = choutes ] || fail=1
 done
 
 echo "== account chose another installed theme (ocean): kept"
-fresh; w kdeglobals Sounds Theme ocean; bash "$fix"
+fresh; w kdeglobals Sounds Theme ocean; "$fix"
 v=$(kreadconfig6 --group Sounds --key Theme); echo "   Theme=$v"; [ "$v" = ocean ] || fail=1
 
 echo "== fix runs once: a later choice of the user is kept"
-fresh; bash "$fix"; w kdeglobals Sounds Enable false; bash "$fix"
+fresh; "$fix"; w kdeglobals Sounds Enable false; "$fix"
 v=$(kreadconfig6 --group Sounds --key Enable); echo "   Enable=$v"; [ "$v" = false ] || fail=1
 
 [ $fail = 0 ] && echo "RESULT: passed" || echo "RESULT: FAILED"
