@@ -365,8 +365,9 @@ PageScaffold {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: Theme.s2
                 Button {
-                    visible: page.state_ === "restart" || page.state_ === "armed"
-                    accent: true
+                    // always there: a restart also installs what waits (Plymouth screen)
+                    objectName: "restartNowButton"
+                    accent: page.state_ === "restart" || page.state_ === "armed"
                     enabled: !page.status || !page.status.restarting
                     text: i18nc("@action:button", "Restart now")
                     onClicked: restartDialog.open()
@@ -676,6 +677,7 @@ PageScaffold {
 
     NavCard {
         searchId: "update-insider"
+        visible: Router.isAvailable("update/insider")
         iconName: "org.choutes.settings-update"
         iconFallback: "system-software-update"
         title: i18nc("@title settings page", "ChoutesOS Insider")
@@ -694,7 +696,9 @@ PageScaffold {
         title: i18nc("@title:window", "Restart now?")
         text: page.status && (page.status.state === "ready" || page.updateCount > 0)
               ? i18n("Save your work first. ChoutesOS installs the updates while it restarts.")
-              : i18n("Save your work first. Your PC restarts to finish installing updates.")
+              : page.state_ === "restart" || page.state_ === "armed"
+                ? i18n("Save your work first. Your PC restarts to finish installing updates.")
+                : i18n("Save your work first. Your PC restarts now.")
         primaryText: i18nc("@action:button", "Restart now")
         closeText: i18nc("@action:button", "Not now")
         onAccepted: page.status.restartAndInstall()

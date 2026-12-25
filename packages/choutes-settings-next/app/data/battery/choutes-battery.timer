@@ -1,0 +1,10 @@
+[Unit]
+Description=ChoutesOS battery care, every minute while it is turned on in Settings
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

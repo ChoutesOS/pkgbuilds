@@ -1,0 +1,42 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Settings > Gaming > Windows App Support, on the Wine environment of ChoutesOS.
+
+  windows info            one JSON line: Wine, its version, whether the environment is ready,
+                          the Windows programs installed in it (windows_info of choutes-apps)
+  windows prepare         gets the environment ready (/usr/lib/choutes/windows-apps --prepare)
+  windows parts NAME      vcrun (Visual C++), fonts (Microsoft fonts) or dotnet (.NET 4.8),
+                          downloaded from Microsoft by winetricks
+  windows reset           a fresh environment; the old one stays as ~/.wine-before-reset-DATE
+Runs as the user. The shared code is /usr/lib/choutes/apps/choutes-apps."""
+import json
+import os
+import sys
+import time
+from importlib.machinery import SourceFileLoader
+
+APPS = "/usr/lib/choutes/apps/choutes-apps"
+PARTS = {"vcrun": ["vcrun2022"], "fonts": ["corefonts"], "dotnet": ["dotnet48"]}
+
+
+def main(argv):
+    shared = SourceFileLoader("shared", APPS).load_module()
+    cmd = argv[1] if len(argv) > 1 else ""
+    if cmd == "info" and len(argv) == 2:
+        print(json.dumps(shared.windows_info()))
+        return 0
+    if cmd == "prepare" and len(argv) == 2:
+        os.execv(shared.WINDOWS_APPS, [shared.WINDOWS_APPS, "--prepare"])
+    if cmd == "parts" and len(argv) == 3 and argv[2] in PARTS:
+        os.execvp("winetricks", ["winetricks", "-q", "--unattended", *PARTS[argv[2]]])
+    if cmd == "reset" and len(argv) == 2:
+        prefix = shared.WINE_PREFIX
+        if prefix.exists():
+            prefix.rename(prefix.with_name(prefix.name + "-before-reset-" + time.strftime("%Y%m%d-%H%M%S")))
+        os.execv(shared.WINDOWS_APPS, [shared.WINDOWS_APPS, "--prepare"])
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

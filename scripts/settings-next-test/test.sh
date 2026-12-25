@@ -64,7 +64,8 @@ PY
 echo "== search: each word finds its setting"
 fails=0
 for q in wifi bluetooth volume wallpaper firewall update battery time \
-         "kertas dinding" "kata laluan" bunyi kecerahan "kemas kini" bateri rangkaian; do
+         "kertas dinding" "kata laluan" bunyi kecerahan "kemas kini" bateri rangkaian \
+         cuaca "jaga bateri" wine "aplikasi windows" pemacu "secure boot"; do
   got="$(run dbus-run-session -- gdbus call --session --dest org.choutes.settings.runner \
           --object-path /runner --method org.kde.krunner1.Match "${q}" 2>&1 || true)"
   first="$(grep -oE "\('[^']+', '[^']+'" <<<"${got}" | head -3 | sed "s/('//; s/', '/ = /; s/'$//" | paste -sd ';' -)"

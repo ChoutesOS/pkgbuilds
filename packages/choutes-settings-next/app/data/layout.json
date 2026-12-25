@@ -41,13 +41,7 @@
         },
         {
             "target": "gaming/windows-programs",
-            "summary": "See and remove the Windows programs you have run",
-            "summary_fr": "Voir et retirer vos programmes Windows",
-            "summary_es": "Ver y quitar los programas de Windows que has ejecutado",
-            "summary_de": "Ausgeführte Windows-Programme anzeigen und entfernen",
-            "summary_pt": "Ver e remover os programas do Windows que você executou",
-            "summary_it": "Visualizza e rimuovi i programmi Windows eseguiti",
-            "summary_uk": "Перегляд і видалення запущених програм Windows"
+            "summary": "Run Windows programs and games"
         }
     ],
     "categories": [
@@ -1081,6 +1075,22 @@
                     "component": "pages/personalization/LockScreenPage.qml"
                 },
                 {
+                    "id": "personalization/weather",
+                    "icon": "weather-few-clouds",
+                    "icon_fallback": "weather-clear",
+                    "name": "Weather",
+                    "summary": "Place and unit of the weather",
+                    "component": "pages/personalization/WeatherPage.qml",
+                    "keywords": [
+                        "weather",
+                        "temperature",
+                        "city",
+                        "location",
+                        "celsius",
+                        "fahrenheit"
+                    ]
+                },
+                {
                     "id": "personalization/text-input",
                     "icon": "org.choutes.settings-text-input",
                     "icon_fallback": "input-keyboard-virtual",
@@ -1312,6 +1322,7 @@
                 },
                 {
                     "id": "apps/features",
+                    "requires": "packagekit",
                     "icon": "org.choutes.settings-features",
                     "icon_fallback": "package-x-generic",
                     "name": "Optional features",
@@ -1718,22 +1729,18 @@
                     "id": "gaming/windows-programs",
                     "icon": "org.choutes.settings-windows-programs",
                     "icon_fallback": "application-x-ms-dos-executable",
-                    "name": "Windows programs",
-                    "name_fr": "Programmes Windows",
-                    "name_es": "Programas de Windows",
-                    "name_de": "Windows-Programme",
-                    "name_pt": "Programas do Windows",
-                    "name_it": "Programmi Windows",
-                    "name_uk": "Програми Windows",
-                    "summary": "Windows programs you have run",
-                    "summary_fr": "Les programmes Windows que vous avez lancés",
-                    "summary_es": "Programas de Windows que has ejecutado",
-                    "summary_de": "Von Ihnen ausgeführte Windows-Programme",
-                    "summary_pt": "Programas do Windows que você executou",
-                    "summary_it": "Programmi Windows che hai eseguito",
-                    "summary_uk": "Програми Windows, які ви запускали",
+                    "name": "Windows App Support",
+                    "summary": "Run Windows programs and games",
                     "type": "qml",
-                    "component": "pages/gaming/WindowsProgramsPage.qml"
+                    "component": "pages/gaming/WindowsProgramsPage.qml",
+                    "keywords": [
+                        "exe",
+                        "msi",
+                        "proton",
+                        "windows app support",
+                        "wine",
+                        "winetricks"
+                    ]
                 }
             ]
         },
@@ -2352,6 +2359,7 @@
                 },
                 {
                     "id": "update/insider",
+                    "requires": "update-channels",
                     "icon": "org.choutes.settings-update",
                     "icon_fallback": "system-software-update",
                     "name": "ChoutesOS Insider",

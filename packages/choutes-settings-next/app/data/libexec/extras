@@ -1,0 +1,103 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Settings: what the Weather and Power pages read, as the user.
+
+  extras weather            one JSON line: /etc/choutes/weather.conf and the city of the time zone
+  extras places TEXT        one JSON line: places for a name (Open-Meteo place search, no account)
+  extras widgets UNIT [LATITUDE LONGITUDE NAME]
+                            every ChoutesOS weather widget on the desktop takes the place and unit
+  extras battery            one JSON line: what battery care can do here, and whether it is on
+"""
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+SUPPLY = Path(os.environ.get("CHOUTES_POWER_SUPPLY", "/sys/class/power_supply"))
+
+
+def conf_file(path):
+    conf = {}
+    try:
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                key, value = line.split("=", 1)
+                conf[key.strip().lower()] = value.strip().strip('"')
+    except OSError:
+        pass
+    return conf
+
+
+def weather():
+    conf = conf_file("/etc/choutes/weather.conf")
+    zone = os.path.realpath("/etc/localtime").split("zoneinfo/", 1)[-1]
+    return {"on": conf.get("enabled", "yes").lower() not in ("no", "false", "0", "off"),
+            "unit": conf.get("unit") if conf.get("unit") in ("celsius", "fahrenheit") else "auto",
+            "name": conf.get("name") or conf.get("city", ""), "latitude": conf.get("latitude", ""),
+            "longitude": conf.get("longitude", ""),
+            "zoneCity": zone.rsplit("/", 1)[-1].replace("_", " ") if "/" in zone else ""}
+
+
+def places(text):
+    url = "https://geocoding-api.open-meteo.com/v1/search?" + urllib.parse.urlencode(
+        {"name": text, "count": 8, "language": "en", "format": "json"})
+    request = urllib.request.Request(url, headers={"User-Agent": "ChoutesOS-settings/1.0"})
+    with urllib.request.urlopen(request, timeout=15) as reply:
+        results = json.load(reply).get("results") or []
+    return [{"name": r.get("name", ""), "detail": ", ".join(x for x in (r.get("admin1"), r.get("country")) if x),
+             "latitude": f"{r['latitude']:.4f}", "longitude": f"{r['longitude']:.4f}"}
+            for r in results if "latitude" in r and "longitude" in r]
+
+
+def widgets(unit, place):
+    values = {"city": place[2] if place else "", "latitude": place[0] if place else "",
+              "longitude": place[1] if place else ""}
+    script = ("desktops().concat(panels()).forEach(function (c) { c.widgets(\"org.choutes.weather\")"
+              ".forEach(function (w) { w.currentConfigGroup = [\"General\"]; "
+              + " ".join(f"w.writeConfig({json.dumps(k)}, {json.dumps(v)});" for k, v in values.items())
+              + f" w.writeConfig(\"unit\", {['auto', 'celsius', 'fahrenheit'].index(unit)}); }}); }});")
+    subprocess.run(["dbus-send", "--session", "--type=method_call", "--dest=org.kde.plasmashell", "/PlasmaShell",
+                    "org.kde.PlasmaShell.evaluateScript", "string:" + script], timeout=15,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def battery():
+    how = ""
+    for b in sorted(SUPPLY.glob("BAT*")):
+        try:
+            choices = [w.strip("[]") for w in (b / "charge_behaviour").read_text().split()]
+        except OSError:
+            choices = []
+        how = ("force-discharge" if "force-discharge" in choices else "inhibit-charge" if "inhibit-charge" in choices
+               else "threshold" if (b / "charge_control_end_threshold").exists() else "")
+        if how:
+            break
+    conf = conf_file("/etc/choutes/battery.conf")
+    level = conf.get("level", "20")
+    return {"mode": how, "on": conf.get("enabled", "no") == "yes", "level": int(level) if level.isdigit() else 20}
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else ""
+    if cmd == "weather" and len(argv) == 2:
+        print(json.dumps(weather()))
+    elif cmd == "places" and len(argv) == 3:
+        try:
+            print(json.dumps(places(argv[2].strip())))
+        except (OSError, ValueError):
+            return 1
+    elif cmd == "widgets" and len(argv) in (3, 6) and argv[2] in ("auto", "celsius", "fahrenheit"):
+        widgets(argv[2], argv[3:6])
+    elif cmd == "battery" and len(argv) == 2:
+        print(json.dumps(battery()))
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -131,6 +131,56 @@ PageScaffold {
         }
     }
 
+    // --- Battery care (ChoutesOS) ----------------------------------------
+    // off unless turned on: stops at 100% on the charger, charges again at
+    // the level picked (20% unless changed)
+    BatteryCare { id: batteryCare }
+    Expander {
+        searchId: "battery-care"
+        visible: page.laptop
+        iconName: "battery-good"
+        iconFallback: "battery"
+        title: i18nc("@title", "Battery care")
+        description: batteryCare.loaded && batteryCare.mode === ""
+                     ? i18nc("@info", "This battery can't be told when to stop charging")
+                     : i18nc("@info %1 is a battery level in percent", "On the charger, stop at 100% and charge again at %1%", batteryCare.level)
+        headerContent: Row {
+            spacing: Theme.s4
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                font: Theme.body
+                color: Theme.text
+                text: batteryCare.on ? i18nc("@label a setting that is on", "On")
+                                     : i18nc("@label a setting that is off", "Off")
+            }
+            ToggleSwitch {
+                objectName: "batteryCareSwitch"
+                anchors.verticalCenter: parent.verticalCenter
+                text: i18nc("@title", "Battery care")
+                enabled: batteryCare.mode !== "" && !batteryCare.saving
+                checked: batteryCare.on
+                onToggled: batteryCare.set(checked, batteryCare.level)
+            }
+        }
+        ExpanderRow {
+            searchId: "battery-care-level"
+            title: i18nc("@label", "Charge again at")
+            PowerChoiceBox {
+                label: i18nc("@label", "Charge again at")
+                enabled: batteryCare.mode !== "" && !batteryCare.saving
+                choices: [10, 20, 30, 40, 50, 60, 70, 80].map(v => ({ value: v, text: i18nc("@item:inlistbox battery level", "%1%", v) }))
+                value: batteryCare.level
+                onChosen: (v) => batteryCare.set(batteryCare.on, v)
+            }
+        }
+        ExpanderRow {
+            title: batteryCare.failed ? i18nc("@info", "The change wasn't saved. Try again and enter your password.")
+                   : batteryCare.mode === "force-discharge" ? i18nc("@info", "When the battery is full, the laptop runs on the battery until it is down to this level, then charges to 100% again. This keeps the battery from sitting at 100% all day.")
+                   : batteryCare.mode !== "" ? i18nc("@info", "When the battery is full, charging pauses until it is down to this level. The laptop keeps running on the charger.")
+                   : i18nc("@info", "The battery driver of this laptop doesn't offer charge control.")
+        }
+    }
+
     // --- Battery usage ---------------------------------------------------
     Expander {
         searchId: "battery-usage"

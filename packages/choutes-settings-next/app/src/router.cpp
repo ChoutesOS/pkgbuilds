@@ -240,6 +240,15 @@ bool Requirements::probe(const QString &name) const
         return false;
     }
 
+    if (name == QLatin1String("update-channels")) {
+        // Stable and Beta: shown once ChoutesOS ships the tool that switches them
+        return QFileInfo(m_root + QStringLiteral("/usr/lib/choutes/update-channel")).isExecutable();
+    }
+
+    if (name == QLatin1String("packagekit")) {
+        return QFileInfo::exists(m_root + QStringLiteral("/usr/share/dbus-1/system-services/org.freedesktop.PackageKit.service"));
+    }
+
     if (name == QLatin1String("choutes-account")) {
         // the account preview switch, and the QML module the pages need
         const bool preview = qEnvironmentVariable("CHOUTES_ACCOUNT_PREVIEW") == QLatin1String("1")

@@ -1,0 +1,6 @@
+[Unit]
+Description=ChoutesOS battery care (Settings > System > Power)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/battery-care

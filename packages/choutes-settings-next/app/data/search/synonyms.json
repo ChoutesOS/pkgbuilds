@@ -404,15 +404,21 @@
         {
             "id": "system/power",
             "terms": [
+                "battery care",
                 "battery saver",
-                "energy saver",
-                "économiseur",
-                "power plan",
-                "power mode",
-                "lid",
+                "cas bateri",
+                "charge limit",
                 "couvercle",
+                "energy saver",
+                "had cas",
+                "jaga bateri",
+                "lid",
+                "mise en veille",
+                "penjagaan bateri",
+                "power mode",
+                "power plan",
                 "screen timeout",
-                "mise en veille"
+                "économiseur"
             ]
         },
         {
@@ -773,12 +779,21 @@
             "id": "gaming/windows-programs",
             "terms": [
                 ".exe",
-                "exe",
-                "windows apps",
-                "windows app",
+                "aplikasi windows",
                 "applications windows",
+                "exe",
+                "msi",
+                "permainan windows",
+                "program windows",
                 "programmes windows",
-                "run windows programs"
+                "proton",
+                "run windows programs",
+                "sokongan aplikasi windows",
+                "windows app",
+                "windows app support",
+                "windows apps",
+                "wine",
+                "winetricks"
             ]
         },
         {
@@ -837,6 +852,21 @@
                 "heures d'activité",
                 "kernel",
                 "noyau"
+            ]
+        },
+        {
+            "id": "personalization/weather",
+            "terms": [
+                "weather",
+                "cuaca",
+                "suhu",
+                "temperature",
+                "bandar",
+                "city",
+                "lokasi cuaca",
+                "celsius",
+                "fahrenheit",
+                "ramalan cuaca"
             ]
         }
     ]

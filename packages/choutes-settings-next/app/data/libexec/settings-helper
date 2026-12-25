@@ -1,0 +1,89 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS Settings: the weather and battery changes that need root, run through pkexec
+(polkit action org.choutes.settings.helper). It checks every argument itself.
+
+  weather ON UNIT [LATITUDE LONGITUDE NAME]
+      The weather of the login and lock screens: /etc/choutes/weather.conf, then a new reading.
+      ON: yes or no. UNIT: auto, celsius or fahrenheit. Without a place: the city of the time zone.
+  battery on LEVEL | battery off
+      Battery care: /etc/choutes/battery.conf and choutes-battery.timer (see battery-care).
+"""
+import os
+import re
+import subprocess
+import sys
+
+WEATHER_CONF = "/etc/choutes/weather.conf"
+BATTERY_CONF = "/etc/choutes/battery.conf"
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), mode=0o755, exist_ok=True)
+    tmp = path + ".new"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def systemctl(*args):
+    return subprocess.run(["systemctl", *args], stdin=subprocess.DEVNULL).returncode
+
+
+def weather(args):
+    if len(args) not in (2, 5) or args[0] not in ("yes", "no") or args[1] not in ("auto", "celsius", "fahrenheit"):
+        print("weather: wrong arguments")
+        return 2
+    lines = ["# Written by ChoutesOS Settings > Personalization > Weather.", f"enabled={args[0]}"]
+    if args[1] != "auto":
+        lines.append(f"unit={args[1]}")
+    if len(args) == 5:
+        try:
+            lat, lon = float(args[2]), float(args[3])
+        except ValueError:
+            print("weather: wrong place")
+            return 2
+        name = args[4].strip()
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180) or len(name) > 120 or re.search(r"[\x00-\x1f\x7f]", name):
+            print("weather: wrong place")
+            return 2
+        lines += [f"latitude={lat:.4f}", f"longitude={lon:.4f}", f"name={name}"]
+    write(WEATHER_CONF, "\n".join(lines) + "\n")
+    # A new reading now (the timer reads again every 30 minutes).
+    systemctl("restart", "--no-block", "choutes-weather.service")
+    print("Weather saved.")
+    return 0
+
+
+def battery(args):
+    if args == ["off"]:
+        write(BATTERY_CONF, "# Written by ChoutesOS Settings > System > Power.\nenabled=no\nlevel=20\n")
+        systemctl("disable", "--now", "choutes-battery.timer")
+        # Back to normal charging at once.
+        subprocess.run(["/usr/lib/choutes/battery-care", "--reset"], stdin=subprocess.DEVNULL)
+        print("Battery care off.")
+        return 0
+    if len(args) == 2 and args[0] == "on" and args[1].isdigit() and 5 <= int(args[1]) <= 95:
+        write(BATTERY_CONF, f"# Written by ChoutesOS Settings > System > Power.\nenabled=yes\nlevel={int(args[1])}\n")
+        systemctl("enable", "--now", "choutes-battery.timer")
+        subprocess.run(["/usr/lib/choutes/battery-care"], stdin=subprocess.DEVNULL)
+        print("Battery care on.")
+        return 0
+    print("battery: wrong arguments")
+    return 2
+
+
+def main():
+    if os.geteuid() != 0:
+        print("This helper must run as root.")
+        return 1
+    tasks = {"weather": weather, "battery": battery}
+    if len(sys.argv) < 2 or sys.argv[1] not in tasks:
+        print("Unknown task.")
+        return 2
+    return tasks[sys.argv[1]](sys.argv[2:])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

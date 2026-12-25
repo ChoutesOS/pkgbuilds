@@ -260,6 +260,11 @@ install(FILES data/signin/pam-configs/choutes-pin DESTINATION ${CMAKE_INSTALL_PR
 install(FILES data/signin/units/choutes-signind.socket data/signin/units/choutes-signind@.service
         DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/system)
 
+# Battery care (System > Power): run every minute by its timer while it is on
+install(PROGRAMS data/battery/battery-care DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/choutes)
+install(FILES data/battery/choutes-battery.service data/battery/choutes-battery.timer
+        DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/system)
+
 # Removed at boot: a desktop switch's one automatic sign-in (desktop-session).
 file(GLOB CHOUTES_TMPFILES CONFIGURE_DEPENDS data/tmpfiles/*.conf)
 if(CHOUTES_TMPFILES)
