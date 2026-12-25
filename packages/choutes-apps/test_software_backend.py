@@ -98,7 +98,8 @@ firefox = catalog.find("org.mozilla.firefox")
 check("Firefox is one row", sum(r["name"] == "Firefox" for r in catalog.rows) == 1)
 check("Firefox from the packages, removable", firefox.get("installed") and firefox.get("source") == "arch"
       and firefox.get("systemCopy") == "")
-check("Cleaner is a system app (not removable)", catalog.find("choutes-cleaner").get("systemCopy") == "choutes-cleaner")
+check("ChoutesOS tools such as Cleaner are not listed in Software", catalog.find("choutes-cleaner") == {}
+      and not any(r["name"] == "Cleaner" for r in catalog.rows))
 check("Firefox description is HTML", firefox.get("description", "").startswith("<p>") and "<ul><li>" in firefox["description"])
 check("an AppImage is in the library", catalog.find("appimage:krita").get("source") == "appimage")
 check("an AUR app is in the library", catalog.find("vesktop-bin").get("source") == "aur")

@@ -100,6 +100,7 @@ def search_score(query, row):
 
 
 # ---- what the pages show of an app --------------------------------------------------------------
+SHOWN_CHOUTES_APPS = {"choutes-play"}
 ROLES = ["appId", "name", "summary", "description", "iconSource", "iconSize", "screenshot", "screenshots",
          "videos", "developer", "license", "source", "ref", "remote", "categories", "keywords", "installed",
          "systemCopy", "inLibrary", "preview", "releases", "minimumAge", "brandLight", "brandDark", "urls",
@@ -390,6 +391,10 @@ class Catalog(QAbstractListModel):
         rows, seen = [], set()
         for entry in list(store.entries.values()):
             if entry["key"].startswith("winboat:"):
+                continue
+            # The tools of ChoutesOS (Cleaner, Driver Manager, Settings, Files, ...) are part of the
+            # system and pages of Settings, not apps to find here; Choutes Play is an app.
+            if all(v["source"] == "choutes" and v["id"] not in SHOWN_CHOUTES_APPS for v in entry["variants"]):
                 continue
             row = self._row(entry, store)
             if row is None or row["appId"] in seen:
