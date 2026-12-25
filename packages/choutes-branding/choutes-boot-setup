@@ -101,13 +101,17 @@ fi
 # then reads the keys from the console, as before Plymouth 24. With its own keyboard reading, Plymouth
 # passes on only keys that type a character, so the arrow keys never reached the recovery screens.
 LEGACY=plymouth.use-legacy-input
+# Only the ChoutesOS boot screen from the boot menu to the login screen: no kernel or systemd lines
+# and no blinking cursor (_) before the boot screen or after it (2026.12.25).
+QUIET_WORDS="loglevel=3 rd.udev.log_level=3 udev.log_level=3 systemd.show_status=false rd.systemd.show_status=false vt.global_cursor_default=0"
 grubdef=/etc/default/grub
 if [[ -f "${grubdef}" ]] && { ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*[\"' ]splash[\"' ]" "${grubdef}" \
-     || ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*[\"' ]${LEGACY}[\"' ]" "${grubdef}"; }; then
+     || ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*[\"' ]${LEGACY}[\"' ]" "${grubdef}" \
+     || ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*vt\.global_cursor_default=0" "${grubdef}"; }; then
   cp -f "${grubdef}" "${grubdef}.choutes-backup"
   # The first line of its own (not the lines that add to it, as grub-quiet does) gets "quiet splash".
-  if python3 - "${grubdef}" <<'PY'
-import re, sys
+  if QUIET_WORDS="${QUIET_WORDS}" python3 - "${grubdef}" <<'PY'
+import os, re, sys
 path = sys.argv[1]
 lines = open(path).read().split("\n")
 for i, line in enumerate(lines):
@@ -120,6 +124,9 @@ for i, line in enumerate(lines):
             words.append("splash")
         if "plymouth.use-legacy-input" not in words:
             words.append("plymouth.use-legacy-input")
+        for word in os.environ.get("QUIET_WORDS", "").split():
+            key = word.split("=")[0]
+            words = [w for w in words if w.split("=")[0] != key] + [word]
         lines[i] = "GRUB_CMDLINE_LINUX_DEFAULT='" + " ".join(words) + "'"
         open(path, "w").write("\n".join(lines))
         sys.exit(0)
@@ -137,6 +144,20 @@ if [[ -f /etc/kernel/cmdline ]] && ! grep -qw splash /etc/kernel/cmdline; then
   grep -qw quiet /etc/kernel/cmdline || sed -i '1 s/$/ quiet/' /etc/kernel/cmdline
   echo "boot-setup: splash on the kernel command line of systemd-boot"
   changed=1
+fi
+if [[ -f /etc/kernel/cmdline ]] && ! grep -q 'vt.global_cursor_default=0' /etc/kernel/cmdline; then
+  for word in ${QUIET_WORDS}; do
+    sed -i -E "1 s/(^| )${word%%=*}=[^ ]*//g; 1 s/\$/ ${word}/" /etc/kernel/cmdline
+  done
+  echo "boot-setup: only the boot screen on the kernel command line of systemd-boot"
+  changed=1
+fi
+# GRUB keeps the graphics mode for Linux, so the boot screen follows the logo without a flash.
+if [[ -f "${grubdef}" ]] && ! grep -q '^GRUB_GFXPAYLOAD_LINUX=' "${grubdef}"; then
+  echo "GRUB_GFXPAYLOAD_LINUX=keep" >> "${grubdef}"
+  if command -v grub-mkconfig >/dev/null 2>&1 && [[ -f /boot/grub/grub.cfg ]] && ! systemd-detect-virt --chroot --quiet 2>/dev/null; then
+    grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || echo "boot-setup: the boot menu could not be made"
+  fi
 fi
 if [[ -f /etc/kernel/cmdline ]] && ! grep -qw -- "${LEGACY}" /etc/kernel/cmdline; then
   sed -i "1 s/\$/ ${LEGACY}/" /etc/kernel/cmdline

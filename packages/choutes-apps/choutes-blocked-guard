@@ -1,0 +1,15 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: stops pacman before it installs a package of /usr/share/choutes/blocked-packages
+# (choutes-blocked.hook): another file manager, app store, or AUR helper.
+list=/usr/share/choutes/blocked-packages
+mapfile -t targets
+bad=()
+for t in "${targets[@]}"; do
+  grep -qxF -- "${t}" "${list}" 2>/dev/null && bad+=("${t}")
+done
+(( ${#bad[@]} )) || exit 0
+printf '\n  %s cannot be installed on ChoutesOS.\n' "${bad[*]}"
+printf '  ChoutesOS has its own Files, Software, and choutes for installing apps.\n'
+printf '  Nothing was changed.\n\n'
+exit 1

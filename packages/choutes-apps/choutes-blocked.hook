@@ -1,0 +1,54 @@
+# ChoutesOS: no other file manager, app store, or AUR helper (see /usr/lib/choutes/blocked-guard).
+[Trigger]
+Type = Package
+Operation = Install
+Target = nautilus
+Target = nemo
+Target = thunar
+Target = pcmanfm
+Target = pcmanfm-qt
+Target = pcmanfm-gtk3
+Target = caja
+Target = krusader
+Target = doublecmd-qt5
+Target = doublecmd-qt6
+Target = doublecmd-gtk2
+Target = spacefm
+Target = xfe
+Target = index-fm
+Target = cosmic-files
+Target = deepin-file-manager
+Target = gnome-software
+Target = discover
+Target = bauh
+Target = pamac-aur
+Target = pamac-all
+Target = pamac-gtk
+Target = pamac-gtk3
+Target = pamac-cli
+Target = pamac-nosnap
+Target = octopi
+Target = mintinstall
+Target = cosmic-store
+Target = yay
+Target = yay-bin
+Target = yay-git
+Target = paru-git
+Target = pikaur
+Target = pikaur-git
+Target = trizen
+Target = aura-bin
+Target = aura-git
+Target = pakku
+Target = pacaur
+Target = aurman
+Target = yaourt
+Target = aurutils
+Target = rua
+
+[Action]
+Description = Checking for apps that ChoutesOS replaces...
+When = PreTransaction
+Exec = /usr/lib/choutes/blocked-guard
+NeedsTargets
+AbortOnFail

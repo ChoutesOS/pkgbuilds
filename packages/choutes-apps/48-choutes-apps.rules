@@ -1,6 +1,7 @@
 // ChoutesOS: Software, Drivers, Cleaner, and the usage profile work without the password for the people who use
 // this computer (group wheel, at the computer). Only these tasks of the ChoutesOS helpers
-// are allowed; the system update and AUR packages still ask for the password.
+// are allowed, the ChoutesOS system update included; packages from outside ChoutesOS (AUR) still
+// ask for the password.
 polkit.addRule(function(action, subject) {
     if (!(subject.local && subject.active && subject.isInGroup("wheel"))) {
         return polkit.Result.NOT_HANDLED;
@@ -11,7 +12,7 @@ polkit.addRule(function(action, subject) {
     }
     if (action.id === "org.choutes.system-update") {
         var cmd = action.lookup("command_line") || "";
-        if (/^\/usr\/lib\/choutes\/system-update (install|remove|flatpakref|keyring|offline-cancel|offline-arm|offline-now|choutes)( |$)/.test(cmd)) {
+        if (/^\/usr\/lib\/choutes\/system-update (install|remove|flatpakref|keyring|offline-cancel|offline-arm|offline-now|choutes|all|cli|offline-prepare (system|drivers))( |$)/.test(cmd)) {
             return polkit.Result.YES;
         }
     }
