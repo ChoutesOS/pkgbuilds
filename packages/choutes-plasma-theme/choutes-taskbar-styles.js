@@ -10,7 +10,10 @@
 //   dock     a thin bar along the top and a floating dock of apps at the bottom
 //   side     one bar along the left side of the screen
 
+choutesUnlock();     // the bars are made again: the desktop may be locked
+
 var choutesStyleWidgets = ["org.choutes.menu", "org.kde.plasma.kickoff", "org.choutes.search",
+    "org.choutes.start", "org.choutes.quicksettings", "org.choutes.clock",
     "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager", "org.kde.plasma.systemtray",
     "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop", "org.choutes.power",
     "org.kde.plasma.notifications", "org.kde.plasma.panelspacer", "org.kde.plasma.marginsseparator", "org.kde.plasma.appmenu"];
@@ -47,6 +50,8 @@ function choutesStyleTakeDown() {
                     saved.menu[choutesMenuKeys[k]] = choutesStyleRead(widget, "General", choutesMenuKeys[k]);
                 saved.kickoffId = type === "org.kde.plasma.kickoff" ? String(widget.id)
                     : (choutesStyleRead(widget, "General", "choutesKickoffId") || String(widget.id));
+                saved.shortcut = widget.globalShortcut || "";
+            } else if (type === "org.choutes.start" && !saved.shortcut) {
                 saved.shortcut = widget.globalShortcut || "";
             } else if ((type === "org.kde.plasma.icontasks" || type === "org.kde.plasma.taskmanager") && !saved.launchers) {
                 saved.launchers = choutesStyleRead(widget, "General", "launchers");
@@ -193,6 +198,7 @@ function choutesStyle(style) {
     var saved = choutesStyleTakeDown();
     for (var s = 0; s < saved.screens.length; s++)
         choutesStyleBuild(style, saved, saved.screens[s]);
+    choutesShell();
     choutesLock();
     print("ChoutesOS: taskbar style " + style + " on " + saved.screens.length + " screen(s)"
           + (saved.found ? "" : " (no ChoutesOS taskbar was found, a new one was made)"));

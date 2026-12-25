@@ -5,8 +5,9 @@
 // the pointer touches the bottom of the screen under one of them.
 
 // The height of the bars follows the size of the screen (in logical pixels, after scaling), so
-// that they are never too large on small screens and laptops: 40 up to 800 pixels high, 42 up to
-// 1080 (1080p, and 1440p scaled by 1.25 or more), 44 up to 1440, and 48 above.
+// that they are never too large on small screens and laptops: 40 up to 800 pixels high, 44 up to
+// 1080 (1080p, and 1440p scaled by 1.25 or more), 46 up to 1440, and 50 above (theme 0.22.0: the
+// islands are a little taller, with pill-shaped ends).
 function choutesBarHeight(panel) {
     var screenHeight = 1080;
     try {
@@ -14,7 +15,7 @@ function choutesBarHeight(panel) {
     } catch (error) {
         print("ChoutesOS: " + error);
     }
-    return screenHeight <= 800 ? 40 : screenHeight <= 1080 ? 42 : screenHeight <= 1440 ? 44 : 48;
+    return screenHeight <= 800 ? 40 : screenHeight <= 1080 ? 44 : screenHeight <= 1440 ? 46 : 50;
 }
 
 // One round floating bar at the given place ("left", "center" or "right"), as long as its widgets.
@@ -229,8 +230,152 @@ function choutesSearchShortcut(search) {
         search.globalShortcut = "Alt+Space";
 }
 
+// 0.22.0: the ChoutesOS shell (choutes-shell). On every bar of the taskbar the menu button and the
+// search bar become the ChoutesOS start menu (org.choutes.start: the start button and the search
+// box, both opening the start menu), with the shortcut of the old menu. Before the tray comes the
+// quick settings pill (org.choutes.quicksettings: network, volume and battery; a click opens Wi-Fi,
+// Bluetooth and the other tiles in one panel), so the tray no longer shows those icons itself.
+// The clock and the bell become the ChoutesOS clock (org.choutes.clock): the time over the date,
+// the number of new notifications, and its own notification pop-ups, kept on the screen above it.
+// Without choutes-shell installed, nothing changes.
+var choutesTrayShellItems = ["org.kde.plasma.networkmanagement", "org.kde.plasma.volume",
+    "org.kde.plasma.battery", "org.kde.plasma.bluetooth", "org.kde.plasma.brightness"];
+
+function choutesTrayDrop(tray, items) {
+    var id = tray.readConfig("SystrayContainmentId");
+    var inner = id ? desktopById(Number(id)) : null;
+    if (!inner)
+        return;
+    inner.currentConfigGroup = ["General"];
+    var extra = String(inner.readConfig("extraItems", "")).split(",").filter(function (i) { return i && items.indexOf(i) < 0; });
+    var known = String(inner.readConfig("knownItems", "")).split(",").filter(function (i) { return i; });
+    for (var k = 0; k < items.length; k++) {
+        if (known.indexOf(items[k]) < 0)
+            known.push(items[k]);
+    }
+    inner.writeConfig("extraItems", extra.join(","));
+    inner.writeConfig("knownItems", known.join(","));
+    var running = inner.widgets();
+    for (var r = 0; r < running.length; r++) {
+        if (items.indexOf(running[r].type) >= 0)
+            running[r].remove();
+    }
+}
+
+// The pinned apps of a list ("applications:name.desktop,..."): only the installed ones, so the
+// taskbar never shows a blank "?" icon for an app that is not on this computer.
+function choutesInstalledLaunchers(list) {
+    return list.split(",").filter(function (entry) {
+        if (entry.indexOf("applications:") !== 0)
+            return entry !== "";
+        try {
+            return applicationExists(entry.substring("applications:".length));
+        } catch (error) {
+            return true;
+        }
+    }).join(",");
+}
+
+// Plasma adds and removes widgets only while the desktop is not locked (choutesLock locks it), so
+// every script that changes the taskbar or the desktop unlocks it first and locks it again at the end.
+function choutesUnlock() {
+    try {
+        locked = false;
+    } catch (error) {
+        print("ChoutesOS: unlock " + error);
+    }
+}
+
+// A fault here never stops the lock that follows it (choutesLock): no Edit Mode, whatever happens.
+function choutesShell() {
+    choutesUnlock();
+    try {
+        choutesShellBars();
+    } catch (error) {
+        print("ChoutesOS: shell " + error);
+    }
+}
+
+function choutesShellBars() {
+    var known = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];
+    var hasStart = known.indexOf("org.choutes.start") >= 0;
+    var hasQuick = known.indexOf("org.choutes.quicksettings") >= 0;
+    var hasClock = known.indexOf("org.choutes.clock") >= 0;
+    if (!hasStart && !hasQuick && !hasClock) {
+        print("ChoutesOS: choutes-shell is not installed, the taskbar keeps its menu and tray");
+        return;
+    }
+    var all = panels();
+    for (var p = 0; p < all.length; p++) {
+        var panel = all[p];
+        if (!choutesOursOnly(panel))
+            continue;
+        panel.locked = false;
+        var widgets = panel.widgets(), menu = null, search = [], tray = null, quick = false;
+        var clock = null, bells = [], ourClock = false, starts = [];
+        for (var w = 0; w < widgets.length; w++) {
+            var type = widgets[w].type;
+            if ((type === "org.choutes.menu" || type === "org.kde.plasma.kickoff") && menu === null)
+                menu = widgets[w];
+            else if (type === "org.choutes.search")
+                search.push(widgets[w]);
+            else if (type === "org.kde.plasma.systemtray" && tray === null)
+                tray = widgets[w];
+            else if (type === "org.choutes.quicksettings")
+                quick = true;
+            else if (type === "org.kde.plasma.digitalclock" && clock === null)
+                clock = widgets[w];
+            else if (type === "org.kde.plasma.notifications")
+                bells.push(widgets[w]);
+            else if (type === "org.choutes.clock")
+                ourClock = true;
+            else if (type === "org.choutes.start")
+                starts.push(widgets[w]);
+        }
+        // One start menu on a bar: a second one (left by an earlier update) goes.
+        for (var x = 1; x < starts.length; x++) {
+            print("ChoutesOS: second start menu " + starts[x].id + " taken off bar " + panel.id);
+            starts[x].remove();
+        }
+        if (hasClock && clock !== null && !ourClock) {
+            var clockIndex = clock.index;
+            var newClock = panel.addWidget("org.choutes.clock");
+            clock.remove();
+            for (var b = 0; b < bells.length; b++)
+                bells[b].remove();
+            newClock.index = clockIndex;
+            print("ChoutesOS: clock and notifications are now the ChoutesOS clock " + newClock.id + " on bar " + panel.id);
+        }
+        if (hasStart && menu !== null && starts.length > 0) {
+            // The bar already has the start menu: the old menu and search bar only go.
+            for (var o = 0; o < search.length; o++)
+                search[o].remove();
+            menu.remove();
+            print("ChoutesOS: old menu " + menu.id + " taken off bar " + panel.id + ", which has the start menu");
+        } else if (hasStart && menu !== null) {
+            var index = menu.index, shortcut = menu.globalShortcut, oldId = menu.id;
+            var start = panel.addWidget("org.choutes.start");
+            for (var s = 0; s < search.length; s++)
+                search[s].remove();
+            menu.remove();
+            start.index = index;
+            if (shortcut)
+                start.globalShortcut = shortcut;
+            print("ChoutesOS: menu " + oldId + " is now the ChoutesOS start menu " + start.id + " on bar " + panel.id);
+        }
+        if (hasQuick && tray !== null && !quick) {
+            var trayIndex = tray.index;
+            var pill = panel.addWidget("org.choutes.quicksettings");
+            pill.index = trayIndex;
+            choutesTrayDrop(tray, choutesTrayShellItems);
+            print("ChoutesOS: quick settings " + pill.id + " before the tray on bar " + panel.id);
+        }
+    }
+}
+
 // The widgets of the ChoutesOS taskbar; a bar with any other widget is the user's and stays.
 var choutesTaskbarWidgets = ["org.kde.plasma.kickoff", "org.choutes.menu", "org.choutes.search",
+    "org.choutes.start", "org.choutes.quicksettings", "org.choutes.clock",
     "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager", "org.kde.plasma.systemtray",
     "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop", "org.choutes.power",
     "org.kde.plasma.notifications", "org.kde.plasma.marginsseparator", "org.kde.plasma.panelspacer"];
@@ -264,7 +409,7 @@ function choutesRightBar(panel) {
         } else if (type === "org.kde.plasma.systemtray") {
             choutesTrayNoBell(widgets[w]);
             tray = true;
-        } else if (type === "org.kde.plasma.notifications") {
+        } else if (type === "org.kde.plasma.notifications" || type === "org.choutes.clock") {
             bell = true;
         } else if (type === "org.choutes.search") {
             choutesSearchShortcut(widgets[w]);
@@ -325,4 +470,12 @@ function choutesLock() {
                    ["desktop edit mode", "edit mode", "add widgets", "_add panel", "manage activities", "remove", "configure"]);
     choutesMenuOff(plugins, "1", {"RightButton;NoModifier": "org.kde.contextmenu"},
                    ["add widgets", "configure", "remove"]);
+    // The menus above are read when Plasma starts. A layout made while Plasma runs (a new look in
+    // Settings) keeps its menus until then, so the whole desktop is locked as well: a locked desktop
+    // has no "Enter Edit Mode", and no "Desktop and Wallpaper" (allow_configure_when_locked=false).
+    try {
+        locked = true;
+    } catch (error) {
+        print("ChoutesOS: lock " + error);
+    }
 }

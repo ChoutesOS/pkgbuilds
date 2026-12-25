@@ -30,7 +30,9 @@
 8. choutes-plasma-theme 0.21.1, at every login: the icons are the ChoutesOS icons for every
    account (ChoutesOS Light keeps its own); an icon theme chosen before is put back to them.
    The clipboard has no icon on the taskbar; it opens with Win+V. The tray has no bell of its
-   own where the taskbar has the notifications next to the clock.
+   own where the taskbar has the notifications next to the clock. Where the taskbar has the
+   ChoutesOS quick settings (0.22.0), the tray has no network, volume, battery, Bluetooth or
+   brightness icons of its own.
 9. choutes-plasma-theme 0.21.1 (2026.12.25), once: the search bar at the top of the screen no
    longer opens with Alt+Space, Alt+F2 or the Search key; the search bar of the taskbar opens with
    Alt+Space instead.
@@ -38,7 +40,9 @@
    the desktop menu also loses "Add Widgets", "Add Panel", "Desktop and Wallpaper" and the other
    ways to change the desktop outside ChoutesOS Settings. A new look chosen in Settings makes the
    layout again and used to bring these entries back. (Plasma itself gets the same settings from
-   choutesLock in choutes-taskbar.js while it runs.)"""
+   choutesLock in choutes-taskbar.js while it runs.)
+11. choutes-plasma-theme 0.22.0, at every login: an app pinned to the taskbar that is not installed
+   (or was removed) is taken off the taskbar, so the taskbar never shows a blank "?" icon."""
 import os
 import sys
 import sqlite3
@@ -333,7 +337,11 @@ def clipboard(config):
         return
     plasma, choutes = "org.kde.plasma.clipboard", "org.choutes.clipboard"
     bell = "org.kde.plasma.notifications"
-    trays, bells, current, applet = [], [], None, None
+    # Where the taskbar has the ChoutesOS quick settings (choutes-shell), the tray has no network,
+    # volume, battery, Bluetooth or brightness icons of its own: they are in the quick settings.
+    shell_items = ["org.kde.plasma.networkmanagement", "org.kde.plasma.volume", "org.kde.plasma.battery",
+                   "org.kde.plasma.bluetooth", "org.kde.plasma.brightness"]
+    trays, bells, current, applet, quick = [], [], None, None, False
     for line in appletsrc.read_text(encoding="utf-8", errors="replace").splitlines():
         line = line.strip()
         if line.startswith("[Containments][") and line.count("][") == 1:
@@ -344,8 +352,10 @@ def clipboard(config):
             current, applet = None, None
         elif line == "plugin=org.kde.plasma.private.systemtray" and current:
             trays.append(current)
-        elif line == f"plugin={bell}" and applet:
+        elif line in (f"plugin={bell}", "plugin=org.choutes.clock") and applet:
             bells.append(applet)
+        elif line == "plugin=org.choutes.quicksettings" and applet:
+            quick = True
     # The bell next to the clock (an applet of a bar, not of a tray) shows the notifications.
     taskbar_bell = any(b not in trays for b in bells)
     for tray in trays:
@@ -370,6 +380,58 @@ def clipboard(config):
             listed = items(key)
             if plasma in listed:
                 ini_set(appletsrc, group, key, ",".join(i for i in listed if i != plasma))
+        if quick:
+            extra, known = items("extraItems"), items("knownItems")
+            if any(i in extra for i in shell_items):
+                ini_set(appletsrc, group, "extraItems", ",".join(i for i in extra if i not in shell_items))
+            if any(i not in known for i in shell_items):
+                ini_set(appletsrc, group, "knownItems", ",".join(known + [i for i in shell_items if i not in known]))
+            for key in ("shownItems", "hiddenItems"):
+                listed = items(key)
+                if any(i in listed for i in shell_items):
+                    ini_set(appletsrc, group, key, ",".join(i for i in listed if i not in shell_items))
+
+
+def app_dirs():
+    """The folders that hold the .desktop files of the installed apps (XDG data folders)."""
+    data_home = os.environ.get("XDG_DATA_HOME", str(HOME / ".local/share"))
+    data_dirs = os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":")
+    dirs = [data_home] + [d for d in data_dirs if d]
+    dirs += [str(HOME / ".local/share/flatpak/exports/share"), "/var/lib/flatpak/exports/share"]
+    return [Path(d) / "applications" for d in dirs]
+
+
+def installed(desktop_id, dirs):
+    # Desktop file ids map "-" in a sub-folder path to "/" (kde-foo.desktop may be kde/foo.desktop).
+    names = {desktop_id, desktop_id.replace("-", "/", 1)}
+    return any((d / n).is_file() for d in dirs for n in names)
+
+
+def launchers(config):
+    """Pinned apps of the taskbar that are not installed are taken off it (no blank "?" icon)."""
+    appletsrc = config / "plasma-org.kde.plasma.desktop-appletsrc"
+    if not appletsrc.is_file():
+        return
+    dirs = app_dirs()
+    tasks, applet = [], None
+    for line in appletsrc.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if line.startswith("[Containments][") and line.count("][") == 3 and "][Applets][" in line:
+            applet = line[1:-1]
+        elif line.startswith("["):
+            applet = None
+        elif line in ("plugin=org.kde.plasma.icontasks", "plugin=org.kde.plasma.taskmanager") and applet:
+            tasks.append(applet)
+    for task in tasks:
+        group = task + "][Configuration][General"
+        value = ini_get(appletsrc, group, "launchers")
+        if not value:
+            continue
+        pinned = [i for i in value.split(",") if i]
+        # Only "applications:" entries name an app; files and folders pinned by path stay.
+        kept = [i for i in pinned if not i.startswith("applications:") or installed(i[len("applications:"):], dirs)]
+        if kept != pinned:
+            ini_set(appletsrc, group, "launchers", ",".join(kept))
 
 
 def no_top_search(config):
@@ -414,7 +476,8 @@ def main():
     run_once(MARKER6, [(window_decoration, CONFIG)])
     run_once(MARKER8, [(app_style, CONFIG)])
     run_once(MARKER9, [(no_top_search, CONFIG)])
-    every_login([(icons, CONFIG), (clipboard, CONFIG), (desktop_menu, CONFIG), (taskbar_menu, CONFIG)])
+    every_login([(icons, CONFIG), (clipboard, CONFIG), (desktop_menu, CONFIG), (taskbar_menu, CONFIG),
+                 (launchers, CONFIG)])
     return status
 
 

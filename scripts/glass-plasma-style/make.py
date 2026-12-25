@@ -202,8 +202,10 @@ def main(root):
     shadow_pop = (0.16, 0.22, 0.30)
     for kind, a_panel, a_dialog in (("", 0.86, 0.90), ("translucent/", 0.50, 0.58), ("solid/", 0.96, 0.97)):
         base = os.path.join(root, kind)
-        # Taskbar: round corners, floating.
-        write(base + "widgets/panel-background.svg", 16, a_panel, (10, 4, 10, 4), 14, shadow_pop)
+        # Taskbar islands (theme 0.22.0): pill-shaped ends (a radius of 20 is half the lowest
+        # bar), more room at the ends, a brighter sheen and rim, floating.
+        write(base + "widgets/panel-background.svg", 20, a_panel, (14, 4, 14, 4), 16, shadow_pop,
+              sheen=0.08, rim_top=0.32)
         # Menus, tray pop-ups, notifications, on-screen displays, KRunner, calendar.
         write(base + "dialogs/background.svg", 18, a_dialog, (8, 8, 8, 8), 22, (0.18, 0.24, 0.34))
         # Tooltips.

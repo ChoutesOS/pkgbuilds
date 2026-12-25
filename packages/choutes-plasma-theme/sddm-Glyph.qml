@@ -1,6 +1,7 @@
 /*
     Line icons of the ChoutesOS login screen, drawn as vector paths on a 24 x 24 grid.
-    Some shapes follow Lucide icons (ISC License, Copyright (c) Lucide Contributors).
+    Some shapes follow Lucide icons (ISC License, Copyright (c) Lucide Contributors). The eye that
+    shows the password (an almond eye) and the closed eye that hides it are ChoutesOS's own.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -26,8 +27,8 @@ Item {
         "alert": "M 10.29 3.86 L 1.82 18 A 2 2 0 0 0 3.53 21 L 20.47 21 A 2 2 0 0 0 22.18 18 L 13.71 3.86 A 2 2 0 0 0 10.29 3.86 Z M 12 9 L 12 13 M 12 17 L 12.01 17",
         "monitor": "M 4 3 L 20 3 A 2 2 0 0 1 22 5 L 22 15 A 2 2 0 0 1 20 17 L 4 17 A 2 2 0 0 1 2 15 L 2 5 A 2 2 0 0 1 4 3 Z M 8 21 L 16 21 M 12 17 L 12 21",
         "keyboard": "M 4 5 L 20 5 A 2 2 0 0 1 22 7 L 22 17 A 2 2 0 0 1 20 19 L 4 19 A 2 2 0 0 1 2 17 L 2 7 A 2 2 0 0 1 4 5 Z M 6 9 L 6.01 9 M 10 9 L 10.01 9 M 14 9 L 14.01 9 M 18 9 L 18.01 9 M 6 13 L 6.01 13 M 18 13 L 18.01 13 M 10 13 L 14 13 M 7 16 L 17 16",
-        "eye": "M 2 12 C 4.5 7 8 5 12 5 C 16 5 19.5 7 22 12 C 19.5 17 16 19 12 19 C 8 19 4.5 17 2 12 Z M 12 9 A 3 3 0 1 0 12 15 A 3 3 0 1 0 12 9 Z",
-        "eyeOff": "M 2 12 C 4.5 7 8 5 12 5 C 16 5 19.5 7 22 12 C 19.5 17 16 19 12 19 C 8 19 4.5 17 2 12 Z M 12 9 A 3 3 0 1 0 12 15 A 3 3 0 1 0 12 9 Z M 3 3 L 21 21",
+        "eye": "M 2.5 12 Q 12 2.5 21.5 12 Q 12 21.5 2.5 12 Z M 12 8.5 A 3.5 3.5 0 1 0 12 15.5 A 3.5 3.5 0 1 0 12 8.5 Z M 12 12 L 12.01 12",
+        "eyeOff": "M 2.5 9.5 Q 12 19 21.5 9.5 M 5.6 13.4 L 4 16 M 12 15.6 L 12 18.8 M 18.4 13.4 L 20 16",
         "accessibility": "M 12 3.5 A 1.5 1.5 0 1 0 12 6.5 A 1.5 1.5 0 1 0 12 3.5 Z M 5 8.5 L 12 10 L 19 8.5 M 12 10 L 12 14.5 M 8.5 20.5 L 12 14.5 L 15.5 20.5",
         "wifi": "M 12 20 L 12.01 20 M 2 8.82 A 15 15 0 0 1 22 8.82 M 5 12.86 A 10 10 0 0 1 19 12.86 M 8.5 16.43 A 5 5 0 0 1 15.5 16.43",
         "wifiOff": "M 12 20 L 12.01 20 M 8.5 16.43 A 5 5 0 0 1 15.5 16.43 M 5 12.86 A 10 10 0 0 1 9.5 10.6 M 2 8.82 A 15 15 0 0 1 6 6.4 M 10.66 5.06 A 15 15 0 0 1 22 8.82 M 16.85 11.25 A 10 10 0 0 1 19 12.86 M 2 2 L 22 22",

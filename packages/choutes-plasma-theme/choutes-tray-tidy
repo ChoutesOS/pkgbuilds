@@ -1,0 +1,17 @@
+#!/bin/sh
+# ChoutesOS: takes the network, volume, battery, Bluetooth and brightness icons out of the system
+# tray of the running desktop where the taskbar has the ChoutesOS quick settings (they are in it).
+# Runs after Plasma starts (choutes-tray-tidy.service) and after a new look is applied.
+script=/usr/share/choutes/tray-tidy.js
+[ -r "$script" ] || exit 0
+i=0
+until dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus \
+        org.freedesktop.DBus.NameHasOwner string:org.kde.plasmashell 2>/dev/null | grep -q true; do
+  i=$((i + 1))
+  [ "$i" -ge 60 ] && exit 0
+  sleep 1
+done
+# The tray finishes setting itself up a moment after the desktop is on D-Bus.
+sleep 5
+exec dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell \
+  org.kde.PlasmaShell.evaluateScript "string:$(cat "$script")"

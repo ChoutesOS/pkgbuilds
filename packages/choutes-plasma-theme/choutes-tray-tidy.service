@@ -1,0 +1,9 @@
+[Unit]
+Description=ChoutesOS: system tray without the icons of the quick settings
+After=plasma-plasmashell.service
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/tray-tidy
+TimeoutStartSec=90
