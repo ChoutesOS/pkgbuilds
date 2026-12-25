@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=39
+pkgrel=40
 pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
