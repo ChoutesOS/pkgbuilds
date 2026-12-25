@@ -20,7 +20,7 @@ Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch
 Server = https://packages.choutes.com/$arch
 CONF
 pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules ninja git fakeroot noto-fonts \
-  breeze-icons plasma-workspace kcmutils dbus time choutes-app-base >/dev/null
+  breeze-icons plasma-integration plasma-workspace kcmutils dbus time choutes-app-base >/dev/null
 mapfile -t deps < <(cd "${SRC}/packages/choutes-settings-next" && bash -c 'source PKGBUILD; printf "%s\n" "${depends[@]}"')
 pacman -S --noconfirm --needed "${deps[@]}" >/dev/null
 
@@ -44,9 +44,13 @@ pacman -Q choutes-settings-next choutes-app-base
 
 run() {   # run COMMAND...: as the user, in a session bus, without a screen
   runuser -u builder -- env HOME=/home/builder XDG_RUNTIME_DIR=/tmp/xdg-builder \
-    QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$@"
+    QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=kde QT_QUICK_BACKEND=software "$@"
 }
 install -d -o builder -m 700 /tmp/xdg-builder
+# the icon theme a desktop session would give the app
+install -d -o builder /home/builder/.config
+printf '[Icons]\nTheme=breeze-dark\n' > /home/builder/.config/kdeglobals
+chown builder: /home/builder/.config/kdeglobals
 
 echo "== Settings > Updates: the update helper looks for system updates"
 run dbus-run-session -- /usr/libexec/choutes-settings/update check-now || echo "check-now exit $?"
