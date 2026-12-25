@@ -10,7 +10,7 @@
 # libdolphinvcs (Dolphin's version control interface, for the Git and other Dolphin plugins)
 # is built from the KDE Dolphin release in the repositories (dolphinvcs.cmake).
 pkgname=choutes-files
-pkgver=25.12.3.r20261225
+pkgver=25.12.3.r20261226
 pkgrel=1
 _src=choutes-files-src-20261225                           # Files and its archive library, 25 Dec 2026
 _srccommit=4c1ff0d774888b460d47e939dd786982a16a17a6   # sources branch of this repository

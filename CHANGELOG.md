@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### ChoutesOS, 26 December 2026
 
+- `choutes-files` 25.12.3.r20261226-1: the Files sidebar has section headings, Pinned and Devices, in the ChoutesOS accent colour, and each drive shows how full it is under its name. A pinned folder can take one of eight colours: right-click it and pick Folder colour. The new Two panes button in the command bar shows two folders side by side, to move or copy files between them; the tab then names both folders.
 - `choutes-calamares-config` 2026.12.26: the installer uses GRUB as the only boot loader. The System page no longer offers systemd-boot, so every new installation starts with GRUB, which also lists restore points and other systems on the disk. The installer now comes from the ChoutesOS installer repository (github.com/ChoutesOS/installer), names the boot loader folder and the startup entry ChoutesOS, and removes entries with the earlier name.
 
 ### ChoutesOS, 25 December 2026

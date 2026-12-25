@@ -553,7 +553,8 @@
     "choutes-files": {
         "25.12.3.r20261126-1": "ChoutesOS Files replaces Dolphin: purple folders and the ChoutesOS look, tabs in the title bar, Home and This PC with your drives, a short right-click menu with Show more options, Recycle Bin properties, and network drives that reconnect when you sign in. Your files and bookmarks stay as they are.",
         "25.12.3.r20261126-2": "ChoutesOS Files opens again: it is now built for the Qt that ChoutesOS uses.",
-        "25.12.3.r20261225-1": "Files is built from the newest Files source. Its tabs and the minimise, maximise and close buttons share one row, with no second title bar above it. Closing a tab works again. Files is now the Open and Save dialog of every app."
+        "25.12.3.r20261225-1": "Files is built from the newest Files source. Its tabs and the minimise, maximise and close buttons share one row, with no second title bar above it. Closing a tab works again. Files is now the Open and Save dialog of every app.",
+        "25.12.3.r20261226-1": "The sidebar has Pinned and Devices headings and shows how full each drive is. Right-click a pinned folder and pick Folder colour to give it one of eight colours. The Two panes button shows two folders side by side, to move files between them."
     },
     "choutes-play": {
         "1.0.0-1": "Choutes Play replaces Faugus Launcher: the ChoutesOS game launcher for Windows and Linux games, with its own icon. Its default runner is Choutes Proton. Your games, prefixes, covers and settings move over by themselves when you sign in, the Faugus folder in your home becomes ChoutesPlay, and your menu, desktop and Steam shortcuts open Choutes Play. Games and prefixes you keep in other folders stay where they are."
