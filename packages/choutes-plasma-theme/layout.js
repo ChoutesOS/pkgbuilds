@@ -40,7 +40,8 @@ launcher.writeConfig("icon", choutesMenuIcon);
 launcher.writeConfig("favorites", browser + ",org.kde.dolphin.desktop,choutes-store.desktop,steam.desktop,"
     + "vesktop.desktop,com.spotify.Client.desktop,org.kde.kate.desktop,systemsettings.desktop");
 
-left.addWidget("org.choutes.search");
+var search = left.addWidget("org.choutes.search");
+search.globalShortcut = "Alt+Space";
 
 // The pinned and open apps in the middle.
 var tasks = middle.addWidget("org.kde.plasma.icontasks");
@@ -48,13 +49,17 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:" + browser + ",applications:steam.desktop,applications:choutes-store.desktop,applications:systemsettings.desktop");
 tasks.writeConfig("fill", "false");
 
-// The tray (with the battery), the clock, Show Desktop and the power button on the right.
-right.addWidget("org.kde.plasma.systemtray");
+// The tray (with the battery), the clock and the notifications on the right.
+var tray = right.addWidget("org.kde.plasma.systemtray");
 
 var clock = right.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", "true");
 clock.writeConfig("dateDisplayFormat", "BelowTime");
+clock.writeConfig("dateFormat", "shortDate");
+clock.writeConfig("autoFontAndSize", "false");
+clock.writeConfig("fontSize", "9");
+clock.writeConfig("fontWeight", "400");
 
-right.addWidget("org.kde.plasma.showdesktop");
-right.addWidget("org.choutes.power");
+right.addWidget("org.kde.plasma.notifications");
+choutesTrayNoBell(tray);

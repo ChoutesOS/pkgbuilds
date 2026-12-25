@@ -1,23 +1,24 @@
 /*
-    Battery state for the ChoutesOS login screen (Plasma power management). The login screen
-    leaves the battery button out on computers without a battery, and when this file cannot be
+    Battery state for the ChoutesOS login and lock screens, from the battery module of the
+    desktop (the same one the battery of the taskbar uses, so both always agree). The bolt shows
+    only while the battery really charges; "Plugged in" only while the charger is in. The screens
+    leave the battery button out on computers without a battery, and when this file cannot be
     loaded.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
-import org.kde.plasma.plasma5support as P5Support
+import org.kde.plasma.private.battery
 
 Item {
     width: 0
     height: 0
-    P5Support.DataSource {
+    BatteryControlModel {
         id: power
-        engine: "powermanagement"
-        connectedSources: ["Battery", "AC Adapter"]
     }
-    readonly property var batteryData: power.data["Battery"] ? power.data["Battery"] : ({})
-    readonly property bool present: batteryData["Has Battery"] === true || batteryData["Has Cumulative"] === true
-    readonly property int percent: batteryData["Percent"] !== undefined ? Number(batteryData["Percent"]) : 100
-    readonly property bool charging: power.data["AC Adapter"] ? power.data["AC Adapter"]["Plugged in"] === true : false
-    readonly property string tip: percent + "%" + (charging ? " · " + qsTr("Plugged in") : "")
+    readonly property bool present: power.hasInternalBatteries
+    readonly property int percent: Math.round(power.percent)
+    readonly property bool pluggedIn: power.pluggedIn
+    readonly property bool charging: pluggedIn && power.state === BatteryControlModel.Charging
+    readonly property string tip: percent + "%"
+        + (charging ? " · " + qsTr("Charging") : pluggedIn ? " · " + qsTr("Plugged in") : "")
 }

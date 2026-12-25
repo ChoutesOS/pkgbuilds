@@ -1,7 +1,8 @@
 // The ChoutesOS taskbar (choutes-plasma-theme 0.19.6, menu 0.21.1): three round glass bars along the bottom
 // of the screen, each as long as what it holds. On the left the menu and the search bar, in the
-// middle the pinned and open apps, on the right the tray (with the battery), the clock and Show
-// Desktop.
+// middle the pinned and open apps, on the right the tray (with the battery), the clock and the
+// notifications. The bars move out of the way of a window that covers them, and come back when
+// the pointer touches the bottom of the screen under one of them.
 
 // The height of the bars follows the size of the screen (in logical pixels, after scaling), so
 // that they are never too large on small screens and laptops: 40 up to 800 pixels high, 42 up to
@@ -26,8 +27,8 @@ function choutesBar(alignment, location, screen, height, hiding) {
     bar.lengthMode = "fit";
     bar.alignment = alignment;
     bar.height = height > 0 ? height : choutesBarHeight(bar);
-    if (hiding)
-        bar.hiding = hiding;
+    // Out of the way of a window that covers the bar; back when the pointer touches the edge.
+    bar.hiding = hiding && hiding !== "none" ? hiding : "dodgewindows";
     return bar;
 }
 
@@ -90,18 +91,18 @@ function choutesTaskbar(panel) {
     apps.writeConfig("fill", "false");
 
     var right = choutesBar("right", panel.location, screen, height, hiding);
-    if (tray !== null)
-        right.addWidget("org.kde.plasma.systemtray");
+    var newTray = tray !== null ? right.addWidget("org.kde.plasma.systemtray") : null;
     if (clock !== null) {
         var time = right.addWidget("org.kde.plasma.digitalclock");
         choutesCopyConfig(clock, time, "Appearance", ["showDate", "dateDisplayFormat", "dateFormat",
             "customDateFormat", "use24hFormat", "showSeconds", "displayTimezoneFormat", "showLocalTimezone",
             "selectedTimeZones", "lastSelectedTimezone", "wheelChangesTimezone", "firstDayOfWeek",
             "autoFontAndSize", "fontFamily", "boldText", "italicText", "fontSize", "fontWeight"]);
+        choutesClockLook(time);
     }
-    if (desktop !== null)
-        right.addWidget("org.kde.plasma.showdesktop");
-    right.addWidget("org.choutes.power");
+    right.addWidget("org.kde.plasma.notifications");
+    if (newTray !== null)
+        choutesTrayNoBell(newTray);
 
     var moved = [tasks, tray, clock, desktop].concat(extra);
     for (var m = 0; m < moved.length; m++) {
@@ -191,25 +192,94 @@ function choutesLeftBar(panel) {
 }
 
 
-// 0.21.1: the power button (org.choutes.power) at the end of the right bar of the taskbar, the bar
-// with the tray and the clock. A bar that already has one, or has widgets the user added, stays.
-function choutesPowerButton(panel) {
-    if ((panel.location !== "bottom" && panel.location !== "top") || panel.lengthMode !== "fit"
-            || panel.alignment !== "right")
+// The clock of the taskbar: the time over the date, both in small even type (not one large
+// line), the date in the short form of the language of the computer. 12 or 24 hours stay as the
+// user set them.
+function choutesClockLook(clock) {
+    clock.currentConfigGroup = ["Appearance"];
+    clock.writeConfig("showDate", "true");
+    clock.writeConfig("dateDisplayFormat", "BelowTime");
+    clock.writeConfig("dateFormat", "shortDate");
+    clock.writeConfig("autoFontAndSize", "false");
+    clock.writeConfig("fontSize", "9");
+    clock.writeConfig("fontWeight", "400");
+}
+
+// The bell of the taskbar shows the notifications, so the tray next to it has no second one.
+// It stays among the known entries, so the tray does not turn it on again by itself.
+function choutesTrayNoBell(tray) {
+    var id = tray.readConfig("SystrayContainmentId");
+    var inner = id ? desktopById(Number(id)) : null;
+    if (!inner)
+        return;
+    inner.currentConfigGroup = ["General"];
+    var bell = "org.kde.plasma.notifications";
+    var extra = String(inner.readConfig("extraItems", "")).split(",").filter(function (i) { return i && i !== bell; });
+    var known = String(inner.readConfig("knownItems", "")).split(",").filter(function (i) { return i; });
+    inner.writeConfig("extraItems", extra.join(","));
+    if (known.indexOf(bell) < 0)
+        known.push(bell);
+    inner.writeConfig("knownItems", known.join(","));
+}
+
+// The search bar opens with Alt+Space (KRunner, which opened at the top of the screen, no longer
+// has it: choutes-favorites-fix).
+function choutesSearchShortcut(search) {
+    if (!search.globalShortcut)
+        search.globalShortcut = "Alt+Space";
+}
+
+// The widgets of the ChoutesOS taskbar; a bar with any other widget is the user's and stays.
+var choutesTaskbarWidgets = ["org.kde.plasma.kickoff", "org.choutes.menu", "org.choutes.search",
+    "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager", "org.kde.plasma.systemtray",
+    "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop", "org.choutes.power",
+    "org.kde.plasma.notifications", "org.kde.plasma.marginsseparator", "org.kde.plasma.panelspacer"];
+
+function choutesOursOnly(panel) {
+    var widgets = panel.widgets();
+    if (widgets.length === 0)
         return false;
-    var widgets = panel.widgets(), tray = false;
-    var ours = ["org.kde.plasma.systemtray", "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop",
-                "org.kde.plasma.marginsseparator", "org.kde.plasma.panelspacer"];
+    for (var w = 0; w < widgets.length; w++) {
+        if (choutesTaskbarWidgets.indexOf(widgets[w].type) < 0)
+            return false;
+    }
+    return true;
+}
+
+// 0.21.1 (2026.12.25): the bar of the taskbar with the tray and the clock (any style) ends with the
+// notifications (the bell, with the number of new ones) instead of Show Desktop and the power
+// button; sleep, restart and shut down are in the menu. The clock gets its new look. Every bar of
+// the ChoutesOS taskbar moves out of the way of a window that covers it (a maximised window
+// covers the whole screen) and comes back when the pointer touches the edge of the screen under
+// it, only that bar. Bars with widgets the user added stay as they are.
+function choutesRightBar(panel) {
+    if (!choutesOursOnly(panel))
+        return false;
+    var widgets = panel.widgets(), bell = false, tray = false;
     for (var w = 0; w < widgets.length; w++) {
         var type = widgets[w].type;
-        if (type === "org.choutes.power" || ours.indexOf(type) < 0)
-            return false;
-        if (type === "org.kde.plasma.systemtray" || type === "org.kde.plasma.digitalclock")
+        if (type === "org.kde.plasma.digitalclock") {
+            choutesClockLook(widgets[w]);
             tray = true;
+        } else if (type === "org.kde.plasma.systemtray") {
+            choutesTrayNoBell(widgets[w]);
+            tray = true;
+        } else if (type === "org.kde.plasma.notifications") {
+            bell = true;
+        } else if (type === "org.choutes.search") {
+            choutesSearchShortcut(widgets[w]);
+        }
     }
-    if (!tray)
-        return false;
-    panel.addWidget("org.choutes.power");
-    print("ChoutesOS: power button on bar " + panel.id);
+    if (tray) {
+        for (var d = 0; d < widgets.length; d++) {
+            if (widgets[d].type === "org.kde.plasma.showdesktop" || widgets[d].type === "org.choutes.power")
+                widgets[d].remove();
+        }
+        if (!bell)
+            panel.addWidget("org.kde.plasma.notifications");
+    }
+    if (panel.hiding === "none")
+        panel.hiding = "dodgewindows";
+    print("ChoutesOS: bar " + panel.id + " updated (hiding " + panel.hiding + ")");
     return true;
 }

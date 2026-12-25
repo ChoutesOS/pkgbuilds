@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [ { "Name": "ChoutesOS" }, { "Name": "techoraye (adapted from)" } ],
+        "Description": "A video or an animated GIF of your own as the wallpaper; it rests when you can't see it",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.choutes.animated",
+        "License": "GPL-3.0-or-later",
+        "Name": "Lively wallpaper"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

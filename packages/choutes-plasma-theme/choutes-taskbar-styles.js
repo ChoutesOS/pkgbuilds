@@ -6,14 +6,14 @@
 //
 //   islands  three round glass bars: menu and search, apps, tray and clock (the default)
 //   classic  one long glass bar along the bottom, the ChoutesOS taskbar of the first releases
-//   seven    a full-width bar like the classic desktop of other systems: menu, apps, tray
+//   seven    a full-width bar like the classic desktop of other systems: menu, search, apps, tray
 //   dock     a thin bar along the top and a floating dock of apps at the bottom
 //   side     one bar along the left side of the screen
 
 var choutesStyleWidgets = ["org.choutes.menu", "org.kde.plasma.kickoff", "org.choutes.search",
     "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager", "org.kde.plasma.systemtray",
     "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop", "org.choutes.power",
-    "org.kde.plasma.panelspacer", "org.kde.plasma.marginsseparator", "org.kde.plasma.appmenu"];
+    "org.kde.plasma.notifications", "org.kde.plasma.panelspacer", "org.kde.plasma.marginsseparator", "org.kde.plasma.appmenu"];
 var choutesClockKeys = ["showDate", "dateDisplayFormat", "dateFormat", "customDateFormat", "use24hFormat",
     "showSeconds", "displayTimezoneFormat", "showLocalTimezone", "selectedTimeZones", "lastSelectedTimezone",
     "wheelChangesTimezone", "firstDayOfWeek", "autoFontAndSize", "fontFamily", "boldText", "italicText",
@@ -98,6 +98,11 @@ function choutesStyleApps(bar, saved, fill) {
     return tasks;
 }
 
+// The tray, without its own bell: the bell of the taskbar sits after the clock.
+function choutesStyleTray(bar) {
+    choutesTrayNoBell(bar.addWidget("org.kde.plasma.systemtray"));
+}
+
 function choutesStyleClock(bar, saved) {
     var clock = bar.addWidget("org.kde.plasma.digitalclock");
     clock.currentConfigGroup = ["Appearance"];
@@ -106,10 +111,8 @@ function choutesStyleClock(bar, saved) {
             if (saved.clock[key] !== "")
                 clock.writeConfig(key, saved.clock[key]);
         }
-    } else {
-        clock.writeConfig("showDate", "true");
-        clock.writeConfig("dateDisplayFormat", "BelowTime");
     }
+    choutesClockLook(clock);
     return clock;
 }
 
@@ -123,58 +126,65 @@ function choutesStyleLongBar(location, screen, height, floating) {
     bar.lengthMode = "fill";
     bar.alignment = "center";
     bar.height = height > 0 ? height : choutesBarHeight(bar);
+    bar.hiding = "dodgewindows";
     return bar;
+}
+
+// The search bar of the taskbar (every style has it: the menu has no search field of its own).
+function choutesStyleSearch(bar) {
+    choutesSearchShortcut(bar.addWidget("org.choutes.search"));
 }
 
 function choutesStyleBuild(style, saved, screen) {
     if (style === "classic") {
         var bar = choutesStyleLongBar("bottom", screen, 0, true);
         choutesStyleMenu(bar, saved, false);
-        bar.addWidget("org.choutes.search");
+        choutesStyleSearch(bar);
         choutesStyleApps(bar, saved, true);
-        bar.addWidget("org.kde.plasma.systemtray");
+        choutesStyleTray(bar);
         choutesStyleClock(bar, saved);
-        bar.addWidget("org.kde.plasma.showdesktop");
-        bar.addWidget("org.choutes.power");
+        bar.addWidget("org.kde.plasma.notifications");
     } else if (style === "seven") {
         var seven = choutesStyleLongBar("bottom", screen, 0, false);
-        choutesStyleMenu(seven, saved, true);
+        choutesStyleMenu(seven, saved, false);
+        choutesStyleSearch(seven);
         choutesStyleApps(seven, saved, true);
-        seven.addWidget("org.kde.plasma.systemtray");
+        choutesStyleTray(seven);
         choutesStyleClock(seven, saved);
-        seven.addWidget("org.choutes.power");
+        seven.addWidget("org.kde.plasma.notifications");
         seven.addWidget("org.kde.plasma.showdesktop");
     } else if (style === "dock") {
         var top = choutesStyleLongBar("top", screen, 30, false);
-        choutesStyleMenu(top, saved, true);
+        choutesStyleMenu(top, saved, false);
+        choutesStyleSearch(top);
         top.addWidget("org.kde.plasma.panelspacer");
-        top.addWidget("org.kde.plasma.systemtray");
+        choutesStyleTray(top);
         var clock = choutesStyleClock(top, saved);
         clock.currentConfigGroup = ["Appearance"];
         clock.writeConfig("dateDisplayFormat", "BesideTime");
-        top.addWidget("org.choutes.power");
+        top.addWidget("org.kde.plasma.notifications");
         var dock = choutesBar("center", "bottom", screen, 56);
         choutesStyleApps(dock, saved, false);
         dock.hiding = "dodgewindows";
     } else if (style === "side") {
         var side = choutesStyleLongBar("left", screen, 56, false);
-        choutesStyleMenu(side, saved, true);
+        choutesStyleMenu(side, saved, false);
+        choutesStyleSearch(side);
         choutesStyleApps(side, saved, false);
         side.addWidget("org.kde.plasma.panelspacer");
-        side.addWidget("org.kde.plasma.systemtray");
+        choutesStyleTray(side);
         choutesStyleClock(side, saved);
-        side.addWidget("org.choutes.power");
+        side.addWidget("org.kde.plasma.notifications");
     } else {
         var left = choutesBar("left", "bottom", screen);
         choutesStyleMenu(left, saved, false);
-        left.addWidget("org.choutes.search");
+        choutesStyleSearch(left);
         var middle = choutesBar("center", "bottom", left.screen, left.height);
         choutesStyleApps(middle, saved, false);
         var right = choutesBar("right", "bottom", left.screen, left.height);
-        right.addWidget("org.kde.plasma.systemtray");
+        choutesStyleTray(right);
         choutesStyleClock(right, saved);
-        right.addWidget("org.kde.plasma.showdesktop");
-        right.addWidget("org.choutes.power");
+        right.addWidget("org.kde.plasma.notifications");
     }
 }
 

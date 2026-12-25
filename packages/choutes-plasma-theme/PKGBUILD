@@ -17,8 +17,8 @@ replaces=('choutesos-plasma-theme')
 install=choutes-plasma-theme.install
 depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'konsole'
          'choutes-motion>=1.1.0' 'choutes-decoration>=1.1.0' 'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono'
-         'choutes-music-widgets' 'systemd')
-makedepends=('git' 'gtk-update-icon-cache')
+         'choutes-music-widgets' 'systemd' 'qt6-multimedia-ffmpeg')
+makedepends=('git' 'gtk-update-icon-cache' 'qt6-declarative')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
         'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'
         'etc/xdg/plasma_workspace.notifyrc' 'etc/sddm.conf.d/10-choutes.conf' 'etc/sddm.conf.d/20-choutes-sessions.conf')
@@ -107,8 +107,11 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'weather-metadata.json'
         'clipboard-main.qml'
         'clipboard-metadata.json'
-        'power-main.qml'
-        'power-metadata.json'
+        'animated-main.qml'
+        'animated-rest.js'
+        'animated-main.xml'
+        'animated-config.qml'
+        'animated-metadata.json'
         'choutes-weather.service'
         'choutes-weather.timer'
         'choutes-greeter-sync'
@@ -131,7 +134,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'f4bb18a10f10be7aae622a453b6d5faf663ff35a5cd867a6bf6810ff72958be0'
             '1b909f1f3030348f84bf67b057fb3774cfa6fa0e8303ae8b43807a33c397a077'
             '1c0e906ca29f2ed65d28326f09a409ed63de349ed901a5624a4798f62fd7ebe9'
-            'd010cecade9342598cc06804f7c31f60bb49e1c0322365cfc46388af8bd8575d'
+            'e4124773b3347b47c92a1788c7d4a9c18d5259f0a77b2d343418d762f7cb2cd0'
             '9cb526ad674c2ea1844f87c754276f9d1a22f5770ff6285871be1738def72419'
             '93cb71e783ce38b62e7827ef9272324ed5a9bc7066990574a1fcbfa001ee2f76'
             '4f680c6e8c17394cf4db05b3f72b3c5480c87fb028de16edf7fcb6cd9dd815e0'
@@ -142,7 +145,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '7b746140c58866cde0d19d8a0a60b3e4cc97063ca9738b05029e30834eb2aef9'
             'e4555805200f44831d18b7237e87bac5e5fd8e5cb587aaf2150aecff607f73f0'
             '82d3085ea581066f577ad74970d2bbf625707757d1332d22c1165a9f0bc3af4a'
-            'd15e5e651077382c01a37a2706c74543f0388002b02aaf468db621fac12e16c1'
+            '1659d9f6f12722236014ccdac455815e6ef03929005055f8c04a055491128b38'
             'b8913337254f5ee7226033f172e174d5790883ca6cfce7bdd68b987ba97d1461'
             'ea851fa091d5c1de225f33069a140f544902d36b76335fcfb02fb2eef8085c34'
             '367803295bcc41f8c841fc2a5c1be4e80cf523d5bd58667549a1dc8b2c2e93ca'
@@ -160,24 +163,24 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            'd35483893846cf2c2db42e9be4be58fcac7f59c5bbd203c2893bafb46473c44a'
+            'ddadb4bda3be09a425bac28e12a9baac4bb42f2cd68ade2ec601a9ca9c81db87'
             '78d2e1e9ee3d11b32df4e38413aa53933bb812fae9e7b300589d4af90826d6c7'
-            '8d6e62fb3963cf5d6ce8418b9ac1f1714b2cb2815695f7c8a0e843392fe1a82e'
+            '31b5465a7cfebd4f9d14d3edb51bfbc3b9aad8fd00ba07e197206d230c5dd018'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
-            'ea9f2849c5e15bb193147c020ce9a4e51ac385b29102f540d841f7519556b2d1'
+            '6fd3d8db61877944082bc312dd0fa814b64dd74d761bded3f202629a339bcb29'
             '2f9f697bb669f16fd9c3d34d33f0ccdd32479297e893bc64a1a43b702ab0beba'
-            '792978a5dbd31a31ebf5debc7293264068c5a9cc2cb150f210e04bdf1f30745a'
+            '47549c20c9ca5953b9f7505ba2502bd8c33d959843870ccda9b00c2de2d89207'
             '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
             'ddfa1b2f1b61db4616216e7fa4d01b5d3d8548bb20c2440976c8faacd3c371f8'
             'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
-            '330af12dabc5e19fad64d5aa8e4f0a63a748e392aa5cfdc7ef1b10c3bea54278'
+            'd71848d6d542f0e90d1d4285502be58b3db707dc8ad1dbef4ec2d54d51c62b67'
             '735158c6771f50a97343991e2f2e49243215524e4d13df21752a1b0ccf86d4bf'
             'a01e96a43dcc68d46483df30f0cf29d610c2ecfe8fec22384456acd40953604a'
             'a52a0180bafc9d32039e335a639b3045900308ab61109b80c4fa6b242b89017f'
             '33ea62f65df67e6caca953fd377bf73573342375ffe013520f070384c5dabec7'
             '82aff080464d72401537aa2c234eabffc678898d3f62685a7392886b08227646'
-            'b8337ebb0cf13a901080ee2434e14a19678ca90f23973f4a55bd288824e5a16c'
+            'a97f3daac29988a2c4369b4a36cb77bf47554765428430bb6b932b06960277a6'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
             'f5537389a9cdc77bdb2dd5c8faf7aa00cfaf2fd5bf46eb3f56f2a6f80cc348ba'
@@ -194,9 +197,9 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '35cd0d441ee37709ba64fede7b3b1c3b56c8de2db44d4361b5cb0294a5fd8324'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
-            '977a6a28b6c3063f75f3706f173416eab40d374874cbde3f2074e4ec3af028b2'
+            '54056f15ba36781d952612de7e82a6df3cdb37a269bdd7578768ed9ddeac3b12'
             '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
-            'f6b12169069505aab8562ec30c306461957a50de381e65fd0e80452400e73bdf'
+            '693e9370115cceb9465e0a3ee9f7da9fc351978ccd1d0d76f3ea18433da27207'
             'b9edcb2ac35f71b9eb9e9139697430852af50c5b22feb37e49f7382440b60e35'
             '0d4dc71b8e88635eaf9a0ee7825c5d4c713cb05ee6ad1570a222cdd5fb60ff38'
             '347ea418be2c0822205fddd60d9aab4e21f7780b31bfeae97dee3d3002d32deb'
@@ -205,11 +208,14 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'b7711eda46406781a3ba19fce6e409235a1e38ced68a7a2ce16da709834561b7'
             '02dd5ed56e9d811d5b818587a024a2a3e3e0e522382bfaaeb03338a5186f8b1d'
             '5faae05f1d8b4127d19be2982114169e5cdcc9e31e34f0d67fb481d869c4b824'
-            'b4b190650f49ca43c3930f18b658aab31437dc8ca7818f6adf12a008806d2a1a'
-            '662dbf7b1fdbf2d4e2e46a0e0833ec877f1bb0a33927af134e323241a60f1a4e'
+            'ec21d9543d68fd363e8bd6bc83a6be8e9e2f00801e7e2efb7f06ba71105a1e14'
+            'c24a3c4bef286b523d222dd4c6ce5660152fc80c0d58c2306191cfb49b2a184b'
+            '4304f3279bba433689971e3c1375191c1d7484597d571cb2a00ac740ce07efa7'
+            'd2fe8e4b520ba9676b7b7fa2388412304d7661c24f9998cab47cbd295340699f'
+            '7d6df75cc0af44c4b737fe2d8434cf35e37aef6f285cf4e798f243f1430284a8'
             '0145674c3152ae5bdf4502a75ad119864174c09a2427e9079feaf6931f8c8445'
             '62ba66fcdaef29ba65b860ba10e5d84454152f887a016a68c8a1cd064792c8a4'
-            '1154141d526f2b9678d0926d4bd75685e4a505c39f7fadd7c6bc64ffd261fe83'
+            '319f2a48ede5b41d7120efef03ee0009d56fdd8885080a3614670461ba98f944'
             '21345b8e43a4957986537eb27df0eaa83404b0b4c8aa206bbab801f443f7ffb7'
             '06a9d0e3f4140ca0849a54f3e0e6ec13a8fe666156c04cabb3033925aaa4e099'
             '2f6435a46db7c2b22f28a24babc1c371fb3d593ca27e774a02a19e5420bf10da'
@@ -282,10 +288,14 @@ PY
   local clipboard="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.clipboard"
   install -Dm644 "${srcdir}/clipboard-metadata.json" "${clipboard}/metadata.json"
   install -Dm644 "${srcdir}/clipboard-main.qml" "${clipboard}/contents/ui/main.qml"
-  # 0.21.1: the power button at the end of the taskbar.
-  local power="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.power"
-  install -Dm644 "${srcdir}/power-metadata.json" "${power}/metadata.json"
-  install -Dm644 "${srcdir}/power-main.qml" "${power}/contents/ui/main.qml"
+  # 2026.12.25: the lively wallpaper, a video (MP4, WebM) or an animated GIF of the user's own
+  # (adapted from the animated wallpaper by techoraye, GPL-3.0-or-later).
+  local animated="${pkgdir}/usr/share/plasma/wallpapers/org.choutes.animated"
+  install -Dm644 "${srcdir}/animated-metadata.json" "${animated}/metadata.json"
+  install -Dm644 "${srcdir}/animated-main.qml" "${animated}/contents/ui/main.qml"
+  install -Dm644 "${srcdir}/animated-rest.js" "${animated}/contents/ui/rest.js"
+  install -Dm644 "${srcdir}/animated-config.qml" "${animated}/contents/ui/config.qml"
+  install -Dm644 "${srcdir}/animated-main.xml" "${animated}/contents/config/main.xml"
   # The ChoutesOS search bar of the taskbar.
   install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search"
   cp -a "${srcdir}/plasmoids/org.choutes.search/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/"
@@ -966,6 +976,13 @@ PY
   if grep -rlE '^(Name|Comment|Description)=.*Choutes Project|"(Name|Description)": "[^"]*Choutes Project' "${pkgdir}/usr/share"; then
     echo "the old name of the system is still shown" >&2; return 1
   fi
+  # Every QML file of the package must at least parse: a menu that cannot load shows an error
+  # instead of the apps (0.21.1 test, 24 Dec).
+  local _qml _bad=0
+  while IFS= read -r -d '' _qml; do
+    /usr/lib/qt6/bin/qmlformat "${_qml}" > /dev/null 2>&1 || { echo "QML does not parse: ${_qml#"${pkgdir}"}" >&2; _bad=1; }
+  done < <(find "${pkgdir}" -name '*.qml' -print0)
+  (( _bad == 0 )) || return 1
   return 0
 }
 

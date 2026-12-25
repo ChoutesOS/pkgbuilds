@@ -14,6 +14,8 @@
 #   face_USER    custom when the user chose a picture (System Settings > Users), otherwise
 #                letter: the first letter of the name, as on the lock screen;
 # plus clockFormat, scheme, and accent of the first user as defaults, and osVersion.
+# The place of the weather widget of the desktop (the user who changed the desktop last) goes
+# to /var/lib/choutes/weather/desktop.conf, for the weather of the login and lock screens.
 # The same settings, the computer name, and the version go to the ChoutesOS lock screen
 # (/var/lib/choutes/lockscreen/ChoutesInfo.qml, read by ChoutesLock.qml).
 # Runs as root (choutes-greeter-sync.service): at boot, and through
@@ -215,6 +217,52 @@ host="$(head -n 1 /etc/hostname 2>/dev/null | tr -d '[:space:]')"
 install -d -m755 "$(dirname "${INFO}")"
 if ! cmp -s "${tmp}.new" "${INFO}"; then
   install -m644 "${tmp}.new" "${INFO}"
+fi
+
+# The weather of the login and lock screens: the place of the weather widget of the desktop,
+# from the user whose desktop changed last (empty city: the city of the time zone).
+WEATHER="${CHOUTES_WEATHER_DIR:-/var/lib/choutes/weather}"   # changed only by tests
+newest=""
+while IFS=: read -r user _ uid _ _ home _; do
+  (( uid >= 1000 && uid < 60000 )) || continue
+  rc="${home}/.config/plasma-org.kde.plasma.desktop-appletsrc"
+  [[ -f "${rc}" && ! -L "${rc}" ]] || continue
+  [[ -z "${newest}" || "${rc}" -nt "${newest}" ]] && newest="${rc}"
+done < <(if [[ -n "${CHOUTES_PASSWD:-}" ]]; then cat "${CHOUTES_PASSWD}"; else getent passwd; fi)
+if [[ -n "${newest}" ]]; then
+  place="$(awk '
+    /^\[/ { section = $0; next }
+    $0 == "plugin=org.choutes.weather" { widget[section "[Configuration][General]"] = 1 }
+    index($0, "city=") == 1 { v["city", section] = substr($0, 6) }
+    index($0, "latitude=") == 1 { v["latitude", section] = substr($0, 10) }
+    index($0, "longitude=") == 1 { v["longitude", section] = substr($0, 11) }
+    index($0, "unit=") == 1 { v["unit", section] = substr($0, 6) }
+    END {
+      for (s in widget) {
+        printf "%s\t%s\t%s\t%s\n", v["city", s], v["latitude", s], v["longitude", s], v["unit", s]
+        exit
+      }
+    }' "${newest}" 2>/dev/null)"
+  IFS=$'\t' read -r w_city w_lat w_lon w_unit <<< "${place}"
+  # Only checked values: a name with no control signs, quotes or backslashes, numbers for the place.
+  [[ ${#w_city} -le 120 && "${w_city}" != *[[:cntrl:]\"\\]* ]] || w_city=""
+  [[ "${w_lat}" =~ ^-?[0-9]{1,2}(\.[0-9]+)?$ && "${w_lon}" =~ ^-?[0-9]{1,3}(\.[0-9]+)?$ ]] || { w_lat=""; w_lon=""; }
+  {
+    printf '# Made by /usr/lib/choutes/greeter-sync from the weather widget of the desktop; do not edit.\n'
+    [[ -n "${w_city}" ]] && printf 'city=%s\nname=%s\n' "${w_city}" "${w_city}"
+    [[ -n "${w_lat}" ]] && printf 'latitude=%s\nlongitude=%s\n' "${w_lat}" "${w_lon}"
+    case "${w_unit}" in
+      1) printf 'unit=celsius\n' ;;
+      2) printf 'unit=fahrenheit\n' ;;
+    esac
+  } > "${tmp}.new"
+  install -d -m755 "${WEATHER}"
+  if ! cmp -s "${tmp}.new" "${WEATHER}/desktop.conf"; then
+    install -m644 "${tmp}.new" "${WEATHER}/desktop.conf"
+    if [[ -z "${CHOUTES_WEATHER_DIR:-}" && "${EUID}" -eq 0 && -d /run/systemd/system ]]; then
+      systemctl start --no-block choutes-weather.service >/dev/null 2>&1 || true
+    fi
+  fi
 fi
 
 # The boot splash follows ChoutesOS Light or Dark of the first user, as the login screen
