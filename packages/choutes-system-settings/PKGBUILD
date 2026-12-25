@@ -1,102 +1,45 @@
 # Maintainer: ChoutesOS <admin@choutes.com>
+# Settings of ChoutesOS, in place of KDE System Settings. The source is in app/
+# (see app/CREDITS). The version is the day it is published (Asia/Kuala_Lumpur).
 pkgname=choutes-system-settings
-pkgver=5.5.19
-pkgrel=3
-pkgdesc='Settings of ChoutesOS: display, sound, network, Bluetooth, personalization and more in one window, in place of KDE System Settings'
+pkgver=2026.12.26
+pkgrel=1
+pkgdesc='Settings of ChoutesOS: every setting of the computer in one window, in place of KDE System Settings'
 arch=('x86_64')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
-# Settings takes the place of KDE System Settings (Wafiq, 23 Dec 2026): it is /usr/bin/systemsettings
-# and systemsettings.desktop, so the Settings entry, the taskbar, Meta+I, "Configure..." in the
-# panel, the KDE settings modules (their .desktop files run "systemsettings kcm_..."), and Info
-# Center (kinfocenter is a link to systemsettings) open it. The modules themselves stay in their
-# own packages (plasma-desktop, plasma-workspace, kscreen, ...): those that have no page here open
-# in their own window with kcmshell6 (kcmutils). kinfocenter, plasma-desktop and plasma-meta need
-# "systemsettings": this package provides it. The version given is high, so that a later
-# "systemsettings>=..." of KDE is still met.
+depends=('qt6-base' 'qt6-declarative' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'ffmpeg' 'plasma-workspace'
+         'kcoreaddons' 'ki18n' 'kcmutils' 'kirigami' 'kconfig' 'kdbusaddons' 'kio' 'solid'
+         'knotifications' 'kwindowsystem' 'networkmanager-qt' 'bluez-qt'
+         'libkscreen' 'pulseaudio-qt' 'packagekit-qt6' 'layer-shell-qt'
+         'flatpak' 'pam' 'libxcrypt' 'python' 'qt6-svg')
+optdepends=('usbutils: USB devices in Hardware details'
+            'pciutils: PCI devices in Hardware details'
+            'vulkan-tools: Vulkan in Hardware details'
+            'mesa-utils: OpenGL (EGL) in Hardware details'
+            'libdisplay-info: screens in Hardware details'
+            'upower: battery in Hardware details'
+            'fwupd: firmware security in Hardware details')
+makedepends=('cmake' 'extra-cmake-modules' 'ninja')
+# /usr/bin/systemsettings is this package's: it takes the place of KDE's. The version given is
+# high, so that a later "systemsettings>=..." of KDE (kinfocenter, plasma-meta) is still met.
 provides=('systemsettings=99')
 conflicts=('systemsettings')
 replaces=('systemsettings')
-depends=('choutes-app-base>=5.5.19'      # colours and system information of the ChoutesOS applications
-         'kcmutils'              # the KDE settings modules shown inside Settings (KcmView)
-         'kcoreaddons'
-         'qt6-base'
-         'libkscreen'            # kscreen-doctor
-         'libpulse'              # pactl
-         'networkmanager'        # nmcli
-         'python'
-         'python-pyqt6'
-         'qt6-declarative'
-         'systemd')              # timedatectl, busctl
-makedepends=('cmake' 'extra-cmake-modules')
-optdepends=('bluez-utils: Bluetooth on the Bluetooth & devices page'
-            'power-profiles-daemon: power modes on the Power page')
-source=('systemsettings' 'systemsettings.desktop' 'kdesystemsettings.desktop'
-        'CMakeLists.txt' 'kcmview.h' 'kcmview.cpp' 'page-Module.qml'
-        'Settings.qml' 'HomePage.qml' 'HomeCard.qml' 'SchemePreview.qml' 'Avatar.qml'
-        'SettingsPage.qml' 'SettingsRow.qml' 'SettingsLink.qml' 'SettingsSection.qml'
-        'SettingsDropdown.qml' 'SettingsSlider.qml' 'SettingsSwitch.qml' 'SettingsButton.qml'
-        'SettingsSearch.qml' 'SettingsTile.qml' 'SettingsSheen.qml' 'SettingsGlyph.qml'
-        'page-List.qml' 'page-Search.qml' 'page-Related.qml' 'page-Display.qml'
-        'page-Sound.qml' 'page-Power.qml' 'page-About.qml' 'page-Bluetooth.qml'
-        'page-Network.qml' 'page-Personalization.qml' 'page-Time.qml'
-        'page-Updates.qml')
-sha256sums=('212a7c9ca00aefdfd2b6ff5191a8f0e9145ddde200d0cb449bea8485e2cf58ca'
-            '2abd6f0f1bdcea33fee202a2f9b811cab41ab2903b114e04c00c1ac917f4741f'
-            '541846c832eb29b8f41902b8626c42cc2def3b7479379f745c5de17ee6fe7a3b'
-            'a02121d9f837e8ee1beb1026e23d26e689aa38ab2593f97499413b70dbeb1189'
-            'cab97e9392c03a81eee5fbbd09541a34ca8f980903ccc8b431a153c83e0c9cb9'
-            '217a34a4aff03e012491b3848c8daf3491aaea3a49fcbdfbcbb4e6a8077e85b4'
-            'c4141b76781081c1cf72d394f6a8b13aa3eff0dcfd6c6cb7e5b6aea7f5bb7693'
-            '2822ee2f1a5b07399f21b37a59e94e664f647f353de1c07ae1ccf67d7b24b1b1'
-            '1f9d81af3d564b06d0bc31616036d20f35fb670d4f32f541bd7dd0a7b2a1b8ce'
-            'a86bd24fdbb25f12be12eda83b01a3548239e5d80b0a457dfc164b966779771f'
-            '95a32b78a3595d34b85eb43335dfadeadc5f2b5bf53863b7876d0ccbe09bf896'
-            '4bff2b71cf6fa6a136556650a3f32d2e488d3763bf005d14a4430dc40ae8ba27'
-            '303ec01a284fa955a157d9eded28c18f713647e767e5fabc79b5b32bb2973470'
-            '21bb09eff8b181f77870dcf7edde3cc9a185b5939c15b12181f12b38973f4950'
-            '26f3fd744f20861c79db8eefd61d8ff34852d53430a59a5c1e973c5a3ccd472f'
-            '282a6fca62a677e4adba7aecfe176fe0aa03533c8969008eb46d5ebf5c6b47be'
-            'ca6a2da0fb9192c1d9fb5e0daf3761bd8beeb8443396e0de1dcf94f8a7e52422'
-            '1d1b07f83ce2e91e056244e117c15dfac27be6a5b5f81c86e51f4f65c51cdb70'
-            'fda84f44b0df678e3d213c5fba4bee73778fe8419e8820a04ed470bec08c42fa'
-            'fbec6fd1be9a79884a9b0090903e87304566096e435b5189f4525000d355fcbf'
-            '9808e64043f169a15f5e64cab3b0f4bfb1226c3e48b7ccb49abaf944904f1997'
-            'd54ba8bba1f78d919b39f298454120d3b0cf21392f9812506b76386d679cacf5'
-            '399a71c63d7f1d8b3d47381198281e468fc848d250bf91b225b9493e4e688fd6'
-            '756f8c61760a4142ca34e0860f69d9b0a41672f6d69318d60715290bee5ba1cc'
-            'c1221c7c04d691da6beeb8c72bc9bd0eb63edb0c7bf74f293cb0588716910f99'
-            '32bc77c51f49568807dfda238f71cc89a367d465a63a1f3d63e716975881178e'
-            '45888c9930a3d56c12ef3e6fc251120ec5376a21c52e0c6fde6627304a1fc1ec'
-            '6bda4e86dd3a3c78b516d54cbc8fc935e5846a5c3f2eea5057c60eea3e9851ca'
-            'e7d700adeb5aa4225a049a8c5af9f82d4088390996dba5680ee7a43c17c2e2d7'
-            '4653d7efd4894dd130724dfabfc0f65ceb0503863bf9ea7999b9aede5f1042c1'
-            'ee58618455cdb4d4121babc8ffc04c05c77e601ef324dc8ac5b3545a4b781920'
-            '035d0645b80df418ff2ce0afe49089380ca2c4a7288faca0e4e7f6eb43c063d2'
-            '9bdbc2517245c0e788f10a495a61fa2afadf887a997a118ef33387ea479b861e'
-            '267ec41ea82c3cd5f60f663341b21d546a5bb247ef0d42b326602d396858c5d5'
-            'ba04e87653310f22788c6d8f066a34c13d19206417fbcabd41f82e3ba052263e'
-            '7afb6116a18318aeb33523a9b800054de3baaca2ed38a8db884237bb9df7034b')
+source=()
+sha256sums=()
 
 build() {
-  cmake -B build -S . -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -Wno-dev
+  cmake -S "${startdir}/app" -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTING=OFF \
+    -DCHOUTES_SETTINGS_VERSION="${pkgver}"
   cmake --build build
 }
 
 package() {
   DESTDIR="${pkgdir}" cmake --install build
-  local share="${pkgdir}/usr/share/choutes/settings" f
-  install -Dm755 systemsettings "${pkgdir}/usr/bin/systemsettings"
-  install -Dm644 systemsettings.desktop "${pkgdir}/usr/share/applications/systemsettings.desktop"
-  install -Dm644 kdesystemsettings.desktop "${pkgdir}/usr/share/applications/kdesystemsettings.desktop"
-  # Meta+I, as KDE System Settings had it.
-  install -d "${pkgdir}/usr/share/kglobalaccel"
-  ln -s ../applications/systemsettings.desktop "${pkgdir}/usr/share/kglobalaccel/systemsettings.desktop"
-  # page-X.qml in the sources is pages/X.qml (makepkg keeps local sources in one folder).
-  for f in "${source[@]}"; do
-    case "${f}" in
-      page-*.qml) install -Dm644 "${srcdir}/${f}" "${share}/pages/${f#page-}" ;;
-      *.qml) install -Dm644 "${srcdir}/${f}" "${share}/${f}" ;;
-    esac
-  done
+  install -Dm644 "${startdir}/app/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${startdir}/app/CREDITS" "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS"
 }

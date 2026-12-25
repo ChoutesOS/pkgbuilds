@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Settings of ChoutesOS (the entry taskbars, favourites and shortcuts made before still use)
+Exec=systemsettings
+Icon=preferences-system
+NoDisplay=true

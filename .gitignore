@@ -37,5 +37,5 @@ Thumbs.db
 /packages/plasma-setup/plasma-setup/
 __pycache__/
 
-# the source of the next Settings has its own src/ folder
-!/packages/choutes-settings-next/app/src/
+# the source of Settings has its own src/ folder
+!/packages/choutes-system-settings/app/src/
