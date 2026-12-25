@@ -36,3 +36,6 @@ Thumbs.db
 /packages/choutes-plasma-theme/WhiteSur-icon-theme/
 /packages/plasma-setup/plasma-setup/
 __pycache__/
+
+# the source of the next Settings has its own src/ folder
+!/packages/choutes-settings-next/app/src/

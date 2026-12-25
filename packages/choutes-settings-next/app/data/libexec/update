@@ -1,0 +1,211 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Settings > Updates of ChoutesOS: the commands the page runs, on the ChoutesOS updater.
+
+Runs as the user. The check reads a private copy of the package databases (choutes-apps);
+the download, the install at the next start (the Plymouth "Updating system" screen) and
+a cancel go through /usr/lib/choutes/system-update, which polkit allows without a password
+for ChoutesOS system updates (48-choutes-apps.rules). The page follows the state file this
+writes: $XDG_STATE_HOME/choutes/settings-update.json.
+
+  update check-now                    look for system updates
+  update install-now                  download them and set them up for the next start;
+                                      ChoutesOS applications alone install at once
+  update arm --then restart           the update is set up for the next start (exit 3: nothing to set up)
+  update disarm                       nothing is installed at the next start
+  update pause WEEKS | resume         pause updates for 1 to 5 weeks
+  update active-hours START END       hours the computer is in use (no automatic restart then)
+  update auto-restart on|off          restart outside the active hours when an update waits
+  update channel set stable|beta      Stable (tested) or Beta
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+
+APPS = os.environ.get("CHOUTES_APPS_PROGRAM", "/usr/lib/choutes/apps/choutes-apps")
+HELPER = os.environ.get("CHOUTES_SYSTEM_UPDATE", "/usr/lib/choutes/system-update")
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "choutes" / "settings-update.json"
+CHANNEL = Path(os.environ.get("CHOUTES_CHANNEL_FILE", "/etc/choutes/channel"))
+WEEK = 7 * 86400
+
+
+def apps():
+    sys.dont_write_bytecode = True
+    loader = SourceFileLoader("choutes_apps", APPS)
+    module = module_from_spec(spec_from_loader("choutes_apps", loader))
+    loader.exec_module(module)
+    return module
+
+
+def read():
+    try:
+        return json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        return {"version": 2, "phase": "idle"}
+
+
+def write(state, **changes):
+    state.update(changes)
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE.with_suffix(".new")
+    tmp.write_text(json.dumps(state, indent=1))
+    tmp.replace(STATE)
+    return state
+
+
+def kind(name, shared):
+    if shared.KERNEL_PACKAGE.match(name):
+        return "kernel"
+    if re.match(r"^(nvidia|lib32-nvidia|linux-firmware|intel-ucode|amd-ucode|mesa|vulkan-)", name):
+        return "driver"
+    return "system"
+
+
+def pending_rows(updates, shared):
+    rows = []
+    for u in updates:
+        rows.append({"name": u["name"], "from": u.get("old", ""), "to": u.get("new", ""),
+                     "origin": "ChoutesOS" if u.get("repo") == "choutes" else "Arch Linux",
+                     "kind": kind(u["name"], shared), "size": int(u.get("bytes") or 0),
+                     "replaces": u.get("replaces", ""),
+                     # ChoutesOS applications alone install at once; everything else at the next start
+                     "restart": u["name"] not in shared.APP_ONLY_PACKAGES})
+    if any(r["restart"] for r in rows):
+        for r in rows:
+            r["restart"] = True
+    return rows
+
+
+def waiting(shared):
+    return shared.update_waiting()
+
+
+def check(state):
+    shared = apps()
+    write(state, phase="checking", checkPercent=0, error={})
+    found, error = shared.check_updates(full=True)
+    if error:
+        write(state, phase="error", error={"code": "check", "detail": error})
+        return 1
+    system = [u for u in found if u.get("repo") in shared.SYSTEM_REPOS]
+    old = shared.read_state()
+    now = time.time()
+    apps_only = [x for x in old.get("updates", []) if x.get("repo") not in shared.SYSTEM_REPOS]
+    old.update({"updates": system + apps_only, "checked_at": now, "last_arch_check": now})
+    shared.write_state(old)
+    rows = pending_rows(system, shared)
+    phase = "ready" if waiting(shared) else "idle"
+    write(state, phase=phase, pending=rows, count=len(rows), lastCheck=int(now),
+          needsRestart=phase == "ready", totalBytes=sum(r["size"] for r in rows),
+          checkedEverything=True, brokenSources=[], error={})
+    return 0
+
+
+def helper(args, state, total):
+    """One step of system-update; the bar follows the (n/m) and % lines of pacman."""
+    proc = subprocess.Popen(["pkexec", HELPER, *args], stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, errors="replace")
+    last = ""
+    for line in proc.stdout:
+        line = line.strip()
+        if not line:
+            continue
+        last = line
+        step = re.match(r"^\(\s*(\d+)/(\d+)\)", line)
+        percent = re.findall(r"(?<![\d.])(\d{1,3})%", line)
+        done = None
+        if step and int(step.group(2)) > 0:
+            done = int(step.group(1)) / int(step.group(2))
+        elif percent:
+            done = min(100, int(percent[-1])) / 100
+        if done is not None and total:
+            write(state, downloadedBytes=int(total * done))
+    return proc.wait(), last
+
+
+def install(state):
+    shared = apps()
+    rows = state.get("pending") or []
+    if not rows:
+        return 3
+    total = sum(r.get("size", 0) for r in rows)
+    if not any(r.get("restart", True) for r in rows):
+        for r in rows:
+            r["state"] = "installing"
+        write(state, phase="installing", installPercent=0)
+        code, last = helper(["choutes", *[r["name"] for r in rows]], state, 0)
+        if code != 0:
+            write(state, phase="error", error={"code": "cancelled" if code in (126, 127) else "install",
+                                                "detail": last})
+            return code
+        write(state, phase="idle", pending=[], count=0,
+              lastInstall={"time": int(time.time()), "ok": True, "packages": [r["name"] for r in rows]})
+        return 0
+    write(state, phase="downloading", downloadedBytes=0, totalBytes=total, error={})
+    for step in (["offline-prepare", "system"], ["offline-arm"]):
+        code, last = helper(step, state, total)
+        if code != 0:
+            helper(["offline-cancel"], state, 0)
+            write(state, phase="error" if code not in (126, 127) else "idle",
+                  error={"code": "cancelled" if code in (126, 127) else "download", "detail": last})
+            return code
+    write(state, phase="ready", needsRestart=True, downloadedBytes=total)
+    return 0
+
+
+def main(argv):
+    state = read()
+    cmd = argv[1] if len(argv) > 1 else ""
+    if cmd == "check-now":
+        return check(state)
+    if cmd == "install-now":
+        return install(state)
+    if cmd == "arm":
+        shared = apps()
+        if waiting(shared):
+            return 0
+        if not state.get("pending"):
+            return 3
+        code, _ = helper(["offline-arm"], state, 0)
+        return code
+    if cmd == "disarm":
+        code, _ = helper(["offline-cancel"], state, 0)
+        if code == 0:
+            write(state, phase="idle", needsRestart=False)
+        return code
+    if cmd == "pause" and len(argv) == 3 and argv[2].isdigit() and 1 <= int(argv[2]) <= 5:
+        shared = apps()
+        old = shared.read_state()
+        until = time.time() + int(argv[2]) * WEEK
+        old.update({"paused_until": until, "paused_at": time.time()})
+        shared.write_state(old)
+        write(state, pausedUntil=int(until))
+        return 0
+    if cmd == "resume":
+        shared = apps()
+        old = shared.read_state()
+        old.pop("paused_until", None)
+        shared.write_state(old)
+        write(state, pausedUntil=0)
+        return 0
+    if cmd == "active-hours" and len(argv) == 4 and argv[2].isdigit() and argv[3].isdigit():
+        write(state, activeHours={"start": int(argv[2]), "end": int(argv[3])})
+        return 0
+    if cmd == "auto-restart" and len(argv) == 3 and argv[2] in ("on", "off"):
+        write(state, autoRestart=argv[2] == "on")
+        return 0
+    if cmd == "channel" and argv[2:3] == ["set"] and argv[3:4] in (["stable"], ["beta"]):
+        code, _ = helper(["channel", argv[3]], state, 0)
+        return code
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
