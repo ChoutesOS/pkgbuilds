@@ -20,7 +20,7 @@ Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch
 Server = https://packages.choutes.com/$arch
 CONF
 pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules ninja git fakeroot noto-fonts \
-  breeze-icons plasma-integration plasma-workspace kcmutils dbus time choutes-app-base >/dev/null
+  breeze-icons plasma-integration plasma-workspace kcmutils dbus time ufw choutes-app-base >/dev/null
 mapfile -t deps < <(cd "${SRC}/packages/choutes-settings-next" && bash -c 'source PKGBUILD; printf "%s\n" "${depends[@]}"')
 pacman -S --noconfirm --needed "${deps[@]}" >/dev/null
 
