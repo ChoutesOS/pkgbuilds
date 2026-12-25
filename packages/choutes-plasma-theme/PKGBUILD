@@ -17,7 +17,7 @@ replaces=('choutesos-plasma-theme')
 install=choutes-plasma-theme.install
 depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'konsole'
          'choutes-motion>=1.1.0' 'choutes-decoration>=1.1.0' 'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono'
-         'choutes-music-widgets' 'choutes-polkit-agent' 'systemd' 'qt6-multimedia-ffmpeg')
+         'choutes-music-widgets' 'choutes-polkit-agent' 'choutes-memory' 'systemd' 'qt6-multimedia-ffmpeg')
 makedepends=('git' 'gtk-update-icon-cache' 'qt6-declarative')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
         'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'

@@ -1,0 +1,34 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+# Keeps the ChoutesOS desktop light enough for PCs with 2 GB of RAM: the desktop shell and the window
+# manager give the memory that they have freed back to the system every minute, where they would
+# otherwise keep it.
+pkgname=choutes-memory
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Gives unused memory of the ChoutesOS desktop back to the system'
+arch=('x86_64')
+url='https://choutes.com'
+license=('GPL-3.0-or-later')
+depends=('glibc' 'plasma-workspace' 'kwin')
+source=('choutes-trim.c' 'choutes-memory.conf' 'test.sh')
+sha256sums=('65f04cd1a28b330d8503dfa651e74d1a8f28c90c7dbe1de23374ca73dc971d0b'
+            'ecf0286cfd159a224f96f466a6c8f355c9aed20f12e5ba4d9d97a05b0e9f0945'
+            '23dc342506f956adf42aad46a90cdde585ec1300e11e5305fdebd7b87409c31c')
+
+build() {
+  cc ${CFLAGS} -Wall -Wextra -Werror -fPIC -shared ${LDFLAGS} -pthread \
+    -o libchoutes-trim.so "${srcdir}/choutes-trim.c"
+}
+
+check() {
+  sh "${srcdir}/test.sh" "${srcdir}/libchoutes-trim.so"
+}
+
+package() {
+  install -Dm755 libchoutes-trim.so "${pkgdir}/usr/lib/choutes/libchoutes-trim.so"
+  local _unit
+  for _unit in plasma-plasmashell plasma-kwin_wayland plasma-kwin_x11; do
+    install -Dm644 "${srcdir}/choutes-memory.conf" \
+      "${pkgdir}/usr/lib/systemd/user/${_unit}.service.d/choutes-memory.conf"
+  done
+}
