@@ -5,6 +5,7 @@ install_data(
 
 install_data(
   'choutes-play-add-symbolic.svg',
+  'choutes-play-back-symbolic.svg',
   'choutes-play-battlenet-symbolic.svg',
   'choutes-play-categories-symbolic.svg',
   'choutes-play-close-symbolic.svg',
@@ -15,6 +16,7 @@ install_data(
   'choutes-play-kill-symbolic.svg',
   'choutes-play-library-symbolic.svg',
   'choutes-play-linux-symbolic.svg',
+  'choutes-play-more-symbolic.svg',
   'choutes-play-play-symbolic.svg',
   'choutes-play-reboot-symbolic.svg',
   'choutes-play-search-symbolic.svg',

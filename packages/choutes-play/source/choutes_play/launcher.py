@@ -5785,6 +5785,10 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
                 return True
             return False
 
+        # Home view: its own search and Back; the hidden classic list takes no keys.
+        if self.shell is not None and self.shell.on_key(keyval, state):
+            return True
+
         if keyval == Gdk.KEY_f and state & Gdk.ModifierType.CONTROL_MASK:
             if getattr(self, "search_revealer", None) is not None:
                 self.open_search()
@@ -5816,6 +5820,9 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
                     self.fullscreen_activated = True
                     self.fullscreen()
                 return True
+
+        if self.shell is not None:
+            return False
 
         if keyval == Gdk.KEY_Escape:
             self.show_power_menu(self)

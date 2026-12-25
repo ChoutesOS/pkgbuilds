@@ -3282,7 +3282,7 @@ def apply_theme_engine(theme_engine):
         settings.set_property("gtk-theme-name", theme_engine)
 
 
-CHOUTES_ACCENT = "rgb(124,77,255)"
+CHOUTES_ACCENT = "rgb(150,96,248)"  # #9660f8, the accent of the ChoutesOS apps
 
 
 def apply_interface_customization(interface_theme, accent_color, theme_engine="adwaita"):
