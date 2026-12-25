@@ -58,6 +58,11 @@ QtObject {
     readonly property string family: "Inter"
 
     // --- shapes: round, like the rest of ChoutesOS -----------------------
+    // An icon of the prompt (eye-reveal, eye-hide, arrow-right), built into the binary.
+    function icon(name) {
+        return "qrc:/qt/qml/org/choutes/polkitagent/icons/" + name + ".svg"
+    }
+
     readonly property int controlRadius: 10
     readonly property int fieldRadius: 10
     readonly property int flyoutRadius: 20

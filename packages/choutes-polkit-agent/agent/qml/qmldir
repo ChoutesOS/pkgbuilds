@@ -5,6 +5,7 @@ singleton Motion 1.0 Motion.qml
 PasswordField 1.0 PasswordField.qml
 UserPicture 1.0 UserPicture.qml
 Spinner 1.0 Spinner.qml
+CornerButton 1.0 CornerButton.qml
 ShadowText 1.0 ShadowText.qml
 TextLink 1.0 TextLink.qml
 PromptButton 1.0 PromptButton.qml
