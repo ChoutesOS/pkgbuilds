@@ -6,7 +6,7 @@
 # Usage: test.sh SOURCE_DIR OUT_DIR
 set -euo pipefail
 SRC="$1"; OUT="$2"
-FILES_SRC=https://github.com/ChoutesOS/pkgbuilds/releases/download/choutes-files-src-20261225/choutes-files-src-20261225.tar.bin
+FILES_SRC=https://raw.githubusercontent.com/ChoutesOS/pkgbuilds/4c1ff0d774888b460d47e939dd786982a16a17a6/choutes-files-src-20261225.tar.bin
 FILES_SHA=2e430511f937fad6dc12c6b7787ac724b76155bc94d92b495f97166542a7dd0d   # Files and its archive library, 25 Dec 2026
 mkdir -p "${OUT}"
 pacman -Syu --noconfirm --needed base-devel git cmake ninja extra-cmake-modules python \
@@ -17,7 +17,7 @@ pacman -Syu --noconfirm --needed base-devel git cmake ninja extra-cmake-modules 
   packagekit-qt6 phonon-qt6 plasma-activities plasma-activities-stats plasma-wayland-protocols dolphin \
   brotli lz4 xz zstd bzip2 zlib openssl \
   plasma-integration breeze kwin mesa papirus-icon-theme xorg-server-xvfb picom feh xorg-xprop xdotool imagemagick dbus noto-fonts \
-  xdg-user-dirs curl >/dev/null
+  xdg-user-dirs curl xdg-desktop-portal xdg-desktop-portal-kde kdialog zenity >/dev/null
 pacman -Q dolphin kio qt6-base | tee "${OUT}/versions.txt"
 
 mkdir -p /tmp/w && cd /tmp/w
@@ -141,6 +141,30 @@ shot() { # NAME SCHEME ICONS FOLDER [glass]
   echo "--- ${1}:"; cat "/tmp/shots/${1}-info.txt" 2>/dev/null
   return ${rc}
 }
+# An Open or Save dialog of another app, as ChoutesOS sets it up (60-choutes-file-dialogs.conf,
+# portals.conf): Qt and GTK apps ask the portal, which hands the dialog to choutes-files-portal.
+shot_dialog() { # NAME SCHEME ICONS COMMAND
+  timeout -k 10 120 runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt NAME="$1" SCHEME="$2" ICONS="$3" CMD="$4" \
+    dbus-run-session -- bash -c '
+    cp "/usr/share/color-schemes/${SCHEME}.colors" ~/.config/kdeglobals
+    kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme "${ICONS}"
+    export QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORM=xcb XDG_CURRENT_DESKTOP=KDE QT_FORCE_STDERR_LOGGING=1
+    export $(grep -v "^#" /usr/lib/environment.d/60-choutes-file-dialogs.conf | xargs)
+    feh -x -g 1280x800+0+0 --zoom fill /tmp/bg.png > "/tmp/shots/${NAME}-info.txt" 2>&1 & sleep 1
+    picom --backend xrender --blur-method box --blur-size 15 --blur-background --no-fading-openclose > /dev/null 2>&1 & sleep 2
+    ${CMD} > "/tmp/shots/${NAME}.log" 2>&1 &
+    sleep 15
+    { echo "portal backends:"; pgrep -a -f "xdg-desktop-portal|choutes-files-portal"; } >> "/tmp/shots/${NAME}-info.txt"
+    import -window root "/tmp/shots/${NAME}.png"
+    echo "picture ${NAME}"
+  ' >> "${OUT}/run.log" 2>&1
+  local rc=$?
+  pkill -9 -u wafiq || true
+  echo "--- ${1}:"; cat "/tmp/shots/${1}-info.txt" 2>/dev/null
+  grep -q choutes-files-portal "/tmp/shots/${1}-info.txt" || { echo "the portal did not use Files for ${1}"; rc=1; }
+  return ${rc}
+}
 # The same under KWin (Wayland, in a window of the X server), with the Breeze decoration as on
 # ChoutesOS: Breeze hides its title bar over Files and draws the border and the shadow.
 shot_kwin() { # NAME SCHEME ICONS
@@ -202,6 +226,9 @@ for scheme in ChoutesDark ChoutesLight; do
   shot "${scheme}-bin" "${scheme}" "${icons}" "trash:/" "mousemove 700 600 click 3" || status=1
   shot "${scheme}-binmore" "${scheme}" "${icons}" "trash:/" "mousemove 700 600 click 1 sleep 0.5 key shift+F10" || status=1
   shot "${scheme}-binprops" "${scheme}" "${icons}" "trash:/" "mousemove 700 600 click 3 sleep 1 key Up sleep 0.5 key Return" || status=1
+  shot_dialog "${scheme}-open-qt" "${scheme}" "${icons}" "kdialog --getopenfilename /home/wafiq/Documents" || status=1
+  shot_dialog "${scheme}-save-qt" "${scheme}" "${icons}" "kdialog --getsavefilename /home/wafiq/Documents/Untitled.txt" || status=1
+  shot_dialog "${scheme}-open-gtk" "${scheme}" "${icons}" "zenity --file-selection" || status=1
 done
 grep -ih "qml\|warning\|error" /tmp/shots/*.log | sort -u | head -60 | tee "${OUT}/warnings.txt" || true
 

@@ -5,14 +5,15 @@
 # fork of KDE's Dolphin, as of 25 Dec 2026; authors and licence notices kept in the code)
 # with its archive library. It takes the place of Dolphin: the same program name, the same
 # settings and Dolphin's own translations, with the ChoutesOS colours (from the colour scheme),
-# icons and logo. The source archive (see NAMES.md in it) is published under this repository's
-# releases; ChoutesOS changes on top of it are the *.patch files here.
+# icons and logo. The source archive (see NAMES.md in it) is kept in the sources branch of this
+# repository; ChoutesOS changes on top of it are the *.patch files here.
 # libdolphinvcs (Dolphin's version control interface, for the Git and other Dolphin plugins)
 # is built from the KDE Dolphin release in the repositories (dolphinvcs.cmake).
 pkgname=choutes-files
 pkgver=25.12.3.r20261225
 pkgrel=1
 _src=choutes-files-src-20261225                           # Files and its archive library, 25 Dec 2026
+_srccommit=4c1ff0d774888b460d47e939dd786982a16a17a6   # sources branch of this repository
 _dolphin=26.12.0                                          # KDE Dolphin, for libdolphinvcs
 pkgdesc='ChoutesOS Files: file manager with tabs in the title bar, Home and Quick access (based on Dolphin)'
 arch=('x86_64')
@@ -22,8 +23,9 @@ depends=('baloo' 'baloo-widgets' 'brotli' 'bzip2' 'gcc-libs' 'glibc' 'kbookmarks
          'kcodecs' 'kcolorscheme' 'kcompletion' 'kconfig' 'kcoreaddons' 'kcrash' 'kdbusaddons'
          'kfilemetadata' 'kguiaddons' 'ki18n' 'kiconthemes' 'kio' 'kio-extras' 'kirigami' 'knewstuff'
          'knotifications' 'kparts' 'kservice' 'ktextwidgets' 'kuserfeedback' 'kwallet' 'kwidgetsaddons'
-         'kwindowsystem' 'lz4' 'openssl' 'packagekit-qt6' 'qt6-base' 'qt6-declarative'
-         'qt6-multimedia' 'solid' 'xz' 'zlib' 'zstd')
+         'kwindowsystem' 'lz4' 'openssl' 'packagekit-qt6' 'plasma-integration' 'qt6-base'
+         'qt6-declarative' 'qt6-multimedia' 'solid' 'xdg-desktop-portal' 'xdg-desktop-portal-kde' 'xz'
+         'zlib' 'zstd')
 makedepends=('cmake' 'extra-cmake-modules' 'kdoctools' 'ninja' 'plasma-wayland-protocols'
              'python' 'qt6-tools' 'qt6-wayland')
 optdepends=('dolphin-plugins: Git, Subversion and other version control in Files'
@@ -32,7 +34,8 @@ optdepends=('dolphin-plugins: Git, Subversion and other version control in Files
 provides=("dolphin=${_dolphin}")
 conflicts=('dolphin')
 replaces=('dolphin')
-source=("${_src}.tar.xz::https://github.com/ChoutesOS/pkgbuilds/releases/download/${_src}/${_src}.tar.bin"
+backup=('etc/xdg/xdg-desktop-portal/portals.conf')
+source=("${_src}.tar.xz::https://raw.githubusercontent.com/ChoutesOS/pkgbuilds/${_srccommit}/${_src}.tar.bin"
         "https://download.kde.org/stable/release-service/${_dolphin}/src/dolphin-${_dolphin}.tar.xz"
         'dolphinvcs.cmake'
         '0001-choutesos-logo.patch'
@@ -104,11 +107,9 @@ package() {
     "${srcdir}/choutes-files-drive.svg" "${srcdir}/choutes-files-usb.svg"
   # The archive library's headers, tools and pkg-config file are for building, not for users.
   rm -rf "${pkgdir}/usr/include/choutes-archive" "${pkgdir}/usr/lib/pkgconfig/choutes-archive.pc"
-  # Kept out for now: Files as the Open and Save dialog of every app, and the rule that hides
-  # system partitions; each changes the whole system, not only the file manager.
-  rm -f "${pkgdir}/usr/lib/environment.d/60-choutes-file-dialogs.conf" \
-        "${pkgdir}/etc/xdg/xdg-desktop-portal/portals.conf"
+  # Files is the Open and Save dialog of every app (portals.conf and 60-choutes-file-dialogs.conf);
+  # the desktop's own dialog takes over when Files' is not there.
+  # Kept out for now: the rule that hides system partitions, which changes more than the file manager.
   rm -f "${pkgdir}"/usr/lib/udev/rules.d/90-choutes-hide-system.rules
-  rmdir -p --ignore-fail-on-non-empty "${pkgdir}/etc/xdg/xdg-desktop-portal" "${pkgdir}/usr/lib/environment.d" \
-    "${pkgdir}/usr/lib/udev/rules.d" 2>/dev/null || true
+  rmdir -p --ignore-fail-on-non-empty "${pkgdir}/usr/lib/udev/rules.d" 2>/dev/null || true
 }
