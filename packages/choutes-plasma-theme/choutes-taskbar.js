@@ -283,3 +283,46 @@ function choutesRightBar(panel) {
     print("ChoutesOS: bar " + panel.id + " updated (hiding " + panel.hiding + ")");
     return true;
 }
+
+// ChoutesOS has no Edit Mode: the desktop and the taskbar change only in ChoutesOS Settings.
+// Every panel, every widget on it and every widget on the desktop is locked: no "Show Panel
+// Configuration", "Add or Manage Widgets", "Configure ..." or "Remove" (/etc/xdg/kdeglobals keeps
+// the settings of locked widgets closed). The right-click menus of the desktop and of the panels
+// lose their Edit Mode, widget, panel and "Desktop and Wallpaper" entries. They are written into
+// Plasma's own copy of its layout file, so they hold at once, also right after the layout is made
+// again (a new account, a new look in Settings). A script that adds a widget to a panel later
+// sets that panel's locked to false first; the taskbar styles make new panels.
+function choutesMenuOff(plugins, type, defaults, entries) {
+    var group = ConfigFile(plugins, type);
+    // Once the group has a value, Plasma no longer uses its own defaults for these menus.
+    for (var key in defaults) {
+        if (String(group.readEntry(key)) === "")
+            group.writeEntry(key, defaults[key]);
+    }
+    if (String(group.readEntry("RightButton;NoModifier")) !== "org.kde.contextmenu")
+        return;
+    var menu = ConfigFile(group, "RightButton;NoModifier");
+    for (var i = 0; i < entries.length; i++)
+        menu.writeEntry(entries[i], false);
+}
+
+function choutesLock() {
+    var bars = panels();
+    for (var p = 0; p < bars.length; p++) {
+        var widgets = bars[p].widgets();
+        for (var w = 0; w < widgets.length; w++)
+            widgets[w].locked = true;
+        bars[p].locked = true;
+    }
+    var desks = desktops();
+    for (var d = 0; d < desks.length; d++) {
+        var items = desks[d].widgets();
+        for (var i = 0; i < items.length; i++)
+            items[i].locked = true;
+    }
+    var plugins = ConfigFile("plasma-org.kde.plasma.desktop-appletsrc", "ActionPlugins");
+    choutesMenuOff(plugins, "0", {"RightButton;NoModifier": "org.kde.contextmenu", "MiddleButton;NoModifier": "org.kde.paste"},
+                   ["desktop edit mode", "edit mode", "add widgets", "_add panel", "manage activities", "remove", "configure"]);
+    choutesMenuOff(plugins, "1", {"RightButton;NoModifier": "org.kde.contextmenu"},
+                   ["add widgets", "configure", "remove"]);
+}

@@ -33,7 +33,12 @@
    own where the taskbar has the notifications next to the clock.
 9. choutes-plasma-theme 0.21.1 (2026.12.25), once: the search bar at the top of the screen no
    longer opens with Alt+Space, Alt+F2 or the Search key; the search bar of the taskbar opens with
-   Alt+Space instead."""
+   Alt+Space instead.
+10. choutes-plasma-theme 0.22.0, at every login: steps 6 and 7 run at every login, not once, and
+   the desktop menu also loses "Add Widgets", "Add Panel", "Desktop and Wallpaper" and the other
+   ways to change the desktop outside ChoutesOS Settings. A new look chosen in Settings makes the
+   layout again and used to bring these entries back. (Plasma itself gets the same settings from
+   choutesLock in choutes-taskbar.js while it runs.)"""
 import os
 import sys
 import sqlite3
@@ -49,7 +54,6 @@ MARKER3 = STATE / "light-panel-2026.11.13"         # the dark panel of the first
 MARKER4 = STATE / "light-panel-back-2026.11.13"
 MARKER5 = STATE / "glass-style-0.19.6"
 MARKER6 = STATE / "window-decoration-0.19.6"
-MARKER7 = STATE / "desktop-menu-0.19.6"
 MARKER8 = STATE / "taskbar-menu-0.21.1"
 MARKER9 = STATE / "taskbar-search-2026.12.25"
 AGENT = "org.kde.plasma.favorites.applications"
@@ -243,6 +247,10 @@ def window_decoration(config):
         ini_set(kwinrc, group, key, value)
 
 
+# The same entries as choutesLock in choutes-taskbar.js.
+DESKTOP_MENU_OFF = ("desktop edit mode", "edit mode", "add widgets", "_add panel", "manage activities", "remove", "configure")
+
+
 def desktop_menu(config):
     """No "Enter Edit Mode" in the right-click menu of the desktop (org.kde.contextmenu).
 
@@ -257,7 +265,8 @@ def desktop_menu(config):
         if not ini_get(appletsrc, group, "MiddleButton;NoModifier"):
             ini_set(appletsrc, group, "MiddleButton;NoModifier", "org.kde.paste")
     if ini_get(appletsrc, group, "RightButton;NoModifier") == "org.kde.contextmenu":
-        ini_set(appletsrc, group + "][RightButton;NoModifier", "desktop edit mode", "false")
+        for entry in DESKTOP_MENU_OFF:
+            ini_set(appletsrc, group + "][RightButton;NoModifier", entry, "false")
 
 
 def taskbar_menu(config):
@@ -403,10 +412,9 @@ def main():
     run_once(MARKER4, [(light_panel_back, CONFIG)])
     run_once(MARKER5, [(glass_style, CONFIG)])
     run_once(MARKER6, [(window_decoration, CONFIG)])
-    run_once(MARKER7, [(desktop_menu, CONFIG)])
-    run_once(MARKER8, [(taskbar_menu, CONFIG), (app_style, CONFIG)])
+    run_once(MARKER8, [(app_style, CONFIG)])
     run_once(MARKER9, [(no_top_search, CONFIG)])
-    every_login([(icons, CONFIG), (clipboard, CONFIG)])
+    every_login([(icons, CONFIG), (clipboard, CONFIG), (desktop_menu, CONFIG), (taskbar_menu, CONFIG)])
     return status
 
 

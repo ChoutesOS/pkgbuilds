@@ -63,3 +63,6 @@ clock.writeConfig("fontWeight", "400");
 
 right.addWidget("org.kde.plasma.notifications");
 choutesTrayNoBell(tray);
+
+// No Edit Mode (choutes-taskbar.js).
+choutesLock();

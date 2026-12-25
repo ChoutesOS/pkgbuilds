@@ -193,6 +193,7 @@ function choutesStyle(style) {
     var saved = choutesStyleTakeDown();
     for (var s = 0; s < saved.screens.length; s++)
         choutesStyleBuild(style, saved, saved.screens[s]);
+    choutesLock();
     print("ChoutesOS: taskbar style " + style + " on " + saved.screens.length + " screen(s)"
           + (saved.found ? "" : " (no ChoutesOS taskbar was found, a new one was made)"));
 }

@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
-pkgver=0.21.1
-pkgrel=2
+pkgver=0.22.0
+pkgrel=1
 _assets=0.7.0
 _extras=0.11.0
 _glass=1.0.0
@@ -67,6 +67,8 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-taskbar.js'
         'plasma-update-0.19.6.js'
         'plasma-update-0.21.1.js'
+        'plasma-update-0.22.0.js'
+        'search-main.qml'
         "plasma-desktop-${_plasma}.tar.gz::https://github.com/KDE/plasma-desktop/archive/refs/tags/v${_plasma}.tar.gz"
         'choutes-menu-make'
         'choutes-menu-check'
@@ -165,18 +167,20 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            'ddadb4bda3be09a425bac28e12a9baac4bb42f2cd68ade2ec601a9ca9c81db87'
+            '6c36a6f66694615c859ac029ba5ed9525785b80d9da46267ab585b9db75c5433'
             '78d2e1e9ee3d11b32df4e38413aa53933bb812fae9e7b300589d4af90826d6c7'
-            '31b5465a7cfebd4f9d14d3edb51bfbc3b9aad8fd00ba07e197206d230c5dd018'
+            '452ddf6d6f69c1c64afb18a0a8a975799509b9429171e5afc3615e2379f63ff9'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
             '6fd3d8db61877944082bc312dd0fa814b64dd74d761bded3f202629a339bcb29'
-            '2f9f697bb669f16fd9c3d34d33f0ccdd32479297e893bc64a1a43b702ab0beba'
+            '789a66a96dac0ee8d554804e60597f3124e00a61f3f2f6e77c857d345e9df645'
+            '5978f898b1bcc40ce47b7223a12a42735b85618292a3b9f2eb8979b0fc84b2a2'
+            '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
             '47549c20c9ca5953b9f7505ba2502bd8c33d959843870ccda9b00c2de2d89207'
             '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
             '869f255eaf9fcd7ca1de315493c294f207fdabc650ab4915831576069d9d5390'
             'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
-            'd71848d6d542f0e90d1d4285502be58b3db707dc8ad1dbef4ec2d54d51c62b67'
+            '45d94d8e19efed07bcd1895607f615383e13cd9b8b158f763b5f476d2a1d4a8f'
             '735158c6771f50a97343991e2f2e49243215524e4d13df21752a1b0ccf86d4bf'
             'a01e96a43dcc68d46483df30f0cf29d610c2ecfe8fec22384456acd40953604a'
             'a52a0180bafc9d32039e335a639b3045900308ab61109b80c4fa6b242b89017f'
@@ -199,7 +203,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '35cd0d441ee37709ba64fede7b3b1c3b56c8de2db44d4361b5cb0294a5fd8324'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
-            'ebc3dd57c28888f4e8996df495f29a77dc9dc43beb1eb809c2e46d1f5706f645'
+            'cc6d3e1c4fb9fa8d8ae07a50d5cf4ef4823a4930fa10dac5e4d890db7bbab62c'
             '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
             '693e9370115cceb9465e0a3ee9f7da9fc351978ccd1d0d76f3ea18433da27207'
             'b9edcb2ac35f71b9eb9e9139697430852af50c5b22feb37e49f7382440b60e35'
@@ -303,6 +307,12 @@ PY
   # The ChoutesOS search bar of the taskbar.
   install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search"
   cp -a "${srcdir}/plasmoids/org.choutes.search/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/"
+  # 0.22.0: the bar no longer shows "Alt Space" (the keys still open it), and it keeps Edit Mode
+  # off and its entry out of the menus of the widgets on the desktop.
+  install -Dm644 "${srcdir}/search-main.qml" "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/contents/ui/main.qml"
+  if grep -q 'Alt Space' "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/contents/ui/main.qml"; then
+    echo "the search bar still shows its keys" >&2; return 1
+  fi
   # 0.21.1: the ChoutesOS menu (org.choutes.menu), Plasma's Application Launcher without its own
   # search field, because the search bar of the taskbar is next to it (choutes-menu-make). The
   # taskbar of every user gets it once (choutes-0.21.1.js); menu-check makes it use Plasma's own
@@ -338,6 +348,15 @@ PY
   chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.21.1.js"
   grep -q 'org.choutes.menu' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
     || { echo "the layout has not the ChoutesOS menu" >&2; return 1; }
+  # 0.22.0: no Edit Mode for anyone. Every account locks its panels and widgets once (choutes-0.22.0.js);
+  # a new layout (new account, new look) and every taskbar style do it again (choutesLock).
+  cat "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.22.0.js" \
+    > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.22.0.js"
+  chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.22.0.js"
+  for _js in "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" "${styles}/styles.js" \
+             "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.22.0.js"; do
+    [[ "$(grep -c '^ *choutesLock();' "${_js}")" -ge 1 ]] || { echo "${_js##*/} does not lock the desktop" >&2; return 1; }
+  done
   # The ChoutesOS Plasma style becomes rust-glass (scripts/glass-plasma-style/make.py): the
   # taskbar, menus, pop-ups, notifications, tooltips and widgets are glass panes with round
   # corners, a light rim above and a ChoutesOS purple one below. Its colours now come from
@@ -639,6 +658,9 @@ EOT
   # theme cannot be changed (choutes-favorites-fix puts back one chosen before).
   sed -i 's/^widgetStyle=Breeze$/widgetStyle=Klassy/' "${pkgdir}/etc/xdg/kdeglobals" "${dark}/contents/defaults" "${light}/contents/defaults"
   printf '\n[KDE Control Module Restrictions][$i]\nkcm_icons=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
+  # 0.22.0: a locked widget or panel (all of them, see choutesLock) has no settings of its own to
+  # open: the desktop and the taskbar change only in ChoutesOS Settings.
+  printf '\n[KDE Action Restrictions][$i]\nplasma/allow_configure_when_locked=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
   grep -qx 'widgetStyle=Klassy' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the application style is not set" >&2; return 1; }
   # 2026.12.25: the file picker of every app (Open, Save, Upload) like the ChoutesOS Files app:
   # a details list, the folder path as buttons, and the places on the left with small icons and
