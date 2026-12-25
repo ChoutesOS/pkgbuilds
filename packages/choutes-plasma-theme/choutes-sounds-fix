@@ -1,0 +1,225 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS: once for every account, before Plasma starts (plasma-workspace/env/choutes-sounds.sh).
+
+The system sounds (start of the session, sign out, restart and shut down, notifications) are
+switched on again with the ChoutesOS sound theme. Some accounts had them switched off, named a
+sound theme that is not installed, or kept their own copy of the events without sound, so
+those sounds were silent while music and videos played. A key that was reset in an account is
+kept there as "Key[$d]", which hides the system default as well, so such lines are removed
+too. Settings > Sound and Settings > Notifications still change the sounds afterwards; this
+runs only once.
+
+With --audio (started in the background with the session) the volume of "Notification
+sounds" (the sound server's volume for system sounds, media.role=event) is set to full and
+unmuted, once, when the account had it muted or nearly at zero.
+"""
+import ctypes
+import os
+import re
+import sys
+import time
+
+home = os.path.expanduser('~')
+state = os.path.join(os.environ.get('XDG_STATE_HOME') or os.path.join(home, '.local/state'), 'choutes')
+marker = os.path.join(state, 'system-sounds-2026.12.25')
+audio_marker = os.path.join(state, 'system-sounds-volume-2026.12.25')
+config = os.environ.get('XDG_CONFIG_HOME') or os.path.join(home, '.config')
+data = [os.environ.get('XDG_DATA_HOME') or os.path.join(home, '.local/share')] + \
+    (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+KEY = re.compile(r'^\s*([^=\[]+?)\s*(\[[^\]]*\])*\s*(=(.*))?$')
+
+
+def theme_installed(name):
+    return any(os.path.isfile(os.path.join(d, 'sounds', name, 'index.theme')) for d in data if d)
+
+
+def drop(path, remove):
+    """Removes the lines for which remove(group, key, value) is true; value is None for
+    "Key[$d]". Groups left empty go too."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return
+    out, group, changed = [], '', False
+    for line in lines:
+        s = line.strip()
+        if s.startswith('['):
+            group = s[1:s.index(']')] if ']' in s else s[1:]
+        elif s and not s.startswith('#'):
+            m = KEY.match(line)
+            if m and remove(group, m.group(1), m.group(4) if m.group(3) else None):
+                changed = True
+                continue
+        out.append(line)
+    if not changed:
+        return
+    text, kept = [], []  # drop groups with no keys left
+    for line in out + ['[']:
+        if line.strip().startswith('['):
+            if not kept or any(k.strip() and not k.strip().startswith('#') for k in kept[1:]) \
+                    or not kept[0].strip().startswith('['):
+                text += kept
+            kept = [line]
+        else:
+            kept.append(line)
+    while text and not text[-1].strip():
+        text.pop()
+    tmp = path + '.choutes-new'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(text) + ('\n' if text else ''))
+    os.replace(tmp, path)
+
+
+def sounds(group, key, value):
+    if group != 'Sounds':
+        return False
+    if key == 'Enable':
+        return value is None or value.strip().lower() == 'false'
+    if key == 'Theme':
+        return value is None or not value.strip() or not theme_installed(value.strip())
+    return False
+
+
+def events(group, key, value):
+    return group.startswith('Event/') and key in ('Action', 'Sound')
+
+
+# The sound server (PipeWire, through its PulseAudio interface): the saved volume of streams
+# with media.role=event, which the "Notification sounds" slider sets.
+EVENT = b'sink-input-by-media-role:event'
+NORM = 0x10000  # PA_VOLUME_NORM, 100%
+
+
+class ChannelMap(ctypes.Structure):
+    _fields_ = [('channels', ctypes.c_uint8), ('map', ctypes.c_int * 32)]
+
+
+class CVolume(ctypes.Structure):
+    _fields_ = [('channels', ctypes.c_uint8), ('values', ctypes.c_uint32 * 32)]
+
+
+class RestoreInfo(ctypes.Structure):
+    _fields_ = [('name', ctypes.c_char_p), ('channel_map', ChannelMap), ('volume', CVolume),
+                ('device', ctypes.c_char_p), ('mute', ctypes.c_int)]
+
+
+READ_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.POINTER(RestoreInfo), ctypes.c_int, ctypes.c_void_p)
+SUCCESS_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p)
+SERVER_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)
+
+
+class Pulse:
+    def __init__(self, timeout=30):
+        pa = self.pa = ctypes.CDLL('libpulse.so.0')
+        for name, res in (('pa_mainloop_new', ctypes.c_void_p), ('pa_mainloop_get_api', ctypes.c_void_p),
+                          ('pa_context_new', ctypes.c_void_p), ('pa_ext_stream_restore_read', ctypes.c_void_p),
+                          ('pa_ext_stream_restore_write', ctypes.c_void_p),
+                          ('pa_context_get_server_info', ctypes.c_void_p)):
+            getattr(pa, name).restype = res
+        pa.pa_mainloop_get_api.argtypes = [ctypes.c_void_p]
+        pa.pa_context_new.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+        pa.pa_context_connect.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p]
+        pa.pa_context_get_state.argtypes = [ctypes.c_void_p]
+        pa.pa_mainloop_iterate.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p]
+        pa.pa_operation_get_state.argtypes = [ctypes.c_void_p]
+        pa.pa_operation_unref.argtypes = [ctypes.c_void_p]
+        pa.pa_ext_stream_restore_read.argtypes = [ctypes.c_void_p, READ_CB, ctypes.c_void_p]
+        pa.pa_ext_stream_restore_write.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(RestoreInfo),
+                                                   ctypes.c_uint, ctypes.c_int, SUCCESS_CB, ctypes.c_void_p]
+        pa.pa_context_get_server_info.argtypes = [ctypes.c_void_p, SERVER_CB, ctypes.c_void_p]
+        pa.pa_context_disconnect.argtypes = [ctypes.c_void_p]
+        self.loop = pa.pa_mainloop_new()
+        self.ctx = pa.pa_context_new(pa.pa_mainloop_get_api(self.loop), b'ChoutesOS sounds')
+        self.deadline = time.monotonic() + timeout
+        if pa.pa_context_connect(self.ctx, None, 0, None) < 0:
+            raise OSError('no sound server')
+        while True:  # PA_CONTEXT_READY = 4, FAILED = 5, TERMINATED = 6
+            st = pa.pa_context_get_state(self.ctx)
+            if st == 4:
+                break
+            if st in (5, 6) or time.monotonic() > self.deadline:
+                raise OSError('no sound server')
+            pa.pa_mainloop_iterate(self.loop, 1, None)
+
+    def run(self, op):
+        if not op:
+            raise OSError('request refused')
+        while self.pa.pa_operation_get_state(op) == 0:  # PA_OPERATION_RUNNING
+            if time.monotonic() > self.deadline:
+                raise OSError('no answer')
+            self.pa.pa_mainloop_iterate(self.loop, 1, None)
+        self.pa.pa_operation_unref(op)
+
+    def wait_ready(self):
+        """Waits until the session manager has set up the outputs (a default output exists),
+        so the saved volumes are loaded."""
+        while True:
+            name = []
+
+            def got(_c, info, _u):  # pa_server_info: default_sink_name is its 7th pointer
+                if info:
+                    name.append(ctypes.cast(info, ctypes.POINTER(ctypes.c_char_p))[6])
+            cb = SERVER_CB(got)
+            self.run(self.pa.pa_context_get_server_info(self.ctx, cb, None))
+            if name and name[0] and name[0] != b'auto_null':
+                return
+            if time.monotonic() > self.deadline:
+                raise OSError('no output')
+            time.sleep(0.5)
+
+    def event_entry(self):
+        found = []
+
+        def got(_c, info, eol, _u):
+            if eol == 0 and info and info.contents.name == EVENT:
+                i = info.contents
+                found.append(RestoreInfo(EVENT, i.channel_map, i.volume, i.device, i.mute))
+        cb = READ_CB(got)
+        self.run(self.pa.pa_ext_stream_restore_read(self.ctx, cb, None))
+        return found[0] if found else None
+
+    def write_event(self, entry, volume, mute):
+        if entry is None or not 0 < entry.channel_map.channels <= 32:
+            entry = RestoreInfo(EVENT, ChannelMap(1), CVolume(1), None, 0)  # mono
+            entry.channel_map.map[0] = 0  # PA_CHANNEL_POSITION_MONO
+        entry.volume.channels = entry.channel_map.channels
+        for n in range(entry.volume.channels):
+            entry.volume.values[n] = volume
+        entry.mute = mute
+        cb = SUCCESS_CB(lambda *_: None)
+        self.run(self.pa.pa_ext_stream_restore_write(self.ctx, 1, ctypes.byref(entry), 1, 1, cb, None))  # MERGE
+
+    def close(self):
+        self.pa.pa_context_disconnect(self.ctx)
+
+
+def fix_volume():
+    pulse = Pulse()
+    try:
+        pulse.wait_ready()
+        entry = pulse.event_entry()
+        quiet = entry is not None and (entry.mute or entry.volume.channels == 0 or
+                                       max(entry.volume.values[:entry.volume.channels]) < NORM // 10)
+        if quiet:
+            pulse.write_event(entry, NORM, 0)
+        return entry, quiet
+    finally:
+        pulse.close()
+
+
+if __name__ == '__main__':
+    if '--audio' in sys.argv[1:]:
+        if not os.path.exists(audio_marker):
+            try:
+                fix_volume()
+            except OSError:
+                sys.exit(1)  # tried again at the next sign in
+            os.makedirs(state, exist_ok=True)
+            open(audio_marker, 'w').close()
+    elif not os.path.exists(marker):
+        drop(os.path.join(config, 'kdeglobals'), sounds)
+        drop(os.path.join(config, 'plasma_workspace.notifyrc'), events)
+        os.makedirs(state, exist_ok=True)
+        open(marker, 'w').close()

@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
 pkgver=0.21.1
-pkgrel=1
+pkgrel=2
 _assets=0.7.0
 _extras=0.11.0
 _glass=1.0.0
@@ -123,7 +123,9 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-scheme-refresh'
         'choutes-plasma-theme-overlay-0.18.0.tar.gz'
         'choutes-rounded-corners.kwinrc'
-        'choutes-app-icons.py')
+        'choutes-app-icons.py'
+        'choutes-sounds-fix'
+        'choutes-sounds.sh')
 sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '9e97e11e572ed24700ad47779405c19c89c9447e52538553a5c9fdaab5c1b27e'
             '15aa9e0e21e53f8f4cccd93865434d62a339a27b1a78066b812b8e1e62b5415f'
@@ -224,7 +226,9 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '66df6985c6b495e28b3afe1d513f390a6cb09cfeda56aff2ca58d196058b729e'
             'bbe5925c3f1d5a7f2ae6727f20fad441757a24a8ed2ef7b0ab7bf58a2e004eb8'
             '27ed0c00ec1ac0ee69beb00dd226ca96102eaf64277699174d36e323397609a5'
-            '1cef176e9d2e504fec7024df0f0891a926a11e816ca51e41d41798b8838eef6a')
+            '1cef176e9d2e504fec7024df0f0891a926a11e816ca51e41d41798b8838eef6a'
+            '374686407ba95cbb6b583dabcba8309c1580365f2b5fe0678990036269ab3689'
+            '1a03dce67b2fc947a8ed13178ec03c083fa072b65eb024befef57707684ea693')
 
 package() {
   # 0.18.0: window decoration (1 pixel border), start splash, sounds, launcher icon, Projects place icon, login and lock screen backgrounds (install-overlay.sh, at the end)
@@ -394,6 +398,13 @@ PY
   # Dolphin by their own launchers instead of "preferred://", which showed Helium twice.
   install -Dm755 "${srcdir}/choutes-favorites-fix" "${pkgdir}/usr/lib/choutes/favorites-fix"
   install -Dm644 "${srcdir}/choutes-favorites.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-favorites.sh"
+  # 0.21.1-2: once for every user, before Plasma starts, the sounds of the system (start,
+  # sign out, restart, notifications) are switched on again with the ChoutesOS sound theme
+  # where the account had them off, named a sound theme that is not installed, or kept its
+  # own copy of the events without sound; in the background, the volume of the system
+  # sounds ("Notification sounds", media.role=event) when it was muted or at zero.
+  install -Dm755 "${srcdir}/choutes-sounds-fix" "${pkgdir}/usr/lib/choutes/sounds-fix"
+  install -Dm644 "${srcdir}/choutes-sounds.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-sounds.sh"
   grep -q 'preferred://' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
     && { echo "the panel layout still uses preferred:// favourites" >&2; return 1; }
   # Window decoration: set to the ChoutesOS one further below (choutes-decoration).
