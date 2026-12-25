@@ -208,9 +208,7 @@ PageScaffold {
             visible: system.secureBoot === 0 && !secureBootCard.keyEnrolled
             title: i18nc("@label", "Step 1: Add ChoutesOS's key")
             description: secureBootCard.keyPending
-                ? (system.enrollCode !== ""
-                   ? i18nc("@info", "Write down the code before you restart. On the blue screen, select Enroll MOK → Continue → Yes, type the code, then select Reboot.")
-                   : i18nc("@info", "A key is waiting to be added. If you still have the code, select Enroll MOK → Continue → Yes on the blue screen, type the code, then select Reboot. If you lost it, select Continue boot and try again here."))
+                ? i18nc("@info", "Restart your PC. On the blue screen, select Enroll MOK → Continue → Yes, type the password below, then select Reboot.")
                 : secureBootCard.enrollAttempted && !system.kernelBusy
                   ? i18nc("@info", "ChoutesOS's key couldn't be queued. Try again.")
                   : i18nc("@info", "Add ChoutesOS's key so this PC can start ChoutesOS with Secure Boot on.")
@@ -237,7 +235,7 @@ PageScaffold {
                 }
                 Button {
                     visible: enrollmentCode.visible
-                    text: i18nc("@action:button", "Copy code")
+                    text: i18nc("@action:button", "Copy password")
                     onClicked: {
                         enrollmentCode.selectAll()
                         enrollmentCode.copy()

@@ -2,8 +2,6 @@
 #include "devtools.h"
 
 #include <KLocalizedString>
-#include <PackageKit/Daemon>
-#include <PackageKit/Transaction>
 
 #include <QFile>
 #include <QFileInfo>
@@ -54,10 +52,10 @@ const QList<DevTools::Tool> &DevTools::catalogue()
 {
     static const QList<Tool> list{
         {QStringLiteral("git"), QStringLiteral("git"), {}, {QStringLiteral("/usr/bin/git")}},
-        {QStringLiteral("build-essential"), QStringLiteral("build-essential"), {},
+        {QStringLiteral("build-essential"), QStringLiteral("base-devel"), {},
          {QStringLiteral("/usr/bin/make"), QStringLiteral("/usr/bin/g++")}},
         {QStringLiteral("cmake"), QStringLiteral("cmake"), {}, {QStringLiteral("/usr/bin/cmake")}},
-        {QStringLiteral("python"), QStringLiteral("python3-pip"), {}, {QStringLiteral("/usr/bin/pip3")}},
+        {QStringLiteral("python"), QStringLiteral("python-pip"), {}, {QStringLiteral("/usr/bin/pip3")}},
         {QStringLiteral("vscode"), {}, QStringLiteral("com.visualstudio.code"), {QStringLiteral("/usr/bin/code")}},
     };
     return list;
@@ -205,37 +203,18 @@ void DevTools::installPackage(const QString &id, const QString &package, std::fu
     m_percent = -1;
     m_error.clear();
     Q_EMIT changed();
-    auto packageId = std::make_shared<QString>();
-    auto fail = [this] {
+    // ChoutesOS installs it as Software does (choutes install)
+    auto *process = new QProcess(this);
+    connect(process, &QProcess::finished, this, [this, process, then](int code, QProcess::ExitStatus status) {
+        process->deleteLater();
         m_busyId.clear();
         m_percent = -1;
-        m_error = i18nc("@info", "It couldn't be installed. Check your connection and try again.");
+        const bool ok = status == QProcess::NormalExit && code == 0;
+        if (!ok)
+            m_error = i18nc("@info", "It couldn't be installed. Check your connection and try again.");
         Q_EMIT changed();
-    };
-    PackageKit::Transaction *resolve = PackageKit::Daemon::resolve(package, PackageKit::Transaction::FilterNotInstalled);
-    connect(resolve, &PackageKit::Transaction::package, this,
-            [packageId](PackageKit::Transaction::Info, const QString &pid, const QString &) { *packageId = pid; });
-    connect(resolve, &PackageKit::Transaction::finished, this, [this, packageId, fail, then](PackageKit::Transaction::Exit) {
-        if (packageId->isEmpty()) {
-            fail();
-            return;
-        }
-        PackageKit::Transaction *t = PackageKit::Daemon::installPackage(*packageId);
-        connect(t, &PackageKit::Transaction::percentageChanged, this, [this, t] {
-            const uint p = t->percentage();
-            m_percent = p <= 100 ? int(p) : -1;
-            Q_EMIT changed();
-        });
-        connect(t, &PackageKit::Transaction::finished, this, [this, fail, then](PackageKit::Transaction::Exit exit) {
-            if (exit != PackageKit::Transaction::ExitSuccess && exit != PackageKit::Transaction::ExitCancelled) {
-                fail();
-                return;
-            }
-            m_busyId.clear();
-            m_percent = -1;
-            Q_EMIT changed();
-            if (exit == PackageKit::Transaction::ExitSuccess && then)
-                then();
-        });
+        if (ok && then)
+            then();
     });
+    process->start(QStringLiteral("pkexec"), {QStringLiteral("/usr/lib/choutes/system-update"), QStringLiteral("install"), package});
 }

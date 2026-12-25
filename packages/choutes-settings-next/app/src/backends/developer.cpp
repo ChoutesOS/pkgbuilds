@@ -4,8 +4,6 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
-#include <PackageKit/Daemon>
-#include <PackageKit/Transaction>
 
 #include <QDir>
 #include <QFile>
@@ -155,7 +153,7 @@ void DeveloperSettings::refresh()
 
 void DeveloperSettings::refreshSsh()
 {
-    // ssh.socket on Ubuntu, ssh.service elsewhere: either one counts
+    // sshd.service (or the older ssh.service / ssh.socket names): either one counts
     run(QStringList(m_systemctl) << QStringLiteral("is-active") << QStringLiteral("--quiet") << QStringLiteral("ssh.socket"),
         QByteArray(), [this](int code, const QByteArray &) {
             if (code == 0) {
@@ -163,7 +161,7 @@ void DeveloperSettings::refreshSsh()
                 Q_EMIT changed();
                 return;
             }
-            run(QStringList(m_systemctl) << QStringLiteral("is-active") << QStringLiteral("--quiet") << QStringLiteral("ssh.service"),
+            run(QStringList(m_systemctl) << QStringLiteral("is-active") << QStringLiteral("--quiet") << QStringLiteral("sshd.service"),
                 QByteArray(), [this](int code, const QByteArray &) {
                     m_sshRunning = code == 0;
                     Q_EMIT changed();
@@ -356,33 +354,20 @@ void DeveloperSettings::installSsh()
         m_error = i18nc("@info", "OpenSSH server couldn't be installed. Check your connection and try again.");
         Q_EMIT changed();
     };
-    PackageKit::Transaction *resolve = PackageKit::Daemon::resolve(QStringLiteral("openssh-server"),
-                                                                   PackageKit::Transaction::FilterNotInstalled);
-    connect(resolve, &PackageKit::Transaction::package, this,
-            [id](PackageKit::Transaction::Info, const QString &packageId, const QString &) { *id = packageId; });
-    connect(resolve, &PackageKit::Transaction::finished, this, [this, id, fail](PackageKit::Transaction::Exit) {
-        if (id->isEmpty()) {
+    auto *process = new QProcess(this);
+    connect(process, &QProcess::finished, this, [this, process, fail](int code, QProcess::ExitStatus status) {
+        process->deleteLater();
+        if (status != QProcess::NormalExit || code != 0) {
             fail();
             return;
         }
-        PackageKit::Transaction *t = PackageKit::Daemon::installPackage(*id);
-        connect(t, &PackageKit::Transaction::percentageChanged, this, [this, t] {
-            const uint p = t->percentage();
-            m_sshPercent = p <= 100 ? int(p) : -1;
-            Q_EMIT changed();
-        });
-        connect(t, &PackageKit::Transaction::finished, this, [this, fail](PackageKit::Transaction::Exit exit) {
-            if (exit != PackageKit::Transaction::ExitSuccess && exit != PackageKit::Transaction::ExitCancelled) {
-                fail();
-                return;
-            }
-            m_sshBusy = false;
-            m_sshPercent = -1;
-            // Debian starts the server it just installed: keep it to keys only
-            if (sshInstalled() && exit == PackageKit::Transaction::ExitSuccess)
-                setSshKeysOnly(true);
-            refreshSsh();
-            Q_EMIT changed();
-        });
+        m_sshBusy = false;
+        m_sshPercent = -1;
+        // a new server takes keys only until the user allows passwords
+        if (sshInstalled())
+            setSshKeysOnly(true);
+        refreshSsh();
+        Q_EMIT changed();
     });
+    process->start(QStringLiteral("pkexec"), {QStringLiteral("/usr/lib/choutes/system-update"), QStringLiteral("install"), QStringLiteral("openssh")});
 }

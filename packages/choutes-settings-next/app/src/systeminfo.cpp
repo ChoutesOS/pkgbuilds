@@ -16,6 +16,8 @@
 namespace {
 // switches to the ChoutesOS kernel safely (choutes-kernel package)
 constexpr char kernelSetup[] = "/usr/libexec/choutes-kernel-setup";
+// ChoutesOS's Secure Boot: the computer's own key (MOK), shim, signed GRUB and kernels
+constexpr char secureBootHelper[] = "/usr/lib/choutes/secure-boot";
 
 const QString secureBootVar =
     QStringLiteral("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c");
@@ -96,17 +98,23 @@ void SystemInfo::refresh()
 
     QString status;
     m_choutesKeyStatus.clear();
-    if (QFile::exists(QString::fromLatin1(kernelSetup))) {
-        QProcess setup;
-        setup.start(QString::fromLatin1(kernelSetup), {QStringLiteral("status")});
-        if (setup.waitForFinished(5000))
-            status = QString::fromUtf8(setup.readAllStandardOutput());
-        if (m_secureBoot == 0 && setup.state() == QProcess::NotRunning) {
-            setup.start(QString::fromLatin1(kernelSetup), {QStringLiteral("status"), QStringLiteral("key")});
-            if (setup.waitForFinished(5000) && setup.exitStatus() == QProcess::NormalExit && setup.exitCode() == 0)
-                m_choutesKeyStatus = QString::fromUtf8(setup.readAllStandardOutput()).trimmed();
+    m_secureBootPrepared = false;
+    if (QFileInfo(QString::fromLatin1(secureBootHelper)).isExecutable()) {
+        // ChoutesOS's Secure Boot: key=enrolled|pending|not_enrolled|none, prepared=yes|no
+        QProcess sbStatus;
+        sbStatus.start(QString::fromLatin1(secureBootHelper), {QStringLiteral("status")});
+        if (sbStatus.waitForFinished(8000)) {
+            const auto lines = QString::fromUtf8(sbStatus.readAllStandardOutput()).split(QLatin1Char('\n'));
+            for (const QString &line : lines) {
+                if (line == QLatin1String("key=enrolled") || line == QLatin1String("key=pending"))
+                    m_choutesKeyStatus = line.mid(4);
+                else if (line == QLatin1String("prepared=yes"))
+                    m_secureBootPrepared = true;
+            }
         }
     }
+    // the MokManager password of ChoutesOS, the same on every PC (help.choutes.com/secure-boot.html)
+    m_enrollCode = m_choutesKeyStatus == QLatin1String("pending") ? QStringLiteral("choutesproject") : QString();
     m_choutesKernel = kernelState(readAll(QStringLiteral("/proc/sys/kernel/osrelease")).trimmed(), status);
 
     QProcess lspci;
@@ -298,8 +306,27 @@ void SystemInfo::enableChoutesKernel()
 
 void SystemInfo::enrollChoutesKey()
 {
-    if (m_secureBoot == 0 && m_choutesKeyStatus != QLatin1String("enrolled"))
-        enroll(QStringLiteral("enroll-key"));
+    if (m_secureBoot != 0 || m_choutesKeyStatus == QLatin1String("enrolled") || m_kernelBusy)
+        return;
+    m_kernelBusy = true;
+    Q_EMIT changed();
+    // prepare makes the key, signs GRUB and the kernels and asks shim to enroll the key;
+    // once prepared, enroll asks again (a missed blue screen)
+    auto *setup = new QProcess(this);
+    connect(setup, &QProcess::finished, this, [this, setup](int, QProcess::ExitStatus) {
+        m_kernelBusy = false;
+        setup->deleteLater();
+        refresh();
+    });
+    connect(setup, &QProcess::errorOccurred, this, [this, setup](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        m_kernelBusy = false;
+        setup->deleteLater();
+        refresh();
+    });
+    setup->start(QStringLiteral("pkexec"), {QString::fromLatin1(secureBootHelper),
+                                           m_secureBootPrepared ? QStringLiteral("enroll") : QStringLiteral("prepare")});
 }
 
 void SystemInfo::enroll(const QString &command)

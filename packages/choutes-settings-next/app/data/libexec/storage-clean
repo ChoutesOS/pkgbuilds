@@ -6,7 +6,7 @@
 #   thumbnails  the user's thumbnail cache
 #   downloads   files in the user's Downloads folder neither changed nor
 #               opened for DAYS days (only with --older-than)
-#   apt         downloaded package files in /var/cache/apt/archives
+#   apt         downloaded package files in /var/cache/pacman/pkg
 #   logs        rotated logs, and journal files archived over 14 days
 #               ago, in /var/log
 #   snapshots   restore points (snapper, config "root"), all but the
@@ -264,17 +264,19 @@ do_downloads() {
     report downloads "$before" "$after"
 }
 
-# --- apt ---------------------------------------------------------------
+# --- apt (the package cache of ChoutesOS) --------------------------------
+# The item keeps its old name; it is the downloaded packages in
+# /var/cache/pacman/pkg. ChoutesOS's Cleaner keeps the newest two versions
+# of each installed package, so an update can still be undone.
 do_apt() {
     system_ok apt || return 0
-    dir=$base/var/cache/apt/archives
-    set -- \( \( -path "$dir/*.deb" ! -path "$dir/*/*" \) -o -path "$dir/partial/*" \)
+    dir=$base/var/cache/pacman/pkg
+    set -- \( -name '*.pkg.tar.*' -o -path "$dir/download-*" \)
     before=$(measure "$dir" "$@")
     after="0 0"
     if [ "$apply" = 1 ]; then
-        # apt-get takes apt's lock: it says no while an update runs
-        if [ -z "$base" ] && command -v apt-get >/dev/null 2>&1; then
-            apt-get -qq clean >/dev/null 2>&1 || fail apt busy
+        if [ -z "$base" ] && [ -x /usr/lib/choutes/cleaner ]; then
+            /usr/lib/choutes/cleaner clean package-cache >/dev/null 2>&1 || fail apt busy
         else
             remove "$dir" "$@" || fail apt partial
         fi
@@ -327,34 +329,10 @@ snapshot_plan() {
 }
 
 do_snapshots() {
+    # the snapshots are ChoutesOS's restore points: Settings > System >
+    # Recovery > Restore points keeps and deletes them, never the cleanup
     system_ok snapshots || return 0
-    if [ ! -e "$base/etc/snapper/configs/root" ] || ! command -v snapper >/dev/null 2>&1; then
-        fail snapshots missing
-        return 0
-    fi
-    if ! plan=$(snapshot_plan); then
-        if [ "$apply" = 1 ]; then fail snapshots denied; else say size snapshots -1 -1; fi
-        return 0
-    fi
-    set -- $plan
-    bytes=$1; shift
-    if [ "$apply" = 0 ]; then
-        say size snapshots "$bytes" $#
-        return 0
-    fi
-    if [ $# -gt 0 ]; then
-        # one at a time: a snapshot that is busy keeps the others going
-        gone=0
-        for number do
-            if snapper --no-dbus -c root delete "$number" >/dev/null 2>&1; then
-                gone=$((gone + 1))
-            fi
-        done
-        [ "$gone" = $# ] || { fail snapshots partial; bytes=-1; }
-        say freed snapshots "$bytes" "$gone"
-    else
-        say freed snapshots 0 0
-    fi
+    fail snapshots missing
 }
 
 # --- Storage Sense -----------------------------------------------------

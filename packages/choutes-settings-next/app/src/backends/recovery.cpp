@@ -23,6 +23,8 @@ namespace {
 // pkexec's own answers: the password window was closed, or the
 // password was not accepted
 constexpr int kDismissed = 126;
+// ChoutesOS's Reset System (choutes-app-base)
+constexpr char kResetHelper[] = "/usr/lib/choutes/system-reset";
 constexpr int kNotAuthorized = 127;
 // the helpers' "this computer cannot do it"
 constexpr int kNotSupported = 3;
@@ -134,12 +136,45 @@ QProcess *Recovery::runAsAdmin(const QString &name, const QStringList &arguments
     return run(QStringLiteral("pkexec"), QStringList{helper(name)} + arguments, std::move(done));
 }
 
+void Recovery::resetPc()
+{
+    if (!m_resetPc || m_resetPcState == QLatin1String("working") || m_busy || m_repairProcess)
+        return;
+    m_resetPcState = QStringLiteral("working");
+    Q_EMIT resetPcChanged();
+    setBusy(true);
+    // asks for the password: everything on this PC is erased at the next start
+    run(QStringLiteral("pkexec"), {QString::fromLatin1(kResetHelper), QStringLiteral("prepare")},
+        [this](int code, const QByteArray &) {
+            setBusy(false);
+            if (code == 0) {
+                m_resetPcState = QStringLiteral("idle");
+                Q_EMIT resetPcChanged();
+                reboot();
+                return;
+            }
+            m_resetPcState = code == kDismissed ? QStringLiteral("cancelled") : QStringLiteral("error");
+            Q_EMIT resetPcChanged();
+        });
+}
+
 void Recovery::refresh()
 {
     const bool goBack = goBackSupported(m_root);
     if (goBack != m_goBack) {
         m_goBack = goBack;
         Q_EMIT availabilityChanged();
+    }
+
+    // Reset this PC: {"possible": true|false, ...} with no password
+    if (QFileInfo(QString::fromLatin1(kResetHelper)).isExecutable()) {
+        run(QString::fromLatin1(kResetHelper), {QStringLiteral("status")}, [this](int, const QByteArray &out) {
+            const bool possible = QJsonDocument::fromJson(out).object().value(QStringLiteral("possible")).toBool();
+            if (m_resetPc != possible) {
+                m_resetPc = possible;
+                Q_EMIT availabilityChanged();
+            }
+        });
     }
 
     // Restart to Windows: the button runs choutes-restart-to-windows, which

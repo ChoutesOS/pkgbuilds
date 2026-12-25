@@ -100,6 +100,8 @@ PageScaffold {
     ButtonCard {
         id: repairCard
         Layout.fillWidth: true
+        // shortcut: the repair helper reinstalls with apt; hidden until it speaks pacman
+        visible: false
         readonly property bool running: ["update", "check", "download", "install"].indexOf(recovery.repairState) >= 0
         searchId: "repair"
         iconName: "org.choutes.settings-recovery"
@@ -166,8 +168,32 @@ PageScaffold {
         onButtonClicked: startupDialog.open()
     }
 
+    ButtonCard {
+        Layout.fillWidth: true
+        visible: recovery.resetPcAvailable
+        searchId: "reset-pc"
+        iconName: "org.choutes.settings-recovery"
+        iconFallback: "edit-reset"
+        title: i18nc("@label", "Reset this PC")
+        description: recovery.resetPcState === "working" ? i18nc("@info", "Getting the reset ready. Your PC restarts when it's done.")
+                   : recovery.resetPcState === "error" ? i18nc("@info", "The reset couldn't be prepared. Check your internet connection and try again.")
+                   : i18nc("@info", "Start over with a fresh ChoutesOS and the latest updates. Every account, file, app and setting is erased.")
+        buttonText: i18nc("@action:button", "Reset PC")
+        enabled: !recovery.busy && !page.repairing
+        onButtonClicked: resetPcDialog.open()
+    }
+
+    ContentDialog {
+        id: resetPcDialog
+        title: i18nc("@title:window", "Erase everything and reset this PC?")
+        text: i18nc("@info", "Back up your files first. ChoutesOS downloads what it needs, then restarts and resets on the boot screen. After that it starts like a new PC and asks for a new account.")
+        primaryText: i18nc("@action:button", "Reset")
+        onAccepted: recovery.resetPc()
+    }
+
     Card {
         Layout.fillWidth: true
+        visible: !recovery.resetPcAvailable
         searchId: "reinstall"
         iconName: "org.choutes.settings-storage"
         iconFallback: "drive-removable-media-usb"

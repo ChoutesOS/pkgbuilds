@@ -58,6 +58,12 @@ class Recovery : public QObject
     // "Reset on 31 October" in words, empty without one
     Q_PROPERTY(QString undoDate READ undoDate NOTIFY resetChanged)
 
+    // ChoutesOS's Reset System: back to a fresh ChoutesOS at the next start
+    // (the installer's factory copy, @factory)
+    Q_PROPERTY(bool resetPcAvailable READ resetPcAvailable NOTIFY availabilityChanged)
+    // idle, working, error, cancelled; done restarts the computer
+    Q_PROPERTY(QString resetPcState READ resetPcState NOTIFY resetPcChanged)
+
     // a restart or a sign-out is under way, or a helper is asked something
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 
@@ -82,6 +88,8 @@ public:
     int undoDaysLeft() const { return m_undoDays; }
     QString undoDate() const;
     bool busy() const { return m_busy; }
+    bool resetPcAvailable() const { return m_resetPc; }
+    QString resetPcState() const { return m_resetPcState; }
 
     // Look again at what this computer offers (the page calls it when
     // it opens).
@@ -104,6 +112,8 @@ public:
     Q_INVOKABLE void signOut();
     Q_INVOKABLE void restartToFirmware();
     Q_INVOKABLE void restartToBootMenu();
+    // downloads what the factory copy needs, arms the reset, restarts
+    Q_INVOKABLE void resetPc();
 
     // The parsing, public for the tests.
     struct RepairLine {
@@ -144,6 +154,7 @@ Q_SIGNALS:
     void availabilityChanged();
     void repairChanged();
     void snapshotsChanged();
+    void resetPcChanged();
     void goBackChanged();
     void createChanged();
     void resetChanged();
@@ -171,6 +182,8 @@ private:
     bool m_askLogind = true;
 
     bool m_windows = false;
+    bool m_resetPc = false;
+    QString m_resetPcState = QStringLiteral("idle");
     bool m_goBack = false;
     bool m_firmware = false;
     bool m_bootMenu = false;

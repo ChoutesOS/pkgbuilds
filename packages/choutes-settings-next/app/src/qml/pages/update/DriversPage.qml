@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ChoutesOS Update › Optional updates, as in Windows: drivers for the
-// devices of this PC that ChoutesOS doesn't install on its own, with the one
-// it recommends and the one in use, and under "Other updates" the
-// ChoutesOS kernel. The administrator password is asked by the system when
-// a driver is installed or removed.
+// ChoutesOS Update › Optional updates: the drivers ChoutesOS's Drivers finds
+// for the devices of this PC, with the one it recommends and the one in use.
+// A driver goes in or out at the next restart, on the boot screen.
 import QtQuick
 import QtQuick.Layouts
 import org.choutes.settings
@@ -14,7 +12,6 @@ PageScaffold {
     crumbs: [{ text: i18nc("@title settings page", "ChoutesOS Update"), target: "update" },
              { text: i18nc("@title settings page", "Optional updates") }]
 
-    readonly property var system_: typeof system !== "undefined" ? system : null
     property string result: ""          // "installed", "removed", "failed"
     property string resultPackage: ""
 
@@ -41,10 +38,10 @@ PageScaffold {
         open: page.result !== ""
         severity: page.result === "failed" ? "error" : "success"
         title: page.result === "failed" ? i18nc("@info", "That didn't work")
-             : page.result === "removed" ? i18nc("@info %1 is a driver", "%1 was removed", page.resultPackage)
-             : i18nc("@info %1 is a driver", "%1 was installed", page.resultPackage)
+             : page.result === "removed" ? i18nc("@info %1 is a driver", "%1 is removed at the next restart", page.resultPackage)
+             : i18nc("@info %1 is a driver", "%1 is installed at the next restart", page.resultPackage)
         message: page.result === "failed" ? i18nc("@info", "Check your internet connection and try again.")
-                                          : i18nc("@info", "Restart your PC to start using it.")
+                                          : i18nc("@info", "Restart your PC when you're ready. The boot screen shows the progress.")
         onClosed: page.result = ""
     }
 
@@ -74,23 +71,15 @@ PageScaffold {
                 readonly property bool busy: drivers.busyPackage === model.package
                 title: model.device
                 description: {
-                    const parts = [model.package]
+                    const parts = [model.label]
                     if (model.recommended)
                         parts.push(i18nc("@info driver", "Recommended"))
                     if (busy)
-                        parts.push(drivers.busyRemoving ? i18nc("@info", "Removing…") : i18nc("@info", "Installing…"))
+                        parts.push(drivers.busyRemoving ? i18nc("@info", "Getting ready…") : i18nc("@info", "Downloading…"))
                     else if (model.state === "installed")
-                        parts.push(i18nc("@info driver", "Installed"))
-                    else if (model.state === "legacy")
-                        parts.push(i18nc("@info driver", "Built into ChoutesOS · Older NVIDIA cards stay on the open-source driver (do not run NVIDIA's .run installer)"))
+                        parts.push(i18nc("@info driver", "In use"))
                     else if (model.state === "builtin")
                         parts.push(i18nc("@info driver", "Built into ChoutesOS"))
-                    else if (model.state === "unsigned")
-                        parts.push(i18nc("@info driver", "Not available with Secure Boot yet"))
-                    else if (model.state === "kernel")
-                        parts.push(i18nc("@info driver", "Not available with the ChoutesOS kernel yet"))
-                    else if (model.state === "other")
-                        parts.push(i18nc("@info driver", "Remove the NVIDIA driver in use to choose this one"))
                     return parts.join(" · ")
                 }
 
@@ -108,16 +97,17 @@ PageScaffold {
                         accent: row.model.recommended
                         enabled: drivers.busyPackage === "" && !drivers.checking
                         text: i18nc("@action:button", "Install")
-                        Accessible.description: row.model.package
+                        Accessible.description: row.model.label
                         onClicked: drivers.install(row.model.package)
                     }
                     Button {
                         visible: !row.busy && row.model.state === "installed" && !row.model.builtin
                         enabled: drivers.busyPackage === "" && !drivers.checking
                         text: i18nc("@action:button", "Remove")
-                        Accessible.description: row.model.package
+                        Accessible.description: row.model.label
                         onClicked: {
-                            removeDialog.packageName = row.model.package
+                            removeDialog.packageName = row.model.label
+                            removeDialog.choice = row.model.package
                             removeDialog.open()
                         }
                     }
@@ -126,60 +116,13 @@ PageScaffold {
         }
     }
 
-    Expander {
-        searchId: "other-updates"
-        visible: page.system_ !== null && page.system_.choutesKernel !== "unavailable"
-        iconName: "org.choutes.settings-update-advanced"
-        iconFallback: "preferences-system"
-        title: i18nc("@title", "Other updates")
-        description: i18nc("@info", "The ChoutesOS kernel")
-
-        ExpanderRow {
-            readonly property string kernel: page.system_ ? page.system_.choutesKernel : ""
-            readonly property bool encrypted: page.system_ ? page.system_.encrypted : false
-            title: i18n("ChoutesOS kernel")
-            description: page.system_ && page.system_.kernelBusy ? i18n("Working…")
-                       : kernel === "running" ? i18n("In use. ChoutesOS uses its own kernel, signed for Secure Boot.")
-                       : kernel === "enrolled" ? i18n("Ready. Restart to start using it.")
-                       : kernel === "pending" ? i18n("Restart to finish. A blue screen asks to enroll the ChoutesOS key: press a key, choose Enroll MOK, Continue, Yes, then type the code below.")
-                       : kernel === "trial" ? (encrypted
-                             ? i18n("Installed. Restart to try it: this one time the disk asks for its password, then it opens by itself again.")
-                             : i18n("Installed. Restart to try it. If it does not start, the standard kernel comes back by itself."))
-                       : kernel === "failed" ? i18n("The ChoutesOS kernel did not start on this computer, so the standard kernel stayed in use. Nothing was lost.")
-                       : kernel === "nvidia" ? i18n("Not available yet with NVIDIA graphics: the NVIDIA driver only works with the standard kernel for now.")
-                       : i18n("Optional. The same kernel with the ChoutesOS crash screen. Using it with Secure Boot takes one restart to enroll the ChoutesOS key.")
-            Button {
-                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                readonly property string kernel: page.system_ ? page.system_.choutesKernel : ""
-                visible: page.system_ !== null && !page.system_.kernelBusy && kernel !== "pending" && kernel !== "nvidia"
-                text: kernel === "off" ? i18n("Use the ChoutesOS kernel")
-                    : kernel === "failed" ? i18n("Try again")
-                    : i18n("Go back to the standard kernel")
-                onClicked: kernel === "off" || kernel === "failed" ? page.system_.enableChoutesKernel()
-                                                                    : page.system_.disableChoutesKernel()
-            }
-        }
-
-        // the one-time code MokManager asks for, big enough to read from
-        // across the room
-        Text {
-            visible: page.system_ !== null && page.system_.enrollCode.length > 0 && page.system_.choutesKernel === "pending"
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Theme.s4
-            Layout.bottomMargin: Theme.s4
-            text: page.system_ ? page.system_.enrollCode.split("").join(" ") : ""
-            font.family: "Cascadia Mono"
-            font.pixelSize: 32
-            color: Theme.text
-        }
-    }
-
     ContentDialog {
         id: removeDialog
         property string packageName
+        property string choice
         title: i18nc("@title:window %1 is a driver", "Remove %1?", packageName)
-        text: i18nc("@info", "Your device goes back to the driver built into ChoutesOS after a restart. You can install this one again from here.")
+        text: i18nc("@info", "At the next restart your device goes back to the driver built into ChoutesOS. You can install this one again from here.")
         primaryText: i18nc("@action:button", "Remove")
-        onAccepted: drivers.remove(packageName)
+        onAccepted: drivers.remove(choice)
     }
 }

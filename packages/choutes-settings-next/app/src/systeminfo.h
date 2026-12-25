@@ -89,6 +89,7 @@ Q_SIGNALS:
 private:
     void enroll(const QString &command);
     QString m_choutesKeyStatus;
+    bool m_secureBootPrepared = false;
     int m_secureBoot = -1;
     bool m_tpm = false;
     bool m_encrypted = false;

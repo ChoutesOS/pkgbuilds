@@ -44,9 +44,9 @@ keys_only() {
     fi
 }
 
-# Ubuntu starts sshd from ssh.socket; older setups from ssh.service
+# ChoutesOS runs sshd from sshd.service; ssh.socket where a system has one
 ssh_unit() {
-    if systemctl cat ssh.socket >/dev/null 2>&1; then echo ssh.socket; else echo ssh.service; fi
+    if systemctl cat ssh.socket >/dev/null 2>&1; then echo ssh.socket; else echo sshd.service; fi
 }
 
 case ${1:-}:${2:-} in
@@ -60,13 +60,13 @@ ssh:on)
     [ -x "$root/usr/sbin/sshd" ] || { echo "developer: the OpenSSH server is not installed" >&2; exit 3; }
     systemctl enable --now "$(ssh_unit)" || exit 1
     # a running sshd reads its settings again
-    systemctl try-reload-or-restart ssh.service >/dev/null 2>&1
+    systemctl try-reload-or-restart sshd.service >/dev/null 2>&1
     if firewall_on; then ufw allow OpenSSH >/dev/null || exit 1; fi
     ;;
 ssh:off)
     [ $# -eq 2 ] || usage
-    systemctl disable --now ssh.socket ssh.service >/dev/null 2>&1
-    if systemctl is-active --quiet ssh.socket || systemctl is-active --quiet ssh.service; then
+    systemctl disable --now ssh.socket sshd.service >/dev/null 2>&1
+    if systemctl is-active --quiet ssh.socket || systemctl is-active --quiet sshd.service; then
         exit 1
     fi
     if firewall_on; then ufw delete allow OpenSSH >/dev/null 2>&1; fi
@@ -74,7 +74,7 @@ ssh:off)
 ssh:keys-only)
     [ $# -eq 3 ] || usage
     case $3 in on|off) keys_only "$3" ;; *) usage ;; esac
-    systemctl try-reload-or-restart ssh.service >/dev/null 2>&1
+    systemctl try-reload-or-restart sshd.service >/dev/null 2>&1
     ;;
 portal-firewall:allow|portal-firewall:deny)
     [ $# -eq 2 ] || usage

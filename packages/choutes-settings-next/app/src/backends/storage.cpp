@@ -76,7 +76,7 @@ Sources Sources::forThisUser()
     s.flatpak = {QStringLiteral("/var/lib/flatpak"), data + QStringLiteral("/flatpak")};
     s.temporary = {{QStringLiteral("trash"), data + QStringLiteral("/Trash")},
                    {QStringLiteral("thumbnails"), cache + QStringLiteral("/thumbnails")},
-                   {QStringLiteral("apt"), QStringLiteral("/var/cache/apt/archives")},
+                   {QStringLiteral("apt"), QStringLiteral("/var/cache/pacman/pkg")},
                    {QStringLiteral("logs"), QStringLiteral("/var/log")}};
     return s;
 }

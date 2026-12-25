@@ -121,66 +121,68 @@ QList<InstalledApp> packageApps()
         paths << e.path;
     if (paths.isEmpty())
         return {};
-    // the paths dpkg knows are the real ones (no symbolic links in between)
-    QHash<QString, QString> canonical;
-    QStringList asked;
-    for (const QString &p : std::as_const(paths)) {
-        const QString c = QFileInfo(p).canonicalFilePath();
-        canonical.insert(c, p);
-        asked << c;
-        if (c != p) {
-            canonical.insert(p, p);
-            asked << p;
-        }
-    }
-    const QHash<QString, QString> found =
-        InstalledApps::parsePackageOwners(run(QStringLiteral("dpkg-query"), QStringList{QStringLiteral("-S")} + asked).toUtf8());
+    // `pacman -Qo` names the package of each entry ("PATH is owned by NAME VERSION")
     QHash<QString, QString> owners;
-    for (auto it = found.cbegin(); it != found.cend(); ++it)
-        owners.insert(canonical.value(it.key(), it.key()), it.value());
+    static const QRegularExpression ownedBy(QStringLiteral("^(/.+) is owned by (\\S+) \\S+$"));
+    const QStringList ownerLines = run(QStringLiteral("env"), QStringList{QStringLiteral("LC_ALL=C"), QStringLiteral("pacman"), QStringLiteral("-Qo")} + paths).split(QLatin1Char('\n'));
+    for (const QString &line : ownerLines) {
+        const QRegularExpressionMatch m = ownedBy.match(line.trimmed());
+        if (m.hasMatch())
+            owners.insert(m.captured(1), m.captured(2));
+    }
     QList<InstalledApp> apps = InstalledApps::systemApps(folders, owners);
 
     QStringList packages;
     for (const InstalledApp &a : std::as_const(apps))
         packages << a.package;
     packages.removeDuplicates();
-    const auto info = InstalledApps::parsePackageInfo(
-        run(QStringLiteral("dpkg-query"),
-            QStringList{QStringLiteral("-W"), QStringLiteral("-f=${binary:Package}\\t${Version}\\t${Installed-Size}\\n")} + packages)
-            .toUtf8());
-    // what the desktop is made of cannot be removed from here (direct and
-    // transitive dependencies of choutes-desktop / choutes-system / choutes-release)
-    QSet<QString> core{QStringLiteral("choutes-settings"), QStringLiteral("choutes-store"), QStringLiteral("choutes-update"),
-                       QStringLiteral("choutes-desktop"), QStringLiteral("choutes-system"), QStringLiteral("choutes-release"),
-                       QStringLiteral("choutes-windows-apps"), QStringLiteral("choutes-theme"), QStringLiteral("choutes-shell"),
-                       QStringLiteral("plasma-desktop"), QStringLiteral("plasma-workspace"), QStringLiteral("kwin-wayland"),
-                       QStringLiteral("sddm")};
-    const QString depends = run(QStringLiteral("dpkg-query"),
-                                {QStringLiteral("-W"), QStringLiteral("-f=${Depends}, ${Pre-Depends}\\n"),
-                                 QStringLiteral("choutes-desktop"), QStringLiteral("choutes-system"), QStringLiteral("choutes-release")});
-    for (const QString &name : InstalledApps::parseDepends(depends))
-        core.insert(name);
-    const QString recursive = run(
-        QStringLiteral("apt-cache"),
-        {QStringLiteral("depends"), QStringLiteral("--recurse"), QStringLiteral("--no-recommends"),
-         QStringLiteral("--no-suggests"), QStringLiteral("--no-conflicts"), QStringLiteral("--no-breaks"),
-         QStringLiteral("--no-replaces"), QStringLiteral("--no-enhances"),
-         QStringLiteral("choutes-desktop"), QStringLiteral("choutes-system"), QStringLiteral("choutes-release")});
-    for (const QString &name : InstalledApps::parseAptCacheDepends(recursive))
-        core.insert(name);
-
-    for (InstalledApp &a : apps) {
-        const auto row = info.value(a.package, {QString(), -1});
-        a.version = InstalledApps::displayVersion(row.first);
-        a.size = row.second;
-        a.removable = !core.contains(a.package);
-        for (const QString &list : {a.package + QLatin1String(".list"), a.package + QLatin1String(":amd64.list")}) {
-            const QFileInfo f(QStringLiteral("/var/lib/dpkg/info/") + list);
-            if (f.exists()) {
-                a.installed = f.lastModified();
-                break;
+    // `pacman -Qi`: Name, Version, Installed Size ("12.34 MiB"), Install Date
+    struct Info {
+        QString version;
+        qint64 size = -1;
+        QDateTime installed;
+    };
+    QHash<QString, Info> info;
+    if (!packages.isEmpty()) {
+        QString name;
+        const QString all = run(QStringLiteral("env"), QStringList{QStringLiteral("LC_ALL=C"), QStringLiteral("pacman"), QStringLiteral("-Qi")} + packages);
+        for (const QString &line : all.split(QLatin1Char('\n'))) {
+            const qsizetype colon = line.indexOf(QLatin1Char(':'));
+            if (colon < 0)
+                continue;
+            const QString key = line.left(colon).trimmed();
+            const QString value = line.mid(colon + 1).trimmed();
+            if (key == QLatin1String("Name")) {
+                name = value;
+            } else if (key == QLatin1String("Version")) {
+                info[name].version = value;
+            } else if (key == QLatin1String("Installed Size")) {
+                const QStringList parts = value.split(QLatin1Char(' '));
+                static const QStringList units{QStringLiteral("B"), QStringLiteral("KiB"), QStringLiteral("MiB"), QStringLiteral("GiB")};
+                const int unit = parts.size() == 2 ? int(units.indexOf(parts.at(1))) : -1;
+                if (unit >= 0)
+                    info[name].size = qint64(parts.at(0).toDouble() * double(1LL << (10 * unit)));
+            } else if (key == QLatin1String("Install Date")) {
+                info[name].installed = QDateTime::fromString(value.simplified(), QStringLiteral("ddd MMM d HH:mm:ss yyyy"));
             }
         }
+    }
+    // what ChoutesOS is made of cannot be removed (the same list as
+    // /usr/lib/choutes/system-update, which refuses them anyway)
+    static const QRegularExpression protectedPackage(QStringLiteral(
+        "^(base|base-devel|filesystem|linux-firmware(-[a-z0-9]+)*|linux-api-headers|linux-choutes(-headers)?|systemd|systemd-libs|"
+        "systemd-sysvcompat|glibc|pacman|pacman-mirrorlist|archlinux-keyring|plasma-meta|plasma-desktop|plasma-workspace|kwin|sddm|"
+        "sddm-kcm|choutes-.*|grub|efibootmgr|mkinitcpio|networkmanager|pipewire|pipewire-(alsa|pulse|jack)|wireplumber|sudo|polkit|"
+        "polkit-kde-agent|dolphin|konsole|systemsettings|flatpak|xdg-desktop-portal|xdg-desktop-portal-kde|mesa|lib32-mesa|nvidia.*|"
+        "calamares.*|breeze|kio|kio-extras|qt6-base|qt6-declarative|python|python-pyqt6|paru|paru-bin|cups|cups-filters|ghostscript|"
+        "lib32-libcups|wine.*|gwenview)$"));
+
+    for (InstalledApp &a : apps) {
+        const Info row = info.value(a.package);
+        a.version = InstalledApps::displayVersion(row.version);
+        a.size = row.size;
+        a.installed = row.installed;
+        a.removable = !protectedPackage.match(a.package).hasMatch();
     }
     return apps;
 }
@@ -593,9 +595,16 @@ bool InstalledApps::uninstall(const QString &id)
     if (a->source == QLatin1String("windows")) {
         program = QStringLiteral("choutes-windows");
         arguments = {QStringLiteral("uninstall"), a->space, a->key, QStringLiteral("--json")};
+    } else if (a->source == QLatin1String("store")) {
+        // a Flatpak app, from the installation it is in ("flatpak:user:..." or "flatpak:system:...")
+        program = QStringLiteral("flatpak");
+        arguments = {QStringLiteral("uninstall"), QStringLiteral("-y"), QStringLiteral("--noninteractive"),
+                     a->id.startsWith(QLatin1String("flatpak:user:")) ? QStringLiteral("--user") : QStringLiteral("--system"),
+                     a->ref};
     } else {
-        program = QStringLiteral("choutes-store");
-        arguments = {QStringLiteral("--uninstall"), a->source == QLatin1String("store") ? a->ref : a->appId};
+        // a package: ChoutesOS removes it as `choutes remove` does (no password)
+        program = QStringLiteral("pkexec");
+        arguments = {QStringLiteral("/usr/lib/choutes/system-update"), QStringLiteral("remove"), a->package};
     }
     const QString path = QStandardPaths::findExecutable(program);
     if (path.isEmpty()) {

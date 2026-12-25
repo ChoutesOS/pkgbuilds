@@ -1,0 +1,75 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Settings > ChoutesOS Update > Optional updates: the drivers of ChoutesOS's Drivers.
+
+  drivers list     one JSON line: the choices of driver for the devices of this PC, as the
+                   Drivers of ChoutesOS finds them (driver_devices of choutes-apps)
+  drivers install ID | drivers remove ID
+                   the choice ID ("device:option") is installed, or removed, at the next
+                   restart: driver-install prepare (pkexec, no password for an administrator),
+                   which downloads everything and arms the offline update; exit 0 when armed
+Runs as the user. The shared code is /usr/lib/choutes/apps/choutes-apps."""
+import json
+import subprocess
+import sys
+from importlib.machinery import SourceFileLoader
+
+APPS = "/usr/lib/choutes/apps/choutes-apps"
+shared = SourceFileLoader("shared", APPS).load_module()
+
+
+def choices():
+    rows = []
+    for dev in shared.driver_devices():
+        options = dev.get("options", [])
+        for opt in options:
+            if not opt["packages"] and not opt["firmware"]:
+                continue        # "do not use ..." is Remove; a driver from the AUR stays in Drivers
+            rows.append({
+                "id": f"{dev['id']}:{opt['id']}",
+                "device": " · ".join(x for x in (dev.get("category", ""), dev.get("title", "")) if x),
+                "label": opt["label"],
+                "detail": opt["detail"],
+                "recommended": opt["recommended"],
+                "installed": opt["installed"],
+                "removable": opt["removable"],
+                "packages": opt["packages"],
+                "firmware": opt["firmware"],
+                "remove": opt["remove"],
+                # what goes out when this choice comes in: the other choice in use
+                "replaces": sorted({p for o in options if o is not opt and o["installed"] for p in o["remove"]}
+                                   - set(opt["packages"])),
+            })
+    return rows
+
+
+def main(argv):
+    if argv[:1] == ["list"]:
+        print(json.dumps(choices()))
+        return 0
+    if len(argv) == 2 and argv[0] in ("install", "remove"):
+        row = next((r for r in choices() if r["id"] == argv[1]), None)
+        if row is None:
+            print(f"drivers: no choice {argv[1]}", file=sys.stderr)
+            return 2
+        args = ["pkexec", "/usr/lib/choutes/driver-install", "prepare"]
+        if argv[0] == "install":
+            for p in row["packages"]:
+                args += ["--install", p]
+            for f in row["firmware"]:
+                args += ["--firmware", f]
+            for p in row["replaces"]:
+                args += ["--remove", p]
+        else:
+            if not row["removable"] or not row["remove"]:
+                print("drivers: this one is built in", file=sys.stderr)
+                return 2
+            for p in row["remove"]:
+                args += ["--remove", p]
+        return subprocess.run(args).returncode
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
