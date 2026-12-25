@@ -33,7 +33,8 @@ qt_add_resources(choutes-polkit-ui prompt
     BASE qml
     FILES qml/qmldir qml/Prompt.qml qml/PromptButton.qml qml/Palette.qml qml/Strings.qml
           qml/Motion.qml qml/PasswordField.qml qml/UserPicture.qml qml/TextLink.qml
-          qml/Spinner.qml qml/ShadowText.qml
+          qml/Spinner.qml qml/ShadowText.qml qml/CornerButton.qml
+          qml/icons/eye-reveal.svg qml/icons/eye-hide.svg qml/icons/arrow-right.svg
 )
 target_link_libraries(choutes-polkit-ui PUBLIC
     choutes-polkit-core
@@ -60,4 +61,8 @@ if(BUILD_TESTING)
         target_link_libraries(tst_${t} PRIVATE choutes-polkit-core Qt6::Test)
         add_test(NAME ${t} COMMAND tst_${t})
     endforeach()
+    add_executable(tst_load tests/tst_load.cpp)
+    target_link_libraries(tst_load PRIVATE choutes-polkit-ui Qt6::Qml Qt6::Test)
+    add_test(NAME load COMMAND tst_load)
+    set_tests_properties(load PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 endif()

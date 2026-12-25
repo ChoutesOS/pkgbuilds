@@ -13,7 +13,7 @@ pkgdesc='Administrator password prompt of ChoutesOS'
 arch=('x86_64')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
-depends=('qt6-base' 'qt6-declarative' 'polkit' 'layer-shell-qt' 'pacman' 'inter-font' 'glib2' 'glibc' 'gcc-libs')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'polkit' 'layer-shell-qt' 'pacman' 'inter-font' 'glib2' 'glibc' 'gcc-libs')
 makedepends=('cmake')
 
 prepare() {
