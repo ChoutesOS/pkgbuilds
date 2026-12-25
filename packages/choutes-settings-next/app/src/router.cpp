@@ -242,7 +242,7 @@ bool Requirements::probe(const QString &name) const
 
     if (name == QLatin1String("update-channels")) {
         // Stable and Beta: the tool that switches them, and the mirror list it changes
-        return QFileInfo(m_root + QStringLiteral(CHOUTES_LIBEXECDIR "/update-channel")).isExecutable()
+        return QFileInfo(m_root + QStringLiteral("/usr/libexec/choutes-settings/update-channel")).isExecutable()
             && QFileInfo::exists(m_root + QStringLiteral("/etc/pacman.d/choutes-mirrorlist"));
     }
 
