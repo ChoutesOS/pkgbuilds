@@ -49,7 +49,7 @@ jobs:
           echo "Arch packages of ${snap} (qt6-base ${QT} came out on ${day})"
           echo "Server = https://archive.archlinux.org/repos/${snap}/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist
           pacman -Syyuu --noconfirm --overwrite '*'
-          pacman -Q qt6-base
+          pacman -Si qt6-base | grep -m1 ^Version
       - name: Tools
         run: pacman -Syu --noconfirm --needed git
       - uses: actions/checkout@v4
