@@ -2,7 +2,7 @@
 # choutes-polkit-agent: the ChoutesOS administrator prompt (adapted from the administrator
 # prompt by techoraye).
 #
-#   src/       the agent (polkit listener on libpolkit-agent-1, PAM conversation, app lookup)
+#   source/       the agent (polkit listener on libpolkit-agent-1, PAM conversation, app lookup)
 #   qml/       the prompt and the pieces it draws with, built into the binary
 #   tests/     app lookup and request logic (QtTest)
 
@@ -22,12 +22,12 @@ qt_standard_project_setup(REQUIRES 6.8)
 
 include(CTest)
 
-add_library(choutes-polkit-core STATIC src/appinfo.cpp src/request.cpp)
-target_include_directories(choutes-polkit-core PUBLIC src)
+add_library(choutes-polkit-core STATIC source/appinfo.cpp source/request.cpp)
+target_include_directories(choutes-polkit-core PUBLIC source)
 target_link_libraries(choutes-polkit-core PUBLIC Qt6::Core)
 
 # The QML module org.choutes.polkitagent sits in qrc:/qt/qml, which is on the QML import path.
-qt_add_library(choutes-polkit-ui STATIC src/prompt.cpp src/iconprovider.h)
+qt_add_library(choutes-polkit-ui STATIC source/prompt.cpp source/iconprovider.h)
 qt_add_resources(choutes-polkit-ui prompt
     PREFIX /qt/qml/org/choutes/polkitagent
     BASE qml
@@ -41,7 +41,7 @@ target_link_libraries(choutes-polkit-ui PUBLIC
     LayerShellQt::Interface
 )
 
-add_executable(choutes-polkit-agent src/main.cpp src/listener.cpp)
+add_executable(choutes-polkit-agent source/main.cpp source/listener.cpp)
 target_link_libraries(choutes-polkit-agent PRIVATE choutes-polkit-ui PkgConfig::POLKIT_AGENT)
 # glib's headers use "signals" as a name
 target_compile_definitions(choutes-polkit-agent PRIVATE QT_NO_KEYWORDS QT_NO_CAST_FROM_ASCII)
