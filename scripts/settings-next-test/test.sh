@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Test of the next Settings (choutes-settings-next), in an Arch container: build it, install it
+# with the ChoutesOS applications, look for system updates with the update helper as a user,
+# ask the search for common words, then open every page and keep a picture of each with the
+# memory it used.
+# Usage: test.sh SOURCE_DIR OUT_DIR
+set -euo pipefail
+SRC="$1"; OUT="$2"
+mkdir -p "${OUT}/pages"
+pacman-key --init >/dev/null 2>&1
+pacman-key --add "${SRC}/packages/choutes-keyring/choutes.gpg" >/dev/null 2>&1
+while IFS=: read -r fpr _; do
+  [[ -n "${fpr}" && "${fpr}" != \#* ]] && pacman-key --lsign-key "${fpr}" >/dev/null 2>&1
+done < "${SRC}/packages/choutes-keyring/choutes-trusted"
+grep -q '^\[multilib\]' /etc/pacman.conf || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
+cat >> /etc/pacman.conf <<'CONF'
+
+[choutes]
+Server = https://github.com/ChoutesOS/packages/releases/download/repo-$arch
+Server = https://packages.choutes.com/$arch
+CONF
+pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules ninja git fakeroot noto-fonts \
+  breeze-icons plasma-workspace kcmutils dbus time choutes-app-base >/dev/null
+mapfile -t deps < <(cd "${SRC}/packages/choutes-settings-next" && bash -c 'source PKGBUILD; printf "%s\n" "${depends[@]}"')
+pacman -S --noconfirm --needed "${deps[@]}" >/dev/null
+
+echo "== build"
+useradd -m builder
+cp -r "${SRC}/packages/choutes-settings-next" /tmp/build
+chown -R builder: /tmp/build
+runuser -u builder -- bash -c "cd /tmp/build && makepkg --nodeps --force --noconfirm --clean" >/tmp/build.log 2>&1 \
+  || { tail -60 /tmp/build.log; exit 1; }
+pacman -U --noconfirm /tmp/build/choutes-settings-next-*.pkg.tar.zst >/dev/null
+pacman -Q choutes-settings-next choutes-app-base
+
+run() {   # run COMMAND...: as the user, in a session bus, without a screen
+  runuser -u builder -- env HOME=/home/builder XDG_RUNTIME_DIR=/tmp/xdg-builder \
+    QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$@"
+}
+install -d -o builder -m 700 /tmp/xdg-builder
+
+echo "== Settings > Updates: the update helper looks for system updates"
+run dbus-run-session -- /usr/libexec/choutes-settings/update check-now || echo "check-now exit $?"
+state=/home/builder/.local/state/choutes/settings-update.json
+python3 - "${state}" <<'PY'
+import json, sys
+s = json.load(open(sys.argv[1]))
+print("phase", s.get("phase"), "updates", s.get("count"), "error", s.get("error"))
+for p in s.get("pending", [])[:8]:
+    print(" ", p["name"], p["from"], "->", p["to"], p["origin"], p["kind"])
+assert s.get("phase") in ("idle", "ready"), "the check failed"
+assert s.get("lastCheck"), "no time of the check"
+PY
+
+echo "== search: each word finds its setting"
+fails=0
+for q in wifi bluetooth volume wallpaper firewall update battery time \
+         "kertas dinding" "kata laluan" bunyi kecerahan "kemas kini" bateri rangkaian; do
+  got="$(run dbus-run-session -- gdbus call --session --dest org.choutes.settings.runner \
+          --object-path /runner --method org.kde.krunner1.Match "${q}" 2>&1 || true)"
+  first="$(grep -oE "\('[^']+', '[^']+'" <<<"${got}" | head -3 | sed "s/('//; s/', '/ = /; s/'$//" | paste -sd ';' -)"
+  echo "${q}: ${first:-NOTHING}"
+  [[ -n "${first}" ]] || fails=$((fails + 1))
+done
+echo "words that found nothing: ${fails}"
+
+echo "== every page: a picture and its memory"
+mapfile -t pages < <(python3 - "${SRC}/packages/choutes-settings-next/app/data/layout.json" <<'PY'
+import json, sys
+def walk(o):
+    if isinstance(o, dict):
+        if "id" in o:
+            yield o["id"]
+        for v in o.values():
+            yield from walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from walk(v)
+seen = []
+for i in walk(json.load(open(sys.argv[1]))):
+    if i not in seen:
+        seen.append(i)
+print("\n".join(["home"] + seen))
+PY
+)
+bad=0
+for p in "${pages[@]}"; do
+  f="${OUT}/pages/${p//\//_}.png"
+  rm -f /tmp/shot.png
+  run env CHOUTES_SETTINGS_SHOT=/tmp/shot.png CHOUTES_SETTINGS_SHOT_DELAY=3500 dbus-run-session -- \
+    /usr/bin/time -f '%M' -o /tmp/mem timeout 40 choutes-settings --page "${p}" >/tmp/page.log 2>&1 || true
+  if [[ -f /tmp/shot.png ]]; then
+    cp /tmp/shot.png "${f}"
+    echo "page ${p}: ok $(( $(tail -1 /tmp/mem) / 1024 )) MB"
+  else
+    bad=$((bad + 1))
+    echo "page ${p}: NO PICTURE"; grep -iv 'dbus\|portal' /tmp/page.log | tail -5
+  fi
+done
+echo "pages without a picture: ${bad}"

@@ -21,6 +21,8 @@
 #include <KLocalizedString>
 #include <QApplication>
 #include <QDir>
+#include <QQuickWindow>
+#include <QTimer>
 #include <QCommandLineParser>
 #include <QDirIterator>
 #include <QFile>
@@ -309,6 +311,17 @@ int main(int argc, char *argv[])
     engine.loadFromModule("org.choutes.settings", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;
+
+    // Tests: CHOUTES_SETTINGS_SHOT=FILE.png saves the window a few seconds after it opens, then quits
+    if (const QString shot = qEnvironmentVariable("CHOUTES_SETTINGS_SHOT"); !shot.isEmpty()) {
+        QTimer::singleShot(qEnvironmentVariableIntValue("CHOUTES_SETTINGS_SHOT_DELAY") > 0
+                               ? qEnvironmentVariableIntValue("CHOUTES_SETTINGS_SHOT_DELAY") : 4000,
+                           &app, [&engine, shot] {
+                               if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
+                                   window->grabWindow().save(shot);
+                               QCoreApplication::exit(0);
+                           });
+    }
 
     QObject::connect(service.get(), &KDBusService::activateRequested, &app,
                      [&](const QStringList &arguments, const QString &) {
