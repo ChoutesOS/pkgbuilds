@@ -79,12 +79,6 @@ pkill -f choutes-settings-runner || true
 SH
 run dbus-run-session -- bash /tmp/search.sh
 
-echo "== the ChoutesOS password prompt"
-/usr/libexec/choutes-settings/choutes-polkit-agent --self-test
-run dbus-run-session -- /usr/libexec/choutes-settings/choutes-polkit-agent --shot /tmp/prompt.png \
-  && cp /tmp/prompt.png "${OUT}/pages/password-prompt.png" && echo "prompt: picture ok" || echo "prompt: NO PICTURE"
-test -f /usr/lib/systemd/user/plasma-polkit-agent.service.d/plasma-polkit-agent-choutes.conf && echo "prompt: replaces the KDE one in the session"
-
 echo "== every page: a picture and its memory"
 mapfile -t pages < <(python3 - "${SRC}/packages/choutes-settings-next/app/data/layout.json" <<'PY'
 import json, sys

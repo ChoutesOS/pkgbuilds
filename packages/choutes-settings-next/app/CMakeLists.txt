@@ -194,8 +194,6 @@ foreach(extra recovery:choutes-recovery fontpreview:choutes-fontpreview btagent:
 endforeach()
 
 install(FILES data/layout.json DESTINATION ${KDE_INSTALL_DATADIR}/choutes-settings)
-# the live wallpaper (GIF, MP4, WebM) that Personalization > Background sets
-install(DIRECTORY data/wallpaper/org.choutes.animated DESTINATION ${KDE_INSTALL_DATADIR}/plasma/wallpapers)
 # a WireGuard .conf is its own kind of file, and opens the Add VPN dialog
 install(FILES data/mime/choutes-wireguard.xml DESTINATION ${KDE_INSTALL_DATADIR}/mime/packages)
 file(GLOB CHOUTES_DESKTOP_FILES CONFIGURE_DEPENDS data/*.desktop)
@@ -287,7 +285,6 @@ endif()
 add_subdirectory(portal)
 
 # The password prompt of the session (polkit agent)
-add_subdirectory(polkit-agent)
 
 file(GLOB CHOUTES_RUNNER_PLUGIN CONFIGURE_DEPENDS data/krunner/*.desktop)
 if(CHOUTES_RUNNER_PLUGIN)
