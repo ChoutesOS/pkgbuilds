@@ -5,6 +5,7 @@ pipewire >/tmp/pw.log 2>&1 & sleep 1
 wireplumber >/tmp/wp.log 2>&1 & sleep 1
 pipewire-pulse >/tmp/pp.log 2>&1 & sleep 2
 pactl load-module module-null-sink sink_name=out >/dev/null && pactl set-default-sink out
+/tmp/ev/notifyd & sleep 1
 pactl info | grep -E 'Server Name|Default Sink'
 
 measure() { # label command...
@@ -41,8 +42,10 @@ for case in theme enable notifyrc; do
     notifyrc) echo "== account keeps its own copy of the events with no sound"
       for e in startkde exitkde warning; do w plasma_workspace.notifyrc Event/$e Action ""; done ;;
   esac
+  [ -f "$HOME/.config/plasma_workspace.notifyrc" ] && { echo " account file:"; sed 's/^/   /' "$HOME/.config/plasma_workspace.notifyrc"; }
   echo " before fix:"; all silent
-  bash "$fix"; echo " after fix:"; all sound
+  bash "$fix"; [ -f "$HOME/.config/plasma_workspace.notifyrc" ] && { echo " account file after fix:"; sed 's/^/   /' "$HOME/.config/plasma_workspace.notifyrc"; }
+  echo " after fix:"; all sound
 done
 
 echo "== account chose another installed theme (ocean): kept"
