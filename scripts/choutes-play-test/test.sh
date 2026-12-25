@@ -39,7 +39,7 @@ T="${SRC}/scripts/choutes-play-test"
 F=io.github.Faugus.faugus-launcher
 # wafiq: Faugus Launcher from Flathub.
 useradd -m -s /bin/bash wafiq
-runuser -u wafiq -- env DISPLAY=:99 HOME=/home/wafiq PYTHONPATH=/tmp/faugus FLATPAK_ID=${F} \
+runuser -u wafiq -- env DISPLAY=:99 HOME=/home/wafiq PYTHONPATH=/tmp/faugus FLATPAK_ID=${F} PATH=/app/bin:/usr/bin \
   XDG_CONFIG_HOME=/home/wafiq/.var/app/${F}/config XDG_DATA_HOME=/home/wafiq/.var/app/${F}/data \
   XDG_STATE_HOME=/home/wafiq/.var/app/${F}/.local/state HOST_XDG_DATA_HOME=/home/wafiq/.local/share \
   python3 "${T}/make-faugus.py"
@@ -110,4 +110,9 @@ sleep 2; shot wafiq choutes-play-games "Choutes Play" || true
 pkill -f choutes_play || true
 # The app icon as the menu shows it.
 magick -background none /usr/share/icons/hicolor/scalable/apps/com.choutes.ChoutesPlay.svg -resize 256x256 "${OUT}/app-icon.png"
+tail -20 "${OUT}/choutes-play.log"
+# The pictures in the log too (base64), for those who cannot download the artifact.
+for png in "${OUT}"/*.png; do
+  echo "=== BEGIN PNG $(basename "${png}")"; base64 -w0 "${png}"; echo; echo "=== END PNG"
+done
 exit "${result}"

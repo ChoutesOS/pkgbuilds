@@ -215,7 +215,7 @@ def move_prefixes():
 
 EXEC_RE = re.compile(
     r"(?:flatpak(?:-spawn --host flatpak)? run (?:--command=\S+ )?" + re.escape(OLD_ID)
-    + r"|\S*/python3? -m faugus\.launcher|\S*" + re.escape(OLD) + r")(?=\s|$)"
+    + r"(?: -m faugus\.launcher)?|\S*/python3? -m faugus\.launcher|\S*" + re.escape(OLD) + r")(?=\s|$)"
 )
 
 
