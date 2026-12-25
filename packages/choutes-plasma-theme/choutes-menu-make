@@ -164,14 +164,6 @@ edit(ui / "main.qml",
         engine: "executable"
         onNewData: (source, data) => disconnectSource(source)
     }
-    PlasmaCore.Action {
-        id: choutesSeparator1
-        isSeparator: true
-    }
-    PlasmaCore.Action {
-        id: choutesSeparator2
-        isSeparator: true
-    }
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
             text: i18nd("choutes-menu", "Task Manager")
@@ -198,7 +190,9 @@ edit(ui / "main.qml",
             icon.name: "choutes-store"
             onTriggered: kickoff.choutesRun("kstart --application choutes-store")
         },
-        choutesSeparator1,
+        PlasmaCore.Action {
+            isSeparator: true
+        },
         PlasmaCore.Action {
             text: i18nd("choutes-menu", "Lock")
             icon.name: "system-lock-screen"
@@ -224,7 +218,9 @@ edit(ui / "main.qml",
             icon.name: "system-shutdown"
             onTriggered: kickoff.choutesRun("qdbus6 org.kde.Shutdown /Shutdown logoutAndShutdown")
         },
-        choutesSeparator2,
+        PlasmaCore.Action {
+            isSeparator: true
+        },
         PlasmaCore.Action {
             text: i18nd("choutes-menu", "Desktop")
             icon.name: "user-desktop"

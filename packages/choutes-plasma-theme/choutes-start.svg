@@ -1,29 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- The ChoutesOS menu button: the open "C" of the ChoutesOS mark on a round glass tile. -->
+  <!-- The ChoutesOS menu button: a grid of nine round glass tiles in the ChoutesOS purple, the
+       apps of the menu (the four tiles of 0.19.6, grown into a grid of apps). -->
   <defs>
-    <linearGradient id="tile" x1="0.9" y1="0.05" x2="0.1" y2="0.95">
-      <stop offset="0" stop-color="#4A2AD8"/>
-      <stop offset="0.55" stop-color="#6A2DEB"/>
-      <stop offset="1" stop-color="#B05AEA"/>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8F6BFF"/>
+      <stop offset="1" stop-color="#5B2AE0"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.22" cy="0.85" r="0.75">
-      <stop offset="0" stop-color="#E070FF" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#E070FF" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C084FC"/>
+      <stop offset="1" stop-color="#8B3FE6"/>
+    </linearGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.38"/>
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
       <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="ring" x1="0.2" y1="1" x2="0.8" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.75"/>
-      <stop offset="1" stop-color="#fff"/>
-    </linearGradient>
   </defs>
-  <circle cx="32" cy="32" r="29" fill="url(#tile)"/>
-  <circle cx="32" cy="32" r="29" fill="url(#glow)"/>
-  <circle cx="32" cy="32" r="29" fill="url(#sheen)"/>
-  <circle cx="32" cy="32" r="28.4" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.2"/>
-  <path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="url(#ring)" stroke-width="7.5" stroke-linecap="round"/>
-  <circle cx="42.6" cy="21.4" r="2.2" fill="#CDB0FF"/>
-  <circle cx="42.6" cy="42.6" r="2.2" fill="#CDB0FF"/>
+  <rect x="4" y="4" width="16" height="16" rx="5" fill="url(#a)"/>
+  <rect x="24" y="4" width="16" height="16" rx="5" fill="url(#b)"/>
+  <rect x="44" y="4" width="16" height="16" rx="8" fill="url(#a)"/>
+  <rect x="4" y="24" width="16" height="16" rx="5" fill="url(#b)"/>
+  <rect x="24" y="24" width="16" height="16" rx="5" fill="url(#a)"/>
+  <rect x="44" y="24" width="16" height="16" rx="5" fill="url(#b)"/>
+  <rect x="4" y="44" width="16" height="16" rx="5" fill="url(#a)"/>
+  <rect x="24" y="44" width="16" height="16" rx="5" fill="url(#b)"/>
+  <rect x="44" y="44" width="16" height="16" rx="5" fill="url(#a)"/>
+  <g fill="url(#sheen)">
+    <rect x="4" y="4" width="16" height="16" rx="5"/>
+    <rect x="24" y="4" width="16" height="16" rx="5"/>
+    <rect x="44" y="4" width="16" height="16" rx="8"/>
+    <rect x="4" y="24" width="16" height="16" rx="5"/>
+    <rect x="24" y="24" width="16" height="16" rx="5"/>
+    <rect x="44" y="24" width="16" height="16" rx="5"/>
+    <rect x="4" y="44" width="16" height="16" rx="5"/>
+    <rect x="24" y="44" width="16" height="16" rx="5"/>
+    <rect x="44" y="44" width="16" height="16" rx="5"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1">
+    <rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/>
+    <rect x="24.5" y="4.5" width="15" height="15" rx="4.5"/>
+    <rect x="44.5" y="4.5" width="15" height="15" rx="7.5"/>
+    <rect x="4.5" y="24.5" width="15" height="15" rx="4.5"/>
+    <rect x="24.5" y="24.5" width="15" height="15" rx="4.5"/>
+    <rect x="44.5" y="24.5" width="15" height="15" rx="4.5"/>
+    <rect x="4.5" y="44.5" width="15" height="15" rx="4.5"/>
+    <rect x="24.5" y="44.5" width="15" height="15" rx="4.5"/>
+    <rect x="44.5" y="44.5" width="15" height="15" rx="4.5"/>
+  </g>
 </svg>

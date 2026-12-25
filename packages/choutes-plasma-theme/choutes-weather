@@ -11,6 +11,8 @@
 #     longitude=101.69
 #     name=Kuala Lumpur
 # (and optional unit=celsius or unit=fahrenheit, or enabled=no to turn the weather off).
+# Otherwise the place chosen in the weather widget of the desktop, which choutes-greeter-sync
+# copies to /var/lib/choutes/weather/desktop.conf (same keys) when a user changes it.
 # Otherwise the city of the computer's time zone (Asia/Kuala_Lumpur: Kuala Lumpur).
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
@@ -23,6 +25,7 @@ from datetime import datetime, timezone
 
 OUT_DIR = os.environ.get("CHOUTES_WEATHER_DIR", "/var/lib/choutes/weather")
 CONF = os.environ.get("CHOUTES_WEATHER_CONF", "/etc/choutes/weather.conf")
+DESKTOP_CONF = os.path.join(OUT_DIR, "desktop.conf")
 LOCALTIME = os.environ.get("CHOUTES_LOCALTIME", "/etc/localtime")
 LOCALE_CONF = os.environ.get("CHOUTES_LOCALE_CONF", "/etc/locale.conf")
 AGENT = "ChoutesOS-weather/1.0"
@@ -115,6 +118,12 @@ def main():
     os.makedirs(OUT_DIR, mode=0o755, exist_ok=True)
     out = os.path.join(OUT_DIR, "Weather.qml")
     conf = read_conf(CONF)
+    if not conf.get("city") and not (conf.get("latitude") and conf.get("longitude")):
+        # The place (and unit) of the weather widget of the desktop.
+        desktop = read_conf(DESKTOP_CONF)
+        for key in ("city", "latitude", "longitude", "name", "unit"):
+            if desktop.get(key) and key not in conf:
+                conf[key] = desktop[key]
     if conf.get("enabled", "yes").lower() in ("no", "false", "0", "off"):
         write(out, "import QtQml\nQtObject { property bool ok: false }\n")
         return 0

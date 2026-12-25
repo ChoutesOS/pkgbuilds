@@ -29,7 +29,11 @@
    style ChoutesOS used to set. A style that the user chose stays.
 8. choutes-plasma-theme 0.21.1, at every login: the icons are the ChoutesOS icons for every
    account (ChoutesOS Light keeps its own); an icon theme chosen before is put back to them.
-   The clipboard has no icon on the taskbar; it opens with Win+V."""
+   The clipboard has no icon on the taskbar; it opens with Win+V. The tray has no bell of its
+   own where the taskbar has the notifications next to the clock.
+9. choutes-plasma-theme 0.21.1 (2026.12.25), once: the search bar at the top of the screen no
+   longer opens with Alt+Space, Alt+F2 or the Search key; the search bar of the taskbar opens with
+   Alt+Space instead."""
 import os
 import sys
 import sqlite3
@@ -47,6 +51,7 @@ MARKER5 = STATE / "glass-style-0.19.6"
 MARKER6 = STATE / "window-decoration-0.19.6"
 MARKER7 = STATE / "desktop-menu-0.19.6"
 MARKER8 = STATE / "taskbar-menu-0.21.1"
+MARKER9 = STATE / "taskbar-search-2026.12.25"
 AGENT = "org.kde.plasma.favorites.applications"
 REPLACE = {"preferred://browser": "applications:helium.desktop",
            "preferred://filemanager": "applications:org.kde.dolphin.desktop"}
@@ -318,21 +323,34 @@ def clipboard(config):
     if not appletsrc.is_file() or not Path("/usr/share/plasma/plasmoids/org.choutes.clipboard").is_dir():
         return
     plasma, choutes = "org.kde.plasma.clipboard", "org.choutes.clipboard"
-    trays, current = [], None
+    bell = "org.kde.plasma.notifications"
+    trays, bells, current, applet = [], [], None, None
     for line in appletsrc.read_text(encoding="utf-8", errors="replace").splitlines():
         line = line.strip()
         if line.startswith("[Containments][") and line.count("][") == 1:
-            current = line[1:-1]
+            current, applet = line[1:-1], None
+        elif line.startswith("[Containments][") and line.count("][") == 3 and "][Applets][" in line:
+            current, applet = None, line[1:].split("][Applets][")[0]
         elif line.startswith("["):
-            current = None
+            current, applet = None, None
         elif line == "plugin=org.kde.plasma.private.systemtray" and current:
             trays.append(current)
+        elif line == f"plugin={bell}" and applet:
+            bells.append(applet)
+    # The bell next to the clock (an applet of a bar, not of a tray) shows the notifications.
+    taskbar_bell = any(b not in trays for b in bells)
     for tray in trays:
         group = tray + "][General"
         def items(key):
             value = ini_get(appletsrc, group, key)
             return [i for i in value.split(",") if i] if value else []
         extra, known = items("extraItems"), items("knownItems")
+        if taskbar_bell and bell in extra:
+            extra = [i for i in extra if i != bell]
+            ini_set(appletsrc, group, "extraItems", ",".join(extra))
+            if bell not in known:
+                known.append(bell)
+                ini_set(appletsrc, group, "knownItems", ",".join(known))
         if plasma in extra or choutes not in extra:
             ini_set(appletsrc, group, "extraItems",
                     ",".join([i for i in extra if i != plasma] + ([choutes] if choutes not in extra else [])))
@@ -343,6 +361,12 @@ def clipboard(config):
             listed = items(key)
             if plasma in listed:
                 ini_set(appletsrc, group, key, ",".join(i for i in listed if i != plasma))
+
+
+def no_top_search(config):
+    """The search at the top of the screen has no shortcut; Alt+Space opens the taskbar's search."""
+    ini_set(config / "kglobalshortcutsrc", "services][org.kde.krunner.desktop", "_launch",
+            "none,Alt+Space\\tAlt+F2\\tSearch,KRunner")
 
 
 def every_login(steps):
@@ -381,6 +405,7 @@ def main():
     run_once(MARKER6, [(window_decoration, CONFIG)])
     run_once(MARKER7, [(desktop_menu, CONFIG)])
     run_once(MARKER8, [(taskbar_menu, CONFIG), (app_style, CONFIG)])
+    run_once(MARKER9, [(no_top_search, CONFIG)])
     every_login([(icons, CONFIG), (clipboard, CONFIG)])
     return status
 
