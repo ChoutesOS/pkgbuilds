@@ -1,0 +1,26 @@
+name: System sounds test
+on:
+  push:
+    branches: [system-sounds, system-sounds-2]
+  workflow_dispatch:
+jobs:
+  sounds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start, sign out and notification sounds in a ChoutesOS container
+        run: docker run --rm -v "$PWD:/src:ro" archlinux:latest bash /src/scripts/system-sounds-test/run.sh /src
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git gtk-update-icon-cache qt6-declarative python
+      - uses: actions/checkout@v4
+      - name: Build choutes-plasma-theme (not signed, not published)
+        run: |
+          useradd -m builder; mkdir -p /tmp/out; chown -R builder: "$GITHUB_WORKSPACE" /tmp/out
+          runuser -u builder -- bash -c "cd packages/choutes-plasma-theme && PKGDEST=/tmp/out makepkg --nodeps --force --noconfirm --clean"
+          cd /tmp/out && ls -l && sha256sum *.pkg.tar.zst
+          bsdtar -tf choutes-plasma-theme-*.pkg.tar.zst | grep -E 'sounds-fix|choutes-sounds.sh|sounds/choutes/index.theme'
+          bsdtar -xOf choutes-plasma-theme-*.pkg.tar.zst usr/lib/choutes/sounds-fix | python3 -c "import ast,sys; ast.parse(sys.stdin.read()); print('sounds-fix: valid Python')"
