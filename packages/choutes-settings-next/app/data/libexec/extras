@@ -33,7 +33,8 @@ def conf_file(path):
 
 def weather():
     conf = conf_file("/etc/choutes/weather.conf")
-    zone = os.path.realpath("/etc/localtime").split("zoneinfo/", 1)[-1]
+    real = os.path.realpath("/etc/localtime")
+    zone = real.split("zoneinfo/", 1)[1] if "zoneinfo/" in real else ""
     return {"on": conf.get("enabled", "yes").lower() not in ("no", "false", "0", "off"),
             "unit": conf.get("unit") if conf.get("unit") in ("celsius", "fahrenheit") else "auto",
             "name": conf.get("name") or conf.get("city", ""), "latitude": conf.get("latitude", ""),

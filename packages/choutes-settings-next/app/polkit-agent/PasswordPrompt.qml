@@ -11,8 +11,8 @@ Window {
     height: card.implicitHeight
     minimumWidth: 440
     maximumWidth: 440
-    minimumHeight: height
-    maximumHeight: height
+    minimumHeight: card.implicitHeight
+    maximumHeight: card.implicitHeight
     visible: true
     title: "Authentication required"
     flags: Qt.Dialog | Qt.WindowStaysOnTopHint

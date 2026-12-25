@@ -12,7 +12,7 @@ depends=('qt6-base' 'qt6-declarative' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' '
          'kcoreaddons' 'ki18n' 'kcmutils' 'kirigami' 'kconfig' 'kdbusaddons' 'kio' 'solid'
          'knotifications' 'kwindowsystem' 'networkmanager-qt' 'bluez-qt'
          'libkscreen' 'pulseaudio-qt' 'packagekit-qt6' 'layer-shell-qt'
-         'flatpak' 'pam' 'libxcrypt' 'python' 'polkit-qt6')
+         'flatpak' 'pam' 'libxcrypt' 'python' 'polkit-qt6' 'qt6-svg')
 makedepends=('cmake' 'extra-cmake-modules' 'ninja')
 # /usr/bin/systemsettings is this package's: it takes the place of KDE's
 provides=('systemsettings=99')
