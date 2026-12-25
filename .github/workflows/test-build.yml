@@ -13,8 +13,8 @@ on:
         required: false
         default: ""
         type: string
-      plasma:
-        description: "Build against the Arch packages of this KDE Plasma version (the one released for ChoutesOS), e.g. 6.8.2; empty: the newest packages"
+      qt:
+        description: "Build against the Arch packages of the day this qt6-base came out (the one users have while a newer KDE Plasma waits), e.g. 6.12.0-5; empty: the newest packages"
         required: false
         default: ""
         type: string
@@ -32,23 +32,24 @@ jobs:
     timeout-minutes: 40
     container: archlinux:base-devel
     steps:
-      - name: Package lists of the released KDE Plasma
-        if: ${{ inputs.plasma != '' }}
+      - name: Package lists of the Qt users have
+        if: ${{ inputs.qt != '' }}
         env:
-          PLASMA: ${{ inputs.plasma }}
+          QT: ${{ inputs.qt }}
         run: |
-          # While a newer Plasma waits, users keep the Qt and KDE Frameworks of the released one: a
-          # package built against newer Qt fails to start for them (missing symbols). Built against
-          # the older libraries, it still runs with newer ones.
-          [[ "${PLASMA}" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { echo "Not a version: ${PLASMA}"; exit 1; }
-          day="$(curl -fsSL https://archive.archlinux.org/packages/p/plasma-workspace/ \
-                 | sed -nE 's|.*href="plasma-workspace-'"${PLASMA}"'-[0-9]+-x86_64\.pkg\.tar\.zst">[^<]*</a> +([0-9]{2}-[A-Za-z]{3}-[0-9]{4}).*|\1|p' \
+          # While a newer KDE Plasma waits, users keep their Qt and KDE Frameworks: a package built
+          # against a newer Qt fails to start for them (missing symbols). Built against the older
+          # libraries, it still runs with newer ones.
+          [[ "${QT}" =~ ^[0-9]+(\.[0-9]+){1,3}-[0-9]+$ ]] || { echo "Not a version: ${QT}"; exit 1; }
+          day="$(curl -fsSL https://archive.archlinux.org/packages/q/qt6-base/ \
+                 | sed -nE 's|.*href="qt6-base-'"${QT}"'-x86_64\.pkg\.tar\.zst">[^<]*</a> +([0-9]{2}-[A-Za-z]{3}-[0-9]{4}).*|\1|p' \
                  | head -1)"
-          [[ -n "${day}" ]] || { echo "plasma-workspace ${PLASMA} is not in the Arch archive"; exit 1; }
+          [[ -n "${day}" ]] || { echo "qt6-base ${QT} is not in the Arch archive"; exit 1; }
           snap="$(date -u -d "${day//-/ } + 1 day" +%Y/%m/%d)"
-          echo "Arch packages of ${snap} (plasma-workspace ${PLASMA} came out on ${day})"
+          echo "Arch packages of ${snap} (qt6-base ${QT} came out on ${day})"
           echo "Server = https://archive.archlinux.org/repos/${snap}/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist
-          pacman -Syyuu --noconfirm
+          pacman -Syyuu --noconfirm --overwrite '*'
+          pacman -Q qt6-base
       - name: Tools
         run: pacman -Syu --noconfirm --needed git
       - uses: actions/checkout@v4
