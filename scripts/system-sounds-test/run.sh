@@ -21,4 +21,4 @@ cmake -S "$src/scripts/system-sounds-test" -B /tmp/ev >/dev/null && make -C /tmp
 
 install -Dm644 "$src/scripts/system-sounds-test/peak.py" /usr/share/choutes-test/peak.py
 export XDG_RUNTIME_DIR=/tmp/run QT_QPA_PLATFORM=offscreen; mkdir -p -m700 $XDG_RUNTIME_DIR
-dbus-run-session -- bash "$src/scripts/system-sounds-test/session.sh" "$fix"
+dbus-run-session -- bash "$src/scripts/system-sounds-test/${2:-session.sh}" "$fix"
