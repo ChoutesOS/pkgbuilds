@@ -17,7 +17,7 @@ pacman -Syu --noconfirm --needed base-devel git cmake ninja extra-cmake-modules 
   packagekit-qt6 phonon-qt6 plasma-activities plasma-activities-stats plasma-wayland-protocols dolphin \
   brotli lz4 xz zstd bzip2 zlib openssl \
   plasma-integration breeze kwin mesa papirus-icon-theme xorg-server-xvfb picom feh xorg-xprop xdotool imagemagick dbus noto-fonts \
-  kwin-x11 xdg-user-dirs curl xdg-desktop-portal xdg-desktop-portal-kde kdialog zenity >/dev/null
+  xdg-user-dirs curl xdg-desktop-portal xdg-desktop-portal-kde kdialog zenity >/dev/null
 pacman -Q dolphin kio qt6-base | tee "${OUT}/versions.txt"
 
 mkdir -p /tmp/w && cd /tmp/w
@@ -110,7 +110,7 @@ sleep 2
 magick -size 1280x800 gradient:'#3a2f5c'-'#15131f' /tmp/bg.png && DISPLAY=:9 feh --no-fehbg --bg-fill /tmp/bg.png || echo "no wallpaper" 
 mkdir -p /tmp/rt /tmp/shots && chown wafiq: /tmp/rt /tmp/shots && chmod 700 /tmp/rt
 
-shot() { # NAME SCHEME ICONS FOLDER [ACTION] [kwin]
+shot() { # NAME SCHEME ICONS FOLDER [ACTION] [klassy]
   timeout -k 10 120 runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt NAME="$1" SCHEME="$2" ICONS="$3" FOLDER="$4" ACTION="${5:-}" WM="${6:-}" \
     dbus-run-session -- bash -c '
     rm -rf ~/.config/dolphinrc ~/.config/choutes* ~/.config/kwinrc ~/.local/share/dolphin ~/.local/state/dolphinstaterc
@@ -121,18 +121,16 @@ shot() { # NAME SCHEME ICONS FOLDER [ACTION] [kwin]
     # The wallpaper as a borderless window under Files (feh sets no root picture on this Xvfb).
     feh -x -g 1280x800+0+0 --zoom fill /tmp/bg.png > "/tmp/shots/${NAME}-info.txt" 2>&1 & sleep 1
     # rust-glass needs a compositor: picom blurs behind translucent windows as KWin does.
-    # Always, as KWin on ChoutesOS: rounded popups with their shadows, the glass.
-    if [ "${WM}" = kwin ]; then
-      # KWin with the ChoutesOS decoration, set as ChoutesOS sets it for every account.
+    if [ "${WM}" = klassy ]; then
+      # The ChoutesOS decoration as ChoutesOS sets it for every account (KWin itself cannot run in
+      # this container): Files reads its exceptions and draws its own window buttons.
       for kv in library=org.kde.klassy theme=Klassy BorderSize=None BorderSizeAuto=false ButtonsOnLeft=M ButtonsOnRight=IAX; do
         kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key "${kv%%=*}" "${kv#*=}"
       done
-      KWIN_COMPOSE=N kwin_x11 --replace > "/tmp/shots/${NAME}-kwin.log" 2>&1 & sleep 5
-      { pgrep -a kwin_x11 || echo "kwin_x11 not running"; tail -5 "/tmp/shots/${NAME}-kwin.log"; } >> "/tmp/shots/${NAME}-info.txt"
-    else
-      picom --backend xrender --blur-method box --blur-size 15 --blur-background --no-fading-openclose > "/tmp/shots/${NAME}-picom.log" 2>&1 & sleep 3
-      { pgrep -a picom || echo "picom not running"; tail -5 "/tmp/shots/${NAME}-picom.log"; } >> "/tmp/shots/${NAME}-info.txt"
     fi
+    # Always, as KWin on ChoutesOS: rounded popups with their shadows, the glass.
+    picom --backend xrender --blur-method box --blur-size 15 --blur-background --no-fading-openclose > "/tmp/shots/${NAME}-picom.log" 2>&1 & sleep 3
+    { pgrep -a picom || echo "picom not running"; tail -5 "/tmp/shots/${NAME}-picom.log"; } >> "/tmp/shots/${NAME}-info.txt"
     if [ -n "${FOLDER}" ]; then dolphin "${FOLDER}" > "/tmp/shots/${NAME}.log" 2>&1 & else dolphin > "/tmp/shots/${NAME}.log" 2>&1 & fi
     for i in $(seq 1 60); do w=$(xdotool search --onlyvisible --class dolphin 2>/dev/null | tail -n1); [ -n "$w" ] && break; sleep 0.5; done
     [ -n "$w" ] || { echo "no window"; tail -30 "/tmp/shots/${NAME}.log"; exit 1; }
@@ -179,10 +177,10 @@ shot_dialog() { # NAME SCHEME ICONS COMMAND
   return ${rc}
 }
 status=0
-# Under KWin with the ChoutesOS decoration, as on a user's PC: one row with the tabs and the
-# window buttons, no second title bar.
-shot ChoutesDark-decoration ChoutesDark Choutes "" "" kwin || status=1
-shot ChoutesLight-decoration ChoutesLight Choutes-Light "/home/wafiq/Documents" "" kwin || status=1
+# With the ChoutesOS decoration, as on a user's PC: Files puts its window buttons in the row
+# with the tabs (the decoration hides its own title bar over Files).
+shot ChoutesDark-decoration ChoutesDark Choutes "" "" klassy || status=1
+shot ChoutesLight-decoration ChoutesLight Choutes-Light "/home/wafiq/Documents" "" klassy || status=1
 # Without a window manager, Files draws its own window buttons when told to (as under Breeze).
 kwriteconfig6 --file /etc/xdg/dolphinrc --group Choutes --key OwnTitleBar true
 for scheme in ChoutesDark ChoutesLight; do
