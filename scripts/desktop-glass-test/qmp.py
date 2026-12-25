@@ -3,6 +3,8 @@
 
   qmp.py shot FILE.png         the screen as a PNG
   qmp.py move X Y              the pointer to X,Y (a USB tablet, so absolute)
+  qmp.py push DX DY            the pointer pushed on by DX,DY a few times (a relative mouse), as
+                               a hand pushes against the edge of the screen
   qmp.py click                 a left click where the pointer is
   qmp.py keys CHORD...         each chord pressed and released, e.g. meta_l+s esc
   qmp.py type TEXT             letters, digits, space and *
@@ -48,6 +50,12 @@ def main():
         events = [{"type": "abs", "data": {"axis": "x", "value": x * 32767 // (WIDTH - 1)}},
                   {"type": "abs", "data": {"axis": "y", "value": y * 32767 // (HEIGHT - 1)}}]
         command(stream, "input-send-event", events=events)
+    elif action == "push":
+        for _ in range(6):
+            command(stream, "input-send-event", events=[
+                {"type": "rel", "data": {"axis": "x", "value": int(rest[0])}},
+                {"type": "rel", "data": {"axis": "y", "value": int(rest[1])}}])
+            time.sleep(0.15)
     elif action == "click":
         button = rest[0] if rest else "left"
         for down in (True, False):

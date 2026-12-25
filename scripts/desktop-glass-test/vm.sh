@@ -57,14 +57,14 @@ start_vm() {
   qemu-system-x86_64 ${accel} -machine q35 -m 6144 -smp 4 \
     -drive "file=${work}/arch.qcow2,if=virtio" -drive "file=${work}/seed.iso,if=virtio,format=raw" \
     -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2222-:22 \
-    -vga none -device "virtio-vga-gl,xres=${W},yres=${H}" -display egl-headless,gl=on -device qemu-xhci -device usb-tablet \
+    -vga none -device "virtio-vga-gl,xres=${W},yres=${H}" -display egl-headless,gl=on -device qemu-xhci -device usb-tablet -device usb-mouse \
     -audiodev none,id=snd0 -device ich9-intel-hda -device hda-output,audiodev=snd0 \
     -qmp unix:/tmp/qmp.sock,server=on,wait=off \
     -serial "file:${out}/serial-$1.log" -daemonize \
   || qemu-system-x86_64 ${accel} -machine q35 -m 6144 -smp 4 \
     -drive "file=${work}/arch.qcow2,if=virtio" -drive "file=${work}/seed.iso,if=virtio,format=raw" \
     -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2222-:22 \
-    -vga none -device "virtio-vga,xres=${W},yres=${H}" -device qemu-xhci -device usb-tablet \
+    -vga none -device "virtio-vga,xres=${W},yres=${H}" -device qemu-xhci -device usb-tablet -device usb-mouse \
     -audiodev none,id=snd0 -device ich9-intel-hda -device hda-output,audiodev=snd0 \
     -display none -qmp unix:/tmp/qmp.sock,server=on,wait=off \
     -serial "file:${out}/serial-$1.log" -daemonize
@@ -260,9 +260,10 @@ functions_test() {
   q keys meta_l+pgup; sleep 4   # maximise (Meta+Up only tiles to the top half)
   q move $((W / 2)) $((H / 3)); sleep 3
   shot "${tag}-25d-full-window"
-  q move $((W / 2)) $((H - 1)); sleep 3
+  # A hand pushes against the bottom edge (a tablet alone stops at it and only lights it).
+  q move $((W / 2)) $((H - 1)); q push 0 20; sleep 3
   shot "${tag}-25e-bottom-edge"
-  q move 160 $((H - 1)); sleep 3
+  q move 160 $((H - 1)); q push 0 20; sleep 3
   shot "${tag}-25f-bottom-left"
   q move $((W / 2)) $((H / 3)); sleep 1
   vs 'pkill -x konsole' || true; sleep 3
@@ -302,7 +303,8 @@ functions_test() {
   echo "--- administrator prompt (polkit agent):"
   vs 'systemctl --user is-active choutes-polkit-agent.service plasma-polkit-agent.service; systemctl --user status choutes-polkit-agent.service --no-pager | head -5' || true
   vs 'setsid -f konsole > /dev/null 2>&1'; sleep 6
-  vs 'setsid -f pkexec /usr/bin/true > /tmp/pkexec.log 2>&1'; sleep 5
+  # From the user manager, as an app of the menu (pkexec refuses to run with no parent).
+  vs 'systemd-run --user --collect -q sh -c "pkexec /usr/bin/true > /tmp/pkexec.log 2>&1; echo rc=\$? >> /tmp/pkexec.log"'; sleep 5
   shot "${tag}-35-admin-prompt"
   q type "abc"; sleep 1
   shot "${tag}-35b-admin-typed"
@@ -312,7 +314,7 @@ functions_test() {
   vs 'cat /tmp/pkexec.log; journalctl --user -b --no-pager -u choutes-polkit-agent.service | tail -8' || true
   vs 'pkill -x konsole' || true; sleep 2
   echo "--- file picker:"
-  vs 'setsid -f kdialog --getopenfilename ~ > /dev/null 2>&1'; sleep 6
+  vs 'systemd-run --user --collect -q kdialog --getopenfilename /home/tester'; sleep 6
   shot "${tag}-36-file-picker"
   q keys esc; sleep 2
   vs 'grep -A8 "KFileDialog Settings" /etc/xdg/kdeglobals' || true
