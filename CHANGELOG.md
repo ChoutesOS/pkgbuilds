@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 25 December 2026
+
+- `choutes-files` 25.12.3-2: ChoutesOS Files opens again. The first version needed a newer Qt than ChoutesOS has, so the file manager did not start after the update; it is now built for the Qt that ChoutesOS uses.
+
 ### ChoutesOS, 24 December 2026
 
 - `choutes-files` 25.12.3: ChoutesOS Files replaces Dolphin as the file manager. Folders are purple in the ChoutesOS look, tabs sit in the title bar, and Home and This PC show your folders and drives (the system drive is called ChoutesOS). The right-click menu is short, with Show more options for the rest; the Recycle Bin has its own properties window; network drives reconnect when you sign in. Your files, bookmarks and settings stay as they are.

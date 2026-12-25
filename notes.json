@@ -525,6 +525,7 @@
         "1.0.0-1": "The new Task Manager of ChoutesOS replaces Mission Center. Ctrl+Shift+Esc opens it: processes, performance of the processor, memory, disks, network and graphics, startup apps, users, details and services, in the ChoutesOS look. Mission Center is removed by itself."
     },
     "choutes-files": {
-        "25.12.3.r20261126-1": "ChoutesOS Files replaces Dolphin: purple folders and the ChoutesOS look, tabs in the title bar, Home and This PC with your drives, a short right-click menu with Show more options, Recycle Bin properties, and network drives that reconnect when you sign in. Your files and bookmarks stay as they are."
+        "25.12.3.r20261126-1": "ChoutesOS Files replaces Dolphin: purple folders and the ChoutesOS look, tabs in the title bar, Home and This PC with your drives, a short right-click menu with Show more options, Recycle Bin properties, and network drives that reconnect when you sign in. Your files and bookmarks stay as they are.",
+        "25.12.3.r20261126-2": "ChoutesOS Files opens again: it is now built for the Qt that ChoutesOS uses."
     }
 }
