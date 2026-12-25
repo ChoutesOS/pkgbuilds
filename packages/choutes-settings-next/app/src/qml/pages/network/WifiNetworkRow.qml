@@ -181,6 +181,7 @@ T.AbstractButton {
                 Item { Layout.fillWidth: true }
                 Button {
                     text: i18nc("@action:button", "More options")
+                    visible: false  // shortcut: opened a KDE window; give it its own page if people ask
                     onClicked: row.network.openMoreOptions("")
                 }
             }

@@ -79,7 +79,7 @@ PageScaffold {
         onToggled: page.set("badges", checked)
     }
 
-    SectionHeader { text: i18nc("@title", "Related settings") }
+    SectionHeader { text: i18nc("@title", "Related settings"); visible: false }
 
     Card {
         iconName: "org.choutes.settings-sounds"
@@ -88,6 +88,7 @@ PageScaffold {
         description: i18nc("@info", "The sound of each kind of notification from this app")
         clickable: true
         actionGlyph: "open-external"
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onClicked: page.settings.openMoreOptions(page.appId)
     }
 }

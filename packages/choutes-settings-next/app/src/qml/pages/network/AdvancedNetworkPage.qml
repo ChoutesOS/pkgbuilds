@@ -93,6 +93,7 @@ PageScaffold {
         description: i18nc("@info", "Bridges, VLANs, 802.1X and every setting of a connection, in a separate window")
         clickable: true
         actionGlyph: "open-external"
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onClicked: netStatus.openMoreOptions("")
     }
 

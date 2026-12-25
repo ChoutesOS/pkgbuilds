@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The navigation pane beside every page: who is signed in, "Find a
-// setting", Home, then the categories. The chosen item has a soft fill
-// and the accent pill, which slides to the next item instead of
+// setting", Home, then the categories. The chosen item has an accent
+// tint, its name in accent, and the violet-to-magenta pill, which slides to the next item instead of
 // jumping. In the Windows 10 look the list is flat: the chosen item has
 // no fill, only a full-height accent bar on its edge. "expanded" is 300 px wide; "compact" shows the icons only
 // (56 px) with the name as a tooltip, and its search icon asks the
@@ -187,7 +187,7 @@ FocusScope {
                 anchors.fill: parent
                 radius: Theme.radiusControl
                 color: button.down ? Theme.subtlePressed
-                     : button.selected && !Theme.windows10 ? Theme.subtleHover
+                     : button.selected && !Theme.windows10 ? Qt.alpha(Theme.accent, Theme.night ? 0.18 : 0.12)
                      : button.hovered ? Theme.subtleHover : "transparent"
                 Behavior on color { ColorAnimation { duration: Theme.durationFaster } }
             }
@@ -218,8 +218,8 @@ FocusScope {
                 width: parent.width - x - Theme.s3
                 anchors.verticalCenter: parent.verticalCenter
                 text: button.label
-                font: Theme.body
-                color: Theme.text
+                font: button.selected && !Theme.windows10 ? Theme.bodyStrong : Theme.body
+                color: button.selected && !Theme.windows10 ? Theme.accentText : Theme.text
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignLeft
                 Accessible.ignored: true

@@ -319,25 +319,6 @@
                 "fermer le capot",
                 "branché"
             ]
-        },
-        {
-            "id": "system/power#more-power-options",
-            "label": "More power options",
-            "label_fr": "Plus d'options d'alimentation",
-            "label_es": "Más opciones de energía",
-            "label_de": "Weitere Energieoptionen",
-            "label_pt": "Mais opções de energia",
-            "label_it": "Altre opzioni di risparmio energia",
-            "label_uk": "Додаткові параметри живлення",
-            "keywords": [
-                "advanced power settings",
-                "dim screen",
-                "power settings"
-            ],
-            "keywords_fr": [
-                "paramètres d'alimentation avancés",
-                "assombrir l'écran"
-            ]
         }
     ]
 }

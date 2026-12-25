@@ -24,7 +24,8 @@ build() {
   cmake -S "${startdir}/app" -B build -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_BUILD_TYPE=Release \
-    -DBUILD_TESTING=OFF
+    -DBUILD_TESTING=OFF \
+    -DCHOUTES_SETTINGS_VERSION="${pkgver}"
   cmake --build build
 }
 

@@ -51,28 +51,29 @@ QtObject {
     readonly property color accentText: _accent.text
     readonly property color accentDisabled: _accent.disabled
     readonly property color textOnAccent: _accent.onAccent
-    // The far end of the accent gradient (nav pill, toggles, focus glow):
-    // the accent itself, so those read as one flat colour
-    readonly property color accentGlowEnd: accent
+    // The far end of the accent gradient (nav pill, toggles, tiles): the
+    // accent leaning toward ChoutesOS magenta, the brand's violet-to-magenta
+    readonly property color accentGlowEnd: windows10 ? accent : mix(accent, brandMagenta, 0.55)
     // the soft light around focused and primary things
     readonly property color glow: Qt.alpha(accent, night ? 0.22 : 0.14)
 
     // --- surfaces ------------------------------------------------------
     // The window: bg.base, see-through over the blurred wallpaper when
     // the window gets blur (90 % Night, 88 % Day), opaque otherwise.
-    readonly property color backdrop: night ? "#e6141318" : "#e0f5f4f7"
-    readonly property color backdropSolid: night ? "#141318" : "#f5f4f7"
+    readonly property color backdrop: night ? "#e6120f1a" : "#e0f6f3fb"
+    readonly property color backdropSolid: night ? "#120f1a" : "#f6f3fb"
     // nav pane and side areas
-    readonly property color paneSolid: night ? "#100f13" : "#eeedf1"
+    readonly property color paneSolid: night ? "#0e0c15" : "#efebf7"
     // the content area beside the nav pane (bg.layer)
     readonly property color layer: night ? "#08ffffff" : "#99ffffff"
     readonly property color layerSolid: night ? "#1b1a1f" : "#fbfbfc"
     // settings cards (bg.card, bg.card.hover; pressed one step back)
     readonly property color card: night ? "#0dffffff" : "#d9ffffff"
-    readonly property color cardSolid: night ? "#212026" : "#ffffff"
+    readonly property color cardSolid: night ? "#1f1b29" : "#ffffff"
     readonly property color cardHover: night ? "#14ffffff" : "#f7f7f9"
     readonly property color cardPressed: night ? "#09ffffff" : "#f2f1f4"
-    readonly property color cardBorder: night ? "#33000000" : "#1217151c"
+    readonly property color cardBorder: windows10 ? (night ? "#33000000" : "#1217151c")
+                                         : Qt.alpha(accent, night ? 0.16 : 0.14)
     // the 1 px lit top edge of a card, Night only (Day has its shadow)
     readonly property color cardTopEdge: night ? "#0fffffff" : "transparent"
     // popups, combo lists, dialogs: the highest solid layer
@@ -118,9 +119,15 @@ QtObject {
     readonly property color brandViolet: "#7b3cff"
     readonly property color brandMagenta: "#c040ff"
 
+    // the soft tile behind a card's or a tile's icon
+    readonly property color iconTile: Qt.alpha(accent, night ? 0.16 : 0.11)
+
     // --- type (Inter; ChoutesOS's body is 10 pt, Segoe's 14 px optically) ----
     readonly property font caption: Qt.font({ family: "Inter", pointSize: 9, weight: Font.Normal })
     readonly property font captionStrong: Qt.font({ family: "Inter", pointSize: 9, weight: Font.DemiBold })
+    // the small capitals over a group of cards
+    readonly property font sectionLabel: Qt.font({ family: "Inter", pointSize: 8.25, weight: Font.Bold,
+                                                   capitalization: Font.AllUppercase, letterSpacing: 0.9 })
     readonly property font body: Qt.font({ family: "Inter", pointSize: 10, weight: Font.Normal })
     readonly property font bodyStrong: Qt.font({ family: "Inter", pointSize: 10, weight: Font.DemiBold })
     readonly property font bodyLarge: Qt.font({ family: "Inter", pointSize: 12.75, weight: Font.Normal })
@@ -155,9 +162,9 @@ QtObject {
                                  : forceLook !== "" ? "windows11" : _shellLook.look
     readonly property bool windows10: look === "windows10"
 
-    readonly property real radiusControl: windows10 ? 0 : 6   // buttons, fields, cards, info bars
-    readonly property real radiusOverlay: windows10 ? 0 : 8   // popups, dialogs, tiles
-    readonly property real radiusSmall: windows10 ? 0 : 2     // progress, slider rails
+    readonly property real radiusControl: windows10 ? 0 : 10  // buttons, fields, cards, info bars
+    readonly property real radiusOverlay: windows10 ? 0 : 16  // popups, dialogs, tiles
+    readonly property real radiusSmall: windows10 ? 0 : 3     // progress, slider rails
 
     readonly property int controlHeight: 32
     readonly property int controlMinWidth: 120     // the right side of a card
@@ -166,15 +173,15 @@ QtObject {
     readonly property int cardPadding: 16
     readonly property int cardMinHeight: 68        // a row with a description
     readonly property int cardMinHeightCompact: 64 // a row without one
-    readonly property int cardIconLeft: 18         // padding 16 + 2
-    readonly property int cardTextLeft: 58         // where every row's text starts
+    readonly property int cardIconLeft: 18         // padding 16 + 2, the icon's own tile 6 around it
+    readonly property int cardTextLeft: 62         // where every row's text starts
     readonly property int cardHeaderGap: 24        // header block to its control
     readonly property int cardActionGap: 14        // control to chevron
     readonly property int cardWrapWidth: 476       // below this the control goes under
     readonly property int cardWrapWidthNoIcon: 286
-    readonly property int cardSpacing: 4
+    readonly property int cardSpacing: 6
     readonly property int expanderRowHeight: 52
-    readonly property int sectionHeaderTop: 28
+    readonly property int sectionHeaderTop: 30
     readonly property int sectionHeaderBottom: 8
     readonly property int toggleWidth: 40
     readonly property int toggleHeight: 20
@@ -189,7 +196,7 @@ QtObject {
     readonly property int contentMaxWidth: 1000
     readonly property int contentPadding: 32
     readonly property int tileMinWidth: 260
-    readonly property int tileMinHeight: 96
+    readonly property int tileMinHeight: 104
     readonly property int tileIconSize: 40
     readonly property int dialogMinWidth: 320
     readonly property int dialogMaxWidth: 548

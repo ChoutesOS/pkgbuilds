@@ -404,26 +404,6 @@
         ]
     },
     {
-        "id": "privacy/file-search#indexing-options",
-        "label": "More indexing options",
-        "label_fr": "Plus d'options d'indexation",
-        "label_es": "Más opciones de indización",
-        "label_de": "Weitere Indizierungsoptionen",
-        "label_pt": "Mais opções de indexação",
-        "label_it": "Altre opzioni di indicizzazione",
-        "label_uk": "Додаткові параметри індексування",
-        "keywords": [
-            "indexing options",
-            "hidden folders",
-            "file contents"
-        ],
-        "keywords_fr": [
-            "options d'indexation",
-            "dossiers cachés",
-            "contenu des fichiers"
-        ]
-    },
-    {
         "id": "privacy/virus#virus-firewall",
         "label": "Firewall and network protection",
         "label_fr": "Pare-feu et protection du réseau",

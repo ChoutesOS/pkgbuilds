@@ -67,6 +67,7 @@ PageScaffold {
         searchId: "add-language"
         clickable: true
         actionGlyph: "open-external"
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onClicked: region.openMoreOptions()
     }
 

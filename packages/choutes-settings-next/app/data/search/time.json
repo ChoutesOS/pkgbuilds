@@ -187,28 +187,6 @@
             ]
         },
         {
-            "id": "time/language#add-language",
-            "label": "Add a language",
-            "label_fr": "Ajouter une langue",
-            "label_es": "Agregar un idioma",
-            "label_de": "Sprache hinzufügen",
-            "label_pt": "Adicionar um idioma",
-            "label_it": "Aggiungi una lingua",
-            "label_uk": "Додати мову",
-            "keywords": [
-                "install language",
-                "language pack",
-                "preferred languages",
-                "more languages"
-            ],
-            "keywords_fr": [
-                "installer une langue",
-                "module linguistique",
-                "langues préférées",
-                "autres langues"
-            ]
-        },
-        {
             "id": "time/language#regional-format",
             "label": "Regional format",
             "label_fr": "Format régional",

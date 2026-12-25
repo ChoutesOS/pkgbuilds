@@ -171,27 +171,6 @@
             ]
         },
         {
-            "id": "system/multitasking#virtual-desktops",
-            "label": "Add and rename desktops",
-            "label_fr": "Ajouter et renommer des bureaux",
-            "label_es": "Agregar y cambiar el nombre de escritorios",
-            "label_de": "Desktops hinzufügen und umbenennen",
-            "label_pt": "Adicionar e renomear áreas de trabalho",
-            "label_it": "Aggiungi e rinomina desktop",
-            "label_uk": "Додавання та перейменування робочих столів",
-            "keywords": [
-                "virtual desktops",
-                "new desktop",
-                "rename desktop",
-                "workspaces"
-            ],
-            "keywords_fr": [
-                "bureaux virtuels",
-                "nouveau bureau",
-                "renommer le bureau"
-            ]
-        },
-        {
             "id": "system/clipboard#clipboard-history",
             "label": "Clipboard history",
             "label_fr": "Historique du presse-papiers",
@@ -258,26 +237,6 @@
                 "contrôle à distance",
                 "se connecter depuis un autre pc",
                 "aide à distance"
-            ]
-        },
-        {
-            "id": "system/remote-desktop#remote-desktop-users",
-            "label": "Who can connect",
-            "label_fr": "Qui peut se connecter",
-            "label_es": "Quién puede conectarse",
-            "label_de": "Wer eine Verbindung herstellen darf",
-            "label_pt": "Quem pode se conectar",
-            "label_it": "Chi può connettersi",
-            "label_uk": "Хто може підключатися",
-            "keywords": [
-                "remote desktop users",
-                "remote password",
-                "allow connections"
-            ],
-            "keywords_fr": [
-                "utilisateurs du bureau à distance",
-                "mot de passe à distance",
-                "autoriser les connexions"
             ]
         },
         {

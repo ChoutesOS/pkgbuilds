@@ -123,14 +123,14 @@ PageScaffold {
 
     SectionHeader {
         text: i18nc("@title:group", "Related settings")
-        visible: permissions.canOpenAppSettings()
+        visible: false
     }
     LinkCard {
         Layout.fillWidth: true
-        visible: permissions.canOpenAppSettings()
         iconName: "configure"
         title: i18nc("@label", "All permissions of an app")
         description: i18nc("@info", "Files, devices and network an app from ChoutesOS Store may use")
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onClicked: permissions.openAppSettings()
     }
 }

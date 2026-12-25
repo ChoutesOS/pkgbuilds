@@ -268,26 +268,6 @@
             ]
         },
         {
-            "id": "devices/pen#tablet-settings",
-            "label": "Tablet settings",
-            "label_fr": "Paramètres de la tablette",
-            "label_es": "Configuración de la tableta",
-            "label_de": "Tableteinstellungen",
-            "label_pt": "Configurações da mesa digitalizadora",
-            "label_it": "Impostazioni della tavoletta",
-            "label_uk": "Параметри планшета",
-            "keywords": [
-                "drawing tablet",
-                "pressure",
-                "pen"
-            ],
-            "keywords_fr": [
-                "tablette graphique",
-                "pression",
-                "stylet"
-            ]
-        },
-        {
             "id": "devices/printers#add-printer",
             "label": "Add a printer",
             "label_fr": "Ajouter une imprimante",

@@ -178,6 +178,7 @@ PageScaffold {
                 description: i18nc("@info", "802.1X sign-in, MTU and more, in a separate window")
                 clickable: true
                 actionGlyph: "open-external"
+                visible: false  // shortcut: opened a KDE window; give it its own page if people ask
                 onClicked: netStatus.openMoreOptions(adapter.modelData.uuid)
             }
         }

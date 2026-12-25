@@ -59,15 +59,15 @@ PageScaffold {
 
     SectionHeader {
         text: i18nc("@title:group", "Related settings")
-        visible: indexing.canOpenAdvanced()
+        visible: false
     }
     LinkCard {
         Layout.fillWidth: true
-        visible: indexing.canOpenAdvanced()
         searchId: "indexing-options"
         iconName: "configure"
         title: i18nc("@label", "More indexing options")
         description: i18nc("@info", "Hidden folders, file contents, and which folders are indexed")
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onClicked: indexing.openAdvanced()
     }
 }

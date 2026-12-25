@@ -77,13 +77,28 @@ T.AbstractButton {
 
     contentItem: RowLayout {
         spacing: Theme.s4
-        Kirigami.Icon {
-            source: tile.iconName
-            fallback: tile.iconFallback
-            Layout.preferredWidth: Theme.tileIconSize
-            Layout.preferredHeight: Theme.tileIconSize
+        // the glyph on a violet-to-magenta tile (flat look: the glyph alone)
+        Rectangle {
+            Layout.preferredWidth: Theme.tileIconSize + (tile.flat ? 0 : 16)
+            Layout.preferredHeight: Layout.preferredWidth
             Layout.alignment: Qt.AlignVCenter
-            opacity: tile.enabled ? 1 : 0.4
+            radius: tile.flat ? 0 : 14
+            gradient: tile.flat ? null : tileGradient
+            color: "transparent"
+            Gradient {
+                id: tileGradient
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.alpha(Theme.accent, Theme.night ? 0.30 : 0.18) }
+                GradientStop { position: 1; color: Qt.alpha(Theme.accentGlowEnd, Theme.night ? 0.18 : 0.10) }
+            }
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                source: tile.iconName
+                fallback: tile.iconFallback
+                width: Theme.tileIconSize
+                height: Theme.tileIconSize
+                opacity: tile.enabled ? 1 : 0.4
+            }
         }
         ColumnLayout {
             spacing: Theme.s1

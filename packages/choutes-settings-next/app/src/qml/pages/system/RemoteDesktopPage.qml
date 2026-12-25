@@ -65,6 +65,7 @@ PageScaffold {
         buttonText: remote.hasUsers ? i18nc("@action:button", "Change") : i18nc("@action:button", "Add")
         accent: remote.installed && !remote.hasUsers
         enabled: remote.installed
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onButtonClicked: remote.openOptions()
     }
 

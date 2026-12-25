@@ -119,6 +119,7 @@ ColumnLayout {
         description: i18nc("@info", "Proxy, security and sign-in settings, in a separate window")
         clickable: true
         actionGlyph: "open-external"
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onClicked: rows.network.openMoreOptions(rows.uuid)
     }
 

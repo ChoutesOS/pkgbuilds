@@ -113,6 +113,10 @@ PageScaffold {
             value: info.ready ? (info.kernelKind === "choutes" ? i18nc("@info kernel kind", "ChoutesOS")
                                                                 : i18nc("@info kernel kind", "Standard")) : ""
             detail: info.kernelRelease
+        }
+        AboutSpecRow {
+            label: i18nc("@label ChoutesOS specification", "Settings app")
+            value: Qt.application.version
             last: true
         }
     }

@@ -153,6 +153,16 @@ T.AbstractButton {
     }
 
     contentItem: Item {
+        // the icon sits on a soft rounded tile of the accent (ChoutesOS look)
+        Rectangle {
+            visible: card.hasIcon && !Theme.windows10
+            width: Theme.iconSize + 12
+            height: width
+            radius: 9
+            anchors.centerIn: icon
+            color: Theme.iconTile
+            opacity: card.enabled ? 1 : 0.5
+        }
         Kirigami.Icon {
             id: icon
             x: card._place(Theme.cardIconLeft - card.leftPadding, width, parent.width)

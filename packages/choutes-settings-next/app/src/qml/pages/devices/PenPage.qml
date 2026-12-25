@@ -53,6 +53,7 @@ PageScaffold {
         description: i18nc("@info", "Which screen the tablet draws on, pen pressure, buttons")
         buttonText: i18nc("@action:button", "Open")
         enabled: input.deviceNames.length > 0
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onButtonClicked: {
             if (!external.open("kcm_tablet"))
                 page.failure = i18nc("@info", "The tablet settings are not installed.")

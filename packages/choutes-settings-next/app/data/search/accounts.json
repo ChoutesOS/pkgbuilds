@@ -153,25 +153,6 @@
             ]
         },
         {
-            "id": "accounts/email#online-accounts",
-            "label": "Online accounts",
-            "label_fr": "Comptes en ligne",
-            "label_es": "Cuentas en línea",
-            "label_de": "Onlinekonten",
-            "label_pt": "Contas online",
-            "label_it": "Account online",
-            "label_uk": "Онлайн-облікові записи",
-            "keywords": [
-                "email",
-                "cloud",
-                "nextcloud"
-            ],
-            "keywords_fr": [
-                "courrier",
-                "nuage"
-            ]
-        },
-        {
             "id": "accounts/other-users#add-user",
             "label": "Add someone else to this PC",
             "label_fr": "Ajouter une autre personne à ce PC",

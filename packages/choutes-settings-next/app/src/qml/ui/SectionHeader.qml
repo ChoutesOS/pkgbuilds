@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The title over a group of cards ("Related settings", "Brightness &
-// colour"): Body Strong, 28 px above and 8 below once the 4 px between
-// cards is counted (PageScaffold's column).
+// colour"): small accent capitals, 30 px above and 8 below once the gap
+// between cards is counted (PageScaffold's column). The Windows 10 look
+// keeps a plain bold line.
 import QtQuick
 import QtQuick.Layouts
 
@@ -14,9 +15,9 @@ Text {
     Layout.fillWidth: true
     topPadding: first ? 0 : Theme.sectionHeaderTop - Theme.cardSpacing
     bottomPadding: Theme.sectionHeaderBottom - Theme.cardSpacing
-    font: Theme.bodyStrong
+    font: Theme.windows10 ? Theme.bodyStrong : Theme.sectionLabel
     horizontalAlignment: Text.AlignLeft
-    color: Theme.text
+    color: Theme.windows10 ? Theme.text : Theme.accentText
     wrapMode: Text.Wrap
     lineHeightMode: Text.FixedHeight
     lineHeight: Theme.bodyLineHeight

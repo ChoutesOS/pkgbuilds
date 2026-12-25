@@ -31,6 +31,7 @@ PageScaffold {
         title: i18nc("@title", "Online accounts")
         description: i18nc("@info", "Accounts your apps can use, like cloud storage")
         buttonText: i18nc("@action:button", "Manage")
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onButtonClicked: {
             if (!external.open("kcm_kaccounts"))
                 page.failure = i18nc("@info", "The online accounts window is not installed.")

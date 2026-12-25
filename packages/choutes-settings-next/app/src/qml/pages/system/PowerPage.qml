@@ -356,7 +356,7 @@ PageScaffold {
         }
     }
 
-    SectionHeader { text: i18nc("@title", "Related settings") }
+    SectionHeader { text: i18nc("@title", "Related settings"); visible: false }
 
     LinkCard {
         searchId: "more-power-options"
@@ -364,6 +364,7 @@ PageScaffold {
         iconFallback: "preferences-system-power-management"
         title: i18nc("@title", "More power options")
         description: i18nc("@info", "Dimming, brightness for each power source, running a program when idle")
+        visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onClicked: powerSettings.openMoreOptions()
     }
 }

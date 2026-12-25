@@ -138,7 +138,10 @@ configure_file(${CHOUTES_QML_IMPORT}.in ${CHOUTES_QML_IMPORT} COPYONLY)
 
 # The version shown in About is the one of the package when there is
 # one, the project's otherwise.
-set(CHOUTES_SETTINGS_VERSION ${PROJECT_VERSION})
+# The packaging passes -DCHOUTES_SETTINGS_VERSION=<pkgver>.
+if(NOT CHOUTES_SETTINGS_VERSION)
+    set(CHOUTES_SETTINGS_VERSION ${PROJECT_VERSION})
+endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/debian/changelog)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS debian/changelog)
     file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/debian/changelog changelog LIMIT_COUNT 1)
