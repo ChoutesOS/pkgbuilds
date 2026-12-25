@@ -44,16 +44,18 @@ Item {
             return ""
         return date.toLocaleDateString(Qt.locale(), Locale.ShortFormat)
     }
-    function sourceText(source) {
+    function sourceText(source, removable) {
         if (source === "store")
             return i18nc("@info where an app comes from", "ChoutesOS Store")
         if (source === "windows")
             return i18nc("@info where an app comes from", "Windows program")
+        if (removable)
+            return i18nc("@info where an app comes from", "Installed app")
         return i18nc("@info where an app comes from", "Part of ChoutesOS")
     }
     // "ChoutesOS Store · 1.2.3 · 12/10/2026"
     function detailLine(app) {
-        const parts = [app.publisher !== "" ? app.publisher : sourceText(app.source)]
+        const parts = [app.publisher !== "" ? app.publisher : sourceText(app.source, app.removable)]
         if (app.version !== "")
             parts.push(app.version)
         const date = dateText(app.installed)
@@ -184,7 +186,7 @@ Item {
                 Layout.fillWidth: true
                 busy: apps.busyId === appKey
                 percent: apps.busyPercent
-                detail: root.detailLine({ publisher: publisher, source: source, version: version, installed: installed })
+                detail: root.detailLine({ publisher: publisher, source: source, version: version, installed: installed, removable: removable })
                 sizeText: root.sizeText(size)
                 onOpenRequested: apps.open(appKey)
                 onAdvancedRequested: root.openApp = appKey
@@ -202,7 +204,7 @@ Item {
                 delegate: InstalledAppTile {
                     width: Math.floor((parent.width - 2 * Theme.cardSpacing) / 3)
                     busy: apps.busyId === appKey
-                    detail: root.sizeText(size) !== "" ? root.sizeText(size) : root.sourceText(source)
+                    detail: root.sizeText(size) !== "" ? root.sizeText(size) : root.sourceText(source, removable)
                     onOpenRequested: apps.open(appKey)
                     onAdvancedRequested: root.openApp = appKey
                     onUninstallRequested: (anchor) => root.askUninstall(appKey, anchor)
@@ -241,7 +243,7 @@ Item {
             percent: apps.busyPercent
             sizeText: root.sizeText(app.size)
             dateText: root.dateText(app.installed)
-            sourceText: root.sourceText(app.source)
+            sourceText: root.sourceText(app.source, app.removable)
             onBackRequested: root.openApp = ""
             onUninstallRequested: (anchor) => root.askUninstall(root.openApp, anchor)
         }
