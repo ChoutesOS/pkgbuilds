@@ -528,7 +528,8 @@
         "1.0.0-1": "One window decoration for every window, like the ChoutesOS file transfer window: the app's icon and title on the left, rounded minimise, maximise and close buttons that light up under the pointer (close turns red), and round corners. It is Klassy with the ChoutesOS settings."
     },
     "choutes-task-manager": {
-        "1.0.0-1": "The new Task Manager of ChoutesOS replaces Mission Center. Ctrl+Shift+Esc opens it: processes, performance of the processor, memory, disks, network and graphics, startup apps, users, details and services, in the ChoutesOS look. Mission Center is removed by itself."
+        "1.0.0-1": "The new Task Manager of ChoutesOS replaces Mission Center. Ctrl+Shift+Esc opens it: processes, performance of the processor, memory, disks, network and graphics, startup apps, users, details and services, in the ChoutesOS look. Mission Center is removed by itself.",
+        "2026.12.25-1": "The Task Manager of ChoutesOS is now built from the ChoutesOS apps, with the ChoutesOS look. Ctrl+Shift+Esc opens it as before: processes, performance, startup apps, users, details and services."
     },
     "choutes-files": {
         "25.12.3.r20261126-1": "ChoutesOS Files replaces Dolphin: purple folders and the ChoutesOS look, tabs in the title bar, Home and This PC with your drives, a short right-click menu with Show more options, Recycle Bin properties, and network drives that reconnect when you sign in. Your files and bookmarks stay as they are.",
