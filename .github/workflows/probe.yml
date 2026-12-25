@@ -8,14 +8,15 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Package names and Proton checksum
+      - name: Proton releases and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          docker run --rm archlinux:latest bash -c 'pacman -Sy >/dev/null; for p in python-vdf icoextract python-pefile python-qrcode python-psutil python-pillow python-requests python-gobject gtk4 libadwaita libmanette webkitgtk-6.0 umu-launcher meson gettext imagemagick xdotool; do pacman -Si "$p" >/dev/null 2>&1 && echo "REPO $p $(pacman -Si $p | sed -n "s/^Version *: //p")" || echo "MISSING $p"; done'
-          for t in GE-Proton11-19; do
-            curl -fsSL -o p.tar.gz "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/$t/$t.tar.gz"
-            curl -fsSL "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/$t/$t.sha512sum"
-            sha512sum p.tar.gz; ls -l p.tar.gz
-            tar -tzf p.tar.gz | head -20
-            tar -xzf p.tar.gz "$t/compatibilitytool.vdf" "$t/toolmanifest.vdf" "$t/version" && cat "$t/compatibilitytool.vdf" "$t/toolmanifest.vdf" "$t/version"
-            tar -tzf p.tar.gz | grep -i -E "license|patents|readme" | head
-          done
+          gh api "repos/GloriousEggroll/proton-ge-custom/releases?per_page=5" --jq '.[] | "\(.tag_name) \(.published_at) \([.assets[].name] | join(","))"'
+          t=$(gh api repos/GloriousEggroll/proton-ge-custom/releases/latest --jq .tag_name); echo "LATEST $t"
+          gh release download "$t" -R GloriousEggroll/proton-ge-custom -p "*.tar.gz" -p "*.sha512sum"
+          cat *.sha512sum; sha512sum *.tar.gz; ls -l
+          f=$(ls *.tar.gz); tar -tzf "$f" | awk -F/ 'NF<=2' | head -40
+          tar -xzf "$f" "$t/compatibilitytool.vdf" "$t/toolmanifest.vdf" "$t/version" && cat "$t/compatibilitytool.vdf" "$t/toolmanifest.vdf" "$t/version"
+          tar -tzf "$f" | grep -i -E "license|patents|readme" | head -20
+          du -sh "$f"
