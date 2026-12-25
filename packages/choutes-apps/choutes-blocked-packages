@@ -1,0 +1,59 @@
+# ChoutesOS: what cannot be installed, because ChoutesOS has its own (read by Software,
+# /usr/lib/choutes/system-update, choutes install, and the pacman hook choutes-blocked.hook).
+# Files has its own file manager, Software is the app store, and choutes installs and updates
+# everything (no other AUR helper). One package name or Flatpak ID per line.
+# Other file managers
+nautilus
+nemo
+thunar
+pcmanfm
+pcmanfm-qt
+pcmanfm-gtk3
+caja
+krusader
+doublecmd-qt5
+doublecmd-qt6
+doublecmd-gtk2
+spacefm
+xfe
+index-fm
+cosmic-files
+deepin-file-manager
+org.gnome.Nautilus
+org.kde.dolphin
+org.kde.krusader
+org.kde.index
+io.github.spacefm.SpaceFM
+# Other app stores
+gnome-software
+discover
+bauh
+pamac-aur
+pamac-all
+pamac-gtk
+pamac-gtk3
+pamac-cli
+pamac-nosnap
+octopi
+mintinstall
+cosmic-store
+io.elementary.appcenter
+org.gnome.Software
+org.kde.discover
+io.github.flattool.Warehouse
+# Other AUR helpers
+yay
+yay-bin
+yay-git
+paru-git
+pikaur
+pikaur-git
+trizen
+aura-bin
+aura-git
+pakku
+pacaur
+aurman
+yaourt
+aurutils
+rua

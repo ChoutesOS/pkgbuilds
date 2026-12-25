@@ -15,10 +15,10 @@ usage() {
   cat <<TEXT
 ${purple}${bold}choutes${plain}: the ChoutesOS command
 
-  choutes update [-y]          check for updates and install them (system, kernel, Flatpak)
+  choutes update [-y]          get the updates: the system at the next restart, Flatpak apps now
   choutes upgrade [-y]         the same as update
   choutes check                only show which updates are waiting
-  choutes install NAME... [-y] install applications (Arch and ChoutesOS repositories,
+  choutes install NAME... [-y] install applications (Arch and ChoutesOS repositories, the AUR,
                                or a Flathub ID such as org.gimp.GIMP)
   choutes remove NAME... [-y]  remove applications (never a part of ChoutesOS)
   choutes search WORD          search the repositories and Flathub
@@ -67,8 +67,10 @@ root() {   # root ARGS...: the helper of Software as root (asks for the password
 flatpak_id() { [[ "$1" =~ ^[A-Za-z][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+){2,}$ ]]; }
 name_ok() { [[ "$1" =~ ^[a-z0-9@._+-]+$ ]]; }
 
+pending=0     # updates that check_updates found (-1: not known)
 check_updates() {
   local n=0 list=""
+  pending=0
   echo "${bold}Checking for updates…${plain}"
   if command -v checkupdates >/dev/null 2>&1; then
     list="$(checkupdates 2>/dev/null)"
@@ -77,16 +79,19 @@ check_updates() {
       echo "${bold}System packages (${n}):${plain}"
       sed 's/^/  /' <<<"${list}" | head -n 40
       (( n > 40 )) && echo "  … and $(( n - 40 )) more"
+      pending=$(( pending + n ))
     else
       echo "System packages: up to date"
     fi
   else
     echo "System packages: checked when the update starts"
+    pending=-1
   fi
   if command -v flatpak >/dev/null 2>&1; then
     local fl
     fl="$(flatpak remote-ls --updates --columns=application 2>/dev/null | sed '/^$/d')"
     if [[ -n "${fl}" ]]; then
+      (( pending >= 0 )) && pending=$(( pending + $(wc -l <<<"${fl}") ))
       echo "${bold}Flatpak applications ($(wc -l <<<"${fl}")):${plain}"
       sed 's/^/  /' <<<"${fl}" | head -n 20
     else
@@ -98,13 +103,18 @@ check_updates() {
 case "${cmd}" in
   update|upgrade|up|full-upgrade|dist-upgrade)
     if [[ "$(id -u)" == 0 ]]; then
-      echo "Run choutes ${cmd} as yourself (without sudo); it asks for the password."
+      echo "Run choutes ${cmd} as yourself (without sudo)."
       exit 1
     fi
     if (( ! yes )); then
       check_updates
       echo
-      ask "Install every update now?" || { echo "Nothing was changed."; exit 0; }
+      if (( pending == 0 )); then
+        echo "${bold}ChoutesOS is up to date.${plain}"
+        exit 0
+      fi
+      ask "Get every update now? The system update is installed when the computer restarts." \
+        || { echo "Nothing was changed."; exit 0; }
     fi
     exec choutes-update
     ;;
@@ -114,6 +124,10 @@ case "${cmd}" in
   install|in|add)
     (( ${#args[@]} )) || { echo "choutes install NAME..."; exit 2; }
     for n in "${args[@]}"; do
+      if grep -qxF -- "${n}" /usr/share/choutes/blocked-packages 2>/dev/null; then
+        echo "${red}${n} cannot be installed.${plain} ChoutesOS has its own Files, Software, and choutes."
+        exit 1
+      fi
       if flatpak_id "${n}"; then
         ask "Install ${n} from Flathub?" || continue
         flatpak install --system --noninteractive -y flathub "${n}" || { echo "${red}${n} could not be installed.${plain}"; exit 1; }
@@ -125,12 +139,20 @@ case "${cmd}" in
         continue
       fi
       if ! pacman -Si -- "${n}" >/dev/null 2>&1; then
-        echo "${n} is not in the repositories."
+        # Not in the repositories: the AUR, built here. A package from outside ChoutesOS, so the
+        # password is asked.
+        if [[ -x /usr/bin/paru ]] && CHOUTES_SOFTWARE=1 /usr/bin/paru -Si --aur -- "${n}" >/dev/null 2>&1; then
+          echo "${n} comes from the AUR, not from ChoutesOS: people outside ChoutesOS made it."
+          ask "Build and install ${n}?" || continue
+          CHOUTES_SOFTWARE=1 /usr/bin/paru -S --needed --aur --skipreview --removemake -- "${n}" \
+            || { echo "${red}${n} could not be installed.${plain}"; exit 1; }
+          continue
+        fi
+        echo "${n} is not in the repositories or the AUR."
         if command -v flatpak >/dev/null 2>&1; then
           hits="$(flatpak search --columns=application,name -- "${n}" 2>/dev/null | head -n 5)"
           [[ -n "${hits}" ]] && { echo "On Flathub:"; sed 's/^/  /' <<<"${hits}"; echo "Install one with: choutes install ID"; }
         fi
-        echo "Packages of the AUR are installed in Software (Applications, search ${n})."
         exit 1
       fi
       ask "Install ${n}?" || continue
