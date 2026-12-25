@@ -1,0 +1,17 @@
+diff --git a/src/dolphintabwidget.cpp b/src/dolphintabwidget.cpp
+--- a/src/dolphintabwidget.cpp
++++ b/src/dolphintabwidget.cpp
+@@ -33,10 +33,12 @@
+ {
+     KAcceleratorManager::setNoAccel(this);
+ 
+-    connect(this, &DolphinTabWidget::tabCloseRequested, this, QOverload<int>::of(&DolphinTabWidget::closeTab));
+     connect(this, &DolphinTabWidget::currentChanged, this, &DolphinTabWidget::currentTabChanged);
+ 
+     DolphinTabBar *tabBar = new DolphinTabBar(this);
++    // ChoutesOS: the tab bar draws its own close buttons (tabsClosable is off), so
++    // QTabWidget does not pass its close requests on: they come from the bar itself.
++    connect(tabBar, &QTabBar::tabCloseRequested, this, QOverload<int>::of(&DolphinTabWidget::closeTab));
+     connect(tabBar, &DolphinTabBar::openNewActivatedTab, this, QOverload<int>::of(&DolphinTabWidget::openNewActivatedTab));
+     connect(tabBar, &DolphinTabBar::tabDragMoveEvent, this, &DolphinTabWidget::tabDragMoveEvent);
+     connect(tabBar, &DolphinTabBar::tabDropEvent, this, &DolphinTabWidget::tabDropEvent);

@@ -1,0 +1,47 @@
+diff --git a/src/choutes/titlebar/titlebar.cpp b/src/choutes/titlebar/titlebar.cpp
+--- a/src/choutes/titlebar/titlebar.cpp
++++ b/src/choutes/titlebar/titlebar.cpp
+@@ -304,11 +304,41 @@
+ {
+     // Only the Choutes decoration reads the exceptions of choutesrc; with any other
+     // one Files would draw its buttons under a second title bar.
++    // ChoutesOS: the ChoutesOS decoration (Klassy) and Breeze read their own
++    // window exceptions; Files follows whichever decoration KWin uses.
+     const KConfigGroup kwin(KSharedConfig::openConfig(QStringLiteral("kwinrc")), QStringLiteral("org.kde.kdecoration2"));
+-    if (kwin.readEntry("library", QString()) != QLatin1String("org.choutes.decoration")) {
++    const QString library = kwin.readEntry("library", QStringLiteral("org.kde.breeze"));
++    if (library == QLatin1String("org.kde.klassy")) {
++        const KSharedConfig::Ptr klassyrc = KSharedConfig::openConfig(QStringLiteral("klassy/klassyrc"));
++        for (int i = 0;; ++i) {
++            const QString name = QStringLiteral("Windeco Exception %1").arg(i);
++            if (!klassyrc->hasGroup(name)) {
++                return false;
++            }
++            const KConfigGroup g = klassyrc->group(name);
++            // Klassy stops at the first exception that matches. A window title
++            // exception cannot be checked here, so it is passed over.
++            const QString pattern = g.readEntry("ExceptionWindowPropertyPattern", QString());
++            const QString type = g.readEntry("ExceptionWindowPropertyType", QString());
++            const bool byClass = type.isEmpty() || type == QLatin1String("ExceptionWindowClassName") || type == QLatin1String("0");
++            if (!g.readEntry("Enabled", true) || pattern.isEmpty() || !byClass) {
++                continue;
++            }
++            if (QRegularExpression(pattern, QRegularExpression::MultilineOption).match(windowClass).hasMatch()) {
++                const QString when = g.readEntry("HideTitleBar", QStringLiteral("Always"));
++                return g.readEntry("HideTitleBarChecked", false) && (when == QLatin1String("Always") || when == QLatin1String("0"));
++            }
++        }
++    }
++    QString exceptionsFile;
++    if (library == QLatin1String("org.choutes.decoration")) {
++        exceptionsFile = QStringLiteral("choutesrc");
++    } else if (library == QLatin1String("org.kde.breeze")) {
++        exceptionsFile = QStringLiteral("breezerc");
++    } else {
+         return false;
+     }
+-    const KSharedConfig::Ptr choutesrc = KSharedConfig::openConfig(QStringLiteral("choutesrc"));
++    const KSharedConfig::Ptr choutesrc = KSharedConfig::openConfig(exceptionsFile);
+     for (int i = 0;; ++i) {
+         const QString name = QStringLiteral("Windeco Exception %1").arg(i);
+         if (!choutesrc->hasGroup(name)) {

@@ -204,3 +204,12 @@ WindowOutlineThicknessColorized=2
 
 [Global]
 MigratedPre674=true
+
+# Files draws its own row with the tabs and the window buttons: the decoration hides its
+# title bar over Files (Files reads this exception too, to know when to draw its buttons).
+[Windeco Exception 0]
+Enabled=true
+ExceptionWindowPropertyType=ExceptionWindowClassName
+ExceptionWindowPropertyPattern=org\\.kde\\.dolphin|^dolphin dolphin$
+HideTitleBarChecked=true
+HideTitleBar=Always

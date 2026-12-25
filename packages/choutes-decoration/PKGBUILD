@@ -13,7 +13,7 @@ pkgname=choutes-decoration
 _klassy=6.7.4
 _commit=e131805ea1576c2195a41ed712c6a37cfad5fb44
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Window decoration of ChoutesOS (Klassy with the ChoutesOS settings)'
 arch=('x86_64')
 url='https://github.com/paulmcauley/klassy'
@@ -27,7 +27,7 @@ conflicts=('klassy' 'klassy-git')
 source=("klassy::git+https://github.com/paulmcauley/klassy.git#commit=${_commit}"
         'klassyrc')
 sha256sums=('SKIP'
-            '62ae6160a8f55bfe288f1f2cbf3137e3742fc4b30231813018523d70d0b2b750')
+            'f5c5412abc9072247bcec52d623144f56488200fc2d8f4ccbd3f7451df00018a')
 
 build() {
   cmake -B build -S klassy \
