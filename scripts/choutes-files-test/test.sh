@@ -155,7 +155,9 @@ shot() { # NAME SCHEME ICONS FOLDER [ACTION] [klassy]
 # An Open or Save dialog of another app, as ChoutesOS sets it up (60-choutes-file-dialogs.conf,
 # portals.conf): Qt and GTK apps ask the portal, which hands the dialog to choutes-files-portal.
 shot_dialog() { # NAME SCHEME ICONS COMMAND
+  # The session bus starts the portals with its own environment, so the desktop is set here.
   timeout -k 10 120 runuser -u wafiq -- env HOME="${U}" DISPLAY=:9 XDG_RUNTIME_DIR=/tmp/rt NAME="$1" SCHEME="$2" ICONS="$3" CMD="$4" \
+    QT_QPA_PLATFORMTHEME=kde XDG_CURRENT_DESKTOP=KDE \
     dbus-run-session -- bash -c '
     cp "/usr/share/color-schemes/${SCHEME}.colors" ~/.config/kdeglobals
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
