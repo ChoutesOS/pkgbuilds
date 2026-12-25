@@ -3282,6 +3282,9 @@ def apply_theme_engine(theme_engine):
         settings.set_property("gtk-theme-name", theme_engine)
 
 
+CHOUTES_ACCENT = "rgb(124,77,255)"
+
+
 def apply_interface_customization(interface_theme, accent_color, theme_engine="adwaita"):
     if theme_engine == "adwaita":
         style_manager = Adw.StyleManager.get_default()
@@ -3289,7 +3292,11 @@ def apply_interface_customization(interface_theme, accent_color, theme_engine="a
             "light": Adw.ColorScheme.FORCE_LIGHT,
             "dark": Adw.ColorScheme.FORCE_DARK,
         }
-        style_manager.set_color_scheme(scheme_map.get(interface_theme, Adw.ColorScheme.DEFAULT))
+        # ChoutesOS look: dark unless the system asks for light, purple unless the system has an accent.
+        style_manager.set_color_scheme(scheme_map.get(interface_theme, Adw.ColorScheme.PREFER_DARK))
+        supports_accent = getattr(style_manager, "get_system_supports_accent_colors", lambda: False)()
+        if accent_color == "system" and not supports_accent:
+            accent_color = CHOUTES_ACCENT
 
     display = Gdk.Display.get_default()
     global _accent_css_provider

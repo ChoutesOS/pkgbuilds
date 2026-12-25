@@ -6,6 +6,7 @@ py.install_sources(
   'core.py',
   'ea_fix.py',
   'gamepad.py',
+  'home.py',
   'keyboard.py',
   'language_config.py',
   'launcher.py',

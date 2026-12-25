@@ -21,7 +21,8 @@ class ConfigManager:
             'system-tray': 'False',
             'autostart-enabled': 'False',
             'mono-icon': 'False',
-            'interface-mode': 'List',
+            'interface-mode': 'Home',
+            'home-view-set': 'False',
             'labels-enabled': 'False',
             'platform-icons-enabled': 'False',
             'auto-create-shortcuts': 'False',
@@ -111,6 +112,12 @@ class ConfigManager:
             if key not in self.config:
                 self.config[key] = default_value
                 updated = True
+
+        # Move everyone to the Home view once; after that their own pick stays.
+        if self.config.get('home-view-set') != 'True':
+            self.config['interface-mode'] = 'Home'
+            self.config['home-view-set'] = 'True'
+            updated = True
 
         if updated or not os.path.isfile(CONFIG_FILE_DIR):
             self.save_config()

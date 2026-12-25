@@ -257,6 +257,8 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
         self.games = []
 
         self.processes = {}
+        self.shell = None
+        self.shell_game = None
         self.launcher_install = None
         self.manual_backup = None
         self.manual_backup_progress = 0.0
@@ -498,6 +500,7 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
             run_in_background(get_translation_completions, LOCALE_DIR, "choutes-play")
 
         if app.console_mode:
+            self.home_view = False
             self.interface_mode = "Carousel"
             self.gamepad_navigation = True
             self.startup_window_size = "Fullscreen"
@@ -606,6 +609,8 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
         return False
 
     def update_icon(self, carousel_games=None):
+        if self.shell is not None:
+            self.shell.refresh()
         game = self.selected(carousel_games)
         gameid = game.gameid if game else None
         self.update_play_badges(gameid)
@@ -619,6 +624,8 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
         self.button_play.set_child(new_icon_image(f"{icon}.svg"))
 
     def selected(self, carousel_games=None):
+        if self.shell is not None and self.shell_game is not None:
+            return self.shell_game
         if self.carousel_active():
             games = carousel_games if carousel_games is not None else self.carousel_visible_games()
             if not games:
@@ -2056,6 +2063,11 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
             window_controls.set_valign(Gtk.Align.START)
             self.window_controls_always = False
         root = self.stack_main
+        if self.home_view:
+            from choutes_play.home import ChoutesShell
+            self.shell = ChoutesShell(self, self.stack_main)
+            self.shell.refresh(force=True)
+            root = self.shell
 
         root.add_css_class("power-menu-content")
         self.power_overlay = Gtk.Overlay()
@@ -5842,6 +5854,10 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
         self.mono_icon = cfg.config.get('mono-icon', 'False') == 'True'
         self.auto_close_on_launch = cfg.config.get('auto-close-on-launch', 'False') == 'True'
         self.interface_mode = cfg.config.get('interface-mode', '').strip('"')
+        # Home is the Choutes Play view; it hosts the Covers view behind it for the existing actions.
+        self.home_view = self.interface_mode == "Home"
+        if self.home_view:
+            self.interface_mode = "Covers"
         self.background_mode = cfg.config.get('background-mode', 'default').strip('"')
         self.overview_color_mode = cfg.config.get('overview-color-mode', 'default').strip('"')
         self.overview_title_color_mode = cfg.config.get('overview-title-color-mode', 'default').strip('"')
@@ -5916,6 +5932,9 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
             self.games.append(game)
 
         self.games = sorted(self.games, key=lambda x: x.title.lower())
+
+        if self.shell is not None:
+            self.shell.refresh(force=True)
 
         if self.carousel_active():
             self.render_carousel()
@@ -6588,7 +6607,8 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
 
     def interface_needs_restart(self, settings_dialog):
         title_bar = settings_dialog.combobox_title_bar.get_active_id()
-        return (self.interface_mode != settings_dialog.combobox_interface.get_active_id()
+        current_mode = "Home" if self.home_view else self.interface_mode
+        return (current_mode != settings_dialog.combobox_interface.get_active_id()
                 or self.theme_engine != settings_dialog.combobox_theme_engine.get_active_id()
                 or self.header_bar != (title_bar == "gtk")
                 or self.hide_title_bar != (title_bar == "hidden"))
@@ -8048,6 +8068,7 @@ class Settings(Gtk.Box):
         self.label_interface.set_halign(Gtk.Align.START)
         self.combobox_interface = IdComboBox()
         self.combobox_interface.connect("changed", self.on_combobox_interface_changed)
+        self.combobox_interface.append("Home", _("Home"))
         self.combobox_interface.append("List", _("List"))
         self.combobox_interface.append("Grid", _("Grid"))
         self.combobox_interface.append("Covers", _("Covers"))
@@ -8486,6 +8507,9 @@ class Settings(Gtk.Box):
 
     def on_combobox_interface_changed(self, combobox):
         not_list = combobox.get_active_id() != "List"
+        # The Home view has its own look; appearance editing applies to the other views.
+        if hasattr(self, "button_customize_appearance"):
+            self.button_customize_appearance.set_sensitive(combobox.get_active_id() != "Home")
         self.label_startup_window_size.set_sensitive(not_list)
         self.combobox_startup_window_size.set_sensitive(not_list)
         self.combobox_startup_window_size.set_tooltip_text(
