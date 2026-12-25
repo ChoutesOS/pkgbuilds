@@ -114,3 +114,11 @@ for p in "${pages[@]}"; do
   fi
 done
 echo "pages without a picture: ${bad}"
+
+# the pictures also go into the log, small, for readers that can't download artifacts
+pacman -S --noconfirm --needed imagemagick >/dev/null 2>&1
+mkdir -p /tmp/small
+for f in "${OUT}"/pages/*.png "${OUT}"/*.png; do
+  [[ -f "${f}" ]] && magick "${f}" -resize '1000x>' -quality 72 "/tmp/small/$(basename "${f%.png}").jpg"
+done
+tar -C /tmp/small -cf - . | base64 -w 120 | sed 's/^/SHOTS64 /'
