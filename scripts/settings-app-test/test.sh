@@ -45,6 +45,23 @@ repo-add -q /srv/test-repo/settingstest.db.tar.gz /srv/test-repo/*.pkg.tar.zst
 sed -i 's/^\[choutes\]$/[settingstest]\nSigLevel = Optional TrustAll\nServer = file:\/\/\/srv\/test-repo\n\n[choutes]/' /etc/pacman.conf
 pacman -Qlp /srv/test-repo/*.pkg.tar.zst | tee "${OUT}/files.txt"
 
+# The update check of Settings > Updates must see everything that the update installs, also a
+# package that replaces an installed one (choutes-system-settings replaces systemsettings).
+echo "== Settings > Updates sees what the update installs"
+runuser -u builder -- python3 - /tmp/build-apps/choutes-apps <<'PY' | tee "${OUT}/check.txt"
+import importlib.util, json, sys
+from importlib.machinery import SourceFileLoader
+loader = SourceFileLoader("choutes_apps", sys.argv[1])
+apps = importlib.util.module_from_spec(importlib.util.spec_from_loader("choutes_apps", loader))
+loader.exec_module(apps)
+found, error = apps.check_updates(full=True)
+print(json.dumps([[u["name"], u["old"], u["new"], u.get("kind", "")] for u in found], indent=1))
+assert not error, error
+assert any(u["name"] == "choutes-system-settings" and u.get("replaces") == "systemsettings" for u in found), \
+    "FAIL: the package that replaces systemsettings is not in the list"
+print("ok: the replacement is listed")
+PY
+
 # The update as Software installs it after a restart (choutes-offline-update): -Su --needed --noconfirm
 # with the key of Software. First without the key: the remove guard must stop it, as for anything else.
 echo "== without the key of Software"

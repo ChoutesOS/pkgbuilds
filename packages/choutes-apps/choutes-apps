@@ -1219,6 +1219,8 @@ def enrich(updates, info, notes):
             if isinstance(versions, dict):
                 note = versions.get(u["new"]) or versions.get(plain_version(u["new"])) or ""
         u["notes"] = note if isinstance(note, str) else ""
+        if not u["old"]:
+            u["kind"] = f"Replaces {u['replaces']}" if u.get("replaces") else "New package"
         if u["name"] == "linux-choutes" and not u["old"]:
             u["kind"] = "New kernel"
             u["restart"] = True
@@ -1477,6 +1479,25 @@ def check_updates(full):
                 name = match.group(1)
                 updates.append({"name": name, "old": match.group(2), "new": match.group(3),
                                 "repo": "choutes" if name in ours else "arch"})
+        # pacman -Qu leaves out a package that replaces an installed one (ChoutesOS Files for
+        # Dolphin) and a new dependency; the list of what pacman -Su would install has both.
+        try:
+            plan = subprocess.run(["pacman", "-Sup", "--noconfirm", "--print-format", "%n %v %r",
+                                   "--config", conf, "--dbpath", str(db)],
+                                  capture_output=True, text=True, errors="replace", timeout=120)
+            planned = plan.stdout if plan.returncode == 0 else ""
+            asked = plan.stdout + plan.stderr       # the replace question goes to either stream
+        except subprocess.SubprocessError:
+            planned = asked = ""
+        replaced = {m.group(2): m.group(1) for m in re.finditer(r"Replace (\S+) with \S+/(\S+)", asked)}
+        known = {u["name"] for u in updates}
+        for line in planned.splitlines():
+            match = re.fullmatch(r"(\S+) (\S+) (\S+)", line.strip())
+            if match and match.group(1) not in known:
+                name = match.group(1)
+                known.add(name)
+                updates.append({"name": name, "old": "", "new": match.group(2), "replaces": replaced.get(name, ""),
+                                "repo": "choutes" if name in ours else "arch"})
         if full:
             # A KDE Plasma version that ChoutesOS has not released yet: the system updates wait
             # for it (they are not shown and not told); the ChoutesOS packages are installed.
@@ -1493,7 +1514,7 @@ def check_updates(full):
                     HOLD_FILE.unlink()
                 except OSError:
                     pass
-        updates += kernel_switch(conf, db)
+        updates += [u for u in kernel_switch(conf, db) if u["name"] not in {x["name"] for x in updates}]
         info = package_info([u["name"] for u in updates], conf, db) if updates else {}
     except (OSError, subprocess.SubprocessError) as error:
         return [], str(error)

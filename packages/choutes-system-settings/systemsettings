@@ -298,6 +298,8 @@ SAMPLE = {
 
 
 SAMPLE_UPDATES = [
+    {"name": "choutes-files", "old": "", "new": "25.12.3-1", "replaces": "dolphin", "repo": "choutes",
+     "bytes": 6_100_000, "description": "Files", "category": "ChoutesOS", "restart": False, "kind": "Replaces dolphin"},
     {"name": "choutes-apps", "old": "5.5.16-1", "new": "5.5.17-1", "repo": "choutes", "bytes": 4_200_000,
      "description": "ChoutesOS applications", "category": "ChoutesOS", "restart": False, "kind": "minor"},
     {"name": "linux-choutes", "old": "7.3.8-2", "new": "7.3.9-1", "repo": "choutes", "bytes": 160_000_000,

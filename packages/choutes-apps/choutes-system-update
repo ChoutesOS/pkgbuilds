@@ -58,6 +58,13 @@ restore_point() {
   fi
   return 0
 }
+# The ChoutesOS packages that the update brings: newer versions, and packages that replace an
+# installed one (ChoutesOS Files for Dolphin), which pacman -Qu does not list.
+choutes_pending() {
+  { comm -12 <(pacman -Qu 2>/dev/null | awk '{print $1}' | sort -u) <(pacman -Slq choutes 2>/dev/null | sort -u)
+    pacman -Sup --noconfirm --print-format '%n %r' 2>/dev/null | awk '$2 == "choutes" {print $1}'
+  } | sort -u
+}
 name_ok() { [[ "$1" =~ ^[a-z0-9@._+-]+$ ]]; }
 # The parts of ChoutesOS that are never removed: the packages of the image, these exact names,
 # and the packages of the KDE Plasma group. Exact names, not prefixes: add-ons of other people
@@ -550,11 +557,10 @@ case "${mode}" in
     elif [[ "${1:-}" == system ]]; then
       if [[ "${gate_state}" == held ]]; then
         gate_text
-        mapfile -t ours < <(comm -12 <(pacman -Qu 2>/dev/null | awk '{print $1}' | sort -u) \
-                                     <(pacman -Slq choutes 2>/dev/null | sort -u))
+        mapfile -t ours < <(choutes_pending)
         if (( ${#ours[@]} > 0 )); then
           echo "Downloading the ChoutesOS updates…"
-          pacman -Sw --noconfirm -- "${ours[@]}" || { rm -rf "${OFFLINE}"; fail "The update could not be downloaded. Check the internet connection and try again."; }
+          pacman -Sw --noconfirm --ask 4 -- "${ours[@]}" || { rm -rf "${OFFLINE}"; fail "The update could not be downloaded. Check the internet connection and try again."; }
           printf '%s\n' "${ours[@]}" > "${OFFLINE}/sync"
         fi
       else
@@ -583,11 +589,10 @@ case "${mode}" in
   all|cli)
     if [[ "${gate_state}" == held ]]; then
       gate_text
-      mapfile -t ours < <(comm -12 <(pacman -Qu 2>/dev/null | awk '{print $1}' | sort -u) \
-                                   <(pacman -Slq choutes 2>/dev/null | sort -u))
+      mapfile -t ours < <(choutes_pending)
       if (( ${#ours[@]} > 0 )); then
         echo "Installing the ChoutesOS updates…"
-        pacman -S --needed --noconfirm -- "${ours[@]}" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
+        pacman -S --needed --noconfirm --ask 4 -- "${ours[@]}" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
       fi
       done_text="Done. The ChoutesOS packages are up to date; the system updates follow with KDE Plasma ${gate_version}."
     else

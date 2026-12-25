@@ -58,7 +58,7 @@ SettingsPage {
             x: 20; anchors.verticalCenter: parent.verticalCenter
             size: 48
             glyph: page.u.checking ? "refresh" : page.u.error !== "" ? "alert" : page.u.list.length === 0 ? "check" : "download"
-            RotationAnimator on rotation { running: page.u.checking; from: 0; to: 360; duration: 1200; loops: Animation.Infinite }
+            spinning: page.u.checking
         }
         Column {
             x: 84
@@ -203,7 +203,8 @@ SettingsPage {
             required property var modelData
             glyph: modelData.repo === "choutes" ? (modelData.name.indexOf("linux-choutes") === 0 ? "kernel" : "sparkles") : "package"
             title: modelData.name
-            subtitle: (modelData.description || "") + (modelData.description ? "  \u00b7  " : "") + modelData.old + "  \u2192  " + modelData.new
+            subtitle: (modelData.description || "") + (modelData.description ? "  \u00b7  " : "") + (modelData.old ? modelData.old + "  \u2192  " + modelData.new
+                                        : (modelData.replaces ? "Replaces " + modelData.replaces + "  \u00b7  " : "New  \u00b7  ") + modelData.new)
             Text {
                 visible: (modelData.bytes || 0) > 0
                 text: backend.sizeText(modelData.bytes || 0)

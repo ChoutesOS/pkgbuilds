@@ -9,7 +9,7 @@ pkgbase=choutes-apps
 # About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
 pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
 pkgver=5.5.19
-pkgrel=2
+pkgrel=3
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -127,7 +127,7 @@ source=('choutes-apps'
         'SoftwareSwitch.qml'
         'ChoutesFrame.qml'
         'ChoutesNavPane.qml')
-sha256sums=('53771c4ad8339ea096a12009cbba0c7a8f1ea931ca2a512e85344d22f327f23f'
+sha256sums=('814cb460e9c4f16a156bf03bc494a0b1530ac5caebb689a7c9b07404aa8c782d'
             '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
             '9abfbe989d06efae3c9f9631d2cdbfce2883110be867670bd2d6fce9ab862467'
             'f62843b42f21f260b8835f10ed4f81ab70e8b56dc4de838fd3dbc16c8baa6fbc'
@@ -152,7 +152,7 @@ sha256sums=('53771c4ad8339ea096a12009cbba0c7a8f1ea931ca2a512e85344d22f327f23f'
             '5090249804d20723f48005b9cdce55b348857a18e4903ee6754098e939e42daa'
             '18ce9d8a275bff3362c41cd68158472228ed4eec9f84edebe476328c4af93f57'
             '87119c1dbb7ad77c444f398a1802303d45f3a3d17790b4741e487ab0c47ae38d'
-            '56a438ee41b7837ec19c27a3f9bead8c999787bdf261d040a50b5483e8452260'
+            'fa93e618a72d2c8c0156957472f51e63f7c2bba37bd3e76bab9072faa1cd1757'
             '6d8e0ebbfa850894e6bc12c61f220e838916372f6326babd9406974d6399a2f7'
             '22f9f8f66dda26127f18465a2eff147158464d35e7bd8e5e260d0642d3e88624'
             'f9d5b7b2ffd673a5655a9f7de7d8e0efa77b5048bd5c5653498fb6e3bb97e6e1'
@@ -173,7 +173,7 @@ sha256sums=('53771c4ad8339ea096a12009cbba0c7a8f1ea931ca2a512e85344d22f327f23f'
             '784292e21c98b3292ef11983110ebb15c9a85458a226d5b339af5eb6e69f980c'
             'c862251e06252b4484861e64ba78af92c4fcef9512e817fe55d52d12d53af220'
             '6e9f4c4bdc119cda84e6d561693eecafbb1eb6eaf6e62bf3822b9ee5be5c7919'
-            '93926d3309f4fca6ee91b57b5656e4a28fbc441684fdec60aea2712f440da872'
+            '421d70be9e5abb6b891d0e7217ef0271ad3f508ca84bdfdc65d1613aaf1fdcef'
             '9d3b00f6911e5209a8d9e0c8a4c748d22e5fefb78e5f8022bb1db9af3d2817a4'
             '29ca7df431d86072220215ec031d78281c060f9d215ea8e06acb8544a2359a24'
             'be32e3bfdcf66012a358d69e53dc2e2cc46afc2ee90e7d95934700216dac5a41'

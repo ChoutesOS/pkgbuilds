@@ -182,7 +182,7 @@ if [[ -f "${DIR}/sync" ]]; then
     sync_args="-Su --needed --noconfirm"
     [[ -f "${DIR}/install" ]] && sync_args+=" -- $(grep -E '^[a-z0-9@._+-]+$' "${DIR}/install" | tr '\n' ' ')"
   else      # while KDE Plasma waits for ChoutesOS: only the ChoutesOS packages
-    sync_args="-S --needed --noconfirm -- $(grep -E '^[a-z0-9@._+-]+$' "${DIR}/sync" | tr '\n' ' ')"
+    sync_args="-S --needed --noconfirm --ask 4 -- $(grep -E '^[a-z0-9@._+-]+$' "${DIR}/sync" | tr '\n' ' ')"
   fi
   if ! "${inhibit[@]}" bash -c "$(declare -f run_pacman say progress have_plymouth); run_pacman 5 70 ${sync_args}"; then
     # A package was not downloaded before the restart: the internet is needed for it.

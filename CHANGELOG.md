@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### ChoutesOS, 25 December 2026
 
 - `choutes-files` 25.12.3-2: ChoutesOS Files opens again. The first version needed a newer Qt than ChoutesOS has, so the file manager did not start after the update; it is now built for the Qt that ChoutesOS uses.
+- `choutes-apps` 5.5.19-3 and `choutes-system-settings` 5.5.19-2: Settings > Updates finds every system update again. Its check read only the newer versions of installed packages, so a new package that replaces an installed one, such as ChoutesOS Files in place of Dolphin, was left out and Settings said that ChoutesOS was up to date while `choutes update` found updates. The check now lists everything the update installs, these packages show as "Replaces dolphin", and they are also installed while KDE Plasma updates wait for testing. While Settings checks for updates only the arrow turns, and the icon stands upright afterwards.
 
 ### ChoutesOS, 24 December 2026
 
