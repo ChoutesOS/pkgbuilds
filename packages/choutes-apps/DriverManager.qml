@@ -274,7 +274,7 @@ Window {
         anchors.rightMargin: 32
         anchors.topMargin: 18
         height: 176
-        radius: 16
+        radius: theme.windows10 ? 0 : 16
         clip: true
         // A calm card (Fluent), with the light of rust-glass that follows the pointer.
         color: theme.c.surface
@@ -649,7 +649,7 @@ Window {
                 width: parent.width
                 // The ChoutesOS search field (Fluent): a line at the bottom turns accent.
                 height: 38
-                radius: 10
+                radius: theme.windows10 ? 0 : 10
                 color: driverSearch.activeFocus ? theme.c.codeBg : driverSearchHover.hovered ? theme.c.btnHover : theme.c.btnBg
                 border.width: 1
                 border.color: theme.c.btnBorder
@@ -770,7 +770,7 @@ Window {
                     readonly property var drv: modelData
                     width: searchArea.width
                     height: resultRow.implicitHeight + 28
-                    radius: 16
+                    radius: theme.windows10 ? 0 : 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: resultHover.hovered ? theme.c.borderStrong : theme.c.border
@@ -863,7 +863,7 @@ Window {
                     required property int index
                     width: skeleton.width
                     height: 76
-                    radius: 16
+                    radius: theme.windows10 ? 0 : 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -896,7 +896,7 @@ Window {
                 width: parent.width
                 visible: root.aurProblem
                 height: aurText.implicitHeight + 24
-                radius: 10
+                radius: theme.windows10 ? 0 : 10
                 color: theme.c.warningSoft
                 border.width: 1
                 border.color: theme.c.warningBorder
@@ -925,7 +925,7 @@ Window {
                     property bool expanded: false
                     width: list.width
                     height: cardColumn.implicitHeight + 32
-                    radius: 16
+                    radius: theme.windows10 ? 0 : 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: dev.state === "missing" ? theme.c.dangerBorder
@@ -1012,7 +1012,7 @@ Window {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: stateRow.implicitWidth + 20
                                     height: 28
-                                    radius: 14
+                                    radius: theme.windows10 ? 0 : 14
                                     color: card.dev.state === "missing" ? theme.c.dangerSoft
                                          : card.dev.state === "outdated" ? theme.c.warningSoft
                                          : card.dev.state === "ok" ? theme.c.successSoft : theme.c.surfaceAlt
@@ -1084,7 +1084,7 @@ Window {
                             width: parent.width
                             visible: card.dev.note !== ""
                             height: noteText.implicitHeight + 20
-                            radius: 10
+                            radius: theme.windows10 ? 0 : 10
                             color: theme.c.surfaceAlt
                             Text {
                                 id: noteText
@@ -1158,7 +1158,7 @@ Window {
                                     readonly property bool selected: { root.revision; return root.choices[card.dev.id] === index; }
                                     width: cardColumn.width
                                     height: Math.max(58, choiceText.implicitHeight + 22)
-                                    radius: 10
+                                    radius: theme.windows10 ? 0 : 10
                                     color: selected ? theme.c.accentSoft : (choiceArea.containsMouse ? theme.c.surfaceHover : theme.c.surfaceAlt)
                                     border.width: selected ? 1.5 : 1
                                     border.color: selected ? theme.c.accent : theme.c.border
@@ -1171,7 +1171,7 @@ Window {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 20
                                         height: 20
-                                        radius: 16
+                                        radius: theme.windows10 ? 0 : 16
                                         color: "transparent"
                                         border.width: 2
                                         border.color: choiceRow.selected ? theme.c.accent : theme.c.checkBorder
@@ -1280,7 +1280,7 @@ Window {
         anchors.bottomMargin: 12
         height: 80
         color: theme.c.bar
-        radius: 22
+        radius: theme.windows10 ? 0 : 22
         border.width: 1
         border.color: theme.c.border
 

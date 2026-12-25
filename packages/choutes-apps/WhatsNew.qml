@@ -55,7 +55,7 @@ Window {
                 id: headCard
                 width: parent.width
                 height: heroRow.implicitHeight + 48
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: root.ok ? theme.c.surface : theme.c.dangerSoft
                 border.width: 1
                 border.color: root.ok ? theme.c.border : theme.c.dangerBorder
@@ -116,7 +116,7 @@ Window {
                 visible: !root.ok
                 width: parent.width
                 height: visible ? failColumn.implicitHeight + 40 : 0
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.dangerSoft
                 border.width: 1
                 border.color: theme.c.dangerBorder
@@ -166,7 +166,7 @@ Window {
                 visible: root.ok && !!root.info.kernel
                 width: parent.width
                 height: visible ? kernelColumn.implicitHeight + 36 : 0
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -212,7 +212,7 @@ Window {
                 id: reportCard
                 width: content.width
                 height: reportRow.implicitHeight + 32
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -299,7 +299,7 @@ Window {
                     required property var modelData
                     width: content.width
                     height: noteColumn.implicitHeight + 32
-                    radius: 16
+                    radius: theme.windows10 ? 0 : 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -344,7 +344,7 @@ Window {
                 visible: root.ok && root.changes.length > 0
                 width: parent.width
                 height: visible ? allColumn.implicitHeight + 36 : 0
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -404,7 +404,7 @@ Window {
                                 width: allColumn.width
                                 height: 30
                                 color: index % 2 ? "transparent" : theme.c.surfaceAlt
-                                radius: 10
+                                radius: theme.windows10 ? 0 : 10
                                 Text {
                                     x: 10
                                     anchors.verticalCenter: parent.verticalCenter
@@ -447,7 +447,7 @@ Window {
         anchors.bottomMargin: 12
         height: 76
         color: theme.c.bar
-        radius: 22
+        radius: theme.windows10 ? 0 : 22
         border.width: 1
         border.color: theme.c.border
         Text {

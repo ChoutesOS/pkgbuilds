@@ -174,7 +174,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.margins: 10
             height: frame.footerHeight
-            radius: 16
+            radius: theme.windows10 ? 0 : 16
             color: theme.c.bar
             border.width: 1
             border.color: theme.c.border

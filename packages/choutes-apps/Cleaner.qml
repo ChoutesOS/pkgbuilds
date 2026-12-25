@@ -96,7 +96,7 @@ Window {
                 id: hero
                 width: parent.width
                 height: 212
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 clip: true
                 color: theme.c.surface
                 border.width: 1
@@ -225,7 +225,7 @@ Window {
                 visible: root.result !== null && !root.busy
                 width: parent.width
                 height: visible ? resultRow.implicitHeight + 30 : 0
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: root.result && root.result.errors.length > 0 ? theme.c.warningSoft : theme.c.successSoft
                 border.width: 1
                 border.color: root.result && root.result.errors.length > 0 ? theme.c.warningBorder : theme.c.successBorder
@@ -291,7 +291,7 @@ Window {
                         readonly property bool on: { root.pickedRevision; return root.picked[row.modelData.id] === true; }
                         width: list.width
                         height: 68
-                        radius: 10
+                        radius: theme.windows10 ? 0 : 10
                         opacity: row.empty ? 0.6 : 1
                         color: rowArea.containsMouse && !row.empty ? theme.c.surfaceHover : theme.c.surface
                         border.width: 1
@@ -337,7 +337,7 @@ Window {
                             visible: !row.empty
                             width: 22
                             height: 22
-                            radius: 11
+                            radius: theme.windows10 ? 0 : 11
                             color: row.on ? theme.c.accent : "transparent"
                             border.width: row.on ? 0 : 1.5
                             border.color: theme.c.checkBorder
@@ -399,7 +399,7 @@ Window {
                     visible: root.items.length === 0
                     width: list.width
                     height: visible ? 120 : 0
-                    radius: 10
+                    radius: theme.windows10 ? 0 : 10
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -418,7 +418,7 @@ Window {
                 id: weekly
                 width: parent.width
                 height: weeklyColumn.implicitHeight + 36
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border

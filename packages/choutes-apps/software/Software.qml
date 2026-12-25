@@ -512,17 +512,18 @@ Kirigami.ApplicationWindow {
             // the violet-to-magenta pill, as in Settings: slides to the place you are on
             Item {
                 id: pill
-                width: Theme.pillWidth
-                height: Theme.pillHeight
-                x: Theme.s3 + 1
+                // the Windows 10 look: a square bar the height of the place
+                width: Theme.windows10 ? 4 : Theme.pillWidth
+                height: Theme.windows10 && pane.selectedItem ? pane.selectedItem.height : Theme.pillHeight
+                x: Theme.windows10 ? Theme.s3 - 2 : Theme.s3 + 1
                 y: pane.selectedItem ? paneColumn.y + pane.selectedItem.y
                                        + (pane.selectedItem.height - height) / 2 : 0
                 visible: pane.selectedItem !== null && pane.selectedItem.visible
                 Behavior on y { NumberAnimation { duration: Theme.durationNormal; easing.type: Theme.easingEnter } }
-                Glow { radius: width / 2; spread: 6; visible: Theme.night && Theme.glass }
+                Glow { radius: width / 2; spread: 6; visible: Theme.night && Theme.glass && !Theme.windows10 }
                 Rectangle {
                     anchors.fill: parent
-                    radius: width / 2
+                    radius: Theme.windows10 ? 0 : width / 2
                     gradient: Gradient {
                         GradientStop { position: 0; color: Theme.accent }
                         GradientStop { position: 1; color: Theme.accentGlowEnd }

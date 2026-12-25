@@ -44,7 +44,7 @@ T.AbstractButton {
             anchors.fill: parent
             radius: Theme.radiusControl
             color: item.down ? Theme.subtlePressed
-                 : item.selected ? Qt.alpha(Theme.accent, Theme.night ? 0.18 : 0.12)
+                 : item.selected && !Theme.windows10 ? Qt.alpha(Theme.accent, Theme.night ? 0.18 : 0.12)
                  : item.hovered ? Theme.subtleHover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.durationFaster } }
         }
@@ -124,8 +124,8 @@ T.AbstractButton {
             width: parent.width - x - Theme.s3
             anchors.verticalCenter: parent.verticalCenter
             text: item.text
-            font: item.selected ? Theme.bodyStrong : Theme.body
-            color: item.selected ? Theme.accentText : Theme.text
+            font: item.selected && !Theme.windows10 ? Theme.bodyStrong : Theme.body
+            color: item.selected && !Theme.windows10 ? Theme.accentText : Theme.text
             elide: Text.ElideRight
             Accessible.ignored: true
         }

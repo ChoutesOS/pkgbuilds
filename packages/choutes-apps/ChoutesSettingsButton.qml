@@ -50,7 +50,7 @@ Item {
 
         Controls.Overlay.modal: Rectangle { color: theme.dark ? "#99000000" : "#66000000" }
         background: Rectangle {
-            radius: 18
+            radius: theme.windows10 ? 0 : 18
             color: theme.c.bg
             border.width: 1
             border.color: theme.c.border
@@ -113,7 +113,7 @@ Item {
                     width: parent.width
                     visible: sb.rows.length > 0
                     height: optCol.implicitHeight + 16
-                    radius: 16
+                    radius: theme.windows10 ? 0 : 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -182,7 +182,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: lookCol.implicitHeight + 36
-                    radius: 16
+                    radius: theme.windows10 ? 0 : 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -231,7 +231,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: aboutCol.implicitHeight + 36
-                    radius: 16
+                    radius: theme.windows10 ? 0 : 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border

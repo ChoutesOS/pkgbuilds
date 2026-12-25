@@ -30,7 +30,7 @@ Rectangle {
         : !enrolled ? "enroll" : "turnOn"
     visible: known && stage !== "bios" && sb.missing !== "yes"
     height: visible ? sbColumn.implicitHeight + 36 : 0
-    radius: 16
+    radius: theme.windows10 ? 0 : 16
     color: theme.c.surface
     border.width: 1
     border.color: stage === "on" ? theme.c.successBorder : theme.c.border

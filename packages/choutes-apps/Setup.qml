@@ -185,7 +185,7 @@ Window {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 48
         width: root.width - 2 * x
-        radius: 24
+        radius: theme.windows10 ? 0 : 24
         clip: true
         color: root.card
         border.width: 1
@@ -256,7 +256,7 @@ Window {
                     anchors.centerIn: parent
                     width: parent.width
                     height: 220
-                    radius: 14
+                    radius: theme.windows10 ? 0 : 14
                     color: root.look === "light" ? "#F9F9FB" : "#1B1A1F"
                     border.width: 1
                     border.color: root.line
@@ -277,7 +277,7 @@ Window {
                         id: mascot
                         width: 120
                         height: 120
-                        radius: 24
+                        radius: theme.windows10 ? 0 : 24
                         x: 20
                         color: root.softBg
                         border.width: 1
@@ -313,7 +313,7 @@ Window {
                     anchors.centerIn: parent
                     width: 156
                     height: 156
-                    radius: 78
+                    radius: theme.windows10 ? 0 : 78
                     color: "#14FFFFFF"
                     border.width: 3
                     border.color: root.failed ? "#FF9AA8" : "#D9D6E0"
@@ -417,7 +417,7 @@ Window {
                             readonly property bool chosen: root.profile === modelData.id
                             width: parent.width
                             height: 84
-                            radius: 16
+                            radius: theme.windows10 ? 0 : 16
                             color: chosen ? root.softBg : (rowHover.hovered ? root.cardHover : root.card)
                             border.width: 1
                             border.color: chosen ? root.accent : root.line
@@ -449,7 +449,7 @@ Window {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: rec.implicitWidth + 16
                                         height: 22
-                                        radius: 11
+                                        radius: theme.windows10 ? 0 : 11
                                         color: root.softBg
                                         Text { id: rec; anchors.centerIn: parent; text: qsTr("Recommended"); color: root.soft; font.family: "Inter"; font.pixelSize: 12 }
                                     }
@@ -478,7 +478,7 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 20
                                 height: 20
-                                radius: 10
+                                radius: theme.windows10 ? 0 : 10
                                 color: "transparent"
                                 border.width: 2
                                 border.color: prow.chosen ? root.accent : root.faint
@@ -529,7 +529,7 @@ Window {
                             readonly property bool chosen: root.look === modelData.id
                             width: parent.width
                             height: 76
-                            radius: 16
+                            radius: theme.windows10 ? 0 : 16
                             color: chosen ? root.softBg : (lookHover.hovered ? root.cardHover : root.card)
                             border.width: 1
                             border.color: chosen ? root.accent : root.line
@@ -561,7 +561,7 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 20
                                 height: 20
-                                radius: 10
+                                radius: theme.windows10 ? 0 : 10
                                 color: "transparent"
                                 border.width: 2
                                 border.color: lrow.chosen ? root.accent : root.faint

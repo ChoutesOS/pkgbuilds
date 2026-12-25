@@ -53,10 +53,13 @@ QtObject {
     // plain), as the "Rust-glass effect" switch of Settings sets it for
     // every ChoutesOS app
     readonly property bool glass: choutes ? choutes.glass : true
+    // The Windows 10 look of Settings (choutesshellrc [Appearance] Look):
+    // square corners, flat lists, a full-height bar on the chosen place
+    readonly property bool windows10: choutes ? choutes.windows10 : false
     // The far end of the accent gradient (nav pill, toggles, focus glow):
     // the accent leaning toward ChoutesOS magenta, as in Settings; the
     // accent itself with rust-glass off
-    readonly property color accentGlowEnd: glass ? mix(accent, brandMagenta, 0.55) : accent
+    readonly property color accentGlowEnd: glass && !windows10 ? mix(accent, brandMagenta, 0.55) : accent
     // the soft light around focused and primary things
     readonly property color glow: Qt.alpha(accent, night ? 0.22 : 0.14)
 
@@ -76,7 +79,8 @@ QtObject {
     readonly property color cardHover: night ? "#14ffffff" : "#f7f7f9"
     readonly property color cardSolidHover: night ? "#28272d" : "#f7f7f9"
     readonly property color cardPressed: night ? "#09ffffff" : "#f2f1f4"
-    readonly property color cardBorder: Qt.alpha(accent, night ? 0.16 : 0.14)
+    readonly property color cardBorder: windows10 ? (night ? "#33000000" : "#1217151c")
+                                         : Qt.alpha(accent, night ? 0.16 : 0.14)
     // the 1 px lit top edge of a card, Night only (Day has its shadow)
     readonly property color cardTopEdge: night ? "#0fffffff" : "transparent"
     // popups, combo lists, dialogs: the highest solid layer
@@ -153,11 +157,11 @@ QtObject {
     readonly property int s10: 48
 
     // the radii of Settings
-    readonly property real radiusControl: 10       // buttons, fields, chips' inner shapes
-    readonly property real radiusCard: 10          // cards, tiles, screenshots
-    readonly property real radiusHero: 16          // the hero and big artwork
-    readonly property real radiusOverlay: 16       // the page layer, popups, dialogs
-    readonly property real radiusSmall: 3          // progress, rating bars
+    readonly property real radiusControl: windows10 ? 0 : 10       // buttons, fields, chips' inner shapes
+    readonly property real radiusCard: windows10 ? 0 : 10          // cards, tiles, screenshots
+    readonly property real radiusHero: windows10 ? 0 : 16          // the hero and big artwork
+    readonly property real radiusOverlay: windows10 ? 0 : 16       // the page layer, popups, dialogs
+    readonly property real radiusSmall: windows10 ? 0 : 3          // progress, rating bars
 
     readonly property int controlHeight: 32
     readonly property int controlMinWidth: 120     // Get, Open, Install

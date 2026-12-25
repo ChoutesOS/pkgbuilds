@@ -50,7 +50,7 @@ Window {
 
     component Card: Rectangle {
         width: parent ? parent.width : 0
-        radius: 10
+        radius: theme.windows10 ? 0 : 10
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -93,7 +93,7 @@ Window {
         signal activated()
         width: parent ? parent.width : 0
         height: 68
-        radius: 10
+        radius: theme.windows10 ? 0 : 10
         color: theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -204,7 +204,7 @@ Window {
                 width: parent.width
                 visible: root.working || (backend.taskResult !== "" && backend.taskStatus === "")
                 height: visible ? taskCol.implicitHeight + 32 : 0
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -249,7 +249,7 @@ Window {
                     required property var modelData
                     width: content.width
                     height: 56
-                    radius: 10
+                    radius: theme.windows10 ? 0 : 10
                     color: progArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -374,7 +374,7 @@ Window {
                         width: parent.width
                         visible: root.askReset
                         height: visible ? resetCol.implicitHeight + 28 : 0
-                        radius: 10
+                        radius: theme.windows10 ? 0 : 10
                         color: theme.c.warningSoft
                         border.width: 1
                         border.color: theme.c.warningBorder

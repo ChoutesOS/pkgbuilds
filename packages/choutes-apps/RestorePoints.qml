@@ -75,7 +75,7 @@ Window {
                 width: parent.width
                 id: heroCard
                 height: 68
-                radius: 10
+                radius: theme.windows10 ? 0 : 10
                 clip: true
                 color: theme.c.surface
                 border.width: 1
@@ -127,7 +127,7 @@ Window {
                             Rectangle {
                                 width: Math.min(300, Math.max(180, content.width - 580))
                                 height: 32
-                                radius: 10
+                                radius: theme.windows10 ? 0 : 10
                                 color: nameField.activeFocus ? theme.c.codeBg : theme.c.btnBg
                                 border.width: 1
                                 border.color: theme.c.btnBorder
@@ -180,7 +180,7 @@ Window {
                 width: parent.width
                 visible: (root.info.armed || 0) > 0
                 height: visible ? armedRow.implicitHeight + 32 : 0
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.warningSoft
                 border.width: 1
                 border.color: theme.c.warningBorder
@@ -217,7 +217,7 @@ Window {
                 width: parent.width
                 visible: root.working || backend.taskResult !== ""
                 height: visible ? taskCol.implicitHeight + 32 : 0
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -286,7 +286,7 @@ Window {
                     readonly property bool open: root.asking === point.modelData.number
                     width: content.width
                     height: Math.max(68, pointCol.implicitHeight + 28)
-                    radius: 10
+                    radius: theme.windows10 ? 0 : 10
                     color: theme.c.surface
                     border.width: 1
                     border.color: point.open ? theme.c.accent : theme.c.border

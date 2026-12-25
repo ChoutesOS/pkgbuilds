@@ -76,7 +76,7 @@ Window {
         property string action
         signal activated()
         height: 168
-        radius: 16
+        radius: theme.windows10 ? 0 : 16
         color: statusArea.containsMouse && status.action !== "" ? theme.c.surfaceHover : theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -95,7 +95,7 @@ Window {
             y: 18
             width: 40
             height: 40
-            radius: 16
+            radius: theme.windows10 ? 0 : 16
             color: Qt.rgba(status.c2.r, status.c2.g, status.c2.b, theme.dark ? 0.18 : 0.1)
             border.width: 1
             border.color: Qt.rgba(status.c2.r, status.c2.g, status.c2.b, theme.dark ? 0.35 : 0.25)
@@ -173,7 +173,7 @@ Window {
         property string text
         signal activated()
         height: 96
-        radius: 16
+        radius: theme.windows10 ? 0 : 16
         color: toolArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
         border.width: 1
         border.color: toolArea.containsMouse ? theme.c.borderStrong : theme.c.border
@@ -254,7 +254,7 @@ Window {
         property string url
         width: chipRow.implicitWidth + 30
         height: 46
-        radius: 23
+        radius: theme.windows10 ? 0 : 23
         color: chipArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
         border.width: 1
         border.color: theme.c.border
@@ -266,7 +266,7 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 28
                 height: 28
-                radius: 14
+                radius: theme.windows10 ? 0 : 14
                 color: Qt.rgba(chip.tint.r, chip.tint.g, chip.tint.b, theme.dark ? 0.2 : 0.1)
                 ChoutesGlyph {
                     anchors.centerIn: parent
@@ -334,7 +334,7 @@ Window {
                 id: hero
                 width: parent.width
                 height: 220
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 clip: true
                 color: theme.c.surface
                 border.width: 1
@@ -475,7 +475,7 @@ Window {
                 id: performanceCard
                 width: parent.width
                 height: perfRow.implicitHeight + 40
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -516,7 +516,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: perfButtons.width + 8
                         height: 42
-                        radius: 16
+                        radius: theme.windows10 ? 0 : 16
                         color: theme.c.surfaceAlt
                         border.width: 1
                         border.color: theme.c.border
@@ -536,7 +536,7 @@ Window {
                                     readonly property bool current: backend.performanceMode === perfButton.modelData.id
                                     width: perfText.implicitWidth + 28
                                     height: 34
-                                    radius: 10
+                                    radius: theme.windows10 ? 0 : 10
                                     color: perfButton.current ? theme.c.accent : perfArea.containsMouse ? theme.c.surfaceHover : "transparent"
                                     Text {
                                         id: perfText
@@ -652,7 +652,7 @@ Window {
                             required property var modelData
                             width: 132
                             height: 132
-                            radius: 16
+                            radius: theme.windows10 ? 0 : 16
                             color: appArea.containsMouse ? theme.c.surfaceHover : theme.c.surface
                             border.width: 1
                             border.color: appArea.containsMouse ? theme.c.borderStrong : theme.c.border
@@ -713,7 +713,7 @@ Window {
                 id: signInCard
                 width: parent.width
                 height: signColumn.implicitHeight + 40
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -749,7 +749,7 @@ Window {
                 id: coloursCard
                 width: parent.width
                 height: lookColumn.implicitHeight + 40
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -774,7 +774,7 @@ Window {
                                 readonly property bool current: backend.colourScheme === modeCard.modelData.id
                                 width: 150
                                 height: 104
-                                radius: 16
+                                radius: theme.windows10 ? 0 : 16
                                 color: theme.c.surfaceAlt
                                 border.width: modeCard.current ? 2 : 1
                                 border.color: modeCard.current ? theme.c.accent : theme.c.border
@@ -827,7 +827,7 @@ Window {
                                         readonly property bool current: backend.accentColour.toUpperCase() === swatch.modelData.toUpperCase()
                                         width: 34
                                         height: 34
-                                        radius: 17
+                                        radius: theme.windows10 ? 0 : 17
                                         color: swatch.modelData
                                         border.width: swatch.current ? 3 : 0
                                         border.color: theme.c.text
@@ -877,7 +877,7 @@ Window {
                 id: shortcutsCard
                 width: parent.width
                 height: keysColumn.implicitHeight + 40
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.surface
                 border.width: 1
                 border.color: theme.c.border
@@ -903,7 +903,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             width: keysButtons.width + 8
                             height: 42
-                            radius: 16
+                            radius: theme.windows10 ? 0 : 16
                             color: theme.c.surfaceAlt
                             border.width: 1
                             border.color: theme.c.border
@@ -919,7 +919,7 @@ Window {
                                         readonly property bool current: backend.shortcutMode === keysButton.modelData.id
                                         width: keysText.implicitWidth + 28
                                         height: 34
-                                        radius: 10
+                                        radius: theme.windows10 ? 0 : 10
                                         color: keysButton.current ? theme.c.accent : keysArea.containsMouse ? theme.c.surfaceHover : "transparent"
                                         Text {
                                             id: keysText
@@ -972,7 +972,7 @@ Window {
                                 required property var modelData
                                 width: (keysColumn.width - 20) / 3
                                 height: 44
-                                radius: 10
+                                radius: theme.windows10 ? 0 : 10
                                 color: theme.c.surfaceAlt
                                 Row {
                                     id: keyCaps
@@ -1062,7 +1062,7 @@ Window {
         anchors.bottomMargin: 12
         height: 68
         color: theme.c.bar
-        radius: 22
+        radius: theme.windows10 ? 0 : 22
         border.width: 1
         border.color: theme.c.border
         ChoutesCheck {

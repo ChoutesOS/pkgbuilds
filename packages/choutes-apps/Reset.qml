@@ -55,7 +55,7 @@ Window {
                 id: warningCard
                 width: parent.width
                 height: warnColumn.implicitHeight + 40
-                radius: 18
+                radius: theme.windows10 ? 0 : 18
                 color: theme.c.dangerSoft
                 border.width: 1
                 border.color: theme.c.dangerBorder
@@ -127,7 +127,7 @@ Window {
                     required property var modelData
                     width: content.width
                     height: Math.max(76, stepText.implicitHeight + 32)
-                    radius: 16
+                    radius: theme.windows10 ? 0 : 16
                     color: theme.c.surface
                     border.width: 1
                     border.color: theme.c.border
@@ -170,7 +170,7 @@ Window {
                 width: parent.width
                 visible: !root.possible && root.info.reason !== "checking"
                 height: notPossible.implicitHeight + 32
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.warningSoft
                 border.width: 1
                 border.color: theme.c.warningBorder
@@ -192,7 +192,7 @@ Window {
                 width: parent.width
                 visible: root.possible && root.info.battery === true
                 height: batteryText.implicitHeight + 32
-                radius: 16
+                radius: theme.windows10 ? 0 : 16
                 color: theme.c.warningSoft
                 border.width: 1
                 border.color: theme.c.warningBorder
@@ -252,7 +252,7 @@ Window {
         anchors.bottomMargin: 12
         height: 76
         color: theme.c.bar
-        radius: 22
+        radius: theme.windows10 ? 0 : 22
         border.width: 1
         border.color: theme.c.border
         Text {
@@ -315,7 +315,7 @@ Window {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 480)
             height: dialogColumn.implicitHeight + 48
-            radius: 20
+            radius: theme.windows10 ? 0 : 20
             color: theme.c.surface
             border.width: 1
             border.color: theme.c.dangerBorder

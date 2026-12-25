@@ -32,7 +32,7 @@ Rectangle {
         y: nav.y
         width: parent ? parent.width - x + radius : 0
         height: parent ? parent.height - y + radius : 0
-        radius: 16
+        radius: theme.windows10 ? 0 : 16
         color: theme.c.surfaceAlt
         border.width: 1
         border.color: theme.c.border
@@ -107,18 +107,19 @@ Rectangle {
             y: centre - stretch / 2
             width: parent.width
             height: 40 + stretch
-            radius: 10
-            color: Qt.alpha(theme.c.accent, theme.dark ? 0.18 : 0.12)
+            radius: theme.windows10 ? 0 : 10
+            // the Windows 10 look: no tint, only the full-height bar
+            color: theme.windows10 ? "transparent" : Qt.alpha(theme.c.accent, theme.dark ? 0.18 : 0.12)
             Rectangle {
                 // the violet-to-magenta pill of Settings (plain accent with the effect off)
-                x: 3
+                x: theme.windows10 ? 0 : 3
                 anchors.verticalCenter: parent.verticalCenter
-                width: 3
-                height: 18 + blob.stretch * 0.6
-                radius: 1.5
+                width: theme.windows10 ? 4 : 3
+                height: theme.windows10 ? parent.height : 18 + blob.stretch * 0.6
+                radius: theme.windows10 ? 0 : 1.5
                 gradient: Gradient {
                     GradientStop { position: 0; color: theme.c.accent }
-                    GradientStop { position: 1; color: theme.glass ? Qt.tint(theme.c.accent, "#8cc040ff") : theme.c.accent }
+                    GradientStop { position: 1; color: theme.glass && !theme.windows10 ? Qt.tint(theme.c.accent, "#8cc040ff") : theme.c.accent }
                 }
             }
         }
@@ -133,7 +134,7 @@ Rectangle {
                 y: index * 42
                 width: navList.width
                 height: 40
-                radius: 10
+                radius: theme.windows10 ? 0 : 10
                 color: navHover.hovered && !chosen ? theme.c.surfaceHover : "transparent"
                 Behavior on color { ColorAnimation { duration: 167 } }
                 ChoutesGlyph {
@@ -149,10 +150,10 @@ Rectangle {
                     width: parent.width - 52
                     anchors.verticalCenter: parent.verticalCenter
                     text: navItem.modelData.label
-                    color: navItem.chosen ? theme.c.accentText : theme.c.text
+                    color: navItem.chosen && !theme.windows10 ? theme.c.accentText : theme.c.text
                     font.family: "Inter"
                     font.pointSize: 10
-                    font.weight: navItem.chosen ? Font.DemiBold : Font.Normal
+                    font.weight: navItem.chosen && !theme.windows10 ? Font.DemiBold : Font.Normal
                     elide: Text.ElideRight
                 }
                 HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }

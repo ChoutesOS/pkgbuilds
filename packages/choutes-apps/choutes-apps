@@ -357,6 +357,21 @@ def rust_glass():
     return config.get("ChoutesOS", "TransparencyEffects", fallback="true").strip().lower() not in ("false", "0", "off", "no")
 
 
+# The look of the taskbar style chosen in Settings, which Settings and every ChoutesOS application
+# follow: [Appearance] Look of choutesshellrc, "windows11" (round corners, the default) or
+# "windows10" (square corners, flat tiles, a full-height bar on the chosen row).
+SHELLRC = os.path.expanduser("~/.config/choutesshellrc")
+
+
+def shell_look():
+    config = configparser.ConfigParser(strict=False, interpolation=None)
+    try:
+        config.read(SHELLRC)
+    except configparser.Error:
+        return "windows11"
+    return "windows10" if config.get("Appearance", "Look", fallback="").strip() == "windows10" else "windows11"
+
+
 def set_app_theme_pref(value):
     if value not in ("system", "light", "dark"):
         return
@@ -5173,22 +5188,25 @@ def main():
             self._dark = self._wanted()
             self._accent = system_accent()
             self._glass = rust_glass()
+            self._look = shell_look()
             app.installEventFilter(self)
             # the switch in Settings changes it while the window is open
             self._watch = QFileSystemWatcher(self)
             self._watch.addPath(os.path.dirname(GLOBALS))
-            if os.path.exists(GLOBALS):
-                self._watch.addPath(GLOBALS)
+            for path in (GLOBALS, SHELLRC):
+                if os.path.exists(path):
+                    self._watch.addPath(path)
             self._watch.directoryChanged.connect(self._reread)
             self._watch.fileChanged.connect(self._reread)
 
         def _reread(self, *_):
             # an editor or KConfig replaces the file: watch the new one
-            if os.path.exists(GLOBALS) and GLOBALS not in self._watch.files():
-                self._watch.addPath(GLOBALS)
-            glass = rust_glass()
-            if glass != self._glass:
-                self._glass = glass
+            for path in (GLOBALS, SHELLRC):
+                if os.path.exists(path) and path not in self._watch.files():
+                    self._watch.addPath(path)
+            glass, look = rust_glass(), shell_look()
+            if (glass, look) != (self._glass, self._look):
+                self._glass, self._look = glass, look
                 self.changed.emit()
 
         def _detect(self):
@@ -5236,6 +5254,11 @@ def main():
         def glass(self):
             """Rust-glass on (see-through glass, light on edges, springs) or off (solid, plain)."""
             return self._glass
+
+        @pyqtProperty(bool, notify=changed)
+        def windows10(self):
+            """The Windows 10 look of Settings: square corners and a full-height bar on the chosen row."""
+            return self._look == "windows10"
 
         @pyqtProperty("QVariantMap", notify=changed)
         def c(self):
