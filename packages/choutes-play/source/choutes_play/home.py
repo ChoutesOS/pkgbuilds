@@ -3,7 +3,7 @@
 Navigation rail on the left, the search bar on top, and the pages on a layer:
 Home, Library and a page for each game. Colours, sizes and type are the ChoutesOS
 tokens Settings and Software use. With the rust-glass effect on (the switch in
-Settings, kdeglobals [ChoutesOS] RustGlass) the surfaces are see-through glass with a
+Settings, kdeglobals [ChoutesOS] TransparencyEffects) the surfaces are see-through glass with a
 lit edge on the ChoutesOS glow; with it off they are solid and still.
 """
 
@@ -174,12 +174,12 @@ _texture_cache = {}
 
 
 def rust_glass_on():
-    """The rust-glass switch of Settings: kdeglobals [ChoutesOS] RustGlass, on unless false."""
+    """The rust-glass switch of Settings: kdeglobals [ChoutesOS] TransparencyEffects, on unless false."""
     parser = configparser.ConfigParser(interpolation=None, strict=False)
     parser.optionxform = str
     try:
         parser.read(KDEGLOBALS, encoding="utf-8")
-        value = parser.get("ChoutesOS", "RustGlass", fallback="true")
+        value = parser.get("ChoutesOS", "TransparencyEffects", fallback="true")
     except (configparser.Error, OSError, UnicodeDecodeError):
         return True
     return value.strip().lower() not in ("false", "0", "off", "no")
