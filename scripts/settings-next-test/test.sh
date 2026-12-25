@@ -104,7 +104,7 @@ for p in "${pages[@]}"; do
   f="${OUT}/pages/${p//\//_}.png"
   rm -f /tmp/shot.png
   run env CHOUTES_SETTINGS_SHOT=/tmp/shot.png CHOUTES_SETTINGS_SHOT_DELAY=3500 dbus-run-session -- \
-    /usr/bin/time -f '%M' -o /tmp/mem timeout 40 choutes-settings --page "${p}" >/tmp/page.log 2>&1 || true
+    /usr/bin/time -f '%M' -o /tmp/mem timeout 25 choutes-settings --page "${p}" >/tmp/page.log 2>&1 || true
   if [[ -f /tmp/shot.png ]]; then
     cp /tmp/shot.png "${f}"
     echo "page ${p}: ok $(( $(tail -1 /tmp/mem) / 1024 )) MB"
