@@ -9,7 +9,7 @@ pacman -Sy --noconfirm --needed pipewire pipewire-pulse wireplumber libpulse lib
   || { echo "packages could not be installed"; exit 1; }
 
 # The published theme package: the system defaults and the ChoutesOS sound theme.
-pkg=choutes-plasma-theme-0.21.1-1-any.pkg.tar.zst
+pkg=choutes-plasma-theme-0.21.1-2-any.pkg.tar.zst
 curl -sfLo /tmp/$pkg "https://github.com/ChoutesOS/packages/releases/download/repo-x86_64/$pkg" \
   || { echo "theme package could not be downloaded"; exit 1; }
 tar -C / -xf /tmp/$pkg etc/xdg/kdeglobals etc/xdg/plasma_workspace.notifyrc usr/share/sounds/choutes
