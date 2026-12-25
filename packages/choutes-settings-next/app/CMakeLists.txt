@@ -208,8 +208,11 @@ install(CODE "
     file(CREATE_LINK ../applications/org.choutes.settings.desktop \"\${dir}/org.choutes.settings.desktop\" SYMBOLIC)
     message(STATUS \"Installing: \${dir}/org.choutes.settings.desktop\")
 ")
-# take the place of KDE's commands, which the package moves aside
-install(PROGRAMS data/systemsettings data/kcmshell6 DESTINATION ${KDE_INSTALL_BINDIR})
+# take the place of KDE's commands: systemsettings is this package's own
+# (it provides and replaces KDE's), kcmshell6 stays kcmutils' file, so the
+# relay goes first on PATH from /usr/local/bin
+install(PROGRAMS data/systemsettings DESTINATION ${KDE_INSTALL_BINDIR})
+install(PROGRAMS data/kcmshell6 DESTINATION /usr/local/bin)
 
 # What each page tells the search about itself.
 file(GLOB CHOUTES_SEARCH_DATA CONFIGURE_DEPENDS data/search/*.json)

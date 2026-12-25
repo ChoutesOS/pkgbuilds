@@ -1,15 +1,15 @@
 #!/bin/sh
 # KDE's command opens one settings module in a window of its own. In
 # ChoutesOS, a module that has a ChoutesOS page opens that page in ChoutesOS Settings;
-# everything else is handed to KDE's command, which the package moved
-# next to this one, with its arguments exactly as they came.
+# everything else is handed to KDE's command, /usr/bin/kcmshell6 (this
+# relay is /usr/local/bin/kcmshell6, first on PATH), with its arguments exactly as they came.
 #
 # ChoutesOS Settings sets CHOUTES_SETTINGS_KCMSHELL for everything it starts, so
 # a module it could not show inside its window goes straight to the real
 # command instead of coming back here.
 # CHOUTES_SETTINGS_KCMSHELL_REAL lets the relay be tried before it is
 # installed; tests/test_router.cpp is what uses it.
-real=${CHOUTES_SETTINGS_KCMSHELL_REAL:-/usr/bin/kcmshell6.kde}
+real=${CHOUTES_SETTINGS_KCMSHELL_REAL:-/usr/bin/kcmshell6}
 
 if [ "$CHOUTES_SETTINGS_KCMSHELL" = pass-through ] || [ "${CHOUTES_PROFILE:-}" = standard ]; then
     [ -x "$real" ] && exec "$real" "$@"

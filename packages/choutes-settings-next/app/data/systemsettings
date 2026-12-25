@@ -7,7 +7,7 @@
 # CHOUTES_SETTINGS_SYSTEMSETTINGS_REAL and CHOUTES_SETTINGS_KCMSHELL_REAL let
 # the relay be tried before it is installed (tests/test_router.cpp).
 real=${CHOUTES_SETTINGS_SYSTEMSETTINGS_REAL:-/usr/bin/systemsettings.kde}
-single=${CHOUTES_SETTINGS_KCMSHELL_REAL:-/usr/bin/kcmshell6.kde}
+single=${CHOUTES_SETTINGS_KCMSHELL_REAL:-/usr/bin/kcmshell6}
 
 if [ "$CHOUTES_SETTINGS_KCMSHELL" = pass-through ]; then
     [ -x "$real" ] && exec "$real" "$@"

@@ -30,7 +30,16 @@ cp -r "${SRC}/packages/choutes-settings-next" /tmp/build
 chown -R builder: /tmp/build
 runuser -u builder -- bash -c "cd /tmp/build && makepkg --nodeps --force --noconfirm --clean" >/tmp/build.log 2>&1 \
   || { tail -60 /tmp/build.log; exit 1; }
-pacman -U --noconfirm /tmp/build/choutes-settings-next-*.pkg.tar.zst >/dev/null
+echo "== files another package already owns"
+owned=0
+while read -r f; do
+  [[ "${f}" == .* || "${f}" == */ ]] && continue
+  if o="$(pacman -Qqo "/${f}" 2>/dev/null)" && [[ "${o}" != systemsettings && "${o}" != choutes-system-settings ]]; then
+    echo "  /${f} is owned by ${o}"; owned=$((owned + 1))
+  fi
+done < <(bsdtar -tf /tmp/build/choutes-settings-next-*.pkg.tar.zst)
+echo "files owned by another package: ${owned}"
+pacman -U --noconfirm --ask 4 /tmp/build/choutes-settings-next-*.pkg.tar.zst >/dev/null
 pacman -Q choutes-settings-next choutes-app-base
 
 run() {   # run COMMAND...: as the user, in a session bus, without a screen

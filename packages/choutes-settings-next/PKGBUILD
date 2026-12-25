@@ -14,7 +14,9 @@ depends=('qt6-base' 'qt6-declarative' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' '
          'libkscreen' 'pulseaudio-qt' 'packagekit-qt6' 'layer-shell-qt'
          'flatpak' 'pam' 'libxcrypt' 'python' 'polkit-qt6')
 makedepends=('cmake' 'extra-cmake-modules' 'ninja')
-conflicts=('choutes-system-settings')
+# /usr/bin/systemsettings is this package's: it takes the place of KDE's
+provides=('systemsettings=99')
+conflicts=('choutes-system-settings' 'systemsettings')
 source=()
 sha256sums=()
 
