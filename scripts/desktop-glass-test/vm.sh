@@ -230,6 +230,24 @@ functions_test() {
   q move $((W - 100)) $((H - 26)); sleep 1; q click right; sleep 3
   shot "${tag}-24-clock-menu"
   q keys esc; sleep 2
+  echo "--- desktop lock: menus switched off and panels locked:"
+  vs 'grep -A12 "^\[ActionPlugins\]\[[01]\]\[RightButton;NoModifier\]" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; grep -c "^immutability=2" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; grep -A1 "Action Restrictions" /etc/xdg/kdeglobals' || true
+  if [ "${tag}" = dark ]; then
+    # The cause of the menus coming back: a new layout (as when the look of ChoutesOS changes).
+    vs 'plasma-apply-lookandfeel --resetLayout --apply org.choutes.desktop' || true
+    sleep 25
+    q move $((W / 2 + 100)) $((H / 2)); sleep 1; q click right; sleep 3
+    shot "${tag}-24a-desktop-menu-after-new-layout"
+    q keys esc; sleep 2
+    q move 26 $((H - 26)); sleep 1; q click right; sleep 3
+    shot "${tag}-24b-menu-button-after-new-layout"
+    q keys esc; sleep 2
+    q move $((W - 100)) $((H - 26)); sleep 1; q click right; sleep 3
+    shot "${tag}-24c-clock-menu-after-new-layout"
+    q keys esc; sleep 2
+    vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.editMode; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.setEditMode true; sleep 2; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.editMode" || true
+    shot "${tag}-24d-edit-mode-asked"
+  fi
   vs "grep -A6 'ActionPlugins\]\[1\]' ~/.config/plasma-org.kde.plasma.desktop-appletsrc" || true
   # The bell at the end of the taskbar: the notifications (no power button, no Show Desktop).
   q move $((W - 30)) $((H - 26)); sleep 2
@@ -364,6 +382,12 @@ functions_test() {
     q move $((W / 2)) $((H / 2)); sleep 1
     shot "${tag}-4x-style-${style}"
   done
+  # Right-click on the taskbar after the styles: still no panel settings.
+  q move $((W / 2 - 200)) $((H - 26)); sleep 1; q click right; sleep 3
+  shot "${tag}-4y-taskbar-menu-after-styles"
+  q keys esc; sleep 2
+  # The wallpaper can still be changed from ChoutesOS Settings (same way: a desktop script).
+  vs 'plasma-apply-wallpaperimage /usr/share/wallpapers/Choutes-Night/ 2>&1 | tail -1' || true
   vs 'kreadconfig6 --file choutesrc --group Taskbar --key Style; kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft'
 }
 
@@ -401,7 +425,7 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   while read -r line; do sudo pacman-key --lsign-key "${line%%:*}" > /dev/null 2>&1; done < ~/choutes-trusted
   printf "\n[choutes]\nServer = https://packages.choutes.com/\$arch\n" | sudo tee -a /etc/pacman.conf > /dev/null
   sudo pacman -Sy --noconfirm --needed choutes-wallpapers > /tmp/choutes.log 2>&1; echo "wallpapers: $?"; tail -2 /tmp/choutes.log
-  sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-polkit-agent-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
+  sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-polkit-agent-*.pkg.tar.zst ~/choutes-memory-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
   # A test song: tones with the tags of a known song, so that the lyrics line finds its words.
   mkdir -p ~/Music
   ffmpeg -loglevel error -f lavfi -i "sine=frequency=220:duration=369" -f lavfi -i "sine=frequency=330:duration=369" -f lavfi -i "anoisesrc=d=369:c=pink:a=0.08" -filter_complex "[0][1][2]amix=inputs=3,volume=2,apulsator=hz=2" -metadata title="Get Lucky" -metadata artist="Daft Punk" -metadata album="Random Access Memories" ~/Music/song.ogg; ls -l ~/Music
