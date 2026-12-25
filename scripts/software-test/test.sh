@@ -8,15 +8,16 @@ set -euo pipefail
 SRC="$1"; OUT="$2"
 mkdir -p "${OUT}"
 pacman -Syu --noconfirm --needed base-devel git python python-pyqt6 qt6-declarative qt6-svg qt6-5compat \
-  kirigami breeze-icons noto-fonts flatpak fuse2 squashfs-tools >/dev/null
+  kirigami breeze-icons papirus-icon-theme noto-fonts flatpak fuse2 squashfs-tools >/dev/null
 
 useradd -m builder
 cp -r "${SRC}/packages/choutes-apps" /tmp/build
 chown -R builder: /tmp/build
 runuser -u builder -- bash -c "cd /tmp/build && makepkg --nodeps --force --noconfirm --clean" >/tmp/build.log 2>&1 \
   || { tail -60 /tmp/build.log; exit 1; }
-# The other ChoutesOS packages are not in this container: install without dependency checks.
-pacman -Udd --noconfirm /tmp/build/choutes-app-base-*.pkg.tar.zst /tmp/build/choutes-store-*.pkg.tar.zst >/dev/null
+# The other ChoutesOS packages (branding, Task Manager) are not in this container: install
+# without dependency checks. Papirus gives the sample apps their icons, as on ChoutesOS.
+pacman -Udd --noconfirm /tmp/build/*.pkg.tar.zst >/dev/null
 pacman -Q choutes-app-base choutes-store | tee "${OUT}/versions.txt"
 pacman -Ql choutes-store | grep -c '/org/choutes/software/' | sed 's/^/files of Software: /' | tee -a "${OUT}/versions.txt"
 
@@ -33,5 +34,5 @@ useradd -m tester
 mkdir -p "${OUT}/shots"; chown tester: "${OUT}/shots"
 runuser -u tester -- env HOME=/home/tester /usr/lib/choutes/apps/choutes-apps --selftest "${OUT}/shots" \
   >"${OUT}/selftest.log" 2>&1 || status=1
-tail -20 "${OUT}/selftest.log"
+grep -E "problem|Traceback|all windows drawn" "${OUT}/selftest.log" | head -40 || true
 exit "${status}"
