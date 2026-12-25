@@ -331,6 +331,26 @@ functions_test() {
   echo "--- memory of the session (MB):"
   vs 'for p in plasmashell kwin_wayland kded6 ksmserver xdg-desktop-portal-kde; do ps -C $p -o rss= | awk -v n=$p "{s+=\$1} END {printf \"%s %d\n\", n, s/1024}"; done; free -m | head -2'
   vs 'ps -u "$(id -u)" -o rss=,comm= | sort -rn | head -15 | awk "{printf \"%6d MB %s\n\", \$1/1024, \$2}"; ps -u "$(id -u)" -o rss= | awk "{s+=\$1} END {printf \"session total %d MB\n\", s/1024}"'
+  if [ "${tag}" = dark ]; then
+    echo "--- memory give-back: where it is loaded"
+    vs 'for p in plasmashell kwin_wayland kwin_wayland_wrapper Xwayland; do pid=$(pgrep -xo $p) || continue; echo "$p loaded=$(grep -c libchoutes-trim /proc/$pid/maps) LD_PRELOAD_in_env=$(tr "\0" "\n" < /proc/$pid/environ | grep -c "^LD_PRELOAD=.")"; done' || true
+    for phase in off on; do
+      if [ "${phase}" = off ]; then
+        vs 'mkdir -p ~/.config/systemd/user/plasma-plasmashell.service.d && printf "[Service]\nEnvironment=LD_PRELOAD=\n" > ~/.config/systemd/user/plasma-plasmashell.service.d/zz-test-off.conf'
+      else
+        vs 'rm -f ~/.config/systemd/user/plasma-plasmashell.service.d/zz-test-off.conf'
+      fi
+      vs 'systemctl --user daemon-reload && systemctl --user restart plasma-plasmashell.service'
+      sleep 40
+      for i in 1 2 3; do
+        q move 26 $((H - 26)); sleep 1; q click; sleep 3; q keys esc; sleep 2
+        q move $((W - 26)) $((H - 26)); sleep 1; q click; sleep 3; q keys esc; sleep 2
+      done
+      sleep 120
+      echo "--- memory of the desktop shell, give-back ${phase}:"
+      vs 'pid=$(pgrep -xo plasmashell); echo "loaded=$(grep -c libchoutes-trim /proc/$pid/maps)"; grep -E "^(Rss|Pss|Private_Dirty|Anonymous):" /proc/$pid/smaps_rollup; ps -C kwin_wayland -o rss= | awk "{printf \"kwin_wayland rss %d MB\n\", \$1/1024}"; free -m | head -2' || true
+    done
+  fi
   echo "--- ChoutesOS names of the apps:"
   vs 'grep -h "^Name=" /var/lib/choutes/xdg/applications/org.kde.*.desktop 2>/dev/null | sort | head -20; grep -rl "KDE\|Plasma" /var/lib/choutes/xdg/applications/*.desktop 2>/dev/null | head -3; cat /etc/xdg/kcm-about-distrorc'
   q move 26 $((H - 26)); sleep 1; q click; sleep 3
