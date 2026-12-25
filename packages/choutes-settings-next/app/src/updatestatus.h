@@ -78,9 +78,8 @@ class UpdateStatus : public QObject
     Q_PROPERTY(QString checkProblem READ checkProblem NOTIFY changed)
     // updates installed so far, newest first: [{ time, packages: [{ name, from, to, kind }] }]
     Q_PROPERTY(QVariantList history READ history NOTIFY historyChanged)
-    // ChoutesOS Insider: "stable", "public-beta", "beta" or "dev", read from the
-    // apt source choutes-update writes ("unknown" when that file names a suite
-    // that is not one of ChoutesOS's); busy while a change runs
+    // the update channel, "stable" or "beta", read from the ChoutesOS mirror
+    // list (update-channel); busy while a change runs
     Q_PROPERTY(QString channel READ channel NOTIFY channelChanged)
     Q_PROPERTY(bool channelBusy READ channelBusy NOTIFY channelChanged)
     // ChoutesOS 3.0 Rust updater NDJSON IPC (`choutes-update-rs serve`) properties:
@@ -143,7 +142,7 @@ public:
     QString liveProgressMessage() const { return m_liveProgressMessage; }
     QVariantMap lastSnapshot() const { return m_lastSnapshot; }
     bool rustIpcAvailable() const;
-    // the channel a choutes-insider.sources text names
+    // stable or beta, from the text of the ChoutesOS mirror list
     static QString channelOfSource(const QByteArray &text);
     // read from apt's log the first time someone asks (the history page)
     QVariantList history();
@@ -164,7 +163,7 @@ public:
     Q_INVOKABLE void setActiveHours(int start, int end);
     Q_INVOKABLE void setAutoRestart(bool on);
     Q_INVOKABLE void reloadHistory();
-    // choutes-update channel set <channel>, which then checks for updates
+    // update channel set stable|beta, which then checks for updates
     Q_INVOKABLE void setChannel(const QString &channel);
     Q_INVOKABLE void reloadChannel();
 
@@ -241,7 +240,7 @@ private:
     QVariantMap m_lastSnapshot;
     QString m_rebootRequiredPath = QStringLiteral("/run/reboot-required");
     QString m_historyPath = QStringLiteral("/var/log/pacman.log");
-    QString m_insiderPath = QStringLiteral("/etc/apt/sources.list.d/choutes-insider.sources");
+    QString m_insiderPath = QStringLiteral("/etc/pacman.d/choutes-mirrorlist");
     QString m_channel = QStringLiteral("stable");
     bool m_channelBusy = false;
     QFileSystemWatcher m_watcher;

@@ -358,7 +358,12 @@
                 "bitlocker",
                 "luks",
                 "firewall",
-                "pare-feu"
+                "pare-feu",
+                "tembok api",
+                "but secure",
+                "kunci but",
+                "buka port",
+                "benarkan port"
             ]
         },
         {
@@ -447,7 +452,11 @@
                 "system information",
                 "version",
                 "nom du pc",
-                "informations système"
+                "informations système",
+                "tentang",
+                "versi",
+                "versi settings",
+                "maklumat sistem"
             ]
         },
         {
@@ -463,7 +472,12 @@
                 "processeur",
                 "mémoire",
                 "carte graphique",
-                "gestionnaire de périphériques"
+                "gestionnaire de périphériques",
+                "perkakasan",
+                "pemproses",
+                "memori",
+                "kad grafik",
+                "maklumat perkakasan"
             ]
         },
         {
@@ -666,7 +680,11 @@
                 "azerty",
                 "qwerty",
                 "input method",
-                "key repeat"
+                "key repeat",
+                "papan kekunci",
+                "susun atur papan kekunci",
+                "tukar bahasa papan kekunci",
+                "keyboard"
             ]
         },
         {
@@ -863,6 +881,20 @@
                 "heures d'activité",
                 "kernel",
                 "noyau"
+            ]
+        },
+        {
+            "id": "update/insider",
+            "terms": [
+                "beta",
+                "stable",
+                "update channel",
+                "saluran",
+                "saluran kemas kini",
+                "kemas kini beta",
+                "insider",
+                "canal de mises à jour",
+                "bêta"
             ]
         },
         {

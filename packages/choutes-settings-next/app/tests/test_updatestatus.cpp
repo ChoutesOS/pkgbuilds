@@ -54,7 +54,7 @@ private:
         auto u = std::make_unique<UpdateStatus>(path(QStringLiteral("state.json")));
         u->setToolPath(path(QStringLiteral("choutes-update")));
         u->setRebootRequiredPath(path(QStringLiteral("reboot-required")));
-        u->setInsiderSourcePath(path(QStringLiteral("choutes-insider.sources")));
+        u->setInsiderSourcePath(path(QStringLiteral("choutes-mirrorlist")));
         u->setRestartRequest([this](std::function<void(bool)> done) {
             ++m_restarts;
             done(m_restartOk);
@@ -68,7 +68,7 @@ private Q_SLOTS:
         QFile::remove(path(QStringLiteral("calls")));
         QFile::remove(path(QStringLiteral("reboot-required")));
         QFile::remove(path(QStringLiteral("choutes-update")));
-        QFile::remove(path(QStringLiteral("choutes-insider.sources")));
+        QFile::remove(path(QStringLiteral("choutes-mirrorlist")));
         m_restarts = 0;
         m_restartOk = true;
     }
@@ -560,18 +560,15 @@ End-Date: 2026-11-01  07:00:09
         QTRY_VERIFY(calls().endsWith("disarm\n"));
         QVERIFY(!calls().contains("active-hours 0 20"));
     }
-    // ChoutesOS Insider: the channel is the first suite choutes-update's file names, no
-    // file is Stable, and a change goes through choutes-update
-    void theChannelIsTheSuiteOfTheInsiderSource()
+    // The update channel: a Beta server in the ChoutesOS mirror list is Beta,
+    // anything else Stable, and a change goes through the update tool
+    void theChannelIsInTheMirrorList()
     {
-        QCOMPARE(UpdateStatus::channelOfSource("Suites: resolute-dev resolute-beta resolute-public-beta"), QStringLiteral("dev"));
-        QCOMPARE(UpdateStatus::channelOfSource("Suites: resolute-beta\tresolute-public-beta"), QStringLiteral("beta"));
-        QCOMPARE(UpdateStatus::channelOfSource("Suites: elsewhere resolute-beta"), QStringLiteral("unknown"));
-        QCOMPARE(UpdateStatus::channelOfSource("# x\nTypes: deb\nSuites: resolute-beta\n"), QStringLiteral("beta"));
-        QCOMPARE(UpdateStatus::channelOfSource("Suites: resolute-public-beta"), QStringLiteral("public-beta"));
-        QCOMPARE(UpdateStatus::channelOfSource("suites:  resolute-dev  "), QStringLiteral("dev"));
-        QCOMPARE(UpdateStatus::channelOfSource("# Suites: resolute-dev\nSuites: elsewhere\n"), QStringLiteral("unknown"));
-        QCOMPARE(UpdateStatus::channelOfSource(""), QStringLiteral("unknown"));
+        QCOMPARE(UpdateStatus::channelOfSource("Server = https://packages.choutes.com/beta/$arch\nServer = https://packages.choutes.com/$arch\n"), QStringLiteral("beta"));
+        QCOMPARE(UpdateStatus::channelOfSource("server=https://packages.choutes.com/beta/$arch"), QStringLiteral("beta"));
+        QCOMPARE(UpdateStatus::channelOfSource("# Server = https://packages.choutes.com/beta/$arch\nServer = https://packages.choutes.com/$arch\n"), QStringLiteral("stable"));
+        QCOMPARE(UpdateStatus::channelOfSource("Server = https://packages.choutes.com/$arch"), QStringLiteral("stable"));
+        QCOMPARE(UpdateStatus::channelOfSource(""), QStringLiteral("stable"));
         writeState("idle");
         auto u = make();
         QCOMPARE(u->channel(), QStringLiteral("stable"));
@@ -584,17 +581,17 @@ End-Date: 2026-11-01  07:00:09
         QFile f(path(QStringLiteral("choutes-update")));
         QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
         f.write("#!/bin/sh\necho \"$@\" >> '" + path(QStringLiteral("calls")).toUtf8() + "'\n"
-                "printf 'Suites: resolute-%s\\n' \"$3\" > '" + path(QStringLiteral("choutes-insider.sources")).toUtf8() + "'\n");
+                "[ \"$3\" = beta ] && echo 'Server = https://packages.choutes.com/beta/$arch' > '" + path(QStringLiteral("choutes-mirrorlist")).toUtf8() + "'\n");
         f.close();
         f.setPermissions(f.permissions() | QFileDevice::ExeOwner);
         auto u = make();
         QSignalSpy failed(u.get(), &UpdateStatus::channelFailed);
-        u->setChannel(QStringLiteral("nightly"));      // refused here
-        u->setChannel(QStringLiteral("dev"));
+        u->setChannel(QStringLiteral("dev"));      // refused: Stable or Beta only
+        u->setChannel(QStringLiteral("beta"));
         QVERIFY(u->channelBusy());
-        QTRY_COMPARE(u->channel(), QStringLiteral("dev"));
+        QTRY_COMPARE(u->channel(), QStringLiteral("beta"));
         QTRY_VERIFY(!u->channelBusy());
-        QCOMPARE(calls(), QByteArray("channel set dev\n"));
+        QCOMPARE(calls(), QByteArray("channel set beta\n"));
         QCOMPARE(failed.count(), 0);
     }
 
@@ -614,7 +611,7 @@ End-Date: 2026-11-01  07:00:09
         writeTool(code);
         auto u = make();
         QSignalSpy failed(u.get(), &UpdateStatus::channelFailed);
-        u->setChannel(QStringLiteral("public-beta"));
+        u->setChannel(QStringLiteral("beta"));
         QTRY_COMPARE(failed.count(), 1);
         QCOMPARE(failed.at(0).at(0).toString(), reason);
         QCOMPARE(u->channel(), QStringLiteral("stable"));

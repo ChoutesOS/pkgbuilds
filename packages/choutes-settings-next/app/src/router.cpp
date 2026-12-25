@@ -241,8 +241,9 @@ bool Requirements::probe(const QString &name) const
     }
 
     if (name == QLatin1String("update-channels")) {
-        // Stable and Beta: shown once ChoutesOS ships the tool that switches them
-        return QFileInfo(m_root + QStringLiteral("/usr/lib/choutes/update-channel")).isExecutable();
+        // Stable and Beta: the tool that switches them, and the mirror list it changes
+        return QFileInfo(m_root + QStringLiteral(CHOUTES_LIBEXECDIR "/update-channel")).isExecutable()
+            && QFileInfo::exists(m_root + QStringLiteral("/etc/pacman.d/choutes-mirrorlist"));
     }
 
     if (name == QLatin1String("packagekit")) {

@@ -680,13 +680,10 @@ PageScaffold {
         visible: Router.isAvailable("update/insider")
         iconName: "org.choutes.settings-update"
         iconFallback: "system-software-update"
-        title: i18nc("@title settings page", "ChoutesOS Insider")
-        description: page.status && page.status.channel !== "stable"
-                     ? (page.status.channel === "public-beta" ? i18nc("@info", "You're on Public Beta")
-                        : page.status.channel === "beta" ? i18nc("@info", "You're on Beta")
-                        : page.status.channel === "dev" ? i18nc("@info", "You're on Dev")
-                        : i18nc("@info", "Another update channel"))
-                     : i18nc("@info", "Get new features before everyone else")
+        title: i18nc("@title settings page", "Update channel")
+        description: page.status && page.status.channel === "beta"
+                     ? i18nc("@info", "You're on Beta: updates before they are tested")
+                     : i18nc("@info", "Stable: updates ChoutesOS has tested")
         target: "update/insider"
     }
 

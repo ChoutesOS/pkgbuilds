@@ -31,7 +31,7 @@ from pathlib import Path
 APPS = os.environ.get("CHOUTES_APPS_PROGRAM", "/usr/lib/choutes/apps/choutes-apps")
 HELPER = os.environ.get("CHOUTES_SYSTEM_UPDATE", "/usr/lib/choutes/system-update")
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "choutes" / "settings-update.json"
-CHANNEL = Path(os.environ.get("CHOUTES_CHANNEL_FILE", "/etc/choutes/channel"))
+CHANNEL_TOOL = os.environ.get("CHOUTES_CHANNEL_TOOL", "/usr/libexec/choutes-settings/update-channel")
 WEEK = 7 * 86400
 
 
@@ -201,7 +201,9 @@ def main(argv):
         write(state, autoRestart=argv[2] == "on")
         return 0
     if cmd == "channel" and argv[2:3] == ["set"] and argv[3:4] in (["stable"], ["beta"]):
-        code, _ = helper(["channel", argv[3]], state, 0)
+        code = subprocess.run(["pkexec", CHANNEL_TOOL, argv[3]]).returncode
+        if code == 0:
+            check(state)   # what the new channel offers
         return code
     print(__doc__.strip(), file=sys.stderr)
     return 2

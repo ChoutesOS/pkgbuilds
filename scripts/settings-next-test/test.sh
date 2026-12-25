@@ -118,6 +118,25 @@ for p in "${pages[@]}"; do
 done
 echo "pages without a picture: ${bad}"
 
+echo "== update channel: Beta and back to Stable"
+list=/etc/pacman.d/choutes-mirrorlist
+[[ -f "${list}" ]] || install -Dm644 "${SRC}/packages/choutes-release/choutes-mirrorlist" "${list}"
+cp "${list}" /tmp/mirrorlist.before
+/usr/libexec/choutes-settings/update-channel beta
+grep -q '^Server = https://packages.choutes.com/beta/\$arch' "${list}" || { echo "no Beta server"; exit 1; }
+[[ "$(/usr/libexec/choutes-settings/update-channel status)" == beta ]]
+# the Beta mirror is reachable and has the ChoutesOS database
+curl -fsSIL "https://packages.choutes.com/beta/x86_64/choutes.db" | grep -i '^HTTP' | tail -1 || echo "beta database not reachable yet"
+for p in update/insider update; do
+  rm -f /tmp/shot.png
+  run env CHOUTES_SETTINGS_SHOT=/tmp/shot.png CHOUTES_SETTINGS_SHOT_DELAY=3500 dbus-run-session -- \
+    timeout 25 choutes-settings --page "${p}" >/dev/null 2>&1 || true
+  [[ -f /tmp/shot.png ]] && cp /tmp/shot.png "${OUT}/pages/beta-${p//\//_}.png" && echo "beta page ${p}: ok"
+done
+/usr/libexec/choutes-settings/update-channel stable
+cmp -s /tmp/mirrorlist.before "${list}" && echo "Stable: the mirror list is as it was"
+! /usr/libexec/choutes-settings/update-channel dev 2>/dev/null || { echo "dev accepted"; exit 1; }
+
 # the pictures also go into the log, small, for readers that can't download artifacts
 pacman -S --noconfirm --needed imagemagick >/dev/null 2>&1
 mkdir -p /tmp/small

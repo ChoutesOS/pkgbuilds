@@ -777,25 +777,17 @@ void UpdateStatus::setAutoRestart(bool on)
     runTool({QStringLiteral("auto-restart"), on ? QStringLiteral("on") : QStringLiteral("off")});
 }
 
-// ChoutesOS Insider (choutes-update docs/insider.md): no file is Stable; the file
-// choutes-update writes lists the channel suite first.
+// The update channel: Beta puts a Beta server in the ChoutesOS mirror list
+// (update-channel), Stable has none.
 QString UpdateStatus::channelOfSource(const QByteArray &text)
 {
-    static const QHash<QString, QString> suites = {
-        {QStringLiteral("resolute-public-beta"), QStringLiteral("public-beta")},
-        {QStringLiteral("resolute-beta"), QStringLiteral("beta")},
-        {QStringLiteral("resolute-dev"), QStringLiteral("dev")},
-    };
     for (const QByteArray &raw : text.split('\n')) {
         const QString line = QString::fromUtf8(raw).trimmed();
-        if (line.startsWith(QLatin1Char('#')))
-            continue;
-        if (line.section(QLatin1Char(':'), 0, 0).trimmed().compare(QLatin1String("Suites"), Qt::CaseInsensitive) == 0) {
-            const QString firstSuite = line.section(QLatin1Char(':'), 1).simplified().section(QLatin1Char(' '), 0, 0);
-            return suites.value(firstSuite, QStringLiteral("unknown"));
-        }
+        if (line.section(QLatin1Char('='), 0, 0).trimmed().compare(QLatin1String("Server"), Qt::CaseInsensitive) == 0
+            && line.section(QLatin1Char('='), 1).contains(QLatin1String("/beta/")))
+            return QStringLiteral("beta");
     }
-    return QStringLiteral("unknown");
+    return QStringLiteral("stable");
 }
 
 void UpdateStatus::reloadChannel()
@@ -810,8 +802,7 @@ void UpdateStatus::reloadChannel()
 
 void UpdateStatus::setChannel(const QString &channel)
 {
-    static const QStringList known = {QStringLiteral("stable"), QStringLiteral("public-beta"),
-                                      QStringLiteral("beta"), QStringLiteral("dev")};
+    static const QStringList known = {QStringLiteral("stable"), QStringLiteral("beta")};
     if (!known.contains(channel) || m_channelBusy || channel == m_channel)
         return;
     m_channelBusy = true;

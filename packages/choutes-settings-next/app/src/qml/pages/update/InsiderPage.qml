@@ -1,30 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ChoutesOS Update › ChoutesOS Insider: which updates this PC gets. Stable is the
-// default; Public Beta is open to everyone; Beta and Dev are for ChoutesOS
-// accounts the ChoutesOS Team accepted (choutes-update docs/insider.md). Leaving is
-// going back to Stable: nothing is downgraded.
+// ChoutesOS Update › Update channel: Stable (the default, the updates ChoutesOS
+// tested) or Beta (newer ChoutesOS updates before they are tested). The tool
+// update-channel switches the ChoutesOS mirror list. Going back to Stable
+// downgrades nothing.
 import QtQuick
 import QtQuick.Layouts
 import org.choutes.settings
-import "updatetext.js" as U
 
 PageScaffold {
     id: page
 
     crumbs: [{ text: i18nc("@title settings page", "ChoutesOS Update"), target: "update" },
-             { text: i18nc("@title settings page", "ChoutesOS Insider") }]
+             { text: i18nc("@title settings page", "Update channel") }]
 
     readonly property var status: typeof updates !== "undefined" ? updates : null
     readonly property string channel: status ? status.channel : "stable"
-    readonly property var account: accountLoader.status === Loader.Ready && accountLoader.item
-                                   ? accountLoader.item.account : null
-    readonly property bool signedIn: account !== null && account.signedIn
-    // the account module may not say yet: no badges is "not accepted"
-    readonly property var badges: account && account.badges !== undefined ? account.badges : []
     property string failure: ""
     property bool leaving: false
-
-    readonly property string website: "https://choutes.com/insider"
 
     function choose(name) {
         if (!page.status || name === page.channel)
@@ -34,38 +26,23 @@ PageScaffold {
         page.status.setChannel(name)
     }
 
-    function lockText(name) {
-        const lock = U.insiderLock(name, page.signedIn, page.badges)
-        return lock === "sign-in" ? i18nc("@info", "Sign in to your ChoutesOS account in Accounts, then apply on the website.")
-             : lock === "apply" ? i18nc("@info", "Apply on the website with your ChoutesOS account. You can pick it here once you're accepted.")
-             : ""
-    }
-
-    Loader {
-        id: accountLoader
-        active: Router.isAvailable("accounts/choutes-account")
-        source: Qt.resolvedUrl("../accounts/ChoutesAccountHandle.qml")
-    }
-
-    // A badge the ChoutesOS Team just gave unlocks Beta or Dev without a sync:
-    // ask the account when the page opens, then every 30 seconds while it
-    // stays open (the service sends at most one request every 10 seconds).
-    Timer {
-        interval: 30000
-        repeat: true
-        triggeredOnStart: true
-        running: page.visible && page.signedIn && page.account !== null
-                 && typeof page.account.refreshBadges === "function"
-        onTriggered: page.account.refreshBadges()
-    }
-
     Text {
         Layout.fillWidth: true
         Layout.bottomMargin: Theme.s3
         wrapMode: Text.WordWrap
         font: Theme.body
         color: Theme.textSecondary
-        text: i18nc("@info", "Get new ChoutesOS features before everyone else and help us make them better. You can go back to Stable at any time.")
+        text: i18nc("@info", "Choose which ChoutesOS updates this PC gets. You can change it at any time.")
+    }
+
+    InfoBar {
+        Layout.fillWidth: true
+        Layout.bottomMargin: Theme.s3
+        open: page.channel === "beta"
+        closable: false
+        severity: "warning"
+        title: i18nc("@info", "You're on Beta")
+        message: i18nc("@info", "This PC gets ChoutesOS updates before they are tested. Something may not work right.")
     }
 
     InfoBar {
@@ -93,61 +70,21 @@ PageScaffold {
 
     RadioCard {
         Layout.fillWidth: true
-        searchId: "insider-stable"
+        searchId: "channel-stable"
         title: i18nc("@title update channel", "Stable")
-        description: i18nc("@info", "Tested updates for every day. Recommended.")
+        description: i18nc("@info", "Updates ChoutesOS has tested. Recommended for every day.")
         enabled: page.status !== null && !page.status.channelBusy
         checked: page.channel === "stable"
         onClicked: { page.choose("stable"); checked = Qt.binding(() => page.channel === "stable") }
     }
     RadioCard {
         Layout.fillWidth: true
-        searchId: "insider-public-beta"
-        title: i18nc("@title update channel", "Public Beta")
-        description: i18nc("@info", "New features a few weeks early, once they work well. Open to everyone.")
-        enabled: page.status !== null && !page.status.channelBusy
-        checked: page.channel === "public-beta"
-        onClicked: { page.choose("public-beta"); checked = Qt.binding(() => page.channel === "public-beta") }
-    }
-    RadioCard {
-        Layout.fillWidth: true
-        searchId: "insider-beta"
+        searchId: "channel-beta"
         title: i18nc("@title update channel", "Beta")
-        description: page.lockText("beta") || i18nc("@info", "Features while we finish them. Expect small problems and tell us about them.")
+        description: i18nc("@info", "New ChoutesOS updates as soon as they're made, before they are tested. Things can break.")
         enabled: page.status !== null && !page.status.channelBusy
-                 && U.insiderAllowed("beta", page.signedIn, page.badges)
         checked: page.channel === "beta"
         onClicked: { page.choose("beta"); checked = Qt.binding(() => page.channel === "beta") }
-    }
-    RadioCard {
-        Layout.fillWidth: true
-        searchId: "insider-dev"
-        title: i18nc("@title update channel", "Dev")
-        description: page.lockText("dev") || i18nc("@info", "Every change as soon as it's made, for people who build ChoutesOS. Things can break.")
-        enabled: page.status !== null && !page.status.channelBusy
-                 && U.insiderAllowed("dev", page.signedIn, page.badges)
-        checked: page.channel === "dev"
-        onClicked: { page.choose("dev"); checked = Qt.binding(() => page.channel === "dev") }
-    }
-
-    Text {
-        Layout.fillWidth: true
-        Layout.topMargin: Theme.s3
-        visible: page.channel === "unknown"
-        wrapMode: Text.WordWrap
-        font: Theme.body
-        color: Theme.textSecondary
-        text: i18nc("@info", "This PC gets updates from a channel that isn't one of ChoutesOS's. Pick a channel above to go back to ChoutesOS's updates.")
-    }
-
-    SectionHeader { text: i18nc("@title:group", "Related") }
-
-    NavCard {
-        iconName: "internet-web-browser"
-        iconFallback: "applications-internet"
-        title: i18nc("@title", "Join ChoutesOS Insider")
-        description: i18nc("@info", "Sign up for Public Beta, or apply for Beta and Dev with your ChoutesOS account")
-        onClicked: Qt.openUrlExternally(page.website)
     }
 
     Connections {

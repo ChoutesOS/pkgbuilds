@@ -1,0 +1,69 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Settings > Updates > Update channel: Stable or Beta for the ChoutesOS packages.
+
+Stable gets the updates ChoutesOS tested. Beta also gets newer ChoutesOS updates before they
+are tested. Beta puts the Beta mirror first in /etc/pacman.d/choutes-mirrorlist, the list of
+servers every ChoutesOS tool reads for the ChoutesOS repository (pacman.conf, the update check);
+Stable takes it out again. Every other line of the list stays as it is. Going back to Stable
+downgrades nothing: the newer versions stay until Stable has them too. Runs as root (pkexec,
+org.choutes.settings.update-channel).
+
+  update-channel stable|beta     switch the channel
+  update-channel status          print stable or beta
+"""
+import os
+import re
+import sys
+from pathlib import Path
+
+LIST = Path(os.environ.get("CHOUTES_MIRRORLIST", "/etc/pacman.d/choutes-mirrorlist"))   # changed only by tests
+BETA_NOTE = "# Beta channel (Settings > Updates > Update channel): newer ChoutesOS updates before they are tested."
+BETA_SERVER = "Server = https://packages.choutes.com/beta/$arch"
+SERVER = re.compile(r"^\s*Server\s*=\s*(\S+)")
+
+
+def is_beta_line(line):
+    match = SERVER.match(line)
+    return bool(match) and "/beta/" in match.group(1)
+
+
+def status(lines):
+    return "beta" if any(is_beta_line(l) for l in lines) else "stable"
+
+
+def switched(lines, channel):
+    out = [l for l in lines if l.strip() != BETA_NOTE and not is_beta_line(l)]
+    if channel == "beta":
+        first = next((i for i, l in enumerate(out) if SERVER.match(l)), len(out))
+        out[first:first] = [BETA_NOTE, BETA_SERVER]
+    return out
+
+
+def main(argv):
+    if len(argv) != 2 or argv[1] not in ("stable", "beta", "status"):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    try:
+        lines = LIST.read_text().splitlines()
+    except OSError as error:
+        print(f"update-channel: {error}", file=sys.stderr)
+        return 1
+    if argv[1] == "status":
+        print(status(lines))
+        return 0
+    if not any(SERVER.match(l) and not is_beta_line(l) for l in lines):
+        print(f"update-channel: {LIST} has no ChoutesOS server; not changed", file=sys.stderr)
+        return 1
+    new = switched(lines, argv[1])
+    if new != lines:
+        tmp = LIST.with_name(LIST.name + ".choutes-tmp")
+        tmp.write_text("\n".join(new) + "\n")
+        os.chmod(tmp, 0o644)
+        tmp.replace(LIST)
+    print(argv[1])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
