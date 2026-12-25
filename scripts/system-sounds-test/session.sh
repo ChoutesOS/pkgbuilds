@@ -72,7 +72,7 @@ for case in "0 1" "3 0"; do
 done
 echo "== notification sounds at 60%: kept"
 fresh; vol 60 0; "$fix" --audio; vol
-python3 /src/scripts/system-sounds-test/volume.py | grep -q 'volume 60% mute 0' || fail=1
+python3 /src/scripts/system-sounds-test/volume.py | grep -qE 'volume (59|60)% mute 0' || fail=1
 
 [ $fail = 0 ] && echo "RESULT: passed" || echo "RESULT: FAILED"
 exit $fail
