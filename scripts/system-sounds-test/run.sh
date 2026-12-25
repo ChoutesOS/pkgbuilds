@@ -9,7 +9,7 @@ pacman -Sy --noconfirm --needed pipewire pipewire-pulse wireplumber libpulse lib
   || { echo "packages could not be installed"; exit 1; }
 
 # The published theme package: the system defaults and the ChoutesOS sound theme.
-pkg=choutes-plasma-theme-0.21.1-1-any.pkg.tar.zst
+pkg=choutes-plasma-theme-0.21.1-2-any.pkg.tar.zst
 curl -sfLo /tmp/$pkg "https://github.com/ChoutesOS/packages/releases/download/repo-x86_64/$pkg" \
   || { echo "theme package could not be downloaded"; exit 1; }
 tar -C / -xf /tmp/$pkg etc/xdg/kdeglobals etc/xdg/plasma_workspace.notifyrc usr/share/sounds/choutes
@@ -21,4 +21,4 @@ cmake -S "$src/scripts/system-sounds-test" -B /tmp/ev >/dev/null && make -C /tmp
 
 install -Dm644 "$src/scripts/system-sounds-test/peak.py" /usr/share/choutes-test/peak.py
 export XDG_RUNTIME_DIR=/tmp/run QT_QPA_PLATFORM=offscreen; mkdir -p -m700 $XDG_RUNTIME_DIR
-dbus-run-session -- bash "$src/scripts/system-sounds-test/session.sh" "$fix"
+dbus-run-session -- bash "$src/scripts/system-sounds-test/${2:-session.sh}" "$fix"
