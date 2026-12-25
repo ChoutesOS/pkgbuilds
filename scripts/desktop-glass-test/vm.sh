@@ -231,12 +231,41 @@ functions_test() {
   shot "${tag}-24-clock-menu"
   q keys esc; sleep 2
   vs "grep -A6 'ActionPlugins\]\[1\]' ~/.config/plasma-org.kde.plasma.desktop-appletsrc" || true
-  # The power button at the end of the taskbar.
+  # The bell at the end of the taskbar: the notifications (no power button, no Show Desktop).
   q move $((W - 30)) $((H - 26)); sleep 2
-  shot "${tag}-25-power-hover"
+  shot "${tag}-25-bell-hover"
   q click; sleep 3
-  shot "${tag}-26-power-list"
+  shot "${tag}-26-bell-list"
   q keys esc; sleep 2
+  echo "--- right bar, clock look, search shortcut, top search, lively wallpaper:"
+  vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var b = panels(); for (var i = 0; i < b.length; i++) { var w = b[i].widgets(); var n = []; for (var j = 0; j < w.length; j++) n.push(w[j].type); print(b[i].location + \" \" + b[i].hiding + \": \" + n.join(\", \")); }'" || true
+  vs "grep -E '^(fontSize|dateFormat|dateDisplayFormat|showDate|autoFontAndSize)=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc; grep -E '^(extraItems)=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc" || true
+  vs "grep -A2 'org.kde.krunner.desktop' ~/.config/kglobalshortcutsrc; grep -i 'shortcut' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | head -4" || true
+  vs 'ls /usr/share/plasma/wallpapers/org.choutes.animated /usr/share/plasma/wallpapers/org.choutes.animated/contents/ui' || true
+  echo "--- QML errors of the desktop since login (nothing is good):"
+  vs 'journalctl --user -b --no-pager | grep -iE "qml.*(error|expected token)|file:///usr/share/plasma/plasmoids/org.choutes" | grep -viE "warning: .*binding loop" | tail -15' || true
+  # The search of the taskbar with its shortcut: the results open above the taskbar.
+  q move $((W / 2)) $((H / 3)); sleep 1
+  q keys alt+spc; sleep 3
+  shot "${tag}-25a-search-alt-space"
+  q type "term"; sleep 3
+  shot "${tag}-25b-search-results"
+  q keys esc; sleep 2
+  # Alt+F2 no longer opens a search bar at the top of the screen.
+  q keys alt+f2; sleep 3
+  shot "${tag}-25c-no-top-search"
+  q keys esc; sleep 2
+  # A full window: the taskbar goes; the cursor at the bottom brings it back.
+  vs 'setsid -f konsole > /dev/null 2>&1'; sleep 6
+  q keys meta_l+up; sleep 4
+  q move $((W / 2)) $((H / 3)); sleep 3
+  shot "${tag}-25d-full-window"
+  q move $((W / 2)) $((H - 1)); sleep 3
+  shot "${tag}-25e-bottom-edge"
+  q move 160 $((H - 1)); sleep 3
+  shot "${tag}-25f-bottom-left"
+  q move $((W / 2)) $((H / 3)); sleep 1
+  vs 'pkill -x konsole' || true; sleep 3
   # The clipboard: no icon in the tray, the history opens with Win+V.
   vs 'echo choutes-clipboard-test | wl-copy 2> /dev/null || qdbus6 org.kde.klipper /klipper setClipboardContents "ChoutesOS clipboard test"' || true
   sleep 1
@@ -270,6 +299,16 @@ functions_test() {
   shot "${tag}-32-lock-power"
   vm 'sudo loginctl unlock-sessions'; sleep 6
   vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var b = panels(); for (var i = 0; i < b.length; i++) { var w = b[i].widgets(\"org.kde.plasma.digitalclock\"); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = [\"Appearance\"]; w[j].writeConfig(\"use24hFormat\", 1); w[j].reloadConfig(); } }'"
+  echo "--- lively wallpaper with an animated GIF:"
+  vs 'ffmpeg -loglevel error -y -f lavfi -i "testsrc2=size=640x360:rate=10:duration=3" ~/lively.gif && ls -l ~/lively.gif' || true
+  vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var d = desktops(); for (var i = 0; i < d.length; i++) { d[i].wallpaperPlugin = \"org.choutes.animated\"; d[i].currentConfigGroup = [\"Wallpaper\", \"org.choutes.animated\", \"General\"]; d[i].writeConfig(\"Source\", \"file:///home/tester/lively.gif\"); d[i].reloadConfig(); }'" || true
+  sleep 8
+  q move $((W / 2)) $((H / 3)); sleep 1
+  shot "${tag}-34-lively-a"
+  sleep 1.5
+  shot "${tag}-34-lively-b"
+  vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var d = desktops(); for (var i = 0; i < d.length; i++) { d[i].wallpaperPlugin = \"org.kde.image\"; }'" || true
+  sleep 6
   echo "--- memory of the session (MB):"
   vs 'for p in plasmashell kwin_wayland kded6 ksmserver xdg-desktop-portal-kde; do ps -C $p -o rss= | awk -v n=$p "{s+=\$1} END {printf \"%s %d\n\", n, s/1024}"; done; free -m | head -2'
   vs 'ps -u "$(id -u)" -o rss=,comm= | sort -rn | head -15 | awk "{printf \"%6d MB %s\n\", \$1/1024, \$2}"; ps -u "$(id -u)" -o rss= | awk "{s+=\$1} END {printf \"session total %d MB\n\", s/1024}"'
