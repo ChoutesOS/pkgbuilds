@@ -1,7 +1,7 @@
 # Maintainer: ChoutesOS <admin@choutes.com>
 pkgname=choutes-system-settings
 pkgver=5.5.19
-pkgrel=2
+pkgrel=3
 pkgdesc='Settings of ChoutesOS: display, sound, network, Bluetooth, personalization and more in one window, in place of KDE System Settings'
 arch=('x86_64')
 url='https://choutes.com'
@@ -41,7 +41,7 @@ source=('systemsettings' 'systemsettings.desktop' 'kdesystemsettings.desktop'
         'page-Sound.qml' 'page-Power.qml' 'page-About.qml' 'page-Bluetooth.qml'
         'page-Network.qml' 'page-Personalization.qml' 'page-Time.qml'
         'page-Updates.qml')
-sha256sums=('73f786d94a22e238a5fc179bbd4bc018208eff8e71e4e3c583af807e8928c299'
+sha256sums=('212a7c9ca00aefdfd2b6ff5191a8f0e9145ddde200d0cb449bea8485e2cf58ca'
             '2abd6f0f1bdcea33fee202a2f9b811cab41ab2903b114e04c00c1ac917f4741f'
             '541846c832eb29b8f41902b8626c42cc2def3b7479379f745c5de17ee6fe7a3b'
             'a02121d9f837e8ee1beb1026e23d26e689aa38ab2593f97499413b70dbeb1189'
