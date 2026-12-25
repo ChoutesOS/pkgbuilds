@@ -570,7 +570,8 @@ case "${mode}" in
     elif [[ "${1:-}" == system ]]; then
       # --only-if-new (choutes update): with nothing new (no update, no new part of ChoutesOS, no
       # kernel change) nothing waits for a restart, and the caller says it is up to date (exit 3).
-      if [[ "${2:-}" == --only-if-new && -z "$(pacman -Qu 2>/dev/null)" && -z "$(missing_added)" ]] \
+      # pacman -Sup also lists a package that replaces an installed one, which pacman -Qu leaves out.
+      if [[ "${2:-}" == --only-if-new && -z "$(pacman -Sup --noconfirm --print-format '%n' 2>/dev/null)" && -z "$(missing_added)" ]] \
          && [[ ! "$(/usr/lib/choutes/kernel plan 2>/dev/null)" =~ ^(choutes|lts)$ ]]; then
         rm -rf "${OFFLINE}"
         echo "ChoutesOS is up to date."

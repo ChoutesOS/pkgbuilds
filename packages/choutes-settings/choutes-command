@@ -109,12 +109,13 @@ case "${cmd}" in
     if (( ! yes )); then
       check_updates
       echo
-      if (( pending == 0 )); then
-        echo "${bold}ChoutesOS is up to date.${plain}"
-        exit 0
+      # Nothing listed: no question. choutes-update still checks what checkupdates leaves out (a
+      # package that replaces an installed one, a new part of ChoutesOS, the kernel) and says
+      # "ChoutesOS is up to date." when nothing is new.
+      if (( pending != 0 )); then
+        ask "Get every update now? The system update is installed when the computer restarts." \
+          || { echo "Nothing was changed."; exit 0; }
       fi
-      ask "Get every update now? The system update is installed when the computer restarts." \
-        || { echo "Nothing was changed."; exit 0; }
     fi
     exec choutes-update
     ;;
