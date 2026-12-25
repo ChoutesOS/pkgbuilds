@@ -60,7 +60,8 @@
         "5.5.0-1": "Works with the new Choutes Kernel.",
         "5.5.11-1": "Updated together with the other ChoutesOS apps; it works as before.",
         "5.5.12-1": "Updated together with the other ChoutesOS apps; it works as before.",
-        "5.5.16-1": "Welcome has the new ChoutesOS design: a glass side panel with Home, Your computer, the ChoutesOS tools, and help, and a new icon. ChoutesOS Setup shows its steps at the top and one glass panel for each step."
+        "5.5.16-1": "Welcome has the new ChoutesOS design: a glass side panel with Home, Your computer, the ChoutesOS tools, and help, and a new icon. ChoutesOS Setup shows its steps at the top and one glass panel for each step.",
+        "5.5.19-5": "Updated together with choutes-app-base 5.5.19-5."
     },
     "choutes-release": {
         "0.3.0-1": "Choutes Project packages are now downloaded from the new Choutes Project package repository.",
@@ -143,7 +144,8 @@
         "5.1.0-3": "A new boot screen with the name ChoutesOS: the start, update, shut down and restart screens, dark and light. The recovery screens read the keyboard directly, so the arrow keys and Enter work.",
         "5.1.0-5": "Fixes the computers that stayed at the boot screen after the last update: the recovery screens need the tools date and tr, which were missing at boot. The boot image is made again with them.",
         "5.1.0-6": "The boot screen and the recovery screens of 5.1.0-2 again (the changes of 5.1.0-3 to 5.1.0-5 are taken out).",
-        "5.2.0-6": "On the recovery screens at start-up, only the arrow keys and Enter are used, so the computer never stops at the boot screen."
+        "5.2.0-6": "On the recovery screens at start-up, only the arrow keys and Enter are used, so the computer never stops at the boot screen.",
+        "5.2.0-7": "From the boot menu to the login screen you only see the ChoutesOS boot screen: no lines of text and no blinking cursor before or after it."
     },
     "choutes-wallpapers": {
         "0.2.0-2": "New default wallpaper \"Choutes Project (light and dark)\": white contour lines with Choutes Project Light, black ones with Choutes Project Dark.",
@@ -190,7 +192,8 @@
         "0.19.0-36": "choutes list no longer shows KDE Plasma, the kernel, and the ChoutesOS packages as installed by you, and choutes remove says when a Flatpak app is not installed.",
         "0.19.0-37": "Mission Center is removed by itself once the new Task Manager of ChoutesOS is installed, and is no longer installed again. You can still install it yourself in Software.",
         "0.19.0-38": "USB sticks, external disks and memory cards are mounted by themselves when you plug them in. NTFS drives belong to you, so you can add and delete files and folders on them without a command.",
-        "0.19.0-39": "Play as a Game opens Windows games in Choutes Play, and gaming mode also recognizes games started from Choutes Play."
+        "0.19.0-39": "Play as a Game opens Windows games in Choutes Play, and gaming mode also recognizes games started from Choutes Play.",
+        "0.19.0-40": "choutes update installs the ChoutesOS update when the computer restarts, with the Updating screen, and asks no password for it. When everything is already up to date, it says so and no longer asks you to restart. choutes install also installs apps from the AUR, after telling you that they come from outside ChoutesOS. paru, yay and the other AUR helpers in a terminal point you to choutes."
     },
     "plasma-setup": {
         "6.8.2-4": "The first start wizard has no Restart or Shut Down buttons on its welcome screen.",
@@ -271,7 +274,8 @@
         "5.5.19-1": "Software shows the updates of your applications (Flatpak and AUR) and needs no restart. ChoutesOS, the kernel and the system packages are updated in Settings > Updates. Software stays ready in the background, so it opens at once, and tells you for 15 seconds when new updates are found.",
         "5.5.19-2": "An AppImage that you add gets its own icon, the one its developers put in it, in the menu and in Software. AppImages added before without an icon get theirs the next time Software opens.",
         "5.5.19-3": "Updated together with choutes-app-base 5.5.19-3; nothing changes in how Software looks or works.",
-        "5.5.19-4": "Choutes Play takes the place of Faugus Launcher among the game launchers."
+        "5.5.19-4": "Choutes Play takes the place of Faugus Launcher among the game launchers.",
+        "5.5.19-5": "Pause updates is in Settings > Updates only; Software's Library no longer shows it twice. Helium can be removed like any other app, so you can change your browser. Other file managers and app stores are not offered, because ChoutesOS has its own Files and Software."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -325,7 +329,8 @@
         "5.5.3-1": "Secure Boot has moved to Software, on the Updates page.",
         "5.5.11-1": "Updated together with the other ChoutesOS apps; it works as before.",
         "5.5.12-1": "Updated together with the other ChoutesOS apps; it works as before.",
-        "5.5.16-1": "Driver Manager has the new ChoutesOS design: a glass side panel with this computer, updates, and every kind of device, and a new icon."
+        "5.5.16-1": "Driver Manager has the new ChoutesOS design: a glass side panel with this computer, updates, and every kind of device, and a new icon.",
+        "5.5.19-5": "Updated together with choutes-app-base 5.5.19-5."
     },
     "choutes-about": {
         "3.0.0-1": "About Choutes Project is now a package of its own.",
@@ -399,7 +404,8 @@
         "5.5.19-1": "Settings and Software stay ready in the background for every user and show a notification for 15 seconds when new updates are found: system updates open Settings > Updates, application updates open Software.",
         "5.5.19-2": "Every ChoutesOS app opens again the way you closed it: maximized, full screen, or with the size you gave it.",
         "5.5.19-3": "Settings > Updates finds every system update again, also a new package that replaces an installed one, such as ChoutesOS Files in place of Dolphin; before, Settings could say that ChoutesOS was up to date while updates were waiting.",
-        "5.5.19-4": "Choutes Play takes the place of Faugus Launcher in Software, the Gaming profile, Windows App Support and ChoutesOS Setup. Computers that have Faugus Launcher get Choutes Play with the system update."
+        "5.5.19-4": "Choutes Play takes the place of Faugus Launcher in Software, the Gaming profile, Windows App Support and ChoutesOS Setup. Computers that have Faugus Launcher get Choutes Play with the system update.",
+        "5.5.19-5": "Every update of ChoutesOS, also of the ChoutesOS applications, is installed again when the computer restarts, with the Updating screen at start-up. ChoutesOS updates no longer ask for your password; apps from outside ChoutesOS (the AUR) still do. Other file managers, app stores and AUR helpers such as yay cannot be installed, because ChoutesOS has its own Files, Software and choutes."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
@@ -450,7 +456,8 @@
         "5.5.0-1": "Works with the new Choutes Kernel.",
         "5.5.11-1": "Updated together with the other ChoutesOS apps; it works as before.",
         "5.5.12-1": "Updated together with the other ChoutesOS apps; it works as before.",
-        "5.5.16-1": "Cleaner has the new ChoutesOS design: a glass side panel with Overview, What to clear, and Automatic cleaning, and a new icon."
+        "5.5.16-1": "Cleaner has the new ChoutesOS design: a glass side panel with Overview, What to clear, and Automatic cleaning, and a new icon.",
+        "5.5.19-5": "Updated together with choutes-app-base 5.5.19-5."
     },
     "choutes-backgrounds": {
         "5.0.0-1": "Fourteen wallpapers in a dark and a light version."
@@ -461,7 +468,8 @@
     "choutes-system-settings": {
         "5.0.0-1": "Settings: appearance, wallpaper, display (with resolutions that a screen does not report), devices, system update, and information about this computer.",
         "5.5.19-1": "Settings replaces KDE System Settings: every page works inside Settings, including the KDE settings modules. The new Updates page installs the updates of ChoutesOS, the kernel and the system packages, with a Restart now button once the update is ready.",
-        "5.5.19-2": "Settings > Updates lists every update that waits, also a package that replaces another one (ChoutesOS Files replaces Dolphin). While Settings checks, only the arrow turns, and the icon stands upright afterwards."
+        "5.5.19-2": "Settings > Updates lists every update that waits, also a package that replaces another one (ChoutesOS Files replaces Dolphin). While Settings checks, only the arrow turns, and the icon stands upright afterwards.",
+        "5.5.19-3": "Settings > Updates installs every ChoutesOS update at the restart, with the Updating screen at start-up, also when only the ChoutesOS applications are new, and asks no password for it."
     },
     "choutes-first-start": {
         "5.0.0-1": "The first start creates your account, the administrator password, and the computer name, checks the system files once, and opens the desktop."
