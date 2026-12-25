@@ -144,7 +144,7 @@ Item {
             }
         }
 
-        SectionHeader { text: i18nc("@title:group", "Related settings") }
+        SectionHeader { visible: false; text: i18nc("@title:group", "Related settings") }
         LinkCard {
             Layout.fillWidth: true
             iconName: "org.choutes.settings-fonts"
@@ -152,7 +152,8 @@ Item {
             title: i18nc("@label", "More font settings")
             description: i18nc("@info", "The fonts of the desktop and apps, sizes and smoothing")
             searchId: "font-settings"
-            enabled: typeof moduleHost !== "undefined"
+            // shortcut: opens a KDE module window, hidden until ChoutesOS has its own page
+            visible: false
             onClicked: moduleHost.openExternal("kcm_fonts")
         }
     }

@@ -113,19 +113,19 @@ PageScaffold {
         copyable: false
     }
 
+    // shortcut: app permissions open a KDE module window, hidden until ChoutesOS has its own page
     SectionHeader {
-        visible: page.storeApp
+        visible: false
         text: i18nc("@title:group", "App permissions")
     }
     ButtonCard {
         Layout.fillWidth: true
-        visible: page.storeApp
         iconName: "org.choutes.settings-permissions"
         iconFallback: "security-medium"
         title: i18nc("@label", "Files, devices and network this app can use")
         description: i18nc("@info", "Store apps only reach what they are allowed to")
         buttonText: i18nc("@action:button", "Change")
-        enabled: typeof moduleHost !== "undefined"
+        visible: false
         onButtonClicked: moduleHost.openExternal("kcm_flatpak")
     }
 

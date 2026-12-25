@@ -89,7 +89,7 @@ PageScaffold {
         }
     }
 
-    SectionHeader { text: i18nc("@title:group", "Related settings") }
+    SectionHeader { visible: false; text: i18nc("@title:group", "Related settings") }
     LinkCard {
         Layout.fillWidth: true
         iconName: "org.choutes.settings-startup"
@@ -97,7 +97,8 @@ PageScaffold {
         title: i18nc("@label", "More startup options")
         description: i18nc("@info", "Scripts and services that start when you sign in")
         searchId: "more-startup-options"
-        enabled: typeof moduleHost !== "undefined"
+        // shortcut: opens a KDE module window, hidden until ChoutesOS has its own page
+        visible: false
         onClicked: moduleHost.openExternal("kcm_autostart")
     }
 
