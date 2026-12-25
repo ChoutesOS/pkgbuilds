@@ -2,7 +2,7 @@
 #
 # Files of ChoutesOS: the file manager with tabs in the title bar, a Home page with Quick
 # access, and a modern command bar. Built from the upstream Files sources in source=() (a GPL
-# fork of KDE's Dolphin, release of 26 Nov 2026; authors and licence notices kept in the code)
+# fork of KDE's Dolphin, as of 25 Dec 2026; authors and licence notices kept in the code)
 # with its archive library. It takes the place of Dolphin: the same program name, the same
 # settings and Dolphin's own translations, with the ChoutesOS colours (from the colour scheme),
 # icons and logo. The source archive (see NAMES.md in it) is published under this repository's
@@ -10,9 +10,9 @@
 # libdolphinvcs (Dolphin's version control interface, for the Git and other Dolphin plugins)
 # is built from the KDE Dolphin release in the repositories (dolphinvcs.cmake).
 pkgname=choutes-files
-pkgver=25.12.3.r20261126
-pkgrel=2
-_src=choutes-files-src-20261126                           # Files and its archive library, 26 Nov 2026
+pkgver=25.12.3.r20261225
+pkgrel=1
+_src=choutes-files-src-20261225                           # Files and its archive library, 25 Dec 2026
 _dolphin=26.12.0                                          # KDE Dolphin, for libdolphinvcs
 pkgdesc='ChoutesOS Files: file manager with tabs in the title bar, Home and Quick access (based on Dolphin)'
 arch=('x86_64')
@@ -45,7 +45,7 @@ source=("${_src}.tar.xz::https://github.com/ChoutesOS/pkgbuilds/releases/downloa
         '0008-choutesos-names.patch'
         'choutes-files-drive.svg'
         'choutes-files-usb.svg')
-sha256sums=('d64d3516f5f648f8963ec351ad7b8cf3d4ce426f70a2fa54232e20996a4d91dd'
+sha256sums=('2e430511f937fad6dc12c6b7787ac724b76155bc94d92b495f97166542a7dd0d'
             '9183717f72c2a937fead2a5819b5d6f400c38b1345e73fa389a456d20d586a16'
             'SKIP'
             'SKIP'

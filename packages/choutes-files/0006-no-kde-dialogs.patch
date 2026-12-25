@@ -1,8 +1,7 @@
 diff --git a/src/dolphinmainwindow.cpp b/src/dolphinmainwindow.cpp
-index 6d644da..01d3f05 100644
 --- a/src/dolphinmainwindow.cpp
 +++ b/src/dolphinmainwindow.cpp
-@@ -873,6 +873,13 @@ void DolphinMainWindow::createDirectory()
+@@ -873,6 +873,13 @@
              return;
          }
  
@@ -16,7 +15,7 @@ index 6d644da..01d3f05 100644
          m_newFileMenu->setWorkingDirectory(targetDirectory);
          m_newFileMenu->createDirectory();
      }
-@@ -1502,6 +1509,11 @@ void DolphinMainWindow::openTerminalJob(const QUrl &url)
+@@ -1502,6 +1509,11 @@
  
  void DolphinMainWindow::editSettings()
  {
@@ -29,10 +28,9 @@ index 6d644da..01d3f05 100644
          DolphinViewContainer *container = activeViewContainer();
          container->view()->writeSettings();
 diff --git a/src/dolphinmainwindow.h b/src/dolphinmainwindow.h
-index a1244fb..5f33716 100644
 --- a/src/dolphinmainwindow.h
 +++ b/src/dolphinmainwindow.h
-@@ -706,7 +706,7 @@ private:
+@@ -706,7 +706,7 @@
      void choutesActiveViewChanged(DolphinViewContainer *container);
      void choutesUpdateShell();
      void choutesShowRightPane();
@@ -42,7 +40,6 @@ index a1244fb..5f33716 100644
      /**
       * Initializes or re-initializes the KFileItemActions instance.
 diff --git a/src/dolphinmainwindow_choutes.cpp b/src/dolphinmainwindow_choutes.cpp
-index d153a3c..eb04491 100644
 --- a/src/dolphinmainwindow_choutes.cpp
 +++ b/src/dolphinmainwindow_choutes.cpp
 @@ -39,6 +39,7 @@
@@ -50,10 +47,10 @@ index d153a3c..eb04491 100644
  
  #include <KActionCollection>
 +#include <KIO/MkdirJob>
+ #include <KStandardAction>
  #include <KIO/SimpleJob>
  #include <KIO/StoredTransferJob>
- #include <KJobWidgets>
-@@ -90,7 +91,7 @@ QString quotedPaths(const KFileItemList &items, const QUrl &folder)
+@@ -91,7 +92,7 @@
  }
  }
  
@@ -62,7 +59,7 @@ index d153a3c..eb04491 100644
  {
      if (!m_activeViewContainer || m_activeViewContainer->isShowingPage()) {
          return;
-@@ -107,7 +108,7 @@ void DolphinMainWindow::choutesCreateItem(const QString &baseName, const QString &s
+@@ -108,7 +109,7 @@
          }
          target = QUrl::fromLocalFile(dir + QLatin1Char('/') + name);
      }
@@ -72,7 +69,6 @@ index d153a3c..eb04491 100644
      QPointer<DolphinMainWindow> self(this);
      connect(job, &KJob::result, this, [self, target](KJob *job) {
 diff --git a/src/panels/folders/treeviewcontextmenu.cpp b/src/panels/folders/treeviewcontextmenu.cpp
-index ec1ccb4..1a23c74 100644
 --- a/src/panels/folders/treeviewcontextmenu.cpp
 +++ b/src/panels/folders/treeviewcontextmenu.cpp
 @@ -14,6 +14,7 @@
@@ -83,7 +79,7 @@ index ec1ccb4..1a23c74 100644
  #include <KIO/Paste>
  #include <KIO/PasteJob>
  #include <KJobWidgets>
-@@ -191,6 +192,8 @@ void TreeViewContextMenu::moveToTrash()
+@@ -191,6 +192,8 @@
  {
      using Iface = KIO::AskUserActionInterface;
      auto *deleteJob = new KIO::DeleteOrTrashJob(QList{m_fileItem.url()}, Iface::Trash, Iface::DefaultConfirmation, m_parent);
@@ -92,7 +88,7 @@ index ec1ccb4..1a23c74 100644
      deleteJob->start();
  }
  
-@@ -198,6 +201,8 @@ void TreeViewContextMenu::deleteItem()
+@@ -198,6 +201,8 @@
  {
      using Iface = KIO::AskUserActionInterface;
      auto *deleteJob = new KIO::DeleteOrTrashJob(QList{m_fileItem.url()}, Iface::Delete, Iface::DefaultConfirmation, m_parent);
@@ -102,10 +98,9 @@ index ec1ccb4..1a23c74 100644
  }
  
 diff --git a/src/choutes/commandbar/commandbar.cpp b/src/choutes/commandbar/commandbar.cpp
-index b3ed997..8ed2cb6 100644
 --- a/src/choutes/commandbar/commandbar.cpp
 +++ b/src/choutes/commandbar/commandbar.cpp
-@@ -920,6 +920,12 @@ void CommandBar::fillNewExtras()
+@@ -920,6 +920,12 @@
      QAction *createDir = sourceAction(QStringLiteral("create_dir"));
      if (!current.isEmpty() && createDir && !createDir->shortcut().isEmpty() && current.first()->shortcut() == createDir->shortcut()) {
          current.first()->setText(i18nc("@action:inmenu a new folder", "Folder"));
@@ -119,10 +114,9 @@ index b3ed997..8ed2cb6 100644
      QAction *text = sourceAction(name(Ids::newText));
      if (text) {
 diff --git a/src/choutes/navpane/navigationmodel.cpp b/src/choutes/navpane/navigationmodel.cpp
-index b20a0ed..dcb849d 100644
 --- a/src/choutes/navpane/navigationmodel.cpp
 +++ b/src/choutes/navpane/navigationmodel.cpp
-@@ -329,7 +329,8 @@ void NavigationModel::reloadDrives()
+@@ -337,7 +337,8 @@
      if (m_drives) {
          const QList<NavPane::Drive> list = m_drives->drives();
          for (const NavPane::Drive &d : list) {
@@ -133,10 +127,9 @@ index b20a0ed..dcb849d 100644
              node->removable = d.removable;
              node->usage = d.usage;
 diff --git a/src/choutes/navpane/navigationpane.cpp b/src/choutes/navpane/navigationpane.cpp
-index f42d736..b97ceef 100644
 --- a/src/choutes/navpane/navigationpane.cpp
 +++ b/src/choutes/navpane/navigationpane.cpp
-@@ -578,6 +578,8 @@ void NavigationPane::contextMenuEvent(QContextMenuEvent *event)
+@@ -599,6 +599,8 @@
          menu.addAction(QIcon::fromTheme(QStringLiteral("trash-empty")), i18nc("@action:inmenu", "Empty Recycle Bin"), this, [this] {
              using Ask = KIO::AskUserActionInterface;
              auto *job = new KIO::DeleteOrTrashJob(QList<QUrl>{}, Ask::EmptyTrash, Ask::DefaultConfirmation, window());
@@ -146,7 +139,6 @@ index f42d736..b97ceef 100644
          });
      }
 diff --git a/src/choutes/ui/tokentable.h b/src/choutes/ui/tokentable.h
-index da52fea..6f4c9d1 100644
 --- a/src/choutes/ui/tokentable.h
 +++ b/src/choutes/ui/tokentable.h
 @@ -16,7 +16,7 @@
@@ -159,7 +151,6 @@ index da52fea..6f4c9d1 100644
  CHOUTES_TOKEN(bgBase, 0xff141318, 0xfff5f4f7)
  CHOUTES_TOKEN(bgCard, 0x0dffffff, 0xd9ffffff)
 diff --git a/src/trash/dolphintrash.cpp b/src/trash/dolphintrash.cpp
-index ae3f1e2..1faf86d 100644
 --- a/src/trash/dolphintrash.cpp
 +++ b/src/trash/dolphintrash.cpp
 @@ -10,6 +10,7 @@
@@ -170,7 +161,7 @@ index ae3f1e2..1faf86d 100644
  #include <KLocalizedString>
  #include <KNotification>
  #include <Solid/Device>
-@@ -80,6 +81,8 @@ void Trash::empty(QWidget *window)
+@@ -80,6 +81,8 @@
  {
      using Iface = KIO::AskUserActionInterface;
      auto *emptyJob = new KIO::DeleteOrTrashJob(QList<QUrl>{}, Iface::EmptyTrash, Iface::DefaultConfirmation, window);
@@ -180,7 +171,6 @@ index ae3f1e2..1faf86d 100644
          if (!emptyJob->error()) {
              notifyEmptied();
 diff --git a/src/views/dolphinview.cpp b/src/views/dolphinview.cpp
-index 02d0b72..12b6582 100644
 --- a/src/views/dolphinview.cpp
 +++ b/src/views/dolphinview.cpp
 @@ -50,6 +50,7 @@
@@ -191,7 +181,7 @@ index 02d0b72..12b6582 100644
  #include <KIO/DropJob>
  #include <KIO/JobUiDelegate>
  #include <KIO/Paste>
-@@ -840,6 +841,8 @@ void DolphinView::trashSelectedItems()
+@@ -840,6 +841,8 @@
  
      using Iface = KIO::AskUserActionInterface;
      auto *trashJob = new KIO::DeleteOrTrashJob(list, Iface::Trash, Iface::DefaultConfirmation, this);
@@ -200,7 +190,7 @@ index 02d0b72..12b6582 100644
      connect(trashJob, &KJob::result, this, &DolphinView::slotTrashFileFinished);
      m_selectNextItem = true;
      trashJob->start();
-@@ -851,6 +854,8 @@ void DolphinView::deleteSelectedItems()
+@@ -851,6 +854,8 @@
  
      using Iface = KIO::AskUserActionInterface;
      auto *trashJob = new KIO::DeleteOrTrashJob(list, Iface::Delete, Iface::DefaultConfirmation, this);

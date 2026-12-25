@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Trial build of ChoutesOS Files (a GPL-2.0-or-later fork of Dolphin; its source is downloaded below)
-# in a container: builds its archive library and Files at the release of 26 Nov 2026
+# in a container: builds its archive library and Files at the release of 25 Dec 2026
 # against the KDE libraries in the repositories, then opens it in ChoutesOS Dark and Light
 # with the ChoutesOS icons and takes pictures. Nothing here is installed on a user's PC.
 # Usage: test.sh SOURCE_DIR OUT_DIR
 set -euo pipefail
 SRC="$1"; OUT="$2"
-FILES_SRC=https://github.com/ChoutesOS/pkgbuilds/releases/download/choutes-files-src-20261126/choutes-files-src-20261126.tar.bin
-FILES_SHA=d64d3516f5f648f8963ec351ad7b8cf3d4ce426f70a2fa54232e20996a4d91dd   # Files and its archive library, 26 Nov 2026
+FILES_SRC=https://github.com/ChoutesOS/pkgbuilds/releases/download/choutes-files-src-20261225/choutes-files-src-20261225.tar.bin
+FILES_SHA=2e430511f937fad6dc12c6b7787ac724b76155bc94d92b495f97166542a7dd0d   # Files and its archive library, 25 Dec 2026
 mkdir -p "${OUT}"
 pacman -Syu --noconfirm --needed base-devel git cmake ninja extra-cmake-modules python \
   qt6-base qt6-declarative qt6-multimedia qt6-wayland qt6-tools \
