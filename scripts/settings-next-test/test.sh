@@ -62,17 +62,22 @@ assert s.get("lastCheck"), "no time of the check"
 PY
 
 echo "== search: each word finds its setting"
+cat > /tmp/search.sh <<'SH'
+# every word in one session: the runner stays up between words
 fails=0
 for q in wifi bluetooth volume wallpaper firewall update battery time \
          "kertas dinding" "kata laluan" bunyi kecerahan "kemas kini" bateri rangkaian \
          cuaca "jaga bateri" wine "aplikasi windows" pemacu "secure boot"; do
-  got="$(run dbus-run-session -- gdbus call --session --dest org.choutes.settings.runner \
+  got="$(gdbus call --session --dest org.choutes.settings.runner \
           --object-path /runner --method org.kde.krunner1.Match "${q}" 2>&1 || true)"
   first="$(grep -oE "\('[^']+', '[^']+'" <<<"${got}" | head -3 | sed "s/('//; s/', '/ = /; s/'$//" | paste -sd ';' -)"
   echo "${q}: ${first:-NOTHING}"
   [[ -n "${first}" ]] || fails=$((fails + 1))
 done
 echo "words that found nothing: ${fails}"
+pkill -f choutes-settings-runner || true
+SH
+run dbus-run-session -- bash /tmp/search.sh
 
 echo "== the ChoutesOS password prompt"
 /usr/libexec/choutes-settings/choutes-polkit-agent --self-test

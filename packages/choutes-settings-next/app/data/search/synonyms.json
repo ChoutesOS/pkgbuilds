@@ -519,7 +519,10 @@
                 "wifi password",
                 "connect to wifi",
                 "se connecter au wifi",
-                "hotspot nearby"
+                "hotspot nearby",
+                "wayarles",
+                "rangkaian wayarles",
+                "sambung wifi"
             ]
         },
         {
@@ -821,7 +824,15 @@
                 "check for updates",
                 "rechercher des mises à jour",
                 "software update",
-                "windows update"
+                "windows update",
+                "update",
+                "updates",
+                "system update",
+                "kemas kini",
+                "kemaskini",
+                "kemas kini sistem",
+                "naik taraf",
+                "restart to update"
             ]
         },
         {
