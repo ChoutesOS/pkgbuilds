@@ -1,0 +1,42 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+# The ChoutesOS administrator prompt: when an app asks for administrator rights (pkexec, Settings,
+# Software, Restore Points...), the screen dims and a rust-glass card in the ChoutesOS colours asks
+# for the password, with the app's name and icon, who published it (ChoutesOS for the packages of
+# its repositories) and the command it will run. It replaces the stock prompt of the desktop,
+# which stays installed and starts again if this package is removed.
+# Adapted from the administrator prompt by techoraye (GPL-3.0-or-later), with the publisher read
+# from pacman. The sources are in agent/.
+pkgname=choutes-polkit-agent
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Administrator password prompt of ChoutesOS'
+arch=('x86_64')
+url='https://choutes.com'
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-declarative' 'polkit' 'layer-shell-qt' 'pacman' 'inter-font' 'glib2' 'glibc' 'gcc-libs')
+makedepends=('cmake')
+
+prepare() {
+  rm -rf agent
+  cp -r "${startdir}/agent" agent
+}
+
+build() {
+  cmake -B build -S agent \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTING=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+check() {
+  QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+  test -x "${pkgdir}/usr/lib/choutes/choutes-polkit-agent" \
+    || { echo "the prompt was not built" >&2; return 1; }
+  install -Dm644 agent/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
