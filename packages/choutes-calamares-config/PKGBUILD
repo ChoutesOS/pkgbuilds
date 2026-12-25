@@ -1,22 +1,22 @@
-# Maintainer: Choutes Project <admin@choutes.com>
+# Maintainer: ChoutesOS <admin@choutes.com>
 pkgname=choutes-calamares-config
-pkgver=5.3.6
+pkgver=2026.12.26
 pkgrel=1
-_commit=d00d70ce53a22d666deb8c43df6503a85c14d0ac
-pkgdesc='Choutes Project configuration, branding, and slideshow for the Calamares installer'
+_commit=99b2605907692dc47d3834d3a2dc8e93459c98bc
+pkgdesc='ChoutesOS configuration, branding, and slideshow for the Calamares installer'
 arch=('any')
-url='https://github.com/ChoutesOS/choutes-calamares-config'
+url='https://github.com/ChoutesOS/installer'
 license=('GPL-3.0-or-later')
 # Earlier name of this package; computers that have it get this one instead.
 conflicts=('choutesos-calamares-config')
 replaces=('choutesos-calamares-config')
 makedepends=('git')
 backup=('etc/calamares/settings.conf')
-source=("${pkgname}::git+${CHOUTES_CALAMARES_CONFIG_URL:-https://github.com/ChoutesOS/choutes-calamares-config.git}#commit=${_commit}")
+source=("${pkgname}::git+${CHOUTES_CALAMARES_CONFIG_URL:-https://github.com/ChoutesOS/installer.git}#commit=${_commit}")
 sha256sums=('SKIP')
 
 package() {
-  cd "${srcdir}/${pkgname}"
+  cd "${srcdir}/${pkgname}/calamares"
   install -Dm644 settings.conf "${pkgdir}/etc/calamares/settings.conf"
   install -d "${pkgdir}/etc/calamares/modules"
   install -m644 modules/*.conf "${pkgdir}/etc/calamares/modules/"

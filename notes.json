@@ -484,7 +484,8 @@
     "choutes-calamares-config": {
         "5.0.0-1": "The installer of the internet connection with a password you can show, and new slides.",
         "5.2.0-1": "The installer of Choutes Project 2026.11.21: online installation with the newest updates, the choice of the kernel, the steps of the installation while it runs.",
-        "5.3.6-1": "The installer of ChoutesOS 2026.11.28: the ChoutesOS kernel chosen on the Kernel page is always installed when it can be downloaded, and the Arch Linux LTS kernel of the installation medium is removed."
+        "5.3.6-1": "The installer of ChoutesOS 2026.11.28: the ChoutesOS kernel chosen on the Kernel page is always installed when it can be downloaded, and the Arch Linux LTS kernel of the installation medium is removed.",
+        "2026.12.26-1": "The installer uses GRUB as the only boot loader: the System page no longer offers systemd-boot. The boot loader folder and startup entry are named ChoutesOS, and entries with the earlier name are removed."
     },
     "choutes-keyring": {
         "20261101-2": "The key that signs the Choutes Project packages.",

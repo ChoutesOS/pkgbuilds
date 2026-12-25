@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 26 December 2026
+
+- `choutes-calamares-config` 2026.12.26: the installer uses GRUB as the only boot loader. The System page no longer offers systemd-boot, so every new installation starts with GRUB, which also lists restore points and other systems on the disk. The installer now comes from the ChoutesOS installer repository (github.com/ChoutesOS/installer), names the boot loader folder and the startup entry ChoutesOS, and removes entries with the earlier name.
+
 ### ChoutesOS, 25 December 2026
 
 - `choutes-plasma-theme` 0.21.1-2: the system sounds play again on every computer: when you sign in, sign out, restart or shut down, and for notifications. On some computers the volume of the system sounds (Notification sounds, the streams with `media.role=event`) was muted or at zero; other accounts had them switched off, named a sound theme that is not installed, or kept their own copy of these sounds without sound, also as keys reset in the account that hide the system default (`Key[$d]`), so they stayed silent while music and videos played. The next time each user signs in, these settings go back to the ChoutesOS defaults once (`/usr/lib/choutes/sounds-fix`), and the volume of the system sounds goes back to full when it was muted or below 10%; a sound theme that is installed and a volume the user set stay.
