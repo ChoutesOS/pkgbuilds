@@ -6,9 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### ChoutesOS, 24 December 2026
+### ChoutesOS, 25 December 2026
 
 - `choutes-apps` 5.5.19-3 and `choutes-system-settings` 5.5.19-2: every ChoutesOS update is installed at the restart again, with the Updating screen at start-up, also when only the ChoutesOS applications are new. Since `choutes-apps` 5.5.9 such an update was installed at once, so the restart after it showed the normal start-up. Pause updates is only in Settings > Updates now, no longer also in Software's Library.
+- `choutes-apps` 5.5.19-3: ChoutesOS updates no longer ask for the password; apps from outside ChoutesOS (the AUR) still do. Helium can be removed in Software like any other app; only the parts of ChoutesOS (Files, Settings, Software and the other ChoutesOS apps) stay. Other file managers, app stores and AUR helpers (such as yay or pikaur) cannot be installed, in Software, with `choutes` or with pacman, because ChoutesOS has its own Files, Software and `choutes`.
+- `choutes-settings` 0.19.0-39: `choutes update` installs the ChoutesOS update when the computer restarts, with the Updating screen, like Settings > Updates. Before, it installed the update at once and then always said to restart, also when nothing was new; now it says that ChoutesOS is up to date. `choutes install` also installs apps from the AUR, after saying that they come from outside ChoutesOS. `paru`, `yay` and the other AUR helpers in a terminal point to `choutes`.
+- `choutes-branding` 5.2.0-7: from the boot menu to the login screen only the ChoutesOS boot screen shows: no kernel or start-up lines and no blinking cursor before or after it.
+
+### ChoutesOS, 24 December 2026
+
 - `choutes-files` 25.12.3: ChoutesOS Files replaces Dolphin as the file manager. Folders are purple in the ChoutesOS look, tabs sit in the title bar, and Home and This PC show your folders and drives (the system drive is called ChoutesOS). The right-click menu is short, with Show more options for the rest; the Recycle Bin has its own properties window; network drives reconnect when you sign in. Your files, bookmarks and settings stay as they are.
 - `choutes-apps` 5.5.19-2: every ChoutesOS app opens again the way it was closed (maximized, full screen, or its size and place), kept in `~/.local/state/choutes/windows.json`. An AppImage added in Software gets the icon its developers put in it, also when that icon is a link into `usr/share/icons` inside the AppImage, in the menu and in Software; AppImages added before without an icon get theirs when Software opens.
 

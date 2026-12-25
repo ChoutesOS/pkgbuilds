@@ -2659,10 +2659,31 @@ def _system_set():
 
 
 SYSTEM_PACKAGES = _system_set()
+# What cannot be installed: another file manager, app store, or AUR helper (ChoutesOS has Files,
+# Software, and choutes). Package names and Flatpak IDs; the same list for system-update and choutes.
+BLOCKED_LIST = Path("/usr/share/choutes/blocked-packages")
 
 
-# Game tools of the image that people may remove (Daily Use does it too): not part of the system.
-REMOVABLE_PACKAGES = {"steam", "gamescope", "mangohud", "lib32-mangohud", "gamemode", "lib32-gamemode", "discord"}
+def _blocked_set():
+    try:
+        return {line.strip() for line in BLOCKED_LIST.read_text().splitlines()
+                if line.strip() and not line.startswith("#")}
+    except OSError:
+        return set()
+
+
+BLOCKED_PACKAGES = _blocked_set()
+
+
+def install_blocked(ident):
+    """True for a package or Flatpak that ChoutesOS does not install (it has its own)."""
+    return ident in BLOCKED_PACKAGES
+
+
+# Apps of the image that people may remove: the game tools (Daily Use does it too) and the browser
+# (another one can be chosen). The ChoutesOS apps and the rest of the system stay.
+REMOVABLE_PACKAGES = {"steam", "gamescope", "mangohud", "lib32-mangohud", "gamemode", "lib32-gamemode", "discord",
+                      "helium-browser-bin"}
 
 
 def power_is_desktop():
@@ -3814,6 +3835,8 @@ def flathub_search(term):
         app_id = app_id.replace("_", ".") if "." not in app_id else app_id
         if not FLATPAK_ID.match(app_id) or hit.get("type") not in (None, "desktop-application", "desktop", "console-application"):
             continue
+        if install_blocked(app_id):
+            continue
         found.append(_hit(hit, app_id))
     return found, ""
 
@@ -3928,7 +3951,7 @@ def aur_search(term):
     return [{"name": r.get("Name", ""), "summary": r.get("Description") or "", "version": r.get("Version", ""),
              "homepage": r.get("URL") or "", "votes": r.get("NumVotes", 0),
              "outOfDate": bool(r.get("OutOfDate")), "maintainer": r.get("Maintainer") or ""}
-            for r in results if PACKAGE_NAME.match(r.get("Name", ""))], ""
+            for r in results if PACKAGE_NAME.match(r.get("Name", "")) and not install_blocked(r.get("Name", ""))], ""
 
 
 def aur_trusted(name, votes, age_days, maintainer):
@@ -4315,6 +4338,8 @@ class Store:
         scored = []
         for e in self.shop():
             meta = e["meta"]
+            if any(install_blocked(v.get("id", "")) for v in e.get("variants", ())):
+                continue
             name = meta["name"].lower()
             hay = " ".join((name, meta.get("summary", "").lower(), meta.get("keywords", "").lower(), meta["id"].lower()))
             if not all(w in hay for w in words):
@@ -7493,6 +7518,10 @@ def main():
             repositories (administrator password), or an AUR package (built in a terminal).
             While something else runs, the application waits in the queue and is installed next."""
             key = f"{source}:{ident}"
+            if install_blocked(ident):
+                self._result = f"error: {name or ident} cannot be installed. ChoutesOS has its own Files, Software, and choutes."
+                self.taskChanged.emit()
+                return
             if self._task:
                 if key != self._storeBusy and all(f"{q[0]}:{q[1]}" != key for q in self._queue):
                     self._queue.append((source, ident, name))
@@ -8074,6 +8103,8 @@ def main():
                 env = QProcessEnvironment.systemEnvironment()
                 for key, value in self._relay.env().items():
                     env.insert(key, value)
+                # The paru of a terminal (/usr/local/bin/paru) sends people to choutes; Software may run it.
+                env.insert("CHOUTES_SOFTWARE", "1")
                 process.setProcessEnvironment(env)
 
             def read():

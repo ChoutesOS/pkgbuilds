@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.2.0
-pkgrel=6
+pkgrel=7
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -41,8 +41,7 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
         'choutesos-lockup-white.png'
         'choutesos-lockup-dark.png'
         'choutesos-grub-logo.png')
-sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
-            '5ca936dd41da573ed8a051913bcb22db6f86323f25da33a7a3feed6a871814e8'
+sha256sums=('5ca936dd41da573ed8a051913bcb22db6f86323f25da33a7a3feed6a871814e8'
             '9a38774fa1b6d76590d850c8fa33a1d82a858a8bd54fa8f0f28ec969f93dfb80'
             '1d1e75ebbe517831971c6af09d0634f318a74f46d2bcf1f015534a7546c3567e'
             'a3febb344a8245f81ef862c5621f1cb3182f40d1bf504af6bfbe711f4a7837c5'
@@ -51,7 +50,7 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '61392ebc5505c95980cc0f1bea34326742c757549d75c507da4ac4070906d2e0'
             '289ef1a84ef189d56cf025f8d560354016acdaa476d3cc62e4bf4dab63093d24'
             '74c77ecee637f6357245dfea7368b31c88b51c0b2afd2e7b1ed419e67411a6d8'
-            '33a69202d6051fca8c7478ede319d8b92403010a9c5b60b84317ff8108d9d764'
+            '96e8bec744fd6149bab118c81ffcf1b5f91b3970e31a9bd1b8515e04b616518a'
             '0296a23f2d7c4f79be6ad84cb48dcf52e9847ebd29fc373f54ac28c967df41b9'
             '0f9a583c6ad84238aedaaa93ec424b963e36eb06e83f1b81151a167a83718d97'
             'ec66969f7d37ec02e1de1fe548b9a4ac4cd073cf426031b74ab5cccf6a6525ee'
