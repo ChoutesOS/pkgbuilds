@@ -1,0 +1,2325 @@
+# Serbian (Latin) translation for choutes-play.
+# Copyright (C) 2026
+# This file is distributed under the same license as the choutes-play package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes-play\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 22:58+0000\n"
+"PO-Revision-Date: 2026-08-29 01:19+0000\n"
+"Last-Translator: GitHub webhook <noreply-webhook-github-"
+"integration@weblate.org>\n"
+"Language-Team: Serbian <https://hosted.weblate.org/projects/choutes-play/"
+"choutes-play/sr/>\n"
+"Language: sr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Weblate 2026.9.dev0\n"
+
+#: choutes_play/backup.py:177 choutes_play/backup.py:326
+#, fuzzy
+#| msgid "Extracting..."
+msgid "Calculating..."
+msgstr "Raspakivanje..."
+
+#: choutes_play/backup.py:199
+#, fuzzy
+#| msgid "Game/App"
+msgid "Game"
+msgstr "Igra/aplikacija"
+
+#: choutes_play/backup.py:204 choutes_play/backup.py:368 choutes_play/launcher.py:9994
+msgid "Prefix"
+msgstr "Prefiks"
+
+#: choutes_play/backup.py:209 choutes_play/backup.py:393 choutes_play/launcher.py:3297
+#: choutes_play/launcher.py:3326
+msgid "Size"
+msgstr ""
+
+#: choutes_play/backup.py:221 choutes_play/backup.py:284 choutes_play/backup.py:405
+#: choutes_play/backup.py:534
+msgid "Total:"
+msgstr ""
+
+#: choutes_play/backup.py:347
+msgid "Game/App"
+msgstr "Igra/aplikacija"
+
+#: choutes_play/backup.py:389
+#, fuzzy
+#| msgid "Shortcut"
+msgid "Shortcuts"
+msgstr "Prečica"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:8105
+msgid "Proton"
+msgstr "Proton"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:9915
+#: choutes_play/launcher.py:9951 choutes_play/utils.py:2880
+msgid "Path"
+msgstr "Putanja"
+
+#: choutes_play/backup.py:640
+msgid "Backup Destination"
+msgstr ""
+
+#: choutes_play/backup.py:653
+msgid "Backup destination path"
+msgstr ""
+
+#: choutes_play/backup.py:666
+msgid "No backup yet"
+msgstr ""
+
+#: choutes_play/backup.py:667 choutes_play/backup.py:1019
+msgid "Last backup:"
+msgstr ""
+
+#: choutes_play/backup.py:671 choutes_play/backup.py:937
+#, fuzzy
+msgid "Backup now"
+msgstr "Rezervna kopija"
+
+#: choutes_play/backup.py:682
+msgid "Automatic Backup"
+msgstr ""
+
+#: choutes_play/backup.py:688
+msgid "Monday"
+msgstr ""
+
+#: choutes_play/backup.py:689
+msgid "Tuesday"
+msgstr ""
+
+#: choutes_play/backup.py:690
+msgid "Wednesday"
+msgstr ""
+
+#: choutes_play/backup.py:691
+msgid "Thursday"
+msgstr ""
+
+#: choutes_play/backup.py:692
+msgid "Friday"
+msgstr ""
+
+#: choutes_play/backup.py:693
+msgid "Saturday"
+msgstr ""
+
+#: choutes_play/backup.py:694
+msgid "Sunday"
+msgstr ""
+
+#: choutes_play/backup.py:779 choutes_play/backup.py:1114 choutes_play/launcher.py:3375
+#: choutes_play/launcher.py:8210 choutes_play/launcher.py:8937 choutes_play/launcher.py:9068
+#: choutes_play/launcher.py:9598 choutes_play/launcher.py:9654 choutes_play/launcher.py:10076
+#: choutes_play/launcher.py:10610 choutes_play/proton_manager.py:401
+#: choutes_play/proton_manager.py:490 choutes_play/shortcut.py:76 choutes_play/utils.py:1270
+#: choutes_play/utils.py:1281
+msgid "Cancel"
+msgstr "Otkaži"
+
+#: choutes_play/backup.py:783 choutes_play/backup.py:1118 choutes_play/backup.py:1306
+#: choutes_play/launcher.py:8214 choutes_play/launcher.py:8734 choutes_play/launcher.py:8941
+#: choutes_play/launcher.py:10080 choutes_play/launcher.py:10606 choutes_play/shortcut.py:80
+#: choutes_play/utils.py:1623
+msgid "Ok"
+msgstr "U redu"
+
+#: choutes_play/backup.py:825 choutes_play/backup.py:856 choutes_play/utils.py:2274
+#, fuzzy
+#| msgid "Disable Hidraw"
+msgid "Disabled"
+msgstr "Onemogući Hidraw"
+
+#: choutes_play/backup.py:826 choutes_play/backup.py:858
+msgid "Daily"
+msgstr ""
+
+#: choutes_play/backup.py:831 choutes_play/backup.py:852
+msgid "Weekly"
+msgstr ""
+
+#: choutes_play/backup.py:837 choutes_play/backup.py:854
+msgid "Monthly"
+msgstr ""
+
+#: choutes_play/backup.py:854
+msgid "Day"
+msgstr ""
+
+#: choutes_play/backup.py:900
+#, fuzzy
+msgid "Select the backup destination"
+msgstr "Izaberite datoteku rezervne kopije za vraćanje"
+
+#: choutes_play/backup.py:943
+#, fuzzy
+#| msgid "Extracting..."
+msgid "Cancelling..."
+msgstr "Raspakivanje..."
+
+#: choutes_play/backup.py:960
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to save the backup settings?"
+msgstr "Da li želite da sačuvate izmene?"
+
+#: choutes_play/backup.py:962 choutes_play/backup.py:1320 choutes_play/launcher.py:1532
+#: choutes_play/launcher.py:3079 choutes_play/launcher.py:3976 choutes_play/launcher.py:5387
+#: choutes_play/launcher.py:7372 choutes_play/launcher.py:8734
+msgid "Yes"
+msgstr "Da"
+
+#: choutes_play/backup.py:963 choutes_play/backup.py:1321 choutes_play/launcher.py:1533
+#: choutes_play/launcher.py:3080 choutes_play/launcher.py:3976 choutes_play/launcher.py:5388
+#: choutes_play/launcher.py:7373 choutes_play/launcher.py:8735
+msgid "No"
+msgstr "Ne"
+
+#: choutes_play/backup.py:975 choutes_play/backup_daemon.py:566
+msgid "Backup failed: not enough disk space ({} needed, {} available)."
+msgstr ""
+
+#: choutes_play/backup.py:985 choutes_play/backup.py:1027
+#, fuzzy
+#| msgid "Cancel"
+msgid "Cancel backup"
+msgstr "Otkaži"
+
+#: choutes_play/backup.py:1104
+#, fuzzy
+#| msgid "Extracting..."
+msgid "Extracting backup..."
+msgstr "Raspakivanje..."
+
+#: choutes_play/backup.py:1261
+msgid "Restoring backup..."
+msgstr ""
+
+#: choutes_play/backup.py:1303
+#, fuzzy
+msgid "Failed to restore backup:"
+msgstr "Neuspešno uklanjanje prefiksa."
+
+#: choutes_play/backup.py:1304 choutes_play/backup.py:1318 choutes_play/launcher.py:8675
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Backup"
+msgstr "Vrati"
+
+#: choutes_play/backup.py:1317 choutes_play/launcher.py:8721
+msgid "Are you sure you want to overwrite the settings?"
+msgstr "Da li ste sigurni da želite da prepišete podešavanja?"
+
+#: choutes_play/backup_daemon.py:158
+#, fuzzy
+#| msgid "Default Prefix Tools"
+msgid "Default Prefix"
+msgstr "Podrazumevani alati prefiksa"
+
+#: choutes_play/backup_daemon.py:517
+#, fuzzy
+msgid "Backup started"
+msgstr "Rezervna kopija/Vraćanje podešavanja"
+
+#: choutes_play/backup_daemon.py:529
+#, fuzzy
+msgid "Backup cancelled"
+msgstr "Rezervna kopija"
+
+#: choutes_play/backup_daemon.py:531
+#, fuzzy
+msgid "Backup completed"
+msgstr "Rezervna kopija"
+
+#: choutes_play/backup_daemon.py:589 choutes_play/backup_daemon.py:784
+#, fuzzy
+msgid "Backup failed."
+msgstr "Rezervna kopija"
+
+#: choutes_play/keyboard.py:34
+msgid "Virtual Keyboard"
+msgstr ""
+
+#: choutes_play/launcher.py:1511 choutes_play/launcher.py:1750 choutes_play/launcher.py:2124
+#: choutes_play/launcher.py:2145 choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3062 choutes_play/launcher.py:3125
+msgid "All"
+msgstr ""
+
+#: choutes_play/launcher.py:1513 choutes_play/launcher.py:1752 choutes_play/launcher.py:2138
+#: choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+msgid "Uncategorized"
+msgstr ""
+
+#: choutes_play/launcher.py:1530
+#, fuzzy
+#| msgid "Are you sure you want to delete %s?"
+msgid "Are you sure you want to quit?"
+msgstr "Da li ste sigurni da želite da obrišete %s?"
+
+#: choutes_play/launcher.py:1539
+msgid "An installation is in progress."
+msgstr ""
+
+#: choutes_play/launcher.py:1542
+msgid "A backup is in progress."
+msgstr ""
+
+#: choutes_play/launcher.py:1721
+#, fuzzy
+msgid "Kill all running games"
+msgstr "Prisilno zatvori sve pokrenute igre"
+
+#: choutes_play/launcher.py:1727
+msgid "Filter..."
+msgstr ""
+
+#: choutes_play/launcher.py:1737
+msgid "Alphabetical"
+msgstr ""
+
+#: choutes_play/launcher.py:1738 choutes_play/launcher.py:4477
+#, fuzzy
+msgid "Playtime"
+msgstr "Igraj"
+
+#: choutes_play/launcher.py:1739 choutes_play/launcher.py:5337
+msgid "Last played"
+msgstr ""
+
+#: choutes_play/launcher.py:1740 choutes_play/launcher.py:3255
+msgid "Custom"
+msgstr ""
+
+#: choutes_play/launcher.py:2139 choutes_play/launcher.py:2140 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3061 choutes_play/launcher.py:4133 choutes_play/launcher.py:4144
+#: choutes_play/launcher.py:5459
+msgid "None"
+msgstr ""
+
+#: choutes_play/launcher.py:2986
+msgid "Manage categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3020
+msgid "Manage Categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3076 choutes_play/launcher.py:3947
+#, fuzzy
+#| msgid "Are you sure you want to delete %s?"
+msgid "Are you sure you want to delete?"
+msgstr "Da li ste sigurni da želite da obrišete %s?"
+
+#: choutes_play/launcher.py:3077 choutes_play/launcher.py:4184
+msgid "Delete"
+msgstr "Obriši"
+
+#: choutes_play/launcher.py:3252 choutes_play/launcher.py:3265 choutes_play/launcher.py:3272
+#: choutes_play/launcher.py:8062 choutes_play/launcher.py:8123 choutes_play/launcher.py:10013
+#: choutes_play/shortcut.py:51 choutes_play/utils.py:2227 choutes_play/utils.py:2270
+#: choutes_play/utils.py:3054
+#, fuzzy
+msgid "Default"
+msgstr "Podrazumevani Proton"
+
+#: choutes_play/launcher.py:3253
+msgid "Accent color"
+msgstr ""
+
+#: choutes_play/launcher.py:3254
+msgid "Dominant color"
+msgstr ""
+
+#: choutes_play/launcher.py:3257
+#, fuzzy
+msgid "Background color"
+msgstr "Rezervna kopija"
+
+#: choutes_play/launcher.py:3266
+msgid "Light"
+msgstr ""
+
+#: choutes_play/launcher.py:3267
+msgid "Dark"
+msgstr ""
+
+#: choutes_play/launcher.py:3269
+msgid "Color Scheme"
+msgstr ""
+
+#: choutes_play/launcher.py:3272
+msgid "Accent Color"
+msgstr ""
+
+#: choutes_play/launcher.py:3273 choutes_play/launcher.py:3274
+#, fuzzy
+msgid "Background"
+msgstr "Rezervna kopija"
+
+#: choutes_play/launcher.py:3274
+msgid "Widgets"
+msgstr ""
+
+#: choutes_play/launcher.py:3274
+msgid "Text/Icon"
+msgstr ""
+
+#: choutes_play/launcher.py:3275 choutes_play/launcher.py:3340
+msgid "Overview"
+msgstr ""
+
+#: choutes_play/launcher.py:3276 choutes_play/launcher.py:8930 choutes_play/launcher.py:9871
+#: choutes_play/launcher.py:9897 choutes_play/launcher.py:9929 choutes_play/shortcut.py:41
+msgid "Title"
+msgstr "Naslov"
+
+#: choutes_play/launcher.py:3277
+msgid "Title outline"
+msgstr ""
+
+#: choutes_play/launcher.py:3278
+msgid "Details text"
+msgstr ""
+
+#: choutes_play/launcher.py:3279
+#, fuzzy
+msgid "Details background"
+msgstr "Rezervna kopija"
+
+#: choutes_play/launcher.py:3280
+msgid "Details border"
+msgstr ""
+
+#: choutes_play/launcher.py:3292
+msgid "Above"
+msgstr ""
+
+#: choutes_play/launcher.py:3293
+msgid "Below"
+msgstr ""
+
+#: choutes_play/launcher.py:3296 choutes_play/launcher.py:3324
+msgid "Position"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Top"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Middle"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Bottom"
+msgstr ""
+
+#: choutes_play/launcher.py:3304
+msgid "Sets how games are positioned on the screen"
+msgstr ""
+
+#: choutes_play/launcher.py:3306
+msgid "Vertical"
+msgstr ""
+
+#: choutes_play/launcher.py:3307
+msgid "Horizontal"
+msgstr ""
+
+#: choutes_play/launcher.py:3308
+msgid "Sets how games are scrolled through"
+msgstr ""
+
+#: choutes_play/launcher.py:3310
+msgid "Carousel"
+msgstr ""
+
+#: choutes_play/launcher.py:3311
+msgid "Shelf"
+msgstr ""
+
+#: choutes_play/launcher.py:3325
+msgid "Orientation"
+msgstr ""
+
+#: choutes_play/launcher.py:3327
+msgid "Style"
+msgstr ""
+
+#: choutes_play/launcher.py:3331
+msgid "Layout"
+msgstr ""
+
+#: choutes_play/launcher.py:3337
+msgid "Labels"
+msgstr ""
+
+#: choutes_play/launcher.py:3337
+msgid "Displays the game title below the cover"
+msgstr ""
+
+#: choutes_play/launcher.py:3338
+msgid "Platform icons"
+msgstr ""
+
+#: choutes_play/launcher.py:3338
+msgid "Displays the platform icon on each game"
+msgstr ""
+
+#: choutes_play/launcher.py:3339
+#, fuzzy
+msgid "Banner"
+msgstr "Baneri"
+
+#: choutes_play/launcher.py:3339 choutes_play/launcher.py:3668
+msgid "Displays a banner for the currently selected game"
+msgstr ""
+
+#: choutes_play/launcher.py:3340
+msgid ""
+"Displays a panel with the game title, categories, playtime, and last played "
+"date"
+msgstr ""
+
+#: choutes_play/launcher.py:3341
+#, fuzzy
+msgid "Hidden games"
+msgstr "Prikaži skrivene igre"
+
+#: choutes_play/launcher.py:3341
+#, fuzzy
+msgid "Displays hidden games"
+msgstr "Prikaži skrivene igre"
+
+#: choutes_play/launcher.py:3341
+#, fuzzy
+msgid "Ctrl+H toggles hidden games"
+msgstr "Pritisnite Ctrl+H da biste prikazali/sakrili igre."
+
+#: choutes_play/launcher.py:3342
+msgid "Auto-hide"
+msgstr ""
+
+#: choutes_play/launcher.py:3342
+msgid "Automatically hides widgets"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+msgid "Filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+#, fuzzy
+msgid "Displays a button to filter games"
+msgstr "Prisilno zatvori sve pokrenute igre"
+
+#: choutes_play/launcher.py:3343
+msgid "Ctrl+F opens the filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3344 choutes_play/launcher.py:5321
+msgid "Categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3344
+msgid "Displays a button to manage game categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3345
+#, fuzzy
+#| msgid "Blocks"
+msgid "Clock"
+msgstr "Blokovi"
+
+#: choutes_play/launcher.py:3345
+msgid "Displays a clock"
+msgstr ""
+
+#: choutes_play/launcher.py:3346
+msgid "Sort"
+msgstr ""
+
+#: choutes_play/launcher.py:3346
+msgid "Displays a button to change the game sorting order"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+msgid "Kill"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+#, fuzzy
+msgid "Displays a button to kill all running games"
+msgstr "Prisilno zatvori sve pokrenute igre"
+
+#: choutes_play/launcher.py:3353
+msgid "Display"
+msgstr ""
+
+#: choutes_play/launcher.py:3378
+msgid "Done"
+msgstr ""
+
+#: choutes_play/launcher.py:3390
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Defaults"
+msgstr "Vrati"
+
+#: choutes_play/launcher.py:3531
+msgid "Opacity"
+msgstr ""
+
+#: choutes_play/launcher.py:3669
+#, fuzzy
+msgid "Covers or Showcase mode with SteamGridDB"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Rows"
+msgstr ""
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Columns"
+msgstr ""
+
+#: choutes_play/launcher.py:3832
+msgid "Shut down"
+msgstr "Isključi"
+
+#: choutes_play/launcher.py:3833
+msgid "Reboot"
+msgstr "Ponovo pokreni"
+
+#: choutes_play/launcher.py:3834
+#, fuzzy
+msgid "Close Choutes Play"
+msgstr "Otvori Choutes Play"
+
+#: choutes_play/launcher.py:3949
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall the game"
+msgstr "%s nije instaliran!"
+
+#: choutes_play/launcher.py:3954
+#, fuzzy
+#| msgid "Also remove the prefix:"
+msgid "Delete the prefix:"
+msgstr "Takođe ukloni prefiks:"
+
+#: choutes_play/launcher.py:3961
+#, python-format
+msgid "WARNING: This prefix is used by %d other games."
+msgstr "UPOZORENJE: Ovaj prefiks koriste još %d druge igre."
+
+#: choutes_play/launcher.py:3963
+msgid "WARNING: This prefix is used by 1 other game."
+msgstr "UPOZORENJE: Ovaj prefiks koristi još 1 druga igra."
+
+#: choutes_play/launcher.py:4080
+#, fuzzy
+msgid "Playtime: {}"
+msgstr "Igraj"
+
+#: choutes_play/launcher.py:4088
+#, fuzzy
+msgid "Playing for: {}"
+msgstr "Igraj"
+
+#: choutes_play/launcher.py:4093
+msgid "Last played: {}"
+msgstr ""
+
+#: choutes_play/launcher.py:4094 choutes_play/launcher.py:5338
+msgid "Never played"
+msgstr ""
+
+#: choutes_play/launcher.py:4122
+msgid "Remove from hidden"
+msgstr "Ukloni iz skrivenih"
+
+#: choutes_play/launcher.py:4122
+msgid "Hide"
+msgstr "Sakrij"
+
+#: choutes_play/launcher.py:4125 choutes_play/utils.py:3880
+msgid "Stop"
+msgstr "Zaustavi"
+
+#: choutes_play/launcher.py:4127
+msgid "Play with logs"
+msgstr ""
+
+#: choutes_play/launcher.py:4129
+msgid "Play"
+msgstr "Igraj"
+
+#: choutes_play/launcher.py:4183
+msgid "Edit"
+msgstr "Izmeni"
+
+#: choutes_play/launcher.py:4187
+msgid "Repair"
+msgstr ""
+
+#: choutes_play/launcher.py:4188 choutes_play/launcher.py:5385
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall"
+msgstr "%s nije instaliran!"
+
+#: choutes_play/launcher.py:4191
+msgid "Duplicate"
+msgstr "Dupliraj"
+
+#: choutes_play/launcher.py:4194 choutes_play/launcher.py:5321
+msgid "Category"
+msgstr ""
+
+#: choutes_play/launcher.py:4196
+msgid "Open game location"
+msgstr "Otvori lokaciju igre"
+
+#: choutes_play/launcher.py:4199
+msgid "Open prefix location"
+msgstr "Otvori lokaciju prefiksa"
+
+#: choutes_play/launcher.py:4202
+msgid "Show logs"
+msgstr "Prikaži zapise"
+
+#: choutes_play/launcher.py:4209
+#, fuzzy
+msgid "Run file in the prefix"
+msgstr "Pokreni datoteku unutar prefiksa"
+
+#: choutes_play/launcher.py:4223
+msgid "Clear recent"
+msgstr ""
+
+#: choutes_play/launcher.py:4226 choutes_play/launcher.py:4274
+msgid "Recent"
+msgstr ""
+
+#: choutes_play/launcher.py:4344
+#, fuzzy
+#| msgid "hour"
+msgid "{} hour"
+msgstr "sat"
+
+#: choutes_play/launcher.py:4344
+#, fuzzy
+#| msgid "hours"
+msgid "{} hours"
+msgstr "sati"
+
+#: choutes_play/launcher.py:4347
+#, fuzzy
+#| msgid "minute"
+msgid "{} minute"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4347
+#, fuzzy
+#| msgid "minutes"
+msgid "{} minutes"
+msgstr "minuti"
+
+#: choutes_play/launcher.py:4354 choutes_play/launcher.py:4371
+msgid "Less than a minute"
+msgstr ""
+
+#: choutes_play/launcher.py:4403
+msgid "Just now"
+msgstr ""
+
+#: choutes_play/launcher.py:4408
+#, fuzzy
+#| msgid "minute"
+msgid "A minute ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4409
+#, fuzzy
+#| msgid "minute"
+msgid "{} minutes ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4414
+msgid "An hour ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4415
+msgid "{} hours ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4420
+msgid "Yesterday"
+msgstr ""
+
+#: choutes_play/launcher.py:4421
+msgid "{} days ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4426
+#, fuzzy
+#| msgid "minute"
+msgid "A week ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4427
+msgid "{} weeks ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4432
+#, fuzzy
+#| msgid "minute"
+msgid "A month ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4433
+#, fuzzy
+#| msgid "minute"
+msgid "{} months ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4437
+#, fuzzy
+#| msgid "minute"
+msgid "A year ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4438
+msgid "{} years ago"
+msgstr ""
+
+#: choutes_play/launcher.py:5326
+#, fuzzy
+msgid "Playing for"
+msgstr "Igraj"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d"
+msgstr ""
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d, %Y"
+msgstr ""
+
+#: choutes_play/launcher.py:5384
+#, fuzzy, python-format
+#| msgid "Installing %s..."
+msgid "Uninstall %s?"
+msgstr "Instaliranje %s..."
+
+#: choutes_play/launcher.py:5396
+#, python-format
+msgid "Failed to uninstall %s"
+msgstr ""
+
+#: choutes_play/launcher.py:5555
+#, fuzzy
+msgid "Select a file to run in the prefix"
+msgstr "Izaberite datoteku za pokretanje unutar prefiksa"
+
+#: choutes_play/launcher.py:5598
+#, python-format
+msgid "%s Logs"
+msgstr "%s Zapisi"
+
+#: choutes_play/launcher.py:5635 choutes_play/utils.py:1617
+msgid "Copy to clipboard"
+msgstr "Kopiraj u ostavu"
+
+#: choutes_play/launcher.py:5639
+msgid "Open file location"
+msgstr "Otvori lokaciju datoteke"
+
+#: choutes_play/launcher.py:5689 choutes_play/launcher.py:7183
+#, fuzzy, python-format
+msgid "%s already exists"
+msgstr "%s već postoji."
+
+#: choutes_play/launcher.py:5828 choutes_play/launcher.py:7026
+#, fuzzy, python-format
+msgid "%s is running"
+msgstr "%s je već pokrenut."
+
+#: choutes_play/launcher.py:6320 choutes_play/launcher.py:8732
+msgid "Settings"
+msgstr "Podešavanja"
+
+#: choutes_play/launcher.py:6709
+#, fuzzy
+msgid "Steam games can't run"
+msgstr "%s nije pronađen."
+
+#: choutes_play/launcher.py:6710
+msgid "To run Steam games, Choutes Play needs access to the host system."
+msgstr ""
+
+#: choutes_play/launcher.py:6710 choutes_play/utils.py:1754
+msgid "Run the command below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:6958
+#, python-format
+msgid "Edit %s"
+msgstr "Izmeni %s"
+
+#: choutes_play/launcher.py:7083
+#, fuzzy
+msgid "Failed to remove prefix"
+msgstr "Neuspešno uklanjanje prefiksa."
+
+#: choutes_play/launcher.py:7324
+#, fuzzy
+msgid "No internet connection"
+msgstr "Nema internet konekcije."
+
+#: choutes_play/launcher.py:7358
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to discard these prefixes?"
+msgstr "Da li želite da sačuvate izmene?"
+
+#: choutes_play/launcher.py:7359
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to discard this prefix?"
+msgstr "Da li želite da sačuvate izmene?"
+
+#: choutes_play/launcher.py:7420 choutes_play/runner.py:1323 choutes_play/runner.py:1330
+#, fuzzy
+#| msgid "Downloading %s..."
+msgid "Downloading {}..."
+msgstr "Preuzimanje %s..."
+
+#: choutes_play/launcher.py:7479
+#, python-format
+msgid "%s was not installed!"
+msgstr "%s nije instaliran!"
+
+#: choutes_play/launcher.py:7526
+msgid "Download complete"
+msgstr "Preuzimanje završeno"
+
+#: choutes_play/launcher.py:7533
+#, python-format
+msgid "Error during download: %s"
+msgstr "Greška tokom preuzimanja: %s"
+
+#: choutes_play/launcher.py:7538
+#, python-format
+msgid "Installing %s..."
+msgstr "Instaliranje %s..."
+
+#: choutes_play/launcher.py:7540 choutes_play/launcher.py:7543 choutes_play/launcher.py:7546
+#: choutes_play/launcher.py:7550
+msgid "Please close the login window and wait."
+msgstr "Molimo zatvorite prozor za prijavu i sačekajte."
+
+#: choutes_play/launcher.py:7549
+msgid "Please don't change the installation path."
+msgstr "Molimo ne menjajte putanju instalacije."
+
+#: choutes_play/launcher.py:7556
+msgid "Please close Wargaming to finish the installation."
+msgstr "Molimo zatvorite Wargaming da biste završili instalaciju."
+
+#: choutes_play/launcher.py:8043
+msgid "Language"
+msgstr "Jezik"
+
+#: choutes_play/launcher.py:8047
+#, fuzzy
+msgid "Interface Mode"
+msgstr "Režim interfejsa"
+
+#: choutes_play/launcher.py:8051
+msgid "List"
+msgstr "Lista"
+
+#: choutes_play/launcher.py:8052
+msgid "Grid"
+msgstr ""
+
+#: choutes_play/launcher.py:8053
+msgid "Covers"
+msgstr ""
+
+#: choutes_play/launcher.py:8054
+#, fuzzy
+#| msgid "Show labels"
+msgid "Showcase"
+msgstr "Prikaži oznake"
+
+#: choutes_play/launcher.py:8056
+msgid "Customize"
+msgstr ""
+
+#: choutes_play/launcher.py:8059
+msgid "Theme"
+msgstr ""
+
+#: choutes_play/launcher.py:8063
+msgid "System Theme"
+msgstr ""
+
+#: choutes_play/launcher.py:8067
+msgid "Startup Window Size"
+msgstr ""
+
+#: choutes_play/launcher.py:8071
+#, fuzzy
+msgid "Default size"
+msgstr "Podrazumevani Proton"
+
+#: choutes_play/launcher.py:8072
+msgid "Remember size"
+msgstr ""
+
+#: choutes_play/launcher.py:8073
+#, fuzzy
+msgid "Maximized"
+msgstr "Pokreni maksimizovano"
+
+#: choutes_play/launcher.py:8074
+#, fuzzy
+msgid "Fullscreen"
+msgstr "npr.: -d3d11 -fullscreen"
+
+#: choutes_play/launcher.py:8075 choutes_play/launcher.py:8488
+msgid "Alt+Enter toggles fullscreen"
+msgstr "Alt+Enter menja pun ekran"
+
+#: choutes_play/launcher.py:8077
+#, fuzzy
+msgid "SteamGridDB"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:8078
+msgid "Automatically fetches game icons, covers, and banners from SteamGridDB"
+msgstr ""
+
+#: choutes_play/launcher.py:8082
+msgid "API Key"
+msgstr ""
+
+#: choutes_play/launcher.py:8089
+#, fuzzy
+#| msgid "Default Prefixes Location"
+msgid "Prefixes Location"
+msgstr "Podrazumevana lokacija prefiksa"
+
+#: choutes_play/launcher.py:8093
+msgid "The location where prefixes are created"
+msgstr ""
+
+#: choutes_play/launcher.py:8102 choutes_play/launcher.py:10093
+msgid "Tools"
+msgstr "Alati"
+
+#: choutes_play/launcher.py:8109
+msgid "Runtime"
+msgstr ""
+
+#: choutes_play/launcher.py:8114 choutes_play/launcher.py:8561
+msgid "Proton Manager"
+msgstr "Proton Menadžer"
+
+#: choutes_play/launcher.py:8117
+msgid "Miscellaneous"
+msgstr "Razno"
+
+#: choutes_play/launcher.py:8120 choutes_play/launcher.py:10010 choutes_play/shortcut.py:48
+msgid "GPU"
+msgstr ""
+
+#: choutes_play/launcher.py:8129
+msgid "Auto-close"
+msgstr ""
+
+#: choutes_play/launcher.py:8130
+msgid "Automatically closes the application when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8132
+msgid "Autostart"
+msgstr ""
+
+#: choutes_play/launcher.py:8133
+msgid "Automatically starts the application with the system"
+msgstr ""
+
+#: choutes_play/launcher.py:8135
+msgid "System tray icon"
+msgstr "Ikona u sistemskoj traci"
+
+#: choutes_play/launcher.py:8136
+msgid "Displays the application icon in the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8139
+msgid "Minimized startup"
+msgstr ""
+
+#: choutes_play/launcher.py:8140
+#, fuzzy
+msgid "Starts the application minimized to the system tray"
+msgstr "Pokreni maksimizovano"
+
+#: choutes_play/launcher.py:8143
+msgid "Monochrome icon"
+msgstr "Monohromatska ikona"
+
+#: choutes_play/launcher.py:8144
+msgid "Displays a monochrome application icon in the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8147
+#, fuzzy
+msgid "Splash window"
+msgstr "Onemogući uvodni prozor"
+
+#: choutes_play/launcher.py:8148
+msgid ""
+"Displays a splash window with information about Proton, Steam Linux Runtime, "
+"and other required components when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8151
+#, fuzzy
+msgid "Automatic updates"
+msgstr "Onemogući automatska ažuriranja"
+
+#: choutes_play/launcher.py:8152
+msgid ""
+"Checks for and updates Proton, Steam Linux Runtime, and other required "
+"components when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8155 choutes_play/launcher.py:9464
+msgid "What's new"
+msgstr ""
+
+#: choutes_play/launcher.py:8156
+msgid "Displays the release notes when the application starts"
+msgstr ""
+
+#: choutes_play/launcher.py:8159
+#, fuzzy
+msgid "AppImage update"
+msgstr "Onemogući automatska ažuriranja"
+
+#: choutes_play/launcher.py:8160
+msgid "Checks for a new version of the AppImage when the application starts"
+msgstr ""
+
+#: choutes_play/launcher.py:8164
+msgid "Auto-create shortcuts"
+msgstr ""
+
+#: choutes_play/launcher.py:8166
+msgid ""
+"Automatically creates shortcuts when installing something through the file "
+"manager"
+msgstr ""
+
+#: choutes_play/launcher.py:8169
+#, fuzzy
+#| msgid "Title"
+msgid "Title Bar"
+msgstr "Naslov"
+
+#: choutes_play/launcher.py:8172 choutes_play/utils.py:2233
+msgid "System"
+msgstr ""
+
+#: choutes_play/launcher.py:8174
+#, fuzzy
+msgid "Hidden"
+msgstr "Prikaži skrivene igre"
+
+#: choutes_play/launcher.py:8176
+msgid "System: title bar drawn by the window manager"
+msgstr ""
+
+#: choutes_play/launcher.py:8176
+msgid "GTK: default GTK header bar"
+msgstr ""
+
+#: choutes_play/launcher.py:8176
+msgid ""
+"Hidden: hides the title bar of the main window, keeping only the window "
+"buttons"
+msgstr ""
+
+#: choutes_play/launcher.py:8178
+msgid "Gamepad navigation"
+msgstr ""
+
+#: choutes_play/launcher.py:8179
+msgid "Allows navigation through the application using a gamepad"
+msgstr ""
+
+#: choutes_play/launcher.py:8181 choutes_play/launcher.py:10032 choutes_play/shortcut.py:71
+#, fuzzy
+msgid "Wayland driver"
+msgstr "Koristi Wayland drajver (eksperimentalno)"
+
+#: choutes_play/launcher.py:8182 choutes_play/launcher.py:10033 choutes_play/shortcut.py:72
+msgid "Runs games using the Wine Wayland driver"
+msgstr ""
+
+#: choutes_play/launcher.py:8185 choutes_play/launcher.py:10035 choutes_play/shortcut.py:74
+msgid "Runs 32-bit games using the 64-bit driver"
+msgstr ""
+
+#: choutes_play/launcher.py:8195 choutes_play/launcher.py:10022
+msgid "Cloud Sync"
+msgstr ""
+
+#: choutes_play/launcher.py:8196 choutes_play/launcher.py:10023
+msgid ""
+"Syncs the saves and playtime of Steam, GOG and Epic Games with the cloud"
+msgstr ""
+
+#: choutes_play/launcher.py:8199 choutes_play/launcher.py:10027 choutes_play/shortcut.py:66
+msgid "May fix gamepad issues with some games"
+msgstr ""
+
+#: choutes_play/launcher.py:8200 choutes_play/launcher.py:10028 choutes_play/shortcut.py:67
+msgid "No Sleep"
+msgstr ""
+
+#: choutes_play/launcher.py:8201 choutes_play/launcher.py:10029 choutes_play/shortcut.py:68
+msgid "Prevents the system from suspending while gaming"
+msgstr ""
+
+#: choutes_play/launcher.py:8203 choutes_play/launcher.py:10031 choutes_play/shortcut.py:70
+msgid "Shows the running game as your Discord activity"
+msgstr ""
+
+#: choutes_play/launcher.py:8205
+msgid "Support the Project"
+msgstr "Podržite projekat"
+
+#: choutes_play/launcher.py:8223
+msgid "Global Environment Variables"
+msgstr "Globalne promenljive okruženja"
+
+#: choutes_play/launcher.py:8259
+msgid "Version"
+msgstr ""
+
+#: choutes_play/launcher.py:8302
+msgid "Default Prefix Tools"
+msgstr "Podrazumevani alati prefiksa"
+
+#: choutes_play/launcher.py:8332
+msgid "A lightweight and minimalist game launcher"
+msgstr ""
+
+#: choutes_play/launcher.py:8341
+msgid "Report a Bug"
+msgstr ""
+
+#: choutes_play/launcher.py:8354 choutes_play/launcher.py:10092 choutes_play/launcher.py:10239
+#: choutes_play/shortcut.py:151
+msgid "General"
+msgstr ""
+
+#: choutes_play/launcher.py:8355
+#, fuzzy
+msgid "Defaults"
+msgstr "Podrazumevani Proton"
+
+#: choutes_play/launcher.py:8356
+#, fuzzy
+msgid "Interface"
+msgstr "Režim interfejsa"
+
+#: choutes_play/launcher.py:8357
+msgid "About"
+msgstr ""
+
+#: choutes_play/launcher.py:8365
+msgid "Backup"
+msgstr "Rezervna kopija"
+
+#: choutes_play/launcher.py:8365
+msgid "Restore"
+msgstr "Vrati"
+
+#: choutes_play/launcher.py:8439
+#, python-format
+msgid "Clear Logs (%s)"
+msgstr "Obriši zapise (%s)"
+
+#: choutes_play/launcher.py:8442
+msgid "Clear Logs"
+msgstr "Obriši zapise"
+
+#: choutes_play/launcher.py:8488
+#, fuzzy
+msgid "Grid, Covers or Showcase mode"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:8606
+msgid "Do you want to save the changes?"
+msgstr "Da li želite da sačuvate izmene?"
+
+#: choutes_play/launcher.py:8636
+#, fuzzy
+msgid "Backup Settings"
+msgstr "Rezervna kopija/Vraćanje podešavanja"
+
+#: choutes_play/launcher.py:8643
+msgid "Select a backup file to restore"
+msgstr "Izaberite datoteku rezervne kopije za vraćanje"
+
+#: choutes_play/launcher.py:8649
+msgid "Choutes Play Backup files"
+msgstr ""
+
+#: choutes_play/launcher.py:8664 choutes_play/launcher.py:8698
+#, fuzzy
+msgid "This is not a valid Choutes Play backup file."
+msgstr "Ovo nije ispravna datoteka rezervne kopije Choutes Play-a."
+
+#: choutes_play/launcher.py:8742 choutes_play/launcher.py:11649
+msgid "Select a prefix location"
+msgstr "Izaberite lokaciju prefiksa"
+
+#: choutes_play/launcher.py:8928
+#, python-format
+msgid "Duplicate %s"
+msgstr "Dupliraj %s"
+
+#: choutes_play/launcher.py:8989
+msgid "Sign in to Steam"
+msgstr ""
+
+#: choutes_play/launcher.py:9014
+msgid "Username"
+msgstr ""
+
+#: choutes_play/launcher.py:9014
+msgid "Password"
+msgstr ""
+
+#: choutes_play/launcher.py:9070 choutes_play/launcher.py:9893 choutes_play/launcher.py:11130
+msgid "Sign in"
+msgstr ""
+
+#: choutes_play/launcher.py:9084 choutes_play/launcher.py:9892 choutes_play/launcher.py:11127
+#: choutes_play/launcher.py:11139
+#, fuzzy
+#| msgid "Downloading..."
+msgid "Loading..."
+msgstr "Preuzimanje..."
+
+#: choutes_play/launcher.py:9090
+#, fuzzy
+msgid "Failed to download Aurelia"
+msgstr "Neuspešno uklanjanje prefiksa."
+
+#: choutes_play/launcher.py:9142 choutes_play/launcher.py:9221
+msgid "Approve this sign-in in your Steam Mobile app."
+msgstr ""
+
+#: choutes_play/launcher.py:9157
+msgid "QR sign-in is unavailable"
+msgstr ""
+
+#: choutes_play/launcher.py:9183 choutes_play/launcher.py:9194 choutes_play/launcher.py:9378
+msgid "Signing in..."
+msgstr ""
+
+#: choutes_play/launcher.py:9224
+msgid "Steam Guard code sent to your email"
+msgstr ""
+
+#: choutes_play/launcher.py:9226
+msgid "Steam Guard code from your Steam Mobile app"
+msgstr ""
+
+#: choutes_play/launcher.py:9236
+msgid "Approve this sign-in in your Steam Mobile app, then sign in again."
+msgstr ""
+
+#: choutes_play/launcher.py:9256 choutes_play/utils.py:2307 choutes_play/utils.py:2371
+#: choutes_play/utils.py:2378 choutes_play/utils.py:2470
+msgid "Sign-in failed"
+msgstr ""
+
+#: choutes_play/launcher.py:9277
+msgid "Sign in to Epic Games"
+msgstr ""
+
+#: choutes_play/launcher.py:9403
+msgid "Sign in to GOG"
+msgstr ""
+
+#: choutes_play/launcher.py:9422
+msgid "Sign in to Battle.net"
+msgstr ""
+
+#: choutes_play/launcher.py:9478
+msgid "Don't show this next time"
+msgstr ""
+
+#: choutes_play/launcher.py:9592
+msgid "Blizzard does not allow third-party apps to connect to Battle.net."
+msgstr ""
+
+#: choutes_play/launcher.py:9593
+msgid ""
+"Use it at your own risk: your account could be suspended or banned.\n"
+"If you prefer a safe option, install the official Battle.net client."
+msgstr ""
+
+#: choutes_play/launcher.py:9596 choutes_play/utils.py:1561
+msgid "Warning"
+msgstr ""
+
+#: choutes_play/launcher.py:9597 choutes_play/utils.py:3992
+msgid "Continue"
+msgstr "Nastavi"
+
+#: choutes_play/launcher.py:9600
+msgid "Install Battle.net"
+msgstr ""
+
+#: choutes_play/launcher.py:9611
+#, python-brace-format
+msgid "Choutes Play {0} is available."
+msgstr ""
+
+#: choutes_play/launcher.py:9612
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to install it?"
+msgstr "Da li želite da sačuvate izmene?"
+
+#: choutes_play/launcher.py:9614
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Install"
+msgstr "Instaliranje %s..."
+
+#: choutes_play/launcher.py:9615
+msgid "Later"
+msgstr ""
+
+#: choutes_play/launcher.py:9617 choutes_play/launcher.py:9623
+msgid "Update"
+msgstr ""
+
+#: choutes_play/launcher.py:9649
+#, fuzzy, python-brace-format
+#| msgid "Downloading %s..."
+msgid "Downloading Choutes Play {0}..."
+msgstr "Preuzimanje %s..."
+
+#: choutes_play/launcher.py:9680
+msgid "Failed to install the update."
+msgstr ""
+
+#: choutes_play/launcher.py:9745
+msgid "New"
+msgstr ""
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Pre-launch"
+msgstr ""
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Command or script to run before the game"
+msgstr ""
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Post-launch"
+msgstr ""
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Command or script to run after the game"
+msgstr ""
+
+#: choutes_play/launcher.py:9851
+#, fuzzy
+msgid "Steam User"
+msgstr "Steam igra"
+
+#: choutes_play/launcher.py:9868 choutes_play/launcher.py:10413 choutes_play/launcher.py:10415
+msgid "No Steam users found"
+msgstr ""
+
+#: choutes_play/launcher.py:9884
+msgid "User"
+msgstr ""
+
+#: choutes_play/launcher.py:9910
+msgid "Account"
+msgstr ""
+
+#: choutes_play/launcher.py:9955
+msgid "Path to the game executable"
+msgstr ""
+
+#: choutes_play/launcher.py:9972
+#, fuzzy
+msgid "Select an executable"
+msgstr "Izaberite .exe datoteku igre"
+
+#: choutes_play/launcher.py:9973
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Run an installer"
+msgstr "%s nije instaliran!"
+
+#: choutes_play/launcher.py:9990
+#, fuzzy
+#| msgid "Default Proton"
+msgid "Specific Runtime"
+msgstr "Podrazumevani Proton"
+
+#: choutes_play/launcher.py:9998
+#, fuzzy
+msgid "Path to the prefix"
+msgstr "/putanja/do/prefiksa"
+
+#: choutes_play/launcher.py:10006
+#, fuzzy
+#| msgid "Default Proton"
+msgid "Specific Proton"
+msgstr "Podrazumevani Proton"
+
+#: choutes_play/launcher.py:10017 choutes_play/shortcut.py:55
+msgid "Game Arguments"
+msgstr "Argumenti igre"
+
+#: choutes_play/launcher.py:10045
+msgid "Shortcut"
+msgstr "Prečica"
+
+#: choutes_play/launcher.py:10050
+msgid "Desktop"
+msgstr "Radna površina"
+
+#: choutes_play/launcher.py:10051
+msgid "App Menu"
+msgstr "Meni aplikacija"
+
+#: choutes_play/launcher.py:10052
+msgid "Steam"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:10094 choutes_play/shortcut.py:152 choutes_play/utils.py:2710
+msgid "Launch Arguments"
+msgstr "Argumenti pokretanja"
+
+#: choutes_play/launcher.py:10095 choutes_play/shortcut.py:153
+msgid "Additional Application"
+msgstr "Dodatna aplikacija"
+
+#: choutes_play/launcher.py:10219
+msgid "Refresh"
+msgstr "Osveži"
+
+#: choutes_play/launcher.py:10222
+msgid "Load from file"
+msgstr "Učitaj iz datoteke"
+
+#: choutes_play/launcher.py:10225
+msgid "Load from URL"
+msgstr "Učitaj sa URL-a"
+
+#: choutes_play/launcher.py:10228 choutes_play/proton_manager.py:334
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:426 choutes_play/proton_manager.py:453
+#: choutes_play/proton_manager.py:521
+msgid "Remove"
+msgstr "Ukloni"
+
+#: choutes_play/launcher.py:10409
+#, fuzzy
+msgid "Steam not found"
+msgstr "%s nije pronađen."
+
+#: choutes_play/launcher.py:10410
+msgid "To add Steam shortcuts, Choutes Play needs access to Steam."
+msgstr ""
+
+#: choutes_play/launcher.py:10410
+msgid "Run the commands below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:10419 choutes_play/shortcut.py:169
+#, fuzzy
+msgid "Vulkan Layer not found"
+msgstr "%s nije pronađen."
+
+#: choutes_play/launcher.py:10570
+#, fuzzy
+msgid "Select an image for the cover"
+msgstr "Izaberite sliku za baner"
+
+#: choutes_play/launcher.py:10571
+msgid "Select an image for the banner"
+msgstr "Izaberite sliku za baner"
+
+#: choutes_play/launcher.py:10572
+#, fuzzy
+msgid "Select an image for the icon"
+msgstr "Izaberite sliku za baner"
+
+#: choutes_play/launcher.py:10602
+msgid "Enter the image URL"
+msgstr "Unesite URL slike"
+
+#: choutes_play/launcher.py:11129
+msgid "Not logged in"
+msgstr ""
+
+#: choutes_play/launcher.py:11130
+#, fuzzy
+msgid "Switch User"
+msgstr "Steam igra"
+
+#: choutes_play/launcher.py:11333
+#, fuzzy
+#| msgid "Select a prefix location"
+msgid "Select an install location"
+msgstr "Izaberite lokaciju prefiksa"
+
+#: choutes_play/launcher.py:11349
+#, fuzzy
+#| msgid "Steam Game"
+msgid "Add a game"
+msgstr "Steam igra"
+
+#: choutes_play/launcher.py:11356
+msgid "Install a launcher"
+msgstr ""
+
+#: choutes_play/launcher.py:11364
+#, fuzzy
+msgid "Experimental"
+msgstr "Omogući WOW64 (eksperimentalno)"
+
+#: choutes_play/launcher.py:11418
+#, fuzzy
+msgid "Select the game installer"
+msgstr "Izaberite .exe datoteku igre"
+
+#: choutes_play/launcher.py:11626
+#, fuzzy
+msgid "Select the game executable"
+msgstr "Izaberite .exe datoteku igre"
+
+#: choutes_play/proton_manager.py:161
+msgid "Retry"
+msgstr ""
+
+#: choutes_play/proton_manager.py:203
+#, python-format
+msgid "GitHub rate limit reached until %s"
+msgstr ""
+
+#: choutes_play/proton_manager.py:205
+msgid "GitHub rate limit reached"
+msgstr ""
+
+#: choutes_play/proton_manager.py:207
+msgid "Set the GITHUB_TOKEN environment variable to raise the limit"
+msgstr ""
+
+#: choutes_play/proton_manager.py:209
+msgid "Could not reach the server"
+msgstr ""
+
+#: choutes_play/proton_manager.py:235
+msgid "Could not load releases"
+msgstr ""
+
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:393 choutes_play/proton_manager.py:426
+#: choutes_play/proton_manager.py:527 choutes_play/proton_manager.py:531
+#: choutes_play/proton_manager.py:541
+msgid "Download"
+msgstr "Preuzmi"
+
+#: choutes_play/proton_manager.py:425
+#, fuzzy
+#| msgid "Download"
+msgid "Download failed"
+msgstr "Preuzmi"
+
+#: choutes_play/runner.py:298
+msgid "Starting Steam game..."
+msgstr "Pokretanje Steam igre..."
+
+#: choutes_play/runner.py:609 choutes_play/runner.py:946
+#, python-format
+msgid "Failed to install %s"
+msgstr ""
+
+#: choutes_play/runner.py:612 choutes_play/runner.py:615
+#, fuzzy, python-format
+#| msgid "Do you want to save the changes?"
+msgid "Not enough space to install %s"
+msgstr "Da li želite da sačuvate izmene?"
+
+#: choutes_play/runner.py:613
+#, python-format
+msgid "It needs %s, but only %s is free."
+msgstr ""
+
+#: choutes_play/runner.py:629
+#, fuzzy, python-format
+msgid "Failed to repair %s"
+msgstr "Neuspešno uklanjanje prefiksa."
+
+#: choutes_play/runner.py:631
+#, python-format
+msgid "%s was repaired"
+msgstr ""
+
+#: choutes_play/runner.py:656 choutes_play/runner.py:795 choutes_play/runner.py:882
+#: choutes_play/runner.py:955 choutes_play/runner.py:1267
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installing"
+msgstr "Instaliranje %s..."
+
+#: choutes_play/runner.py:673 choutes_play/runner.py:813 choutes_play/runner.py:900
+#: choutes_play/runner.py:972
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installed"
+msgstr "Instaliranje %s..."
+
+#: choutes_play/runner.py:680 choutes_play/runner.py:903 choutes_play/runner.py:993
+msgid "Syncing saves"
+msgstr ""
+
+#: choutes_play/runner.py:697 choutes_play/runner.py:838 choutes_play/runner.py:980
+#, python-format
+msgid "Failed to launch %s"
+msgstr ""
+
+#: choutes_play/runner.py:723
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installing prerequisites"
+msgstr "Instaliranje %s..."
+
+#: choutes_play/runner.py:798 choutes_play/runner.py:885 choutes_play/runner.py:958
+#: choutes_play/runner.py:1200 choutes_play/runner.py:1267
+msgid "Verifying"
+msgstr ""
+
+#: choutes_play/runner.py:1077
+#, fuzzy, python-format
+msgid "%s was not found"
+msgstr "%s nije pronađen."
+
+#: choutes_play/runner.py:1078
+msgid "Please install it or use another Proton version."
+msgstr "Molimo instalirajte ga ili koristite drugu verziju Protona."
+
+#: choutes_play/runner.py:1236 choutes_play/runner.py:1273
+#, python-format
+msgid "Time remaining: %s"
+msgstr ""
+
+#: choutes_play/runner.py:1240 choutes_play/runner.py:1267 choutes_play/runner.py:1269
+#: choutes_play/runner.py:1271
+msgid "Downloading"
+msgstr "Preuzimanje"
+
+#: choutes_play/runner.py:1320 choutes_play/runner.py:1339
+#, fuzzy
+#| msgid "is up to date"
+msgid "{} is up to date"
+msgstr "je ažurirano"
+
+#: choutes_play/runner.py:1323 choutes_play/runner.py:1328
+#, fuzzy
+#| msgid "Updating"
+msgid "Updating {}..."
+msgstr "Ažuriranje"
+
+#: choutes_play/runner.py:1332
+#, fuzzy
+#| msgid "is up to date"
+msgid "{} are up to date"
+msgstr "je ažurirano"
+
+#: choutes_play/runner.py:1394
+msgid "The keys and values were successfully added to the registry."
+msgstr "Ključevi i vrednosti su uspešno dodati u registar."
+
+#: choutes_play/tray_sni.py:264
+#, fuzzy
+msgid "Open Choutes Play"
+msgstr "Otvori Choutes Play"
+
+#: choutes_play/tray_sni.py:265
+msgid "Quit"
+msgstr "Izađi"
+
+#: choutes_play/utils.py:1269 choutes_play/utils.py:1282
+msgid "Open"
+msgstr "Otvori"
+
+#: choutes_play/utils.py:1332
+msgid "Windows files"
+msgstr "Windows datoteke"
+
+#: choutes_play/utils.py:1340
+msgid "All files"
+msgstr "Sve datoteke"
+
+#: choutes_play/utils.py:1519
+msgid "Image files"
+msgstr "Slikovne datoteke"
+
+#: choutes_play/utils.py:1561
+msgid "Confirmation"
+msgstr ""
+
+#: choutes_play/utils.py:1646
+msgid "The selected file is not a valid image."
+msgstr "Izabrana datoteka nije ispravna slika."
+
+#: choutes_play/utils.py:1647
+msgid "Please choose another one."
+msgstr "Molimo izaberite drugu."
+
+#: choutes_play/utils.py:1753 choutes_play/utils.py:1761
+#, fuzzy
+msgid "MangoHud not found"
+msgstr "%s nije pronađen."
+
+#: choutes_play/utils.py:1754
+msgid "To use MangoHud, Choutes Play needs the MangoHud extension."
+msgstr ""
+
+#: choutes_play/utils.py:1760 choutes_play/utils.py:1774
+#, fuzzy
+msgid ""
+"Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more"
+msgstr ""
+"Prikazuje sloj za praćenje FPS-a, temperature, opterećenja CPU/GPU-a i još "
+"mnogo toga."
+
+#: choutes_play/utils.py:1768 choutes_play/utils.py:1776
+#, fuzzy
+msgid "Tweaks your system to improve performance"
+msgstr "Podešava vaš sistem radi boljih performansi."
+
+#: choutes_play/utils.py:1768
+#, fuzzy
+msgid "GameMode not found"
+msgstr "%s nije pronađen."
+
+#: choutes_play/utils.py:1782
+msgid "Select an icon for the shortcut"
+msgstr "Izaberite ikonu za prečicu"
+
+#: choutes_play/utils.py:2227 choutes_play/utils.py:2228 choutes_play/utils.py:2229
+#: choutes_play/utils.py:2230
+msgid "Latest"
+msgstr ""
+
+#: choutes_play/utils.py:2254 choutes_play/utils.py:2260
+msgid "Flatpak"
+msgstr ""
+
+#: choutes_play/utils.py:2304
+msgid "Failed to download Legendary"
+msgstr ""
+
+#: choutes_play/utils.py:2368
+msgid "Failed to download GOGDL"
+msgstr ""
+
+#: choutes_play/utils.py:2417
+#, python-format
+msgid "Could not remove %s"
+msgstr ""
+
+#: choutes_play/utils.py:2429 choutes_play/utils.py:2506 choutes_play/utils.py:2555
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall failed"
+msgstr "%s nije instaliran!"
+
+#: choutes_play/utils.py:2467
+msgid "Failed to download Battle.net"
+msgstr ""
+
+#: choutes_play/utils.py:2659
+#, fuzzy
+msgid "Select a command or script"
+msgstr "Izaberite ikonu za prečicu"
+
+#: choutes_play/utils.py:2708
+msgid "Presets"
+msgstr ""
+
+#: choutes_play/utils.py:2877 choutes_play/utils.py:3022
+msgid "Enable"
+msgstr "Omogući"
+
+#: choutes_play/utils.py:2884
+#, fuzzy
+msgid "Path to the application"
+msgstr "Prvo pokreni aplikaciju"
+
+#: choutes_play/utils.py:2896
+msgid "Select an additional application"
+msgstr "Izaberite dodatnu aplikaciju"
+
+#: choutes_play/utils.py:2914
+msgid "Delay (seconds)"
+msgstr "Kašnjenje (sekunde)"
+
+#: choutes_play/utils.py:2923
+msgid "Run the application first"
+msgstr "Prvo pokreni aplikaciju"
+
+#: choutes_play/utils.py:2979
+msgid "Lossless Scaling Location"
+msgstr "Lokacija za Lossless Scaling"
+
+#: choutes_play/utils.py:2985
+#, fuzzy
+msgid "Lossless.dll location"
+msgstr "Lokacija za Lossless Scaling"
+
+#: choutes_play/utils.py:2997
+msgid "Select the Lossless.dll file"
+msgstr "Izaberite Lossless.dll datoteku"
+
+#: choutes_play/utils.py:3025
+msgid "Multiplier"
+msgstr "Multiplikator"
+
+#: choutes_play/utils.py:3030
+#, fuzzy
+msgid "Multiply the FPS"
+msgstr "Multiplikuj FPS."
+
+#: choutes_play/utils.py:3032
+msgid "Flow Scale"
+msgstr "Flow Scale"
+
+#: choutes_play/utils.py:3041
+#, fuzzy
+msgid "Lower the internal motion estimation resolution"
+msgstr "Smanjite internu rezoluciju procene kretanja."
+
+#: choutes_play/utils.py:3043
+msgid "Performance Mode"
+msgstr "Režim performansi"
+
+#: choutes_play/utils.py:3044
+#, fuzzy
+msgid "Massively improve performance at the cost of quality"
+msgstr "Značajno poboljšava performanse na račun kvaliteta."
+
+#: choutes_play/utils.py:3046
+msgid "HDR Mode"
+msgstr "HDR režim"
+
+#: choutes_play/utils.py:3047
+#, fuzzy
+msgid "Enable special HDR-only behavior"
+msgstr "Omogući specijalno ponašanje samo za HDR."
+
+#: choutes_play/utils.py:3049
+msgid "Present Mode (Experimental)"
+msgstr "Režim prikaza (eksperimentalno)"
+
+#: choutes_play/utils.py:3053
+#, fuzzy
+msgid "Override the present mode"
+msgstr "Nadjačaj režim prikaza."
+
+#: choutes_play/utils.py:3464
+msgid "No SteamGridDB API key configured."
+msgstr ""
+
+#: choutes_play/utils.py:3465
+msgid "Add your API key in Settings first."
+msgstr ""
+
+#: choutes_play/utils.py:3478
+#, fuzzy
+msgid "Choose a cover"
+msgstr "Ikona u sistemskoj traci"
+
+#: choutes_play/utils.py:3479
+#, fuzzy
+msgid "Choose a banner"
+msgstr "Ikona u sistemskoj traci"
+
+#: choutes_play/utils.py:3480
+#, fuzzy
+msgid "Choose an icon"
+msgstr "Ikona u sistemskoj traci"
+
+#: choutes_play/utils.py:3614
+msgid "No results found"
+msgstr ""
+
+#: choutes_play/utils.py:3972
+#, fuzzy
+msgid "Are you enjoying Choutes Play?"
+msgstr "Da li vam se sviđa Choutes Play?"
+
+#: choutes_play/utils.py:3976
+msgid "Please consider donating"
+msgstr "Molimo razmotrite donaciju"
+
+#: choutes_play/utils.py:3982
+msgid "Never show this message again"
+msgstr "Nikada više ne prikazuj ovu poruku"
+
+#: choutes_play/utils.py:4024
+#, python-format
+msgid "The local saves of %s are different from the cloud saves."
+msgstr ""
+
+#: choutes_play/utils.py:4025
+msgid "Which saves do you want to keep?"
+msgstr ""
+
+#: choutes_play/utils.py:4026
+msgid "Keep cloud saves"
+msgstr ""
+
+#: choutes_play/utils.py:4027
+msgid "Keep local saves"
+msgstr ""
+
+#: choutes_play/utils.py:4029
+msgid "Save conflict"
+msgstr ""
+
+#, fuzzy
+#~| msgid "Present Mode (Experimental)"
+#~ msgid "Battle.net (Experimental)"
+#~ msgstr "Režim prikaza (eksperimentalno)"
+
+#~ msgid "Search..."
+#~ msgstr "Pretraži..."
+
+#, fuzzy
+#~| msgid "Search..."
+#~ msgid "Search"
+#~ msgstr "Pretraži..."
+
+#~ msgid "Windows Game"
+#~ msgstr "Windows igra"
+
+#~ msgid "Linux Game"
+#~ msgstr "Linux igra"
+
+#~ msgid "Run"
+#~ msgstr "Pokreni"
+
+#, fuzzy
+#~ msgid "Run a file in the prefix"
+#~ msgstr "Pokreni datoteku unutar prefiksa"
+
+#~ msgid "New Game/App"
+#~ msgstr "Nova igra/aplikacija"
+
+#~ msgid "Lossless Scaling Frame Generation"
+#~ msgstr "Lossless Scaling Frame Generation"
+
+#~ msgid "Default Proton"
+#~ msgstr "Podrazumevani Proton"
+
+#, fuzzy
+#~ msgid "Covers or Carrousel mode"
+#~ msgstr "Steam"
+
+#, fuzzy
+#~ msgid "Grid or Covers mode"
+#~ msgstr "Steam"
+
+#, python-format
+#~ msgid "Delete %s"
+#~ msgstr "Obriši %s"
+
+#~ msgid "Components are up to date"
+#~ msgstr "Komponente su ažurirane"
+
+#~ msgid "Close"
+#~ msgstr "Zatvori"
+
+#~ msgid "Backup/Restore Settings"
+#~ msgstr "Rezervna kopija/Vraćanje podešavanja"
+
+#, fuzzy
+#~ msgid "Interface Sounds"
+#~ msgstr "Režim interfejsa"
+
+#, fuzzy
+#~| msgid "Windows files"
+#~ msgid "Sound file"
+#~ msgstr "Windows datoteke"
+
+#, fuzzy
+#~| msgid "Select the Lossless.dll file"
+#~ msgid "Select a sound file"
+#~ msgstr "Izaberite Lossless.dll datoteku"
+
+#, fuzzy
+#~| msgid "All files"
+#~ msgid "Audio files"
+#~ msgstr "Sve datoteke"
+
+#, fuzzy
+#~ msgid "Launch Settings"
+#~ msgstr "Podešavanja"
+
+#, fuzzy
+#~ msgid "Additional application to run with the game"
+#~ msgstr ""
+#~ "Dodatna aplikacija za pokretanje uz igru, kao što su Cheat Engine, "
+#~ "treneri, modovi..."
+
+#~ msgid "Extracting"
+#~ msgstr "Raspakivanje"
+
+#, fuzzy
+#~ msgid "Discrete GPU"
+#~ msgstr "Koristi diskretnu grafičku karticu"
+
+#, fuzzy
+#~ msgid "Internet connection error"
+#~ msgstr "Greška sa internet konekcijom."
+
+#, fuzzy
+#~ msgid "Automatic backup failed."
+#~ msgstr "Onemogući automatska ažuriranja"
+
+#, fuzzy
+#~| msgid "Backup"
+#~ msgid "Backing up..."
+#~ msgstr "Rezervna kopija"
+
+#~ msgid "Proton may generate huge log files."
+#~ msgstr "Proton može generisati ogromne datoteke zapisa."
+
+#~ msgid "Enable logging only when debugging a problem."
+#~ msgstr "Omogućite beleženje samo prilikom rešavanja problema."
+
+#, fuzzy
+#~ msgid "Playtime: —"
+#~ msgstr "Igraj"
+
+#, fuzzy
+#~| msgid "Backup"
+#~ msgid "Choutes Play Backup"
+#~ msgstr "Rezervna kopija"
+
+#, fuzzy
+#~ msgid "Backup now ({})"
+#~ msgstr "Rezervna kopija"
+
+#, fuzzy
+#~ msgid "Prefixes and Protons will not be backed up!"
+#~ msgstr "Prefiksi i pokretači neće biti sačuvani u rezervnoj kopiji!"
+
+#~ msgid "ZIP files"
+#~ msgstr "ZIP datoteke"
+
+#, fuzzy
+#~ msgid "Select an installer to run in the prefix"
+#~ msgstr "Izaberite datoteku za pokretanje unutar prefiksa"
+
+#, fuzzy
+#~| msgid "Steam"
+#~ msgid "SteamRT4"
+#~ msgstr "Steam"
+
+#, fuzzy
+#~ msgid "SteamGridDB API Key"
+#~ msgstr "Steam"
+
+#~ msgid "Choutes Play Proton Manager"
+#~ msgstr "Choutes Play Proton Menadžer"
+
+#~ msgid "Error during download"
+#~ msgstr "Greška prilikom preuzimanja"
+
+#, fuzzy
+#~ msgid "Mode"
+#~ msgstr "HDR režim"
+
+#, fuzzy
+#~ msgid ""
+#~ "Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more\n"
+#~ "MangoHud not found"
+#~ msgstr ""
+#~ "Prikazuje sloj za praćenje FPS-a, temperature, opterećenja CPU/GPU-a i "
+#~ "još mnogo toga."
+
+#, fuzzy
+#~ msgid ""
+#~ "Tweaks your system to improve performance\n"
+#~ "GameMode not found"
+#~ msgstr "Podešava vaš sistem radi boljih performansi."
+
+#~ msgid "-d3d11 -fullscreen"
+#~ msgstr "npr.: -d3d11 -fullscreen"
+
+#~ msgid "Run file inside the prefix"
+#~ msgstr "Pokreni datoteku unutar prefiksa"
+
+#, python-format
+#~ msgid "%s is already running."
+#~ msgstr "%s je već pokrenut."
+
+#, fuzzy
+#~ msgid "Show hero"
+#~ msgstr "Prikaži zapise"
+
+#~ msgid "Start in fullscreen"
+#~ msgstr "Pokreni u punom ekranu"
+
+#~ msgid "Close when running a game/app"
+#~ msgstr "Zatvori prilikom pokretanja igre/aplikacije"
+
+#~ msgid "Start on boot"
+#~ msgstr "Pokreni pri podizanju sistema"
+
+#~ msgid "Enable logging"
+#~ msgstr "Omogući beleženje"
+
+#~ msgid "Prevent Sleep"
+#~ msgstr "Spreči spavanje"
+
+#, fuzzy
+#~ msgid "Lossless.dll not found"
+#~ msgstr "%s nije pronađen."
+
+#, fuzzy
+#~ msgid ""
+#~ "Lossless.dll NOT FOUND. If it's installed, go to Choutes Play's settings and "
+#~ "set the location."
+#~ msgstr ""
+#~ "Lossless.dll NIJE PRONAĐEN. Ako je instaliran, idite u podešavanja Choutes Play "
+#~ "Launcher-a i postavite lokaciju."
+
+#~ msgid "Lossless Scaling Vulkan Layer NOT INSTALLED."
+#~ msgstr "Lossless Scaling Vulkan Layer NIJE INSTALIRAN."
+
+#~ msgid ""
+#~ "Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more. "
+#~ "NOT INSTALLED."
+#~ msgstr ""
+#~ "Prikazuje sloj za praćenje FPS-a, temperature, opterećenja CPU/GPU-a i "
+#~ "još mnogo toga. NIJE INSTALIRANO."
+
+#~ msgid "Tweaks your system to improve performance. NOT INSTALLED."
+#~ msgstr "Podešava vaš sistem radi boljih performansi. NIJE INSTALIRANO."
+
+#~ msgid "Add to favorites"
+#~ msgstr "Dodaj u omiljene"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "Ukloni iz omiljenih"
+
+#~ msgid ""
+#~ "Add or remove a shortcut from Steam. Steam needs to be restarted. NO "
+#~ "STEAM USERS FOUND."
+#~ msgstr ""
+#~ "Dodajte ili uklonite prečicu iz Steam-a. Steam mora biti ponovo pokrenut. "
+#~ "NISU PRONAĐENI KORISNICI STEAM-A."
+
+#, python-format
+#~ msgid "%s is running. Please close it first."
+#~ msgstr "%s je pokrenut. Molimo prvo ga zatvorite."
+
+#~ msgid "Finish installation"
+#~ msgstr "Završi instalaciju"
+
+#~ msgid "Smaller banners"
+#~ msgstr "Manji baneri"
+
+#~ msgid "/path/to/Lossless.dll"
+#~ msgstr "/putanja/do/Lossless.dll"
+
+#~ msgid "Only works with GE-Proton10 or Proton-EM-10."
+#~ msgstr "Radi samo sa GE-Proton10 ili Proton-EM-10."
+
+#~ msgid "Enable HDR (experimental)"
+#~ msgstr "Omogući HDR (eksperimentalno)"
+
+#~ msgid ""
+#~ "Only works with GE-Proton10-9 or superior and Proton-EM-10-24 or superior."
+#~ msgstr ""
+#~ "Radi samo sa GE-Proton10-9 ili novijim i Proton-EM-10-24 ili novijim."
+
+#~ msgid ""
+#~ "May fix controller issues with some games. Only works with GE-Proton10 or "
+#~ "Proton-EM-10."
+#~ msgstr ""
+#~ "Može popraviti probleme sa kontrolerom u nekim igrama. Radi samo sa GE-"
+#~ "Proton10 ili Proton-EM-10."
+
+#~ msgid "Save the backup file as..."
+#~ msgstr "Sačuvaj rezervnu kopiju kao..."
+
+#~ msgid "Save"
+#~ msgstr "Sačuvaj"
+
+#~ msgid "Game Title"
+#~ msgstr "Naslov igre"
+
+#~ msgid "/path/to/the/exe"
+#~ msgstr "/putanja/do/exe_datoteke"
+
+#~ msgid "e.g.: PROTON_USE_WINED3D=1 gamescope -W 2560 -H 1440"
+#~ msgstr "npr.: PROTON_USE_WINED3D=1 gamescope -W 2560 -H 1440"
+
+#~ msgid "Add or remove a shortcut from the Desktop."
+#~ msgstr "Dodajte ili uklonite prečicu sa radne površine."
+
+#~ msgid "Add or remove a shortcut from the Application Menu."
+#~ msgstr "Dodajte ili uklonite prečicu iz menija aplikacija."
+
+#~ msgid "Add or remove a shortcut from Steam. Steam needs to be restarted."
+#~ msgstr ""
+#~ "Dodajte ili uklonite prečicu iz Steam-a. Steam mora biti ponovo pokrenut."
+
+#~ msgid "/path/to/the/app"
+#~ msgstr "/putanja/do/aplikacije"
+
+#, python-format
+#~ msgid "Extracting %s..."
+#~ msgstr "Raspakivanje %s..."
+
+#~ msgid "Error during extraction"
+#~ msgstr "Greška prilikom raspakivanja"

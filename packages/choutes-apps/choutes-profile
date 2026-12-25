@@ -4,7 +4,7 @@
 # people who use the computer):
 #   profile apply gaming|daily|both   install what the profile needs and remove what it does not
 #   profile skip                      keep everything (Both), choose later in Usage Profile
-# Gaming: Steam, GameMode, MangoHud, Gamescope, Faugus Launcher, ProtonPlus, Prism Launcher, Sober.
+# Gaming: Steam, GameMode, MangoHud, Gamescope, Choutes Play, ProtonPlus, Prism Launcher, Sober.
 # Work:   ONLYOFFICE.
 # Printing and scanning: Gaming removes them (choutes-printing-off takes the place of
 # choutes-printing); Daily Use and Both install them again.
@@ -17,8 +17,8 @@
 set -u
 export LC_ALL=C.UTF-8
 STATE=/var/lib/choutes/profile
-GAMING_PKGS=(steam gamemode lib32-gamemode mangohud lib32-mangohud gamescope)
-GAMING_APPS=(io.github.Faugus.faugus-launcher com.vysp3r.ProtonPlus org.prismlauncher.PrismLauncher org.vinegarhq.Sober
+GAMING_PKGS=(steam gamemode lib32-gamemode mangohud lib32-mangohud gamescope choutes-play)
+GAMING_APPS=(com.vysp3r.ProtonPlus org.prismlauncher.PrismLauncher org.vinegarhq.Sober
              org.freedesktop.Platform.VulkanLayer.MangoHud)
 WORK_PKGS=()
 WORK_APPS=(org.onlyoffice.desktopeditors)

@@ -1,0 +1,2339 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 22:58+0000\n"
+"PO-Revision-Date: 2026-09-22 12:31+0000\n"
+"Last-Translator: howoz <howoz@proton.me>\n"
+"Language-Team: Turkish <https://hosted.weblate.org/projects/choutes-play/"
+"choutes-play/tr/>\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Weblate 2026.10.dev0\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: choutes_play/backup.py:177 choutes_play/backup.py:326
+msgid "Calculating..."
+msgstr "Hesaplanıyor..."
+
+#: choutes_play/backup.py:199
+msgid "Game"
+msgstr "Oyun"
+
+#: choutes_play/backup.py:204 choutes_play/backup.py:368 choutes_play/launcher.py:9994
+msgid "Prefix"
+msgstr "Ortam"
+
+#: choutes_play/backup.py:209 choutes_play/backup.py:393 choutes_play/launcher.py:3297
+#: choutes_play/launcher.py:3326
+msgid "Size"
+msgstr "Boyut"
+
+#: choutes_play/backup.py:221 choutes_play/backup.py:284 choutes_play/backup.py:405
+#: choutes_play/backup.py:534
+msgid "Total:"
+msgstr "Toplam:"
+
+#: choutes_play/backup.py:347
+msgid "Game/App"
+msgstr "Oyun/Uygulama"
+
+#: choutes_play/backup.py:389
+msgid "Shortcuts"
+msgstr "Kısayollar"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:8105
+msgid "Proton"
+msgstr "Proton"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:9915
+#: choutes_play/launcher.py:9951 choutes_play/utils.py:2880
+msgid "Path"
+msgstr "Konum"
+
+#: choutes_play/backup.py:640
+msgid "Backup Destination"
+msgstr "Yedekleme Konumu"
+
+#: choutes_play/backup.py:653
+msgid "Backup destination path"
+msgstr "Yedekleme konum yolu"
+
+#: choutes_play/backup.py:666
+msgid "No backup yet"
+msgstr "Henüz yedekleme yok"
+
+#: choutes_play/backup.py:667 choutes_play/backup.py:1019
+msgid "Last backup:"
+msgstr "Son yedekleme:"
+
+#: choutes_play/backup.py:671 choutes_play/backup.py:937
+msgid "Backup now"
+msgstr "Şimdi yedekle"
+
+#: choutes_play/backup.py:682
+msgid "Automatic Backup"
+msgstr "Otomatik Yedekle"
+
+#: choutes_play/backup.py:688
+msgid "Monday"
+msgstr "Pazartesi"
+
+#: choutes_play/backup.py:689
+msgid "Tuesday"
+msgstr "Salı"
+
+#: choutes_play/backup.py:690
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+#: choutes_play/backup.py:691
+msgid "Thursday"
+msgstr "Perşembe"
+
+#: choutes_play/backup.py:692
+msgid "Friday"
+msgstr "Cuma"
+
+#: choutes_play/backup.py:693
+msgid "Saturday"
+msgstr "Cumartesi"
+
+#: choutes_play/backup.py:694
+msgid "Sunday"
+msgstr "Pazar"
+
+#: choutes_play/backup.py:779 choutes_play/backup.py:1114 choutes_play/launcher.py:3375
+#: choutes_play/launcher.py:8210 choutes_play/launcher.py:8937 choutes_play/launcher.py:9068
+#: choutes_play/launcher.py:9598 choutes_play/launcher.py:9654 choutes_play/launcher.py:10076
+#: choutes_play/launcher.py:10610 choutes_play/proton_manager.py:401
+#: choutes_play/proton_manager.py:490 choutes_play/shortcut.py:76 choutes_play/utils.py:1270
+#: choutes_play/utils.py:1281
+msgid "Cancel"
+msgstr "İptal"
+
+#: choutes_play/backup.py:783 choutes_play/backup.py:1118 choutes_play/backup.py:1306
+#: choutes_play/launcher.py:8214 choutes_play/launcher.py:8734 choutes_play/launcher.py:8941
+#: choutes_play/launcher.py:10080 choutes_play/launcher.py:10606 choutes_play/shortcut.py:80
+#: choutes_play/utils.py:1623
+msgid "Ok"
+msgstr "Tamam"
+
+#: choutes_play/backup.py:825 choutes_play/backup.py:856 choutes_play/utils.py:2274
+msgid "Disabled"
+msgstr "Devre Dışı"
+
+#: choutes_play/backup.py:826 choutes_play/backup.py:858
+msgid "Daily"
+msgstr "Günlük"
+
+#: choutes_play/backup.py:831 choutes_play/backup.py:852
+msgid "Weekly"
+msgstr "Haftalık"
+
+#: choutes_play/backup.py:837 choutes_play/backup.py:854
+msgid "Monthly"
+msgstr "Aylık"
+
+#: choutes_play/backup.py:854
+msgid "Day"
+msgstr "Gün"
+
+#: choutes_play/backup.py:900
+msgid "Select the backup destination"
+msgstr "Geri yüklenecek yedek konumunu seç"
+
+#: choutes_play/backup.py:943
+#, fuzzy
+#| msgid "Calculating..."
+msgid "Cancelling..."
+msgstr "Hesaplanıyor..."
+
+#: choutes_play/backup.py:960
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to save the backup settings?"
+msgstr "Değişiklikleri kaydetmek istiyor musunuz?"
+
+#: choutes_play/backup.py:962 choutes_play/backup.py:1320 choutes_play/launcher.py:1532
+#: choutes_play/launcher.py:3079 choutes_play/launcher.py:3976 choutes_play/launcher.py:5387
+#: choutes_play/launcher.py:7372 choutes_play/launcher.py:8734
+msgid "Yes"
+msgstr "Evet"
+
+#: choutes_play/backup.py:963 choutes_play/backup.py:1321 choutes_play/launcher.py:1533
+#: choutes_play/launcher.py:3080 choutes_play/launcher.py:3976 choutes_play/launcher.py:5388
+#: choutes_play/launcher.py:7373 choutes_play/launcher.py:8735
+msgid "No"
+msgstr "Hayır"
+
+#: choutes_play/backup.py:975 choutes_play/backup_daemon.py:566
+msgid "Backup failed: not enough disk space ({} needed, {} available)."
+msgstr ""
+
+#: choutes_play/backup.py:985 choutes_play/backup.py:1027
+#, fuzzy
+#| msgid "Last backup:"
+msgid "Cancel backup"
+msgstr "Son yedekleme:"
+
+#: choutes_play/backup.py:1104
+msgid "Extracting backup..."
+msgstr "Yedek ayıklanıyor..."
+
+#: choutes_play/backup.py:1261
+msgid "Restoring backup..."
+msgstr "Yedek geri yükleniyor..."
+
+#: choutes_play/backup.py:1303
+msgid "Failed to restore backup:"
+msgstr "Yedeği geri yükleme başarısız:"
+
+#: choutes_play/backup.py:1304 choutes_play/backup.py:1318 choutes_play/launcher.py:8675
+msgid "Restore Backup"
+msgstr "Yedeği Geri Yükle"
+
+#: choutes_play/backup.py:1317 choutes_play/launcher.py:8721
+msgid "Are you sure you want to overwrite the settings?"
+msgstr "Ayarların üzerine yazmak istediğinize emin misiniz?"
+
+#: choutes_play/backup_daemon.py:158
+msgid "Default Prefix"
+msgstr "Varsayılan Ortam"
+
+#: choutes_play/backup_daemon.py:517
+msgid "Backup started"
+msgstr "Yedekleme başladı"
+
+#: choutes_play/backup_daemon.py:529
+#, fuzzy
+#| msgid "Backup completed"
+msgid "Backup cancelled"
+msgstr "Yedekleme tamamlandı"
+
+#: choutes_play/backup_daemon.py:531
+msgid "Backup completed"
+msgstr "Yedekleme tamamlandı"
+
+#: choutes_play/backup_daemon.py:589 choutes_play/backup_daemon.py:784
+#, fuzzy
+#| msgid "Backup completed"
+msgid "Backup failed."
+msgstr "Yedekleme tamamlandı"
+
+#: choutes_play/keyboard.py:34
+msgid "Virtual Keyboard"
+msgstr ""
+
+#: choutes_play/launcher.py:1511 choutes_play/launcher.py:1750 choutes_play/launcher.py:2124
+#: choutes_play/launcher.py:2145 choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3062 choutes_play/launcher.py:3125
+msgid "All"
+msgstr "Tümü"
+
+#: choutes_play/launcher.py:1513 choutes_play/launcher.py:1752 choutes_play/launcher.py:2138
+#: choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+msgid "Uncategorized"
+msgstr "Kategorisiz"
+
+#: choutes_play/launcher.py:1530
+#, fuzzy
+#| msgid "Are you sure you want to delete %s?"
+msgid "Are you sure you want to quit?"
+msgstr "%s'i silmek istediğinizden emin misiniz?"
+
+#: choutes_play/launcher.py:1539
+msgid "An installation is in progress."
+msgstr ""
+
+#: choutes_play/launcher.py:1542
+msgid "A backup is in progress."
+msgstr ""
+
+#: choutes_play/launcher.py:1721
+msgid "Kill all running games"
+msgstr "Yürütülen tüm oyunları zorla kapat"
+
+#: choutes_play/launcher.py:1727
+msgid "Filter..."
+msgstr ""
+
+#: choutes_play/launcher.py:1737
+msgid "Alphabetical"
+msgstr "Alfabetik"
+
+#: choutes_play/launcher.py:1738 choutes_play/launcher.py:4477
+msgid "Playtime"
+msgstr "Oynama süresi"
+
+#: choutes_play/launcher.py:1739 choutes_play/launcher.py:5337
+msgid "Last played"
+msgstr "En son oynanan"
+
+#: choutes_play/launcher.py:1740 choutes_play/launcher.py:3255
+msgid "Custom"
+msgstr "Özel"
+
+#: choutes_play/launcher.py:2139 choutes_play/launcher.py:2140 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3061 choutes_play/launcher.py:4133 choutes_play/launcher.py:4144
+#: choutes_play/launcher.py:5459
+msgid "None"
+msgstr "Hiçbiri"
+
+#: choutes_play/launcher.py:2986
+#, fuzzy
+#| msgid "Manage Categories"
+msgid "Manage categories"
+msgstr "Kategorileri Yönet"
+
+#: choutes_play/launcher.py:3020
+msgid "Manage Categories"
+msgstr "Kategorileri Yönet"
+
+#: choutes_play/launcher.py:3076 choutes_play/launcher.py:3947
+#, fuzzy
+#| msgid "Are you sure you want to delete %s?"
+msgid "Are you sure you want to delete?"
+msgstr "%s'i silmek istediğinizden emin misiniz?"
+
+#: choutes_play/launcher.py:3077 choutes_play/launcher.py:4184
+msgid "Delete"
+msgstr "Kaldır"
+
+#: choutes_play/launcher.py:3252 choutes_play/launcher.py:3265 choutes_play/launcher.py:3272
+#: choutes_play/launcher.py:8062 choutes_play/launcher.py:8123 choutes_play/launcher.py:10013
+#: choutes_play/shortcut.py:51 choutes_play/utils.py:2227 choutes_play/utils.py:2270
+#: choutes_play/utils.py:3054
+msgid "Default"
+msgstr "Varsayılan"
+
+#: choutes_play/launcher.py:3253
+msgid "Accent color"
+msgstr "Vurgu rengi"
+
+#: choutes_play/launcher.py:3254
+msgid "Dominant color"
+msgstr "Ana renk"
+
+#: choutes_play/launcher.py:3257
+#, fuzzy
+#| msgid "Background"
+msgid "Background color"
+msgstr "Arka plan"
+
+#: choutes_play/launcher.py:3266
+msgid "Light"
+msgstr "Açık"
+
+#: choutes_play/launcher.py:3267
+msgid "Dark"
+msgstr "Koyu"
+
+#: choutes_play/launcher.py:3269
+msgid "Color Scheme"
+msgstr "Renk Paleti"
+
+#: choutes_play/launcher.py:3272
+msgid "Accent Color"
+msgstr "Vurgu Rengi"
+
+#: choutes_play/launcher.py:3273 choutes_play/launcher.py:3274
+#, fuzzy
+#| msgid "Background"
+msgid "Background"
+msgstr "Arka plan"
+
+#: choutes_play/launcher.py:3274
+#, fuzzy
+#| msgid "Accent Color"
+msgid "Widgets"
+msgstr "Vurgu Rengi"
+
+#: choutes_play/launcher.py:3274
+msgid "Text/Icon"
+msgstr ""
+
+#: choutes_play/launcher.py:3275 choutes_play/launcher.py:3340
+msgid "Overview"
+msgstr ""
+
+#: choutes_play/launcher.py:3276 choutes_play/launcher.py:8930 choutes_play/launcher.py:9871
+#: choutes_play/launcher.py:9897 choutes_play/launcher.py:9929 choutes_play/shortcut.py:41
+msgid "Title"
+msgstr "Başlık"
+
+#: choutes_play/launcher.py:3277
+msgid "Title outline"
+msgstr ""
+
+#: choutes_play/launcher.py:3278
+msgid "Details text"
+msgstr ""
+
+#: choutes_play/launcher.py:3279
+#, fuzzy
+#| msgid "Background"
+msgid "Details background"
+msgstr "Arka plan"
+
+#: choutes_play/launcher.py:3280
+msgid "Details border"
+msgstr ""
+
+#: choutes_play/launcher.py:3292
+msgid "Above"
+msgstr ""
+
+#: choutes_play/launcher.py:3293
+msgid "Below"
+msgstr ""
+
+#: choutes_play/launcher.py:3296 choutes_play/launcher.py:3324
+msgid "Position"
+msgstr "Konum"
+
+#: choutes_play/launcher.py:3302
+msgid "Top"
+msgstr "Üst"
+
+#: choutes_play/launcher.py:3302
+msgid "Middle"
+msgstr "Orta"
+
+#: choutes_play/launcher.py:3302
+msgid "Bottom"
+msgstr "Alt"
+
+#: choutes_play/launcher.py:3304
+msgid "Sets how games are positioned on the screen"
+msgstr ""
+
+#: choutes_play/launcher.py:3306
+msgid "Vertical"
+msgstr "Dikey"
+
+#: choutes_play/launcher.py:3307
+msgid "Horizontal"
+msgstr "Yatay"
+
+#: choutes_play/launcher.py:3308
+msgid "Sets how games are scrolled through"
+msgstr ""
+
+#: choutes_play/launcher.py:3310
+#, fuzzy
+#| msgid "Carrousel"
+msgid "Carousel"
+msgstr "Kayan Kartlar"
+
+#: choutes_play/launcher.py:3311
+msgid "Shelf"
+msgstr ""
+
+#: choutes_play/launcher.py:3325
+msgid "Orientation"
+msgstr "Yön"
+
+#: choutes_play/launcher.py:3327
+msgid "Style"
+msgstr ""
+
+#: choutes_play/launcher.py:3331
+msgid "Layout"
+msgstr ""
+
+#: choutes_play/launcher.py:3337
+msgid "Labels"
+msgstr "Başlıklar"
+
+#: choutes_play/launcher.py:3337
+msgid "Displays the game title below the cover"
+msgstr ""
+
+#: choutes_play/launcher.py:3338
+msgid "Platform icons"
+msgstr ""
+
+#: choutes_play/launcher.py:3338
+msgid "Displays the platform icon on each game"
+msgstr ""
+
+#: choutes_play/launcher.py:3339
+msgid "Banner"
+msgstr "Pankart"
+
+#: choutes_play/launcher.py:3339 choutes_play/launcher.py:3668
+msgid "Displays a banner for the currently selected game"
+msgstr ""
+
+#: choutes_play/launcher.py:3340
+msgid ""
+"Displays a panel with the game title, categories, playtime, and last played "
+"date"
+msgstr ""
+
+#: choutes_play/launcher.py:3341
+msgid "Hidden games"
+msgstr "Gizli oyunları göster"
+
+#: choutes_play/launcher.py:3341
+#, fuzzy
+#| msgid "Hidden games"
+msgid "Displays hidden games"
+msgstr "Gizli oyunları göster"
+
+#: choutes_play/launcher.py:3341
+msgid "Ctrl+H toggles hidden games"
+msgstr "Ctrl+H ile gizli oyunları göstermeyi aç/kapat"
+
+#: choutes_play/launcher.py:3342
+msgid "Auto-hide"
+msgstr ""
+
+#: choutes_play/launcher.py:3342
+msgid "Automatically hides widgets"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+msgid "Filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+#, fuzzy
+#| msgid "Kill all running games"
+msgid "Displays a button to filter games"
+msgstr "Yürütülen tüm oyunları zorla kapat"
+
+#: choutes_play/launcher.py:3343
+msgid "Ctrl+F opens the filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3344 choutes_play/launcher.py:5321
+msgid "Categories"
+msgstr "Kategoriler"
+
+#: choutes_play/launcher.py:3344
+msgid "Displays a button to manage game categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3345
+#, fuzzy
+#| msgid "Blocks"
+msgid "Clock"
+msgstr "Bloklar"
+
+#: choutes_play/launcher.py:3345
+#, fuzzy
+#| msgid "Display"
+msgid "Displays a clock"
+msgstr "Görünüm"
+
+#: choutes_play/launcher.py:3346
+msgid "Sort"
+msgstr "Sırala"
+
+#: choutes_play/launcher.py:3346
+msgid "Displays a button to change the game sorting order"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+msgid "Kill"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+#, fuzzy
+#| msgid "Kill all running games"
+msgid "Displays a button to kill all running games"
+msgstr "Yürütülen tüm oyunları zorla kapat"
+
+#: choutes_play/launcher.py:3353
+msgid "Display"
+msgstr "Görünüm"
+
+#: choutes_play/launcher.py:3378
+msgid "Done"
+msgstr ""
+
+#: choutes_play/launcher.py:3390
+#, fuzzy
+#| msgid "Restore Backup"
+msgid "Restore Defaults"
+msgstr "Yedeği Geri Yükle"
+
+#: choutes_play/launcher.py:3531
+msgid "Opacity"
+msgstr ""
+
+#: choutes_play/launcher.py:3669
+#, fuzzy
+#| msgid "Covers or Carrousel mode with SteamGridDB"
+msgid "Covers or Showcase mode with SteamGridDB"
+msgstr "Kapak Görseli veya Kayan Kartlar modu ile SteamGridDB"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Rows"
+msgstr "Maksimum Satır"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Columns"
+msgstr "Maksimum Sütun"
+
+#: choutes_play/launcher.py:3832
+msgid "Shut down"
+msgstr "Kapat"
+
+#: choutes_play/launcher.py:3833
+msgid "Reboot"
+msgstr "Yeniden başlat"
+
+#: choutes_play/launcher.py:3834
+#, fuzzy
+#| msgid "Open Choutes Play"
+msgid "Close Choutes Play"
+msgstr "Choutes Play'u Aç"
+
+#: choutes_play/launcher.py:3949
+#, fuzzy
+#| msgid "Run an installer"
+msgid "Uninstall the game"
+msgstr "Bir yükleyici çalıştır"
+
+#: choutes_play/launcher.py:3954
+#, fuzzy
+#| msgid "Also remove the prefix:"
+msgid "Delete the prefix:"
+msgstr "Aynı zamanda şu ortamı kaldır:"
+
+#: choutes_play/launcher.py:3961
+#, python-format
+msgid "WARNING: This prefix is used by %d other games."
+msgstr "UYARI: Bu ortam %d diğer oyun tarafından kullanılmakta."
+
+#: choutes_play/launcher.py:3963
+msgid "WARNING: This prefix is used by 1 other game."
+msgstr "UYARI: Bu ortam başka bir oyun tarafından kullanılmakta."
+
+#: choutes_play/launcher.py:4080
+msgid "Playtime: {}"
+msgstr "Oynama süresi: {}"
+
+#: choutes_play/launcher.py:4088
+#, fuzzy
+#| msgid "Playtime: {}"
+msgid "Playing for: {}"
+msgstr "Oynama süresi: {}"
+
+#: choutes_play/launcher.py:4093
+msgid "Last played: {}"
+msgstr "En son oynanan: {}"
+
+#: choutes_play/launcher.py:4094 choutes_play/launcher.py:5338
+msgid "Never played"
+msgstr "Hiç oynanmadı"
+
+#: choutes_play/launcher.py:4122
+msgid "Remove from hidden"
+msgstr "Gizlenenlerden kaldır"
+
+#: choutes_play/launcher.py:4122
+msgid "Hide"
+msgstr "Gizle"
+
+#: choutes_play/launcher.py:4125 choutes_play/utils.py:3880
+msgid "Stop"
+msgstr "Durdur"
+
+#: choutes_play/launcher.py:4127
+msgid "Play with logs"
+msgstr ""
+
+#: choutes_play/launcher.py:4129
+msgid "Play"
+msgstr "Oyna"
+
+#: choutes_play/launcher.py:4183
+msgid "Edit"
+msgstr "Düzenle"
+
+#: choutes_play/launcher.py:4187
+msgid "Repair"
+msgstr ""
+
+#: choutes_play/launcher.py:4188 choutes_play/launcher.py:5385
+#, fuzzy
+#| msgid "Run an installer"
+msgid "Uninstall"
+msgstr "Bir yükleyici çalıştır"
+
+#: choutes_play/launcher.py:4191
+msgid "Duplicate"
+msgstr "Çoğalt"
+
+#: choutes_play/launcher.py:4194 choutes_play/launcher.py:5321
+msgid "Category"
+msgstr "Kategori"
+
+#: choutes_play/launcher.py:4196
+msgid "Open game location"
+msgstr "Oyun klasörünü aç"
+
+#: choutes_play/launcher.py:4199
+msgid "Open prefix location"
+msgstr "Ortam klasörünü aç"
+
+#: choutes_play/launcher.py:4202
+msgid "Show logs"
+msgstr "Kayıtları göster"
+
+#: choutes_play/launcher.py:4209
+msgid "Run file in the prefix"
+msgstr "Ortam içinde dosya yürüt"
+
+#: choutes_play/launcher.py:4223
+msgid "Clear recent"
+msgstr "Geçmişi sil"
+
+#: choutes_play/launcher.py:4226 choutes_play/launcher.py:4274
+msgid "Recent"
+msgstr "Geçmiş"
+
+#: choutes_play/launcher.py:4344
+msgid "{} hour"
+msgstr "{} saat"
+
+#: choutes_play/launcher.py:4344
+msgid "{} hours"
+msgstr "{} saat"
+
+#: choutes_play/launcher.py:4347
+msgid "{} minute"
+msgstr "{} dakika"
+
+#: choutes_play/launcher.py:4347
+msgid "{} minutes"
+msgstr "{} dakika"
+
+#: choutes_play/launcher.py:4354 choutes_play/launcher.py:4371
+msgid "Less than a minute"
+msgstr ""
+
+#: choutes_play/launcher.py:4403
+msgid "Just now"
+msgstr "Az önce"
+
+#: choutes_play/launcher.py:4408
+msgid "A minute ago"
+msgstr "Bir dakika önce"
+
+#: choutes_play/launcher.py:4409
+msgid "{} minutes ago"
+msgstr "{} dakika önce"
+
+#: choutes_play/launcher.py:4414
+msgid "An hour ago"
+msgstr "Bir saat önce"
+
+#: choutes_play/launcher.py:4415
+msgid "{} hours ago"
+msgstr "{} saat önce"
+
+#: choutes_play/launcher.py:4420
+msgid "Yesterday"
+msgstr "Dün"
+
+#: choutes_play/launcher.py:4421
+msgid "{} days ago"
+msgstr "{} gün önce"
+
+#: choutes_play/launcher.py:4426
+msgid "A week ago"
+msgstr "Bir hafta önce"
+
+#: choutes_play/launcher.py:4427
+msgid "{} weeks ago"
+msgstr "{} hafta önce"
+
+#: choutes_play/launcher.py:4432
+msgid "A month ago"
+msgstr "Bir ay önce"
+
+#: choutes_play/launcher.py:4433
+msgid "{} months ago"
+msgstr "{} ay önce"
+
+#: choutes_play/launcher.py:4437
+msgid "A year ago"
+msgstr "Bir yıl önce"
+
+#: choutes_play/launcher.py:4438
+msgid "{} years ago"
+msgstr "{} yıl önce"
+
+#: choutes_play/launcher.py:5326
+#, fuzzy
+#| msgid "Playtime: {}"
+msgid "Playing for"
+msgstr "Oynama süresi: {}"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d"
+msgstr ""
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d, %Y"
+msgstr ""
+
+#: choutes_play/launcher.py:5384
+#, fuzzy, python-format
+#| msgid "Installing %s..."
+msgid "Uninstall %s?"
+msgstr "%s yükleniyor..."
+
+#: choutes_play/launcher.py:5396
+#, python-format
+msgid "Failed to uninstall %s"
+msgstr ""
+
+#: choutes_play/launcher.py:5555
+msgid "Select a file to run in the prefix"
+msgstr "Ortam içinde yürütülecek dosyayı seç"
+
+#: choutes_play/launcher.py:5598
+#, python-format
+msgid "%s Logs"
+msgstr "%s günlüğü"
+
+#: choutes_play/launcher.py:5635 choutes_play/utils.py:1617
+msgid "Copy to clipboard"
+msgstr "Panoya kopyala"
+
+#: choutes_play/launcher.py:5639
+msgid "Open file location"
+msgstr "Dosya konumunu aç"
+
+#: choutes_play/launcher.py:5689 choutes_play/launcher.py:7183
+#, python-format
+msgid "%s already exists"
+msgstr "%s zaten mevcut"
+
+#: choutes_play/launcher.py:5828 choutes_play/launcher.py:7026
+#, python-format
+msgid "%s is running"
+msgstr "%s zaten yürütülüyor"
+
+#: choutes_play/launcher.py:6320 choutes_play/launcher.py:8732
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: choutes_play/launcher.py:6709
+#, fuzzy
+#| msgid "GameMode not found"
+msgid "Steam games can't run"
+msgstr "GameMode bulunamadı"
+
+#: choutes_play/launcher.py:6710
+msgid "To run Steam games, Choutes Play needs access to the host system."
+msgstr ""
+
+#: choutes_play/launcher.py:6710 choutes_play/utils.py:1754
+msgid "Run the command below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:6958
+#, python-format
+msgid "Edit %s"
+msgstr "Düzenle %s"
+
+#: choutes_play/launcher.py:7083
+msgid "Failed to remove prefix"
+msgstr "Ortamı kaldırmak başarısız oldu"
+
+#: choutes_play/launcher.py:7324
+msgid "No internet connection"
+msgstr "İnternet bağlantısı yok"
+
+#: choutes_play/launcher.py:7358
+msgid "Do you want to discard these prefixes?"
+msgstr "Bu yürütme ortamlarını silmek istiyor musunuz?"
+
+#: choutes_play/launcher.py:7359
+msgid "Do you want to discard this prefix?"
+msgstr "Bu yürütme ortamını silmek istiyor musunuz?"
+
+#: choutes_play/launcher.py:7420 choutes_play/runner.py:1323 choutes_play/runner.py:1330
+#, fuzzy
+#| msgid "Downloading %s..."
+msgid "Downloading {}..."
+msgstr "İndiriliyor %s..."
+
+#: choutes_play/launcher.py:7479
+#, python-format
+msgid "%s was not installed!"
+msgstr "%s yüklenmedi!"
+
+#: choutes_play/launcher.py:7526
+msgid "Download complete"
+msgstr "İndirme tamamlandı"
+
+#: choutes_play/launcher.py:7533
+#, python-format
+msgid "Error during download: %s"
+msgstr "İndirme sırasında hata oluştu: %s"
+
+#: choutes_play/launcher.py:7538
+#, python-format
+msgid "Installing %s..."
+msgstr "%s yükleniyor..."
+
+#: choutes_play/launcher.py:7540 choutes_play/launcher.py:7543 choutes_play/launcher.py:7546
+#: choutes_play/launcher.py:7550
+msgid "Please close the login window and wait."
+msgstr "Lütfen giriş penceresini kapatın ve bekleyin."
+
+#: choutes_play/launcher.py:7549
+msgid "Please don't change the installation path."
+msgstr "Lütfen kurulum konumunu değiştirmeyin."
+
+#: choutes_play/launcher.py:7556
+msgid "Please close Wargaming to finish the installation."
+msgstr "Lütfen yüklemeyi bitirmek için Wargaming'i kapatın."
+
+#: choutes_play/launcher.py:8043
+msgid "Language"
+msgstr "Dil"
+
+#: choutes_play/launcher.py:8047
+msgid "Interface Mode"
+msgstr "Arayüz Modu"
+
+#: choutes_play/launcher.py:8051
+msgid "List"
+msgstr "Liste"
+
+#: choutes_play/launcher.py:8052
+msgid "Grid"
+msgstr "Izgara"
+
+#: choutes_play/launcher.py:8053
+msgid "Covers"
+msgstr "Kapak görseli"
+
+#: choutes_play/launcher.py:8054
+#, fuzzy
+#| msgid "Show labels"
+msgid "Showcase"
+msgstr "Etiketler göster"
+
+#: choutes_play/launcher.py:8056
+#, fuzzy
+#| msgid "Custom"
+msgid "Customize"
+msgstr "Özel"
+
+#: choutes_play/launcher.py:8059
+msgid "Theme"
+msgstr "Tema"
+
+#: choutes_play/launcher.py:8063
+msgid "System Theme"
+msgstr "Sistem Teması"
+
+#: choutes_play/launcher.py:8067
+msgid "Startup Window Size"
+msgstr "Başlangıç Pencere Boyutu"
+
+#: choutes_play/launcher.py:8071
+msgid "Default size"
+msgstr "Varsayılan boyut"
+
+#: choutes_play/launcher.py:8072
+msgid "Remember size"
+msgstr "Boyutu hatırla"
+
+#: choutes_play/launcher.py:8073
+msgid "Maximized"
+msgstr "Büyütülmüş ekranda başlat"
+
+#: choutes_play/launcher.py:8074
+msgid "Fullscreen"
+msgstr "Tam ekranda başlat"
+
+#: choutes_play/launcher.py:8075 choutes_play/launcher.py:8488
+msgid "Alt+Enter toggles fullscreen"
+msgstr "Alt+Enter ile tam ekranı aç/kapat"
+
+#: choutes_play/launcher.py:8077
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: choutes_play/launcher.py:8078
+msgid "Automatically fetches game icons, covers, and banners from SteamGridDB"
+msgstr ""
+
+#: choutes_play/launcher.py:8082
+msgid "API Key"
+msgstr "API Anahtarı"
+
+#: choutes_play/launcher.py:8089
+#, fuzzy
+#| msgid "Default Prefixes Location"
+msgid "Prefixes Location"
+msgstr "Varsayılan Ortam Konumu"
+
+#: choutes_play/launcher.py:8093
+msgid "The location where prefixes are created"
+msgstr "Ortamların oluşturulduğu konum"
+
+#: choutes_play/launcher.py:8102 choutes_play/launcher.py:10093
+msgid "Tools"
+msgstr "Araçlar"
+
+#: choutes_play/launcher.py:8109
+msgid "Runtime"
+msgstr "Yürütme Ortamı"
+
+#: choutes_play/launcher.py:8114 choutes_play/launcher.py:8561
+msgid "Proton Manager"
+msgstr "Proton Yöneticisi"
+
+#: choutes_play/launcher.py:8117
+msgid "Miscellaneous"
+msgstr "Diğer"
+
+#: choutes_play/launcher.py:8120 choutes_play/launcher.py:10010 choutes_play/shortcut.py:48
+msgid "GPU"
+msgstr ""
+
+#: choutes_play/launcher.py:8129
+#, fuzzy
+#| msgid "Auto-close on launch"
+msgid "Auto-close"
+msgstr "Oyun başladığında otomatik kapat"
+
+#: choutes_play/launcher.py:8130
+msgid "Automatically closes the application when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8132
+msgid "Autostart"
+msgstr "Sistemle birlikte başlat"
+
+#: choutes_play/launcher.py:8133
+msgid "Automatically starts the application with the system"
+msgstr ""
+
+#: choutes_play/launcher.py:8135
+msgid "System tray icon"
+msgstr "Sistem tepsi simgesi"
+
+#: choutes_play/launcher.py:8136
+msgid "Displays the application icon in the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8139
+msgid "Minimized startup"
+msgstr "Arka planda başlat"
+
+#: choutes_play/launcher.py:8140
+#, fuzzy
+msgid "Starts the application minimized to the system tray"
+msgstr "Büyütülmüş ekranda başlat"
+
+#: choutes_play/launcher.py:8143
+msgid "Monochrome icon"
+msgstr "Tek renkli tepsi simgesi"
+
+#: choutes_play/launcher.py:8144
+msgid "Displays a monochrome application icon in the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8147
+msgid "Splash window"
+msgstr "Açılma ekranını göster"
+
+#: choutes_play/launcher.py:8148
+msgid ""
+"Displays a splash window with information about Proton, Steam Linux Runtime, "
+"and other required components when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8151
+msgid "Automatic updates"
+msgstr "Otomatik güncelleştirmeler"
+
+#: choutes_play/launcher.py:8152
+msgid ""
+"Checks for and updates Proton, Steam Linux Runtime, and other required "
+"components when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8155 choutes_play/launcher.py:9464
+msgid "What's new"
+msgstr ""
+
+#: choutes_play/launcher.py:8156
+msgid "Displays the release notes when the application starts"
+msgstr ""
+
+#: choutes_play/launcher.py:8159
+#, fuzzy
+#| msgid "Automatic updates"
+msgid "AppImage update"
+msgstr "Otomatik güncelleştirmeler"
+
+#: choutes_play/launcher.py:8160
+msgid "Checks for a new version of the AppImage when the application starts"
+msgstr ""
+
+#: choutes_play/launcher.py:8164
+msgid "Auto-create shortcuts"
+msgstr "Otomatik kısayol oluştur"
+
+#: choutes_play/launcher.py:8166
+msgid ""
+"Automatically creates shortcuts when installing something through the file "
+"manager"
+msgstr "Dosya yöneticisinden yükleme yaparken otomatik kısayol oluştur"
+
+#: choutes_play/launcher.py:8169
+#, fuzzy
+#| msgid "Title"
+msgid "Title Bar"
+msgstr "Başlık"
+
+#: choutes_play/launcher.py:8172 choutes_play/utils.py:2233
+msgid "System"
+msgstr "Sistem"
+
+#: choutes_play/launcher.py:8174
+#, fuzzy
+#| msgid "Hidden games"
+msgid "Hidden"
+msgstr "Gizli oyunları göster"
+
+#: choutes_play/launcher.py:8176
+msgid "System: title bar drawn by the window manager"
+msgstr ""
+
+#: choutes_play/launcher.py:8176
+msgid "GTK: default GTK header bar"
+msgstr ""
+
+#: choutes_play/launcher.py:8176
+msgid ""
+"Hidden: hides the title bar of the main window, keeping only the window "
+"buttons"
+msgstr ""
+
+#: choutes_play/launcher.py:8178
+msgid "Gamepad navigation"
+msgstr "Oyun kumandasıyla gezinme"
+
+#: choutes_play/launcher.py:8179
+msgid "Allows navigation through the application using a gamepad"
+msgstr ""
+
+#: choutes_play/launcher.py:8181 choutes_play/launcher.py:10032 choutes_play/shortcut.py:71
+#, fuzzy
+#| msgid "Wayland driver (experimental)"
+msgid "Wayland driver"
+msgstr "Wayland sürücüsü kullan (deneysel)"
+
+#: choutes_play/launcher.py:8182 choutes_play/launcher.py:10033 choutes_play/shortcut.py:72
+msgid "Runs games using the Wine Wayland driver"
+msgstr ""
+
+#: choutes_play/launcher.py:8185 choutes_play/launcher.py:10035 choutes_play/shortcut.py:74
+msgid "Runs 32-bit games using the 64-bit driver"
+msgstr ""
+
+#: choutes_play/launcher.py:8195 choutes_play/launcher.py:10022
+msgid "Cloud Sync"
+msgstr ""
+
+#: choutes_play/launcher.py:8196 choutes_play/launcher.py:10023
+msgid ""
+"Syncs the saves and playtime of Steam, GOG and Epic Games with the cloud"
+msgstr ""
+
+#: choutes_play/launcher.py:8199 choutes_play/launcher.py:10027 choutes_play/shortcut.py:66
+msgid "May fix gamepad issues with some games"
+msgstr "Bazı oyunlarda oyun kumandası sorunlarunı çözebilir"
+
+#: choutes_play/launcher.py:8200 choutes_play/launcher.py:10028 choutes_play/shortcut.py:67
+msgid "No Sleep"
+msgstr "Uyku modunu engelle"
+
+#: choutes_play/launcher.py:8201 choutes_play/launcher.py:10029 choutes_play/shortcut.py:68
+msgid "Prevents the system from suspending while gaming"
+msgstr "Oyun oynarken sistemin uyku moduna girmesini engeller"
+
+#: choutes_play/launcher.py:8203 choutes_play/launcher.py:10031 choutes_play/shortcut.py:70
+msgid "Shows the running game as your Discord activity"
+msgstr ""
+
+#: choutes_play/launcher.py:8205
+msgid "Support the Project"
+msgstr "Projeyi Destekle"
+
+#: choutes_play/launcher.py:8223
+msgid "Global Environment Variables"
+msgstr "Genel Ortam Değişkenleri"
+
+#: choutes_play/launcher.py:8259
+msgid "Version"
+msgstr ""
+
+#: choutes_play/launcher.py:8302
+msgid "Default Prefix Tools"
+msgstr "Varsayılan Ortam Araçları"
+
+#: choutes_play/launcher.py:8332
+msgid "A lightweight and minimalist game launcher"
+msgstr ""
+
+#: choutes_play/launcher.py:8341
+msgid "Report a Bug"
+msgstr ""
+
+#: choutes_play/launcher.py:8354 choutes_play/launcher.py:10092 choutes_play/launcher.py:10239
+#: choutes_play/shortcut.py:151
+msgid "General"
+msgstr "Genel"
+
+#: choutes_play/launcher.py:8355
+#, fuzzy
+#| msgid "Default"
+msgid "Defaults"
+msgstr "Varsayılan"
+
+#: choutes_play/launcher.py:8356
+msgid "Interface"
+msgstr "Arayüz"
+
+#: choutes_play/launcher.py:8357
+msgid "About"
+msgstr ""
+
+#: choutes_play/launcher.py:8365
+msgid "Backup"
+msgstr "Yedekle"
+
+#: choutes_play/launcher.py:8365
+msgid "Restore"
+msgstr "Geri Yükle"
+
+#: choutes_play/launcher.py:8439
+#, python-format
+msgid "Clear Logs (%s)"
+msgstr "(%s) Günlükleri Temizler"
+
+#: choutes_play/launcher.py:8442
+msgid "Clear Logs"
+msgstr "Günlükleri Temizle"
+
+#: choutes_play/launcher.py:8488
+#, fuzzy
+#| msgid "Grid, Covers or Carrousel mode"
+msgid "Grid, Covers or Showcase mode"
+msgstr "Izgara, Kapak Görseli veya Kayan Kartlar modu"
+
+#: choutes_play/launcher.py:8606
+msgid "Do you want to save the changes?"
+msgstr "Değişiklikleri kaydetmek istiyor musunuz?"
+
+#: choutes_play/launcher.py:8636
+msgid "Backup Settings"
+msgstr "Ayarları Yedekle"
+
+#: choutes_play/launcher.py:8643
+msgid "Select a backup file to restore"
+msgstr "Geri yüklenecek bir yedek dosyası seç"
+
+#: choutes_play/launcher.py:8649
+msgid "Choutes Play Backup files"
+msgstr "Choutes Play Yedek dosyaları"
+
+#: choutes_play/launcher.py:8664 choutes_play/launcher.py:8698
+msgid "This is not a valid Choutes Play backup file."
+msgstr "Bu geçerli bir Choutes Play yedek dosyası değil."
+
+#: choutes_play/launcher.py:8742 choutes_play/launcher.py:11649
+msgid "Select a prefix location"
+msgstr "Ortam klasörü seç"
+
+#: choutes_play/launcher.py:8928
+#, python-format
+msgid "Duplicate %s"
+msgstr "%s Çoğalt"
+
+#: choutes_play/launcher.py:8989
+msgid "Sign in to Steam"
+msgstr ""
+
+#: choutes_play/launcher.py:9014
+msgid "Username"
+msgstr ""
+
+#: choutes_play/launcher.py:9014
+msgid "Password"
+msgstr ""
+
+#: choutes_play/launcher.py:9070 choutes_play/launcher.py:9893 choutes_play/launcher.py:11130
+msgid "Sign in"
+msgstr ""
+
+#: choutes_play/launcher.py:9084 choutes_play/launcher.py:9892 choutes_play/launcher.py:11127
+#: choutes_play/launcher.py:11139
+#, fuzzy
+#| msgid "Downloading..."
+msgid "Loading..."
+msgstr "İndiriliyor..."
+
+#: choutes_play/launcher.py:9090
+#, fuzzy
+#| msgid "Failed to remove prefix"
+msgid "Failed to download Aurelia"
+msgstr "Ortamı kaldırmak başarısız oldu"
+
+#: choutes_play/launcher.py:9142 choutes_play/launcher.py:9221
+msgid "Approve this sign-in in your Steam Mobile app."
+msgstr ""
+
+#: choutes_play/launcher.py:9157
+msgid "QR sign-in is unavailable"
+msgstr ""
+
+#: choutes_play/launcher.py:9183 choutes_play/launcher.py:9194 choutes_play/launcher.py:9378
+msgid "Signing in..."
+msgstr ""
+
+#: choutes_play/launcher.py:9224
+msgid "Steam Guard code sent to your email"
+msgstr ""
+
+#: choutes_play/launcher.py:9226
+msgid "Steam Guard code from your Steam Mobile app"
+msgstr ""
+
+#: choutes_play/launcher.py:9236
+msgid "Approve this sign-in in your Steam Mobile app, then sign in again."
+msgstr ""
+
+#: choutes_play/launcher.py:9256 choutes_play/utils.py:2307 choutes_play/utils.py:2371
+#: choutes_play/utils.py:2378 choutes_play/utils.py:2470
+msgid "Sign-in failed"
+msgstr ""
+
+#: choutes_play/launcher.py:9277
+msgid "Sign in to Epic Games"
+msgstr ""
+
+#: choutes_play/launcher.py:9403
+msgid "Sign in to GOG"
+msgstr ""
+
+#: choutes_play/launcher.py:9422
+msgid "Sign in to Battle.net"
+msgstr ""
+
+#: choutes_play/launcher.py:9478
+msgid "Don't show this next time"
+msgstr ""
+
+#: choutes_play/launcher.py:9592
+msgid "Blizzard does not allow third-party apps to connect to Battle.net."
+msgstr ""
+
+#: choutes_play/launcher.py:9593
+msgid ""
+"Use it at your own risk: your account could be suspended or banned.\n"
+"If you prefer a safe option, install the official Battle.net client."
+msgstr ""
+
+#: choutes_play/launcher.py:9596 choutes_play/utils.py:1561
+msgid "Warning"
+msgstr ""
+
+#: choutes_play/launcher.py:9597 choutes_play/utils.py:3992
+msgid "Continue"
+msgstr "Devam"
+
+#: choutes_play/launcher.py:9600
+msgid "Install Battle.net"
+msgstr ""
+
+#: choutes_play/launcher.py:9611
+#, python-brace-format
+msgid "Choutes Play {0} is available."
+msgstr ""
+
+#: choutes_play/launcher.py:9612
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to install it?"
+msgstr "Değişiklikleri kaydetmek istiyor musunuz?"
+
+#: choutes_play/launcher.py:9614
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Install"
+msgstr "%s yükleniyor..."
+
+#: choutes_play/launcher.py:9615
+#, fuzzy
+#| msgid "Latest"
+msgid "Later"
+msgstr "En son"
+
+#: choutes_play/launcher.py:9617 choutes_play/launcher.py:9623
+msgid "Update"
+msgstr ""
+
+#: choutes_play/launcher.py:9649
+#, fuzzy, python-brace-format
+#| msgid "Downloading %s..."
+msgid "Downloading Choutes Play {0}..."
+msgstr "İndiriliyor %s..."
+
+#: choutes_play/launcher.py:9680
+msgid "Failed to install the update."
+msgstr ""
+
+#: choutes_play/launcher.py:9745
+msgid "New"
+msgstr ""
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Pre-launch"
+msgstr "Başlatma öncesi"
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Command or script to run before the game"
+msgstr "Oyun başlatılmadan önce çalıştırılacak komut veya betik"
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Post-launch"
+msgstr "Kapanış sonrası"
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Command or script to run after the game"
+msgstr "Oyun kapandıktan sonra çalıştırılacak komut veya betik"
+
+#: choutes_play/launcher.py:9851
+msgid "Steam User"
+msgstr "Steam Hesabı"
+
+#: choutes_play/launcher.py:9868 choutes_play/launcher.py:10413 choutes_play/launcher.py:10415
+msgid "No Steam users found"
+msgstr "Herhangi bir Steam hesabı bulunamadı"
+
+#: choutes_play/launcher.py:9884
+msgid "User"
+msgstr ""
+
+#: choutes_play/launcher.py:9910
+msgid "Account"
+msgstr ""
+
+#: choutes_play/launcher.py:9955
+msgid "Path to the game executable"
+msgstr "Oyun çalıştırma dosyası yolu"
+
+#: choutes_play/launcher.py:9972
+msgid "Select an executable"
+msgstr "Bir çalıştırma dosyası seç"
+
+#: choutes_play/launcher.py:9973
+msgid "Run an installer"
+msgstr "Bir yükleyici çalıştır"
+
+#: choutes_play/launcher.py:9990
+#, fuzzy
+#| msgid "Default Proton"
+msgid "Specific Runtime"
+msgstr "Varsayılan Proton"
+
+#: choutes_play/launcher.py:9998
+msgid "Path to the prefix"
+msgstr "Ortam yolu"
+
+#: choutes_play/launcher.py:10006
+#, fuzzy
+#| msgid "Default Proton"
+msgid "Specific Proton"
+msgstr "Varsayılan Proton"
+
+#: choutes_play/launcher.py:10017 choutes_play/shortcut.py:55
+msgid "Game Arguments"
+msgstr "Oyun Parametreleri"
+
+#: choutes_play/launcher.py:10045
+msgid "Shortcut"
+msgstr "Kısayol"
+
+#: choutes_play/launcher.py:10050
+msgid "Desktop"
+msgstr "Masaüstü"
+
+#: choutes_play/launcher.py:10051
+msgid "App Menu"
+msgstr "Uygulama Menüsü"
+
+#: choutes_play/launcher.py:10052
+msgid "Steam"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:10094 choutes_play/shortcut.py:152 choutes_play/utils.py:2710
+msgid "Launch Arguments"
+msgstr "Başlatma Parametreleri"
+
+#: choutes_play/launcher.py:10095 choutes_play/shortcut.py:153
+msgid "Additional Application"
+msgstr "Ek Uygulama"
+
+#: choutes_play/launcher.py:10219
+msgid "Refresh"
+msgstr "Yenile"
+
+#: choutes_play/launcher.py:10222
+msgid "Load from file"
+msgstr "Dosyadan yükle"
+
+#: choutes_play/launcher.py:10225
+msgid "Load from URL"
+msgstr "Bağlantıdan yükle"
+
+#: choutes_play/launcher.py:10228 choutes_play/proton_manager.py:334
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:426 choutes_play/proton_manager.py:453
+#: choutes_play/proton_manager.py:521
+msgid "Remove"
+msgstr "Kaldır"
+
+#: choutes_play/launcher.py:10409
+#, fuzzy
+#| msgid "GameMode not found"
+msgid "Steam not found"
+msgstr "GameMode bulunamadı"
+
+#: choutes_play/launcher.py:10410
+msgid "To add Steam shortcuts, Choutes Play needs access to Steam."
+msgstr ""
+
+#: choutes_play/launcher.py:10410
+msgid "Run the commands below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:10419 choutes_play/shortcut.py:169
+msgid "Vulkan Layer not found"
+msgstr "Vulkan Katmanı bulunamadı"
+
+#: choutes_play/launcher.py:10570
+msgid "Select an image for the cover"
+msgstr "Kapak için bir görsel seç"
+
+#: choutes_play/launcher.py:10571
+msgid "Select an image for the banner"
+msgstr "Pankart için bir görsel seç"
+
+#: choutes_play/launcher.py:10572
+msgid "Select an image for the icon"
+msgstr "Simge için bir görsel seç"
+
+#: choutes_play/launcher.py:10602
+msgid "Enter the image URL"
+msgstr "Görsel bağlantısı gir"
+
+#: choutes_play/launcher.py:11129
+msgid "Not logged in"
+msgstr ""
+
+#: choutes_play/launcher.py:11130
+#, fuzzy
+#| msgid "Steam User"
+msgid "Switch User"
+msgstr "Steam Hesabı"
+
+#: choutes_play/launcher.py:11333
+#, fuzzy
+#| msgid "Select a prefix location"
+msgid "Select an install location"
+msgstr "Ortam klasörü seç"
+
+#: choutes_play/launcher.py:11349
+#, fuzzy
+#| msgid "Steam Game"
+msgid "Add a game"
+msgstr "Steam Oyunu"
+
+#: choutes_play/launcher.py:11356
+msgid "Install a launcher"
+msgstr ""
+
+#: choutes_play/launcher.py:11364
+#, fuzzy
+#| msgid "WOW64 (experimental)"
+msgid "Experimental"
+msgstr "WOW64'ü etkinleştir (deneysel)"
+
+#: choutes_play/launcher.py:11418
+msgid "Select the game installer"
+msgstr "Oyunun yükleme dosyasını seç"
+
+#: choutes_play/launcher.py:11626
+msgid "Select the game executable"
+msgstr "Oyunun çalıştırma dosyasını seç"
+
+#: choutes_play/proton_manager.py:161
+msgid "Retry"
+msgstr ""
+
+#: choutes_play/proton_manager.py:203
+#, python-format
+msgid "GitHub rate limit reached until %s"
+msgstr ""
+
+#: choutes_play/proton_manager.py:205
+msgid "GitHub rate limit reached"
+msgstr ""
+
+#: choutes_play/proton_manager.py:207
+msgid "Set the GITHUB_TOKEN environment variable to raise the limit"
+msgstr ""
+
+#: choutes_play/proton_manager.py:209
+msgid "Could not reach the server"
+msgstr ""
+
+#: choutes_play/proton_manager.py:235
+msgid "Could not load releases"
+msgstr ""
+
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:393 choutes_play/proton_manager.py:426
+#: choutes_play/proton_manager.py:527 choutes_play/proton_manager.py:531
+#: choutes_play/proton_manager.py:541
+msgid "Download"
+msgstr "İndir"
+
+#: choutes_play/proton_manager.py:425
+#, fuzzy
+#| msgid "Download"
+msgid "Download failed"
+msgstr "İndir"
+
+#: choutes_play/runner.py:298
+msgid "Starting Steam game..."
+msgstr "Steam oyunu başlatılıyor..."
+
+#: choutes_play/runner.py:609 choutes_play/runner.py:946
+#, python-format
+msgid "Failed to install %s"
+msgstr ""
+
+#: choutes_play/runner.py:612 choutes_play/runner.py:615
+#, fuzzy, python-format
+#| msgid "Do you want to save the changes?"
+msgid "Not enough space to install %s"
+msgstr "Değişiklikleri kaydetmek istiyor musunuz?"
+
+#: choutes_play/runner.py:613
+#, python-format
+msgid "It needs %s, but only %s is free."
+msgstr ""
+
+#: choutes_play/runner.py:629
+#, fuzzy, python-format
+#| msgid "Failed to remove prefix"
+msgid "Failed to repair %s"
+msgstr "Ortamı kaldırmak başarısız oldu"
+
+#: choutes_play/runner.py:631
+#, python-format
+msgid "%s was repaired"
+msgstr ""
+
+#: choutes_play/runner.py:656 choutes_play/runner.py:795 choutes_play/runner.py:882
+#: choutes_play/runner.py:955 choutes_play/runner.py:1267
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installing"
+msgstr "%s yükleniyor..."
+
+#: choutes_play/runner.py:673 choutes_play/runner.py:813 choutes_play/runner.py:900
+#: choutes_play/runner.py:972
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installed"
+msgstr "%s yükleniyor..."
+
+#: choutes_play/runner.py:680 choutes_play/runner.py:903 choutes_play/runner.py:993
+msgid "Syncing saves"
+msgstr ""
+
+#: choutes_play/runner.py:697 choutes_play/runner.py:838 choutes_play/runner.py:980
+#, python-format
+msgid "Failed to launch %s"
+msgstr ""
+
+#: choutes_play/runner.py:723
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installing prerequisites"
+msgstr "%s yükleniyor..."
+
+#: choutes_play/runner.py:798 choutes_play/runner.py:885 choutes_play/runner.py:958
+#: choutes_play/runner.py:1200 choutes_play/runner.py:1267
+msgid "Verifying"
+msgstr ""
+
+#: choutes_play/runner.py:1077
+#, python-format
+msgid "%s was not found"
+msgstr "%s bulunamadı"
+
+#: choutes_play/runner.py:1078
+msgid "Please install it or use another Proton version."
+msgstr "Lütfen bunu yükleyin veya başka bir Proton sürümü kullanın."
+
+#: choutes_play/runner.py:1236 choutes_play/runner.py:1273
+#, python-format
+msgid "Time remaining: %s"
+msgstr ""
+
+#: choutes_play/runner.py:1240 choutes_play/runner.py:1267 choutes_play/runner.py:1269
+#: choutes_play/runner.py:1271
+msgid "Downloading"
+msgstr "İndiriliyor"
+
+#: choutes_play/runner.py:1320 choutes_play/runner.py:1339
+#, fuzzy
+#| msgid "is up to date"
+msgid "{} is up to date"
+msgstr "güncel"
+
+#: choutes_play/runner.py:1323 choutes_play/runner.py:1328
+#, fuzzy
+#| msgid "Updating"
+msgid "Updating {}..."
+msgstr "Güncelleniyor"
+
+#: choutes_play/runner.py:1332
+#, fuzzy
+#| msgid "is up to date"
+msgid "{} are up to date"
+msgstr "güncel"
+
+#: choutes_play/runner.py:1394
+msgid "The keys and values were successfully added to the registry."
+msgstr "Anahtarlar ve değerler başarıyla kayıt defterine eklendi."
+
+#: choutes_play/tray_sni.py:264
+msgid "Open Choutes Play"
+msgstr "Choutes Play'u Aç"
+
+#: choutes_play/tray_sni.py:265
+msgid "Quit"
+msgstr "Çıkış"
+
+#: choutes_play/utils.py:1269 choutes_play/utils.py:1282
+msgid "Open"
+msgstr "Aç"
+
+#: choutes_play/utils.py:1332
+msgid "Windows files"
+msgstr "Windows dosyaları"
+
+#: choutes_play/utils.py:1340
+msgid "All files"
+msgstr "Tüm dosyalar"
+
+#: choutes_play/utils.py:1519
+msgid "Image files"
+msgstr "Görsel dosyaları"
+
+#: choutes_play/utils.py:1561
+#, fuzzy
+#| msgid "Position"
+msgid "Confirmation"
+msgstr "Konum"
+
+#: choutes_play/utils.py:1646
+msgid "The selected file is not a valid image."
+msgstr "Seçilen dosya geçerli bir görsel dosyası değil."
+
+#: choutes_play/utils.py:1647
+msgid "Please choose another one."
+msgstr "Lütfen başka bir tane seçin."
+
+#: choutes_play/utils.py:1753 choutes_play/utils.py:1761
+msgid "MangoHud not found"
+msgstr "MangoHud bulunamadı"
+
+#: choutes_play/utils.py:1754
+msgid "To use MangoHud, Choutes Play needs the MangoHud extension."
+msgstr ""
+
+#: choutes_play/utils.py:1760 choutes_play/utils.py:1774
+msgid ""
+"Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more"
+msgstr ""
+"FPS, sıcaklıklar, CPU/GPU yükü ve daha fazlasını gösteren bir arayüz gösterir"
+
+#: choutes_play/utils.py:1768 choutes_play/utils.py:1776
+msgid "Tweaks your system to improve performance"
+msgstr "Performans arttırmak için sisteminizde ayarlamalar yapar"
+
+#: choutes_play/utils.py:1768
+msgid "GameMode not found"
+msgstr "GameMode bulunamadı"
+
+#: choutes_play/utils.py:1782
+msgid "Select an icon for the shortcut"
+msgstr "Kısayol için bir simge seç"
+
+#: choutes_play/utils.py:2227 choutes_play/utils.py:2228 choutes_play/utils.py:2229
+#: choutes_play/utils.py:2230
+msgid "Latest"
+msgstr "En son"
+
+#: choutes_play/utils.py:2254 choutes_play/utils.py:2260
+msgid "Flatpak"
+msgstr ""
+
+#: choutes_play/utils.py:2304
+msgid "Failed to download Legendary"
+msgstr ""
+
+#: choutes_play/utils.py:2368
+msgid "Failed to download GOGDL"
+msgstr ""
+
+#: choutes_play/utils.py:2417
+#, python-format
+msgid "Could not remove %s"
+msgstr ""
+
+#: choutes_play/utils.py:2429 choutes_play/utils.py:2506 choutes_play/utils.py:2555
+#, fuzzy
+#| msgid "Run an installer"
+msgid "Uninstall failed"
+msgstr "Bir yükleyici çalıştır"
+
+#: choutes_play/utils.py:2467
+msgid "Failed to download Battle.net"
+msgstr ""
+
+#: choutes_play/utils.py:2659
+msgid "Select a command or script"
+msgstr "Bir komut veya betik seç"
+
+#: choutes_play/utils.py:2708
+msgid "Presets"
+msgstr "Ön ayarlar"
+
+#: choutes_play/utils.py:2877 choutes_play/utils.py:3022
+msgid "Enable"
+msgstr "Etkinleştir"
+
+#: choutes_play/utils.py:2884
+msgid "Path to the application"
+msgstr "Uygulama yolu"
+
+#: choutes_play/utils.py:2896
+msgid "Select an additional application"
+msgstr "Ek uygulama seç"
+
+#: choutes_play/utils.py:2914
+msgid "Delay (seconds)"
+msgstr "Gecikme (saniye)"
+
+#: choutes_play/utils.py:2923
+msgid "Run the application first"
+msgstr "Önce uygulamayı çalıştır"
+
+#: choutes_play/utils.py:2979
+msgid "Lossless Scaling Location"
+msgstr "Lossless Scaling Konumu"
+
+#: choutes_play/utils.py:2985
+msgid "Lossless.dll location"
+msgstr "Lossless.dll Konumu"
+
+#: choutes_play/utils.py:2997
+msgid "Select the Lossless.dll file"
+msgstr "Lossless.dll dosyasını seç"
+
+#: choutes_play/utils.py:3025
+msgid "Multiplier"
+msgstr "Çoğaltıcı"
+
+#: choutes_play/utils.py:3030
+msgid "Multiply the FPS"
+msgstr "FPS'i Çoğalt"
+
+#: choutes_play/utils.py:3032
+msgid "Flow Scale"
+msgstr "Akış Ölçeği"
+
+#: choutes_play/utils.py:3041
+msgid "Lower the internal motion estimation resolution"
+msgstr "İç hareket tahmini çözünürlüğünü düşür"
+
+#: choutes_play/utils.py:3043
+msgid "Performance Mode"
+msgstr "Performans Modu"
+
+#: choutes_play/utils.py:3044
+msgid "Massively improve performance at the cost of quality"
+msgstr "Kaliteden ödün vererek performansı büyük ölçüde arttır"
+
+#: choutes_play/utils.py:3046
+msgid "HDR Mode"
+msgstr "HDR Modu"
+
+#: choutes_play/utils.py:3047
+msgid "Enable special HDR-only behavior"
+msgstr "HDR'a özel davranışları etkinleştir"
+
+#: choutes_play/utils.py:3049
+msgid "Present Mode (Experimental)"
+msgstr "Sunum Modu (Deneysel)"
+
+#: choutes_play/utils.py:3053
+msgid "Override the present mode"
+msgstr "Sunum modunu geçersiz kıl"
+
+#: choutes_play/utils.py:3464
+msgid "No SteamGridDB API key configured."
+msgstr "Herhangi bir SteamGridDB API anahtarı ayarlanmamış."
+
+#: choutes_play/utils.py:3465
+msgid "Add your API key in Settings first."
+msgstr "Önce Ayarlardan API anaharınızı ekleyiniz."
+
+#: choutes_play/utils.py:3478
+msgid "Choose a cover"
+msgstr "Bir kapak görseli seç"
+
+#: choutes_play/utils.py:3479
+msgid "Choose a banner"
+msgstr "Bir pankart seç"
+
+#: choutes_play/utils.py:3480
+msgid "Choose an icon"
+msgstr "Bir simge seç"
+
+#: choutes_play/utils.py:3614
+msgid "No results found"
+msgstr "Herhangi bir sonuç bulunamadı"
+
+#: choutes_play/utils.py:3972
+msgid "Are you enjoying Choutes Play?"
+msgstr "Choutes Play'dan memnun musunuz?"
+
+#: choutes_play/utils.py:3976
+msgid "Please consider donating"
+msgstr "Lütfen bağış yapmayı düşünün"
+
+#: choutes_play/utils.py:3982
+msgid "Never show this message again"
+msgstr "Bu mesajı bir daha gösterme"
+
+#: choutes_play/utils.py:4024
+#, python-format
+msgid "The local saves of %s are different from the cloud saves."
+msgstr ""
+
+#: choutes_play/utils.py:4025
+msgid "Which saves do you want to keep?"
+msgstr ""
+
+#: choutes_play/utils.py:4026
+msgid "Keep cloud saves"
+msgstr ""
+
+#: choutes_play/utils.py:4027
+msgid "Keep local saves"
+msgstr ""
+
+#: choutes_play/utils.py:4029
+msgid "Save conflict"
+msgstr ""
+
+#, fuzzy
+#~| msgid "Present Mode (Experimental)"
+#~ msgid "Battle.net (Experimental)"
+#~ msgstr "Sunum Modu (Deneysel)"
+
+#~ msgid "Zoom"
+#~ msgstr "Yakınlaştırma"
+
+#~ msgid "Search..."
+#~ msgstr "Ara..."
+
+#, fuzzy
+#~| msgid "Search..."
+#~ msgid "Search"
+#~ msgstr "Ara..."
+
+#~ msgid "Windows Game"
+#~ msgstr "Windows Oyunu"
+
+#~ msgid "Linux Game"
+#~ msgstr "Linux Oyunu"
+
+#~ msgid "Run"
+#~ msgstr "Yürüt"
+
+#~ msgid "Run a file in the prefix"
+#~ msgstr "Ortam içinde bir dosya yürüt"
+
+#~ msgid "Add"
+#~ msgstr "Ekle"
+
+#~ msgid "Manage categories..."
+#~ msgstr "Kategorileri yönet..."
+
+#~ msgid "New Game/App"
+#~ msgstr "Yeni Oyun/Uygulama"
+
+#~ msgid "Lossless Scaling Frame Generation"
+#~ msgstr "Lossless Scaling Kare Oluşturma"
+
+#, fuzzy
+#~| msgid "Dominant color"
+#~ msgid "Solid color"
+#~ msgstr "Ana renk"
+
+#~ msgid "Default Proton"
+#~ msgstr "Varsayılan Proton"
+
+#~ msgid "Covers or Carrousel mode"
+#~ msgstr "Kapak Görseli veya Kayan Kartlar modu"
+
+#~ msgid "Grid or Covers mode"
+#~ msgstr "Izgara veya Kapak Görseli modu"
+
+#~ msgid "Adwaita theme"
+#~ msgstr "Adwaita teması"
+
+#, python-format
+#~ msgid "Delete %s"
+#~ msgstr "%s Kaldır"
+
+#~ msgid "Header bar"
+#~ msgstr "Başlık çubuğu"
+
+#~ msgid "Components are up to date"
+#~ msgstr "Bileşenler güncel"
+
+#~ msgid "Close"
+#~ msgstr "Kapat"
+
+#~ msgid "Backup/Restore Settings"
+#~ msgstr "Ayarları Yedekle/Geri Yükle"
+
+#, fuzzy
+#~| msgid "Interface Mode"
+#~ msgid "Interface Sounds"
+#~ msgstr "Arayüz Modu"
+
+#, fuzzy
+#~| msgid "Windows files"
+#~ msgid "Sound file"
+#~ msgstr "Windows dosyaları"
+
+#, fuzzy
+#~| msgid "Select the Lossless.dll file"
+#~ msgid "Select a sound file"
+#~ msgstr "Lossless.dll dosyasını seç"
+
+#, fuzzy
+#~| msgid "All files"
+#~ msgid "Audio files"
+#~ msgstr "Tüm dosyalar"
+
+#~ msgid "Launch Settings"
+#~ msgstr "Başlatma Ayarları"
+
+#~ msgid "Additional application to run with the game"
+#~ msgstr "Oyunla birlikte başlatılacak ek uygulama"
+
+#~ msgid "Extracting"
+#~ msgstr "Ayıklanıyor"
+
+#~ msgid "Discrete GPU"
+#~ msgstr "Harici ekran kartı kullan"
+
+#~ msgid "Internet connection error"
+#~ msgstr "İnternet bağlantı problemi"
+
+#~ msgid "Info"
+#~ msgstr "Bilgi"
+
+#, fuzzy
+#~| msgid "Automatic Backup"
+#~ msgid "Automatic backup failed."
+#~ msgstr "Otomatik Yedekle"
+
+#~ msgid "Backing up..."
+#~ msgstr "Yedekleniyor..."
+
+#~ msgid "Proton may generate huge log files."
+#~ msgstr "Proton büyük boyutta günlük dosyaları üretebilir."
+
+#~ msgid "Enable logging only when debugging a problem."
+#~ msgstr "Günlük kaydetmeyi sadece bir problemi çözerken etkinleştirin."
+
+#~ msgid "Logging"
+#~ msgstr "Günlüğe kaydetme"
+
+#, fuzzy
+#~| msgid "Playtime"
+#~ msgid "Playtime: —"
+#~ msgstr "Oynama süresi"
+
+#, fuzzy
+#~| msgid "Light"
+#~ msgid "Right"
+#~ msgstr "Açık"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "{} played"
+#~ msgstr "En son oynanan"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "Last week"
+#~ msgstr "En son oynanan"
+
+#, fuzzy
+#~| msgid "Monthly"
+#~ msgid "Last month"
+#~ msgstr "Aylık"
+
+#, fuzzy
+#~| msgid "Monthly"
+#~ msgid "months"
+#~ msgstr "Aylık"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "Last year"
+#~ msgstr "En son oynanan"
+
+#, fuzzy
+#~| msgid "Daily"
+#~ msgid "day"
+#~ msgstr "Günlük"
+
+#, fuzzy
+#~| msgid "Last backup:"
+#~ msgid "Choutes Play Backup"
+#~ msgstr "Son yedekleme:"
+
+#, fuzzy
+#~| msgid "Backup now"
+#~ msgid "Backup now ({})"
+#~ msgstr "Şimdi yedekle"
+
+#~ msgid "Prefixes and Protons will not be backed up!"
+#~ msgstr "Ortamlar ve yürütücüler yedeklenmeyecek!"
+
+#~ msgid "ZIP files"
+#~ msgstr "ZIP dosyaları"
+
+#, fuzzy
+#~| msgid "Select a file to run in the prefix"
+#~ msgid "Select an installer to run in the prefix"
+#~ msgstr "Ortam içinde yürütülecek dosyayı seç"
+
+#~ msgid "SteamRT4"
+#~ msgstr "SteamRT4"
+
+#~ msgid "Sniper"
+#~ msgstr "Sniper"
+
+#~ msgid "Soldier"
+#~ msgstr "Soldier"
+
+#~ msgid "Scout"
+#~ msgstr "Scout"
+
+#~ msgid "Runs the game without the Steam Runtime"
+#~ msgstr "Oyunu Steam çalışma ortamı olmadan yürüt"
+
+#~ msgid "SteamGridDB API Key"
+#~ msgstr "SteamGridDB API Anahtarı"
+
+#~ msgid "Categories and sort"
+#~ msgstr "Kategori ve sıralama"
+
+#~ msgid "Choutes Play Proton Manager"
+#~ msgstr "Choutes Play Proton Yöneticisi"
+
+#~ msgid "Error during download"
+#~ msgstr "İndirme sırasında hata oluştu"
+
+#, fuzzy
+#~ msgid "Mode"
+#~ msgstr "HDR Modu"
+
+#, fuzzy
+#~ msgid ""
+#~ "Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more\n"
+#~ "MangoHud not found"
+#~ msgstr ""
+#~ "FPS, sıcaklıklar, CPU/GPU yükü ve daha fazlasını gösteren bir arayüz "
+#~ "gösterir."
+
+#, fuzzy
+#~ msgid ""
+#~ "Tweaks your system to improve performance\n"
+#~ "GameMode not found"
+#~ msgstr "Performans arttırmak için sisteminizde ayarlamalar yapar."
+
+#~ msgid "-d3d11 -fullscreen"
+#~ msgstr "örnek.: -d3d11 -fullscreen"
+
+#~ msgid "Run file inside the prefix"
+#~ msgstr "Ortam içinde dosya yürüt"
+
+#, python-format
+#~ msgid "%s is already running."
+#~ msgstr "%s zaten yürütülüyor."
+
+#, fuzzy
+#~ msgid "Show hero"
+#~ msgstr "Kayıtları göster"
+
+#~ msgid "Start in fullscreen"
+#~ msgstr "Tam ekran başlat"
+
+#~ msgid "Close when running a game/app"
+#~ msgstr "Uygulama/oyun yürütülerken kapat"
+
+#~ msgid "Start on boot"
+#~ msgstr "Açılışta başlat"
+
+#~ msgid "Enable logging"
+#~ msgstr "Günlüklemeyi etkinleştir"
+
+#~ msgid "Prevent Sleep"
+#~ msgstr "Uykuyu Engelle"
+
+#, fuzzy
+#~ msgid "Lossless.dll not found"
+#~ msgstr "%s bulunamadı."
+
+#, fuzzy
+#~ msgid ""
+#~ "Lossless.dll NOT FOUND. If it's installed, go to Choutes Play's settings and "
+#~ "set the location."
+#~ msgstr ""
+#~ "Lossless.dll BULUNAMADI. Eğer yüklüyse, Choutes Play'ın ayarlarına "
+#~ "gidin ve konum belirtin."
+
+#~ msgid "Lossless Scaling Vulkan Layer NOT INSTALLED."
+#~ msgstr "Lossless Scaling Vulkan Katmanı YÜKLÜ DEĞİL."
+
+#~ msgid ""
+#~ "Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more. "
+#~ "NOT INSTALLED."
+#~ msgstr ""
+#~ "FPS, sıcaklıklar, CPU/GPU yükü ve daha fazlasını gösteren bir arayüz "
+#~ "gösterir. YÜKLÜ DEĞİL."
+
+#~ msgid "Tweaks your system to improve performance. NOT INSTALLED."
+#~ msgstr ""
+#~ "Performans arttırmak için sisteminizde ayarlamalar yapar. YÜKLÜ DEĞİL."
+
+#~ msgid "Add to favorites"
+#~ msgstr "Favorilere ekle"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "Favorilerden kaldır"
+
+#~ msgid ""
+#~ "Add or remove a shortcut from Steam. Steam needs to be restarted. NO "
+#~ "STEAM USERS FOUND."
+#~ msgstr ""
+#~ "Steam'den bir kısayol ekle veya kaldır. Steam'in yeniden başlatılması "
+#~ "gerekir. STEAM KULLANICIS BULUNAMADI."
+
+#, python-format
+#~ msgid "%s is running. Please close it first."
+#~ msgstr "%s yürütülüyor. Önce kapatmayı deneyin."
+
+#~ msgid "Finish installation"
+#~ msgstr "Yükleme tamamla"
+
+#~ msgid "Smaller banners"
+#~ msgstr "Daha küçük pankartlar"
+
+#~ msgid "/path/to/Lossless.dll"
+#~ msgstr "/klasor/konumu/Lossless.dll"
+
+#~ msgid "Only works with GE-Proton10 or Proton-EM-10."
+#~ msgstr "Sadece GE-Proton10 ya da Proton-EM-10 ile çalışır."
+
+#~ msgid "Enable HDR (experimental)"
+#~ msgstr "HDR'ı etkinleştir (deneysel)"
+
+#~ msgid ""
+#~ "Only works with GE-Proton10-9 or superior and Proton-EM-10-24 or superior."
+#~ msgstr ""
+#~ "Sadece GE-Proton10-9 ve üstü ya da Proton-EM-10-24 ve üstü ile çalışır."
+
+#~ msgid ""
+#~ "May fix controller issues with some games. Only works with GE-Proton10 or "
+#~ "Proton-EM-10."
+#~ msgstr ""
+#~ "Bazı oyunlarda kontrol aygıtı sorunlarını giderebilir. Sadece GE-Proton10 "
+#~ "ya da Proton-EM-10 ile çalışır."
+
+#~ msgid "Save the backup file as..."
+#~ msgstr "Yedekleri şu şekilde kaydet..."
+
+#~ msgid "Save"
+#~ msgstr "Kaydet"
+
+#~ msgid "Game Title"
+#~ msgstr "Oyun Başlığı"
+
+#~ msgid "/path/to/the/exe"
+#~ msgstr "/exe'ye/giden/konum"
+
+#~ msgid "e.g.: PROTON_USE_WINED3D=1 gamescope -W 2560 -H 1440"
+#~ msgstr "örnek: e.g.: PROTON_USE_WINED3D=1 gamescope -W 2560 -H 1440"
+
+#~ msgid "Add or remove a shortcut from the Desktop."
+#~ msgstr "Masaüstünden kısayolu kaldır veya ekle"
+
+#~ msgid "Add or remove a shortcut from the Application Menu."
+#~ msgstr "Uygulama Menüsüne kısayolu ekle veya kaldır."
+
+#~ msgid "Add or remove a shortcut from Steam. Steam needs to be restarted."
+#~ msgstr ""
+#~ "Steam'den bir kısayol ekle veya kaldır. Steam'in yeniden başlatılması "
+#~ "gerekir."
+
+#~ msgid "/path/to/the/app"
+#~ msgstr "/uygulamaya/giden/konum"
+
+#, python-format
+#~ msgid "Extracting %s..."
+#~ msgstr "Ayıklanıyor %s..."
+
+#~ msgid "Error during extraction"
+#~ msgstr "Ayıklama sırasında hata oluştu"

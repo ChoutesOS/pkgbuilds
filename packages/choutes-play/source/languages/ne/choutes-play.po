@@ -1,0 +1,2082 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the choutes-play package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes-play\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 22:58+0000\n"
+"PO-Revision-Date: 2026-08-29 01:18+0000\n"
+"Last-Translator: GitHub webhook <noreply-webhook-github-"
+"integration@weblate.org>\n"
+"Language-Team: Nepali <https://hosted.weblate.org/projects/choutes-play/"
+"choutes-play/ne/>\n"
+"Language: ne\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.9.dev0\n"
+
+#: choutes_play/backup.py:177 choutes_play/backup.py:326
+msgid "Calculating..."
+msgstr ""
+
+#: choutes_play/backup.py:199
+msgid "Game"
+msgstr ""
+
+#: choutes_play/backup.py:204 choutes_play/backup.py:368 choutes_play/launcher.py:9994
+msgid "Prefix"
+msgstr ""
+
+#: choutes_play/backup.py:209 choutes_play/backup.py:393 choutes_play/launcher.py:3297
+#: choutes_play/launcher.py:3326
+msgid "Size"
+msgstr ""
+
+#: choutes_play/backup.py:221 choutes_play/backup.py:284 choutes_play/backup.py:405
+#: choutes_play/backup.py:534
+msgid "Total:"
+msgstr ""
+
+#: choutes_play/backup.py:347
+msgid "Game/App"
+msgstr ""
+
+#: choutes_play/backup.py:389
+msgid "Shortcuts"
+msgstr ""
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:8105
+msgid "Proton"
+msgstr ""
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:9915
+#: choutes_play/launcher.py:9951 choutes_play/utils.py:2880
+msgid "Path"
+msgstr ""
+
+#: choutes_play/backup.py:640
+msgid "Backup Destination"
+msgstr "ब्याकअपको गन्तव्य"
+
+#: choutes_play/backup.py:653
+msgid "Backup destination path"
+msgstr "ब्याकअप गन्तव्यको मार्ग"
+
+#: choutes_play/backup.py:666
+msgid "No backup yet"
+msgstr "अहिलेसम्म कुनै ब्याकअप छैन"
+
+#: choutes_play/backup.py:667 choutes_play/backup.py:1019
+msgid "Last backup:"
+msgstr ""
+
+#: choutes_play/backup.py:671 choutes_play/backup.py:937
+msgid "Backup now"
+msgstr "अहिल्यै ब्याकअप गर्नुहोस्"
+
+#: choutes_play/backup.py:682
+msgid "Automatic Backup"
+msgstr "स्वचालित ब्याकअप"
+
+#: choutes_play/backup.py:688
+msgid "Monday"
+msgstr "सोमबार"
+
+#: choutes_play/backup.py:689
+msgid "Tuesday"
+msgstr "मंगलबार"
+
+#: choutes_play/backup.py:690
+msgid "Wednesday"
+msgstr "बुधबार"
+
+#: choutes_play/backup.py:691
+msgid "Thursday"
+msgstr "बिहीबार"
+
+#: choutes_play/backup.py:692
+msgid "Friday"
+msgstr "शुक्रबार"
+
+#: choutes_play/backup.py:693
+msgid "Saturday"
+msgstr "शनिबार"
+
+#: choutes_play/backup.py:694
+msgid "Sunday"
+msgstr "आइतबार"
+
+#: choutes_play/backup.py:779 choutes_play/backup.py:1114 choutes_play/launcher.py:3375
+#: choutes_play/launcher.py:8210 choutes_play/launcher.py:8937 choutes_play/launcher.py:9068
+#: choutes_play/launcher.py:9598 choutes_play/launcher.py:9654 choutes_play/launcher.py:10076
+#: choutes_play/launcher.py:10610 choutes_play/proton_manager.py:401
+#: choutes_play/proton_manager.py:490 choutes_play/shortcut.py:76 choutes_play/utils.py:1270
+#: choutes_play/utils.py:1281
+msgid "Cancel"
+msgstr "रद्द गर्नुहोस्"
+
+#: choutes_play/backup.py:783 choutes_play/backup.py:1118 choutes_play/backup.py:1306
+#: choutes_play/launcher.py:8214 choutes_play/launcher.py:8734 choutes_play/launcher.py:8941
+#: choutes_play/launcher.py:10080 choutes_play/launcher.py:10606 choutes_play/shortcut.py:80
+#: choutes_play/utils.py:1623
+msgid "Ok"
+msgstr "ठीक छ"
+
+#: choutes_play/backup.py:825 choutes_play/backup.py:856 choutes_play/utils.py:2274
+msgid "Disabled"
+msgstr ""
+
+#: choutes_play/backup.py:826 choutes_play/backup.py:858
+msgid "Daily"
+msgstr "दैनिक"
+
+#: choutes_play/backup.py:831 choutes_play/backup.py:852
+msgid "Weekly"
+msgstr "साप्ताहिक"
+
+#: choutes_play/backup.py:837 choutes_play/backup.py:854
+msgid "Monthly"
+msgstr "मासिक"
+
+#: choutes_play/backup.py:854
+#, fuzzy
+#| msgid "Daily"
+msgid "Day"
+msgstr "दैनिक"
+
+#: choutes_play/backup.py:900
+msgid "Select the backup destination"
+msgstr "ब्याकअप राख्ने स्थान छान्नुहोस्"
+
+#: choutes_play/backup.py:943
+#, fuzzy
+#| msgid "Cancel"
+msgid "Cancelling..."
+msgstr "रद्द गर्नुहोस्"
+
+#: choutes_play/backup.py:960
+msgid "Do you want to save the backup settings?"
+msgstr ""
+
+#: choutes_play/backup.py:962 choutes_play/backup.py:1320 choutes_play/launcher.py:1532
+#: choutes_play/launcher.py:3079 choutes_play/launcher.py:3976 choutes_play/launcher.py:5387
+#: choutes_play/launcher.py:7372 choutes_play/launcher.py:8734
+msgid "Yes"
+msgstr ""
+
+#: choutes_play/backup.py:963 choutes_play/backup.py:1321 choutes_play/launcher.py:1533
+#: choutes_play/launcher.py:3080 choutes_play/launcher.py:3976 choutes_play/launcher.py:5388
+#: choutes_play/launcher.py:7373 choutes_play/launcher.py:8735
+msgid "No"
+msgstr ""
+
+#: choutes_play/backup.py:975 choutes_play/backup_daemon.py:566
+msgid "Backup failed: not enough disk space ({} needed, {} available)."
+msgstr ""
+
+#: choutes_play/backup.py:985 choutes_play/backup.py:1027
+#, fuzzy
+#| msgid "Cancel"
+msgid "Cancel backup"
+msgstr "रद्द गर्नुहोस्"
+
+#: choutes_play/backup.py:1104
+msgid "Extracting backup..."
+msgstr ""
+
+#: choutes_play/backup.py:1261
+msgid "Restoring backup..."
+msgstr ""
+
+#: choutes_play/backup.py:1303
+#, fuzzy
+#| msgid "Failed to remove prefix"
+msgid "Failed to restore backup:"
+msgstr "प्रिफिक्स हटाउन सकिएन"
+
+#: choutes_play/backup.py:1304 choutes_play/backup.py:1318 choutes_play/launcher.py:8675
+#, fuzzy
+#| msgid "Automatic Backup"
+msgid "Restore Backup"
+msgstr "स्वचालित ब्याकअप"
+
+#: choutes_play/backup.py:1317 choutes_play/launcher.py:8721
+msgid "Are you sure you want to overwrite the settings?"
+msgstr ""
+
+#: choutes_play/backup_daemon.py:158
+#, fuzzy
+#| msgid "Default Prefix Tools"
+msgid "Default Prefix"
+msgstr "पूर्वनिर्धारित प्रिफिक्स उपकरणहरू"
+
+#: choutes_play/backup_daemon.py:517
+#, fuzzy
+#| msgid "Backup Destination"
+msgid "Backup started"
+msgstr "ब्याकअपको गन्तव्य"
+
+#: choutes_play/backup_daemon.py:529
+#, fuzzy
+#| msgid "Backup now"
+msgid "Backup cancelled"
+msgstr "अहिल्यै ब्याकअप गर्नुहोस्"
+
+#: choutes_play/backup_daemon.py:531
+#, fuzzy
+#| msgid "Backup now"
+msgid "Backup completed"
+msgstr "अहिल्यै ब्याकअप गर्नुहोस्"
+
+#: choutes_play/backup_daemon.py:589 choutes_play/backup_daemon.py:784
+#, fuzzy
+#| msgid "Backup now"
+msgid "Backup failed."
+msgstr "अहिल्यै ब्याकअप गर्नुहोस्"
+
+#: choutes_play/keyboard.py:34
+msgid "Virtual Keyboard"
+msgstr ""
+
+#: choutes_play/launcher.py:1511 choutes_play/launcher.py:1750 choutes_play/launcher.py:2124
+#: choutes_play/launcher.py:2145 choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3062 choutes_play/launcher.py:3125
+msgid "All"
+msgstr "सबै"
+
+#: choutes_play/launcher.py:1513 choutes_play/launcher.py:1752 choutes_play/launcher.py:2138
+#: choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+msgid "Uncategorized"
+msgstr "श्रेणीविहीन"
+
+#: choutes_play/launcher.py:1530
+msgid "Are you sure you want to quit?"
+msgstr ""
+
+#: choutes_play/launcher.py:1539
+msgid "An installation is in progress."
+msgstr ""
+
+#: choutes_play/launcher.py:1542
+msgid "A backup is in progress."
+msgstr ""
+
+#: choutes_play/launcher.py:1721
+msgid "Kill all running games"
+msgstr "चलिरहेका सबै खेलहरू बन्द गर्नुहोस्"
+
+#: choutes_play/launcher.py:1727
+msgid "Filter..."
+msgstr ""
+
+#: choutes_play/launcher.py:1737
+msgid "Alphabetical"
+msgstr "वर्णानुक्रमिक"
+
+#: choutes_play/launcher.py:1738 choutes_play/launcher.py:4477
+msgid "Playtime"
+msgstr "खेल समय"
+
+#: choutes_play/launcher.py:1739 choutes_play/launcher.py:5337
+msgid "Last played"
+msgstr "अन्तिम पटक खेलेको"
+
+#: choutes_play/launcher.py:1740 choutes_play/launcher.py:3255
+msgid "Custom"
+msgstr "अनुकूलित"
+
+#: choutes_play/launcher.py:2139 choutes_play/launcher.py:2140 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3061 choutes_play/launcher.py:4133 choutes_play/launcher.py:4144
+#: choutes_play/launcher.py:5459
+msgid "None"
+msgstr "कुनै पनि छैन"
+
+#: choutes_play/launcher.py:2986
+#, fuzzy
+#| msgid "Manage Categories"
+msgid "Manage categories"
+msgstr "श्रेणीहरूको व्यवस्थापन"
+
+#: choutes_play/launcher.py:3020
+msgid "Manage Categories"
+msgstr "श्रेणीहरूको व्यवस्थापन"
+
+#: choutes_play/launcher.py:3076 choutes_play/launcher.py:3947
+msgid "Are you sure you want to delete?"
+msgstr ""
+
+#: choutes_play/launcher.py:3077 choutes_play/launcher.py:4184
+msgid "Delete"
+msgstr "मेटाउनुहोस्"
+
+#: choutes_play/launcher.py:3252 choutes_play/launcher.py:3265 choutes_play/launcher.py:3272
+#: choutes_play/launcher.py:8062 choutes_play/launcher.py:8123 choutes_play/launcher.py:10013
+#: choutes_play/shortcut.py:51 choutes_play/utils.py:2227 choutes_play/utils.py:2270
+#: choutes_play/utils.py:3054
+msgid "Default"
+msgstr "पूर्वनिर्धारित"
+
+#: choutes_play/launcher.py:3253
+msgid "Accent color"
+msgstr "मुख्य रङ"
+
+#: choutes_play/launcher.py:3254
+msgid "Dominant color"
+msgstr "प्रमुख रङ"
+
+#: choutes_play/launcher.py:3257
+#, fuzzy
+#| msgid "Background"
+msgid "Background color"
+msgstr "पृष्ठभूमि"
+
+#: choutes_play/launcher.py:3266
+msgid "Light"
+msgstr "उज्यालो"
+
+#: choutes_play/launcher.py:3267
+msgid "Dark"
+msgstr "गाढा"
+
+#: choutes_play/launcher.py:3269
+msgid "Color Scheme"
+msgstr ""
+
+#: choutes_play/launcher.py:3272
+msgid "Accent Color"
+msgstr "विशेष रङ"
+
+#: choutes_play/launcher.py:3273 choutes_play/launcher.py:3274
+#, fuzzy
+#| msgid "Background"
+msgid "Background"
+msgstr "पृष्ठभूमि"
+
+#: choutes_play/launcher.py:3274
+#, fuzzy
+#| msgid "Accent Color"
+msgid "Widgets"
+msgstr "विशेष रङ"
+
+#: choutes_play/launcher.py:3274
+msgid "Text/Icon"
+msgstr ""
+
+#: choutes_play/launcher.py:3275 choutes_play/launcher.py:3340
+msgid "Overview"
+msgstr ""
+
+#: choutes_play/launcher.py:3276 choutes_play/launcher.py:8930 choutes_play/launcher.py:9871
+#: choutes_play/launcher.py:9897 choutes_play/launcher.py:9929 choutes_play/shortcut.py:41
+msgid "Title"
+msgstr ""
+
+#: choutes_play/launcher.py:3277
+msgid "Title outline"
+msgstr ""
+
+#: choutes_play/launcher.py:3278
+msgid "Details text"
+msgstr ""
+
+#: choutes_play/launcher.py:3279
+#, fuzzy
+#| msgid "Background"
+msgid "Details background"
+msgstr "पृष्ठभूमि"
+
+#: choutes_play/launcher.py:3280
+msgid "Details border"
+msgstr ""
+
+#: choutes_play/launcher.py:3292
+msgid "Above"
+msgstr ""
+
+#: choutes_play/launcher.py:3293
+msgid "Below"
+msgstr ""
+
+#: choutes_play/launcher.py:3296 choutes_play/launcher.py:3324
+msgid "Position"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Top"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Middle"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Bottom"
+msgstr ""
+
+#: choutes_play/launcher.py:3304
+msgid "Sets how games are positioned on the screen"
+msgstr ""
+
+#: choutes_play/launcher.py:3306
+#, fuzzy
+#| msgid "Alphabetical"
+msgid "Vertical"
+msgstr "वर्णानुक्रमिक"
+
+#: choutes_play/launcher.py:3307
+msgid "Horizontal"
+msgstr ""
+
+#: choutes_play/launcher.py:3308
+msgid "Sets how games are scrolled through"
+msgstr ""
+
+#: choutes_play/launcher.py:3310
+msgid "Carousel"
+msgstr ""
+
+#: choutes_play/launcher.py:3311
+msgid "Shelf"
+msgstr ""
+
+#: choutes_play/launcher.py:3325
+msgid "Orientation"
+msgstr ""
+
+#: choutes_play/launcher.py:3327
+msgid "Style"
+msgstr ""
+
+#: choutes_play/launcher.py:3331
+msgid "Layout"
+msgstr ""
+
+#: choutes_play/launcher.py:3337
+msgid "Labels"
+msgstr "लेबलहरू"
+
+#: choutes_play/launcher.py:3337
+msgid "Displays the game title below the cover"
+msgstr ""
+
+#: choutes_play/launcher.py:3338
+msgid "Platform icons"
+msgstr ""
+
+#: choutes_play/launcher.py:3338
+msgid "Displays the platform icon on each game"
+msgstr ""
+
+#: choutes_play/launcher.py:3339
+msgid "Banner"
+msgstr "ब्यानर"
+
+#: choutes_play/launcher.py:3339 choutes_play/launcher.py:3668
+msgid "Displays a banner for the currently selected game"
+msgstr ""
+
+#: choutes_play/launcher.py:3340
+msgid ""
+"Displays a panel with the game title, categories, playtime, and last played "
+"date"
+msgstr ""
+
+#: choutes_play/launcher.py:3341
+msgid "Hidden games"
+msgstr "लुकेका खेलहरू"
+
+#: choutes_play/launcher.py:3341
+#, fuzzy
+#| msgid "Hidden games"
+msgid "Displays hidden games"
+msgstr "लुकेका खेलहरू"
+
+#: choutes_play/launcher.py:3341
+msgid "Ctrl+H toggles hidden games"
+msgstr "Ctrl+H ले लुकेका खेलहरू देखाउने वा लुकाउने गर्छ"
+
+#: choutes_play/launcher.py:3342
+msgid "Auto-hide"
+msgstr ""
+
+#: choutes_play/launcher.py:3342
+msgid "Automatically hides widgets"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+msgid "Filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+#, fuzzy
+#| msgid "Kill all running games"
+msgid "Displays a button to filter games"
+msgstr "चलिरहेका सबै खेलहरू बन्द गर्नुहोस्"
+
+#: choutes_play/launcher.py:3343
+msgid "Ctrl+F opens the filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3344 choutes_play/launcher.py:5321
+#, fuzzy
+#| msgid "Category"
+msgid "Categories"
+msgstr "श्रेणी"
+
+#: choutes_play/launcher.py:3344
+msgid "Displays a button to manage game categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3345
+msgid "Clock"
+msgstr ""
+
+#: choutes_play/launcher.py:3345
+msgid "Displays a clock"
+msgstr ""
+
+#: choutes_play/launcher.py:3346
+msgid "Sort"
+msgstr ""
+
+#: choutes_play/launcher.py:3346
+msgid "Displays a button to change the game sorting order"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+msgid "Kill"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+#, fuzzy
+#| msgid "Kill all running games"
+msgid "Displays a button to kill all running games"
+msgstr "चलिरहेका सबै खेलहरू बन्द गर्नुहोस्"
+
+#: choutes_play/launcher.py:3353
+msgid "Display"
+msgstr ""
+
+#: choutes_play/launcher.py:3378
+msgid "Done"
+msgstr ""
+
+#: choutes_play/launcher.py:3390
+#, fuzzy
+#| msgid "Automatic Backup"
+msgid "Restore Defaults"
+msgstr "स्वचालित ब्याकअप"
+
+#: choutes_play/launcher.py:3531
+msgid "Opacity"
+msgstr ""
+
+#: choutes_play/launcher.py:3669
+msgid "Covers or Showcase mode with SteamGridDB"
+msgstr ""
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Rows"
+msgstr ""
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Columns"
+msgstr ""
+
+#: choutes_play/launcher.py:3832
+msgid "Shut down"
+msgstr "सट डाउन"
+
+#: choutes_play/launcher.py:3833
+msgid "Reboot"
+msgstr "पुनः सुरु गर्नुहोस्"
+
+#: choutes_play/launcher.py:3834
+msgid "Close Choutes Play"
+msgstr ""
+
+#: choutes_play/launcher.py:3949
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall the game"
+msgstr "%s इन्स्टल भएन!"
+
+#: choutes_play/launcher.py:3954
+#, fuzzy
+#| msgid "Run file in the prefix"
+msgid "Delete the prefix:"
+msgstr "प्रिफिक्समा फाइल चलाउनुहोस्"
+
+#: choutes_play/launcher.py:3961
+#, python-format
+msgid "WARNING: This prefix is used by %d other games."
+msgstr ""
+
+#: choutes_play/launcher.py:3963
+msgid "WARNING: This prefix is used by 1 other game."
+msgstr ""
+
+#: choutes_play/launcher.py:4080
+#, fuzzy
+#| msgid "Playtime"
+msgid "Playtime: {}"
+msgstr "खेल समय"
+
+#: choutes_play/launcher.py:4088
+#, fuzzy
+#| msgid "Playtime"
+msgid "Playing for: {}"
+msgstr "खेल समय"
+
+#: choutes_play/launcher.py:4093
+#, fuzzy
+#| msgid "Last played"
+msgid "Last played: {}"
+msgstr "अन्तिम पटक खेलेको"
+
+#: choutes_play/launcher.py:4094 choutes_play/launcher.py:5338
+#, fuzzy
+#| msgid "Last played"
+msgid "Never played"
+msgstr "अन्तिम पटक खेलेको"
+
+#: choutes_play/launcher.py:4122
+msgid "Remove from hidden"
+msgstr "लुकेको सूचीबाट हटाउनुहोस्"
+
+#: choutes_play/launcher.py:4122
+msgid "Hide"
+msgstr "लुकाउनुहोस्"
+
+#: choutes_play/launcher.py:4125 choutes_play/utils.py:3880
+msgid "Stop"
+msgstr "रोक्नुहोस्"
+
+#: choutes_play/launcher.py:4127
+msgid "Play with logs"
+msgstr ""
+
+#: choutes_play/launcher.py:4129
+msgid "Play"
+msgstr "खेल्नुहोस्"
+
+#: choutes_play/launcher.py:4183
+msgid "Edit"
+msgstr "सम्पादन"
+
+#: choutes_play/launcher.py:4187
+msgid "Repair"
+msgstr ""
+
+#: choutes_play/launcher.py:4188 choutes_play/launcher.py:5385
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall"
+msgstr "%s इन्स्टल भएन!"
+
+#: choutes_play/launcher.py:4191
+msgid "Duplicate"
+msgstr "प्रतिलिपि बनाउनुहोस्"
+
+#: choutes_play/launcher.py:4194 choutes_play/launcher.py:5321
+msgid "Category"
+msgstr "श्रेणी"
+
+#: choutes_play/launcher.py:4196
+msgid "Open game location"
+msgstr "खेलको फोल्डर खोल्नुहोस्"
+
+#: choutes_play/launcher.py:4199
+msgid "Open prefix location"
+msgstr "प्रिफिक्स फोल्डर खोल्नुहोस्"
+
+#: choutes_play/launcher.py:4202
+msgid "Show logs"
+msgstr "लग देखाउनुहोस्"
+
+#: choutes_play/launcher.py:4209
+msgid "Run file in the prefix"
+msgstr "प्रिफिक्समा फाइल चलाउनुहोस्"
+
+#: choutes_play/launcher.py:4223
+msgid "Clear recent"
+msgstr ""
+
+#: choutes_play/launcher.py:4226 choutes_play/launcher.py:4274
+msgid "Recent"
+msgstr ""
+
+#: choutes_play/launcher.py:4344
+#, fuzzy
+#| msgid "hour"
+msgid "{} hour"
+msgstr "घण्टा"
+
+#: choutes_play/launcher.py:4344
+#, fuzzy
+#| msgid "hours"
+msgid "{} hours"
+msgstr "घण्टा"
+
+#: choutes_play/launcher.py:4347
+#, fuzzy
+#| msgid "minute"
+msgid "{} minute"
+msgstr "मिनेट"
+
+#: choutes_play/launcher.py:4347
+#, fuzzy
+#| msgid "minutes"
+msgid "{} minutes"
+msgstr "मिनेट"
+
+#: choutes_play/launcher.py:4354 choutes_play/launcher.py:4371
+msgid "Less than a minute"
+msgstr ""
+
+#: choutes_play/launcher.py:4403
+msgid "Just now"
+msgstr ""
+
+#: choutes_play/launcher.py:4408
+#, fuzzy
+#| msgid "minute"
+msgid "A minute ago"
+msgstr "मिनेट"
+
+#: choutes_play/launcher.py:4409
+#, fuzzy
+#| msgid "minute"
+msgid "{} minutes ago"
+msgstr "मिनेट"
+
+#: choutes_play/launcher.py:4414
+msgid "An hour ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4415
+msgid "{} hours ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4420
+msgid "Yesterday"
+msgstr ""
+
+#: choutes_play/launcher.py:4421
+msgid "{} days ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4426
+#, fuzzy
+#| msgid "minute"
+msgid "A week ago"
+msgstr "मिनेट"
+
+#: choutes_play/launcher.py:4427
+msgid "{} weeks ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4432
+#, fuzzy
+#| msgid "minute"
+msgid "A month ago"
+msgstr "मिनेट"
+
+#: choutes_play/launcher.py:4433
+#, fuzzy
+#| msgid "minute"
+msgid "{} months ago"
+msgstr "मिनेट"
+
+#: choutes_play/launcher.py:4437
+#, fuzzy
+#| msgid "minute"
+msgid "A year ago"
+msgstr "मिनेट"
+
+#: choutes_play/launcher.py:4438
+msgid "{} years ago"
+msgstr ""
+
+#: choutes_play/launcher.py:5326
+#, fuzzy
+#| msgid "Playtime"
+msgid "Playing for"
+msgstr "खेल समय"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d"
+msgstr ""
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d, %Y"
+msgstr ""
+
+#: choutes_play/launcher.py:5384
+#, fuzzy, python-format
+#| msgid "Installing %s..."
+msgid "Uninstall %s?"
+msgstr "%s इन्स्टल हुँदैछ..."
+
+#: choutes_play/launcher.py:5396
+#, python-format
+msgid "Failed to uninstall %s"
+msgstr ""
+
+#: choutes_play/launcher.py:5555
+msgid "Select a file to run in the prefix"
+msgstr "प्रिफिक्सभित्र चलाउन फाइल छान्नुहोस्"
+
+#: choutes_play/launcher.py:5598
+#, python-format
+msgid "%s Logs"
+msgstr "%s लग"
+
+#: choutes_play/launcher.py:5635 choutes_play/utils.py:1617
+msgid "Copy to clipboard"
+msgstr "क्लिपबोर्डमा कपी गर्नुहोस्"
+
+#: choutes_play/launcher.py:5639
+msgid "Open file location"
+msgstr "फाइल रहेको स्थान खोल्नुहोस्"
+
+#: choutes_play/launcher.py:5689 choutes_play/launcher.py:7183
+#, python-format
+msgid "%s already exists"
+msgstr "%s पहिले नै अवस्थित छ"
+
+#: choutes_play/launcher.py:5828 choutes_play/launcher.py:7026
+#, python-format
+msgid "%s is running"
+msgstr "%s चलिरहेको छ"
+
+#: choutes_play/launcher.py:6320 choutes_play/launcher.py:8732
+msgid "Settings"
+msgstr "सेटिङ"
+
+#: choutes_play/launcher.py:6709
+msgid "Steam games can't run"
+msgstr ""
+
+#: choutes_play/launcher.py:6710
+msgid "To run Steam games, Choutes Play needs access to the host system."
+msgstr ""
+
+#: choutes_play/launcher.py:6710 choutes_play/utils.py:1754
+msgid "Run the command below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:6958
+#, python-format
+msgid "Edit %s"
+msgstr "%s सम्पादन गर्नुहोस्"
+
+#: choutes_play/launcher.py:7083
+msgid "Failed to remove prefix"
+msgstr "प्रिफिक्स हटाउन सकिएन"
+
+#: choutes_play/launcher.py:7324
+msgid "No internet connection"
+msgstr "इन्टरनेट कनेक्सन छैन"
+
+#: choutes_play/launcher.py:7358
+msgid "Do you want to discard these prefixes?"
+msgstr ""
+
+#: choutes_play/launcher.py:7359
+msgid "Do you want to discard this prefix?"
+msgstr ""
+
+#: choutes_play/launcher.py:7420 choutes_play/runner.py:1323 choutes_play/runner.py:1330
+#, fuzzy
+#| msgid "Downloading"
+msgid "Downloading {}..."
+msgstr "डाउनलोड हुँदैछ"
+
+#: choutes_play/launcher.py:7479
+#, python-format
+msgid "%s was not installed!"
+msgstr "%s इन्स्टल भएन!"
+
+#: choutes_play/launcher.py:7526
+msgid "Download complete"
+msgstr "डाउनलोड सम्पन्न भयो"
+
+#: choutes_play/launcher.py:7533
+#, python-format
+msgid "Error during download: %s"
+msgstr "डाउनलोडको क्रममा त्रुटि: %s"
+
+#: choutes_play/launcher.py:7538
+#, python-format
+msgid "Installing %s..."
+msgstr "%s इन्स्टल हुँदैछ..."
+
+#: choutes_play/launcher.py:7540 choutes_play/launcher.py:7543 choutes_play/launcher.py:7546
+#: choutes_play/launcher.py:7550
+msgid "Please close the login window and wait."
+msgstr "कृपया लगइन विन्डो बन्द गर्नुहोस् र पर्खनुहोस्।"
+
+#: choutes_play/launcher.py:7549
+msgid "Please don't change the installation path."
+msgstr "कृपया इन्स्टलेसन मार्ग परिवर्तन नगर्नुहोस्।"
+
+#: choutes_play/launcher.py:7556
+msgid "Please close Wargaming to finish the installation."
+msgstr "न्स्टलेसन पूरा गर्न कृपया Wargaming बन्द गर्नुहोस्।"
+
+#: choutes_play/launcher.py:8043
+msgid "Language"
+msgstr "भाषा"
+
+#: choutes_play/launcher.py:8047
+msgid "Interface Mode"
+msgstr ""
+
+#: choutes_play/launcher.py:8051
+msgid "List"
+msgstr "सूची"
+
+#: choutes_play/launcher.py:8052
+msgid "Grid"
+msgstr "ग्रिड"
+
+#: choutes_play/launcher.py:8053
+msgid "Covers"
+msgstr "कभरहरू"
+
+#: choutes_play/launcher.py:8054
+msgid "Showcase"
+msgstr ""
+
+#: choutes_play/launcher.py:8056
+#, fuzzy
+#| msgid "Custom"
+msgid "Customize"
+msgstr "अनुकूलित"
+
+#: choutes_play/launcher.py:8059
+msgid "Theme"
+msgstr "थिम"
+
+#: choutes_play/launcher.py:8063
+msgid "System Theme"
+msgstr ""
+
+#: choutes_play/launcher.py:8067
+msgid "Startup Window Size"
+msgstr "सुरुवाती विन्डो नाप"
+
+#: choutes_play/launcher.py:8071
+msgid "Default size"
+msgstr "पूर्वनिर्धारित नाप"
+
+#: choutes_play/launcher.py:8072
+msgid "Remember size"
+msgstr "नाप याद राख्नुहोस्"
+
+#: choutes_play/launcher.py:8073
+msgid "Maximized"
+msgstr "पूर्ण आकारमा"
+
+#: choutes_play/launcher.py:8074
+msgid "Fullscreen"
+msgstr "पूरै स्क्रिन"
+
+#: choutes_play/launcher.py:8075 choutes_play/launcher.py:8488
+msgid "Alt+Enter toggles fullscreen"
+msgstr "Alt+Enter थिचेर पूर्ण स्क्रिन अन वा अफ गर्न सकिन्छ"
+
+#: choutes_play/launcher.py:8077
+msgid "SteamGridDB"
+msgstr ""
+
+#: choutes_play/launcher.py:8078
+msgid "Automatically fetches game icons, covers, and banners from SteamGridDB"
+msgstr ""
+
+#: choutes_play/launcher.py:8082
+msgid "API Key"
+msgstr ""
+
+#: choutes_play/launcher.py:8089
+#, fuzzy
+#| msgid "Default Prefixes Location"
+msgid "Prefixes Location"
+msgstr "पूर्वनिर्धारित प्रिफिक्सहरूको स्थान"
+
+#: choutes_play/launcher.py:8093
+msgid "The location where prefixes are created"
+msgstr "प्रिफिक्सहरू सिर्जना हुने स्थान"
+
+#: choutes_play/launcher.py:8102 choutes_play/launcher.py:10093
+msgid "Tools"
+msgstr ""
+
+#: choutes_play/launcher.py:8109
+msgid "Runtime"
+msgstr ""
+
+#: choutes_play/launcher.py:8114 choutes_play/launcher.py:8561
+msgid "Proton Manager"
+msgstr "प्रोटोन व्यवस्थापक"
+
+#: choutes_play/launcher.py:8117
+msgid "Miscellaneous"
+msgstr "विविध"
+
+#: choutes_play/launcher.py:8120 choutes_play/launcher.py:10010 choutes_play/shortcut.py:48
+msgid "GPU"
+msgstr ""
+
+#: choutes_play/launcher.py:8129
+#, fuzzy
+#| msgid "Auto-close on launch"
+msgid "Auto-close"
+msgstr "सुरु हुँदा आफैँ बन्द होस्"
+
+#: choutes_play/launcher.py:8130
+msgid "Automatically closes the application when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8132
+msgid "Autostart"
+msgstr "आफैँ सुरु होस्"
+
+#: choutes_play/launcher.py:8133
+msgid "Automatically starts the application with the system"
+msgstr ""
+
+#: choutes_play/launcher.py:8135
+msgid "System tray icon"
+msgstr "सिस्टम ट्रे आइकन"
+
+#: choutes_play/launcher.py:8136
+msgid "Displays the application icon in the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8139
+msgid "Minimized startup"
+msgstr "मिनिमाइज गरेर सुरु होस्"
+
+#: choutes_play/launcher.py:8140
+msgid "Starts the application minimized to the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8143
+msgid "Monochrome icon"
+msgstr "एकरङ्गी आइकन"
+
+#: choutes_play/launcher.py:8144
+msgid "Displays a monochrome application icon in the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8147
+msgid "Splash window"
+msgstr "सुरुवाती विन्डो"
+
+#: choutes_play/launcher.py:8148
+msgid ""
+"Displays a splash window with information about Proton, Steam Linux Runtime, "
+"and other required components when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8151
+msgid "Automatic updates"
+msgstr "आफैँ अपडेट"
+
+#: choutes_play/launcher.py:8152
+msgid ""
+"Checks for and updates Proton, Steam Linux Runtime, and other required "
+"components when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8155 choutes_play/launcher.py:9464
+msgid "What's new"
+msgstr ""
+
+#: choutes_play/launcher.py:8156
+msgid "Displays the release notes when the application starts"
+msgstr ""
+
+#: choutes_play/launcher.py:8159
+#, fuzzy
+#| msgid "Automatic updates"
+msgid "AppImage update"
+msgstr "आफैँ अपडेट"
+
+#: choutes_play/launcher.py:8160
+msgid "Checks for a new version of the AppImage when the application starts"
+msgstr ""
+
+#: choutes_play/launcher.py:8164
+msgid "Auto-create shortcuts"
+msgstr ""
+
+#: choutes_play/launcher.py:8166
+msgid ""
+"Automatically creates shortcuts when installing something through the file "
+"manager"
+msgstr ""
+
+#: choutes_play/launcher.py:8169
+msgid "Title Bar"
+msgstr ""
+
+#: choutes_play/launcher.py:8172 choutes_play/utils.py:2233
+msgid "System"
+msgstr ""
+
+#: choutes_play/launcher.py:8174
+#, fuzzy
+#| msgid "Hidden games"
+msgid "Hidden"
+msgstr "लुकेका खेलहरू"
+
+#: choutes_play/launcher.py:8176
+msgid "System: title bar drawn by the window manager"
+msgstr ""
+
+#: choutes_play/launcher.py:8176
+msgid "GTK: default GTK header bar"
+msgstr ""
+
+#: choutes_play/launcher.py:8176
+msgid ""
+"Hidden: hides the title bar of the main window, keeping only the window "
+"buttons"
+msgstr ""
+
+#: choutes_play/launcher.py:8178
+msgid "Gamepad navigation"
+msgstr "गेमप्याड नेभिगेसन"
+
+#: choutes_play/launcher.py:8179
+msgid "Allows navigation through the application using a gamepad"
+msgstr ""
+
+#: choutes_play/launcher.py:8181 choutes_play/launcher.py:10032 choutes_play/shortcut.py:71
+#, fuzzy
+#| msgid "Wayland driver (experimental)"
+msgid "Wayland driver"
+msgstr "Wayland ड्राइभर (अस्थिर)"
+
+#: choutes_play/launcher.py:8182 choutes_play/launcher.py:10033 choutes_play/shortcut.py:72
+msgid "Runs games using the Wine Wayland driver"
+msgstr ""
+
+#: choutes_play/launcher.py:8185 choutes_play/launcher.py:10035 choutes_play/shortcut.py:74
+msgid "Runs 32-bit games using the 64-bit driver"
+msgstr ""
+
+#: choutes_play/launcher.py:8195 choutes_play/launcher.py:10022
+msgid "Cloud Sync"
+msgstr ""
+
+#: choutes_play/launcher.py:8196 choutes_play/launcher.py:10023
+msgid ""
+"Syncs the saves and playtime of Steam, GOG and Epic Games with the cloud"
+msgstr ""
+
+#: choutes_play/launcher.py:8199 choutes_play/launcher.py:10027 choutes_play/shortcut.py:66
+msgid "May fix gamepad issues with some games"
+msgstr "केही खेलहरूमा गेमप्याड समस्याहरू समाधान गर्न सक्छ"
+
+#: choutes_play/launcher.py:8200 choutes_play/launcher.py:10028 choutes_play/shortcut.py:67
+msgid "No Sleep"
+msgstr "स्लीप हुन नदिनुहोस्"
+
+#: choutes_play/launcher.py:8201 choutes_play/launcher.py:10029 choutes_play/shortcut.py:68
+msgid "Prevents the system from suspending while gaming"
+msgstr "खेल खेल्दा कम्प्युटरलाई सस्पेन्ड हुन दिँदैन"
+
+#: choutes_play/launcher.py:8203 choutes_play/launcher.py:10031 choutes_play/shortcut.py:70
+msgid "Shows the running game as your Discord activity"
+msgstr ""
+
+#: choutes_play/launcher.py:8205
+msgid "Support the Project"
+msgstr "परियोजनालाई सहयोग गर्नुहोस्"
+
+#: choutes_play/launcher.py:8223
+msgid "Global Environment Variables"
+msgstr ""
+
+#: choutes_play/launcher.py:8259
+msgid "Version"
+msgstr ""
+
+#: choutes_play/launcher.py:8302
+msgid "Default Prefix Tools"
+msgstr "पूर्वनिर्धारित प्रिफिक्स उपकरणहरू"
+
+#: choutes_play/launcher.py:8332
+msgid "A lightweight and minimalist game launcher"
+msgstr ""
+
+#: choutes_play/launcher.py:8341
+msgid "Report a Bug"
+msgstr ""
+
+#: choutes_play/launcher.py:8354 choutes_play/launcher.py:10092 choutes_play/launcher.py:10239
+#: choutes_play/shortcut.py:151
+msgid "General"
+msgstr ""
+
+#: choutes_play/launcher.py:8355
+#, fuzzy
+#| msgid "Default"
+msgid "Defaults"
+msgstr "पूर्वनिर्धारित"
+
+#: choutes_play/launcher.py:8356
+msgid "Interface"
+msgstr ""
+
+#: choutes_play/launcher.py:8357
+msgid "About"
+msgstr ""
+
+#: choutes_play/launcher.py:8365
+msgid "Backup"
+msgstr ""
+
+#: choutes_play/launcher.py:8365
+msgid "Restore"
+msgstr ""
+
+#: choutes_play/launcher.py:8439
+#, python-format
+msgid "Clear Logs (%s)"
+msgstr ""
+
+#: choutes_play/launcher.py:8442
+msgid "Clear Logs"
+msgstr ""
+
+#: choutes_play/launcher.py:8488
+msgid "Grid, Covers or Showcase mode"
+msgstr ""
+
+#: choutes_play/launcher.py:8606
+msgid "Do you want to save the changes?"
+msgstr ""
+
+#: choutes_play/launcher.py:8636
+msgid "Backup Settings"
+msgstr "ब्याकअपको सेटिङ"
+
+#: choutes_play/launcher.py:8643
+msgid "Select a backup file to restore"
+msgstr ""
+
+#: choutes_play/launcher.py:8649
+msgid "Choutes Play Backup files"
+msgstr ""
+
+#: choutes_play/launcher.py:8664 choutes_play/launcher.py:8698
+msgid "This is not a valid Choutes Play backup file."
+msgstr ""
+
+#: choutes_play/launcher.py:8742 choutes_play/launcher.py:11649
+msgid "Select a prefix location"
+msgstr ""
+
+#: choutes_play/launcher.py:8928
+#, python-format
+msgid "Duplicate %s"
+msgstr ""
+
+#: choutes_play/launcher.py:8989
+msgid "Sign in to Steam"
+msgstr ""
+
+#: choutes_play/launcher.py:9014
+msgid "Username"
+msgstr ""
+
+#: choutes_play/launcher.py:9014
+msgid "Password"
+msgstr ""
+
+#: choutes_play/launcher.py:9070 choutes_play/launcher.py:9893 choutes_play/launcher.py:11130
+msgid "Sign in"
+msgstr ""
+
+#: choutes_play/launcher.py:9084 choutes_play/launcher.py:9892 choutes_play/launcher.py:11127
+#: choutes_play/launcher.py:11139
+#, fuzzy
+#| msgid "Cancel"
+msgid "Loading..."
+msgstr "रद्द गर्नुहोस्"
+
+#: choutes_play/launcher.py:9090
+#, fuzzy
+#| msgid "Failed to remove prefix"
+msgid "Failed to download Aurelia"
+msgstr "प्रिफिक्स हटाउन सकिएन"
+
+#: choutes_play/launcher.py:9142 choutes_play/launcher.py:9221
+msgid "Approve this sign-in in your Steam Mobile app."
+msgstr ""
+
+#: choutes_play/launcher.py:9157
+msgid "QR sign-in is unavailable"
+msgstr ""
+
+#: choutes_play/launcher.py:9183 choutes_play/launcher.py:9194 choutes_play/launcher.py:9378
+msgid "Signing in..."
+msgstr ""
+
+#: choutes_play/launcher.py:9224
+msgid "Steam Guard code sent to your email"
+msgstr ""
+
+#: choutes_play/launcher.py:9226
+msgid "Steam Guard code from your Steam Mobile app"
+msgstr ""
+
+#: choutes_play/launcher.py:9236
+msgid "Approve this sign-in in your Steam Mobile app, then sign in again."
+msgstr ""
+
+#: choutes_play/launcher.py:9256 choutes_play/utils.py:2307 choutes_play/utils.py:2371
+#: choutes_play/utils.py:2378 choutes_play/utils.py:2470
+msgid "Sign-in failed"
+msgstr ""
+
+#: choutes_play/launcher.py:9277
+msgid "Sign in to Epic Games"
+msgstr ""
+
+#: choutes_play/launcher.py:9403
+msgid "Sign in to GOG"
+msgstr ""
+
+#: choutes_play/launcher.py:9422
+msgid "Sign in to Battle.net"
+msgstr ""
+
+#: choutes_play/launcher.py:9478
+msgid "Don't show this next time"
+msgstr ""
+
+#: choutes_play/launcher.py:9592
+msgid "Blizzard does not allow third-party apps to connect to Battle.net."
+msgstr ""
+
+#: choutes_play/launcher.py:9593
+msgid ""
+"Use it at your own risk: your account could be suspended or banned.\n"
+"If you prefer a safe option, install the official Battle.net client."
+msgstr ""
+
+#: choutes_play/launcher.py:9596 choutes_play/utils.py:1561
+msgid "Warning"
+msgstr ""
+
+#: choutes_play/launcher.py:9597 choutes_play/utils.py:3992
+msgid "Continue"
+msgstr ""
+
+#: choutes_play/launcher.py:9600
+msgid "Install Battle.net"
+msgstr ""
+
+#: choutes_play/launcher.py:9611
+#, python-brace-format
+msgid "Choutes Play {0} is available."
+msgstr ""
+
+#: choutes_play/launcher.py:9612
+msgid "Do you want to install it?"
+msgstr ""
+
+#: choutes_play/launcher.py:9614
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Install"
+msgstr "%s इन्स्टल हुँदैछ..."
+
+#: choutes_play/launcher.py:9615
+msgid "Later"
+msgstr ""
+
+#: choutes_play/launcher.py:9617 choutes_play/launcher.py:9623
+msgid "Update"
+msgstr ""
+
+#: choutes_play/launcher.py:9649
+#, fuzzy, python-brace-format
+#| msgid "Downloading"
+msgid "Downloading Choutes Play {0}..."
+msgstr "डाउनलोड हुँदैछ"
+
+#: choutes_play/launcher.py:9680
+msgid "Failed to install the update."
+msgstr ""
+
+#: choutes_play/launcher.py:9745
+msgid "New"
+msgstr ""
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Pre-launch"
+msgstr ""
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Command or script to run before the game"
+msgstr ""
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Post-launch"
+msgstr ""
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Command or script to run after the game"
+msgstr ""
+
+#: choutes_play/launcher.py:9851
+msgid "Steam User"
+msgstr ""
+
+#: choutes_play/launcher.py:9868 choutes_play/launcher.py:10413 choutes_play/launcher.py:10415
+msgid "No Steam users found"
+msgstr ""
+
+#: choutes_play/launcher.py:9884
+msgid "User"
+msgstr ""
+
+#: choutes_play/launcher.py:9910
+msgid "Account"
+msgstr ""
+
+#: choutes_play/launcher.py:9955
+msgid "Path to the game executable"
+msgstr ""
+
+#: choutes_play/launcher.py:9972
+msgid "Select an executable"
+msgstr ""
+
+#: choutes_play/launcher.py:9973
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Run an installer"
+msgstr "%s इन्स्टल भएन!"
+
+#: choutes_play/launcher.py:9990
+#, fuzzy
+#| msgid "Default Proton"
+msgid "Specific Runtime"
+msgstr "पूर्वनिर्धारित प्रोटोन"
+
+#: choutes_play/launcher.py:9998
+msgid "Path to the prefix"
+msgstr ""
+
+#: choutes_play/launcher.py:10006
+#, fuzzy
+#| msgid "Default Proton"
+msgid "Specific Proton"
+msgstr "पूर्वनिर्धारित प्रोटोन"
+
+#: choutes_play/launcher.py:10017 choutes_play/shortcut.py:55
+msgid "Game Arguments"
+msgstr ""
+
+#: choutes_play/launcher.py:10045
+msgid "Shortcut"
+msgstr ""
+
+#: choutes_play/launcher.py:10050
+msgid "Desktop"
+msgstr ""
+
+#: choutes_play/launcher.py:10051
+msgid "App Menu"
+msgstr ""
+
+#: choutes_play/launcher.py:10052
+msgid "Steam"
+msgstr ""
+
+#: choutes_play/launcher.py:10094 choutes_play/shortcut.py:152 choutes_play/utils.py:2710
+msgid "Launch Arguments"
+msgstr ""
+
+#: choutes_play/launcher.py:10095 choutes_play/shortcut.py:153
+msgid "Additional Application"
+msgstr ""
+
+#: choutes_play/launcher.py:10219
+msgid "Refresh"
+msgstr ""
+
+#: choutes_play/launcher.py:10222
+msgid "Load from file"
+msgstr ""
+
+#: choutes_play/launcher.py:10225
+msgid "Load from URL"
+msgstr ""
+
+#: choutes_play/launcher.py:10228 choutes_play/proton_manager.py:334
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:426 choutes_play/proton_manager.py:453
+#: choutes_play/proton_manager.py:521
+msgid "Remove"
+msgstr "हटाउनुहोस्"
+
+#: choutes_play/launcher.py:10409
+msgid "Steam not found"
+msgstr ""
+
+#: choutes_play/launcher.py:10410
+msgid "To add Steam shortcuts, Choutes Play needs access to Steam."
+msgstr ""
+
+#: choutes_play/launcher.py:10410
+msgid "Run the commands below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:10419 choutes_play/shortcut.py:169
+msgid "Vulkan Layer not found"
+msgstr ""
+
+#: choutes_play/launcher.py:10570
+msgid "Select an image for the cover"
+msgstr ""
+
+#: choutes_play/launcher.py:10571
+msgid "Select an image for the banner"
+msgstr ""
+
+#: choutes_play/launcher.py:10572
+msgid "Select an image for the icon"
+msgstr ""
+
+#: choutes_play/launcher.py:10602
+msgid "Enter the image URL"
+msgstr ""
+
+#: choutes_play/launcher.py:11129
+msgid "Not logged in"
+msgstr ""
+
+#: choutes_play/launcher.py:11130
+msgid "Switch User"
+msgstr ""
+
+#: choutes_play/launcher.py:11333
+#, fuzzy
+#| msgid "Select a file to run in the prefix"
+msgid "Select an install location"
+msgstr "प्रिफिक्सभित्र चलाउन फाइल छान्नुहोस्"
+
+#: choutes_play/launcher.py:11349
+#, fuzzy
+#| msgid "Hidden games"
+msgid "Add a game"
+msgstr "लुकेका खेलहरू"
+
+#: choutes_play/launcher.py:11356
+msgid "Install a launcher"
+msgstr ""
+
+#: choutes_play/launcher.py:11364
+#, fuzzy
+#| msgid "WOW64 (experimental)"
+msgid "Experimental"
+msgstr "WOW64 (अस्थिर)"
+
+#: choutes_play/launcher.py:11418
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Select the game installer"
+msgstr "%s इन्स्टल भएन!"
+
+#: choutes_play/launcher.py:11626
+msgid "Select the game executable"
+msgstr ""
+
+#: choutes_play/proton_manager.py:161
+msgid "Retry"
+msgstr ""
+
+#: choutes_play/proton_manager.py:203
+#, python-format
+msgid "GitHub rate limit reached until %s"
+msgstr ""
+
+#: choutes_play/proton_manager.py:205
+msgid "GitHub rate limit reached"
+msgstr ""
+
+#: choutes_play/proton_manager.py:207
+msgid "Set the GITHUB_TOKEN environment variable to raise the limit"
+msgstr ""
+
+#: choutes_play/proton_manager.py:209
+msgid "Could not reach the server"
+msgstr ""
+
+#: choutes_play/proton_manager.py:235
+msgid "Could not load releases"
+msgstr ""
+
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:393 choutes_play/proton_manager.py:426
+#: choutes_play/proton_manager.py:527 choutes_play/proton_manager.py:531
+#: choutes_play/proton_manager.py:541
+msgid "Download"
+msgstr ""
+
+#: choutes_play/proton_manager.py:425
+#, fuzzy
+#| msgid "Downloading"
+msgid "Download failed"
+msgstr "डाउनलोड हुँदैछ"
+
+#: choutes_play/runner.py:298
+msgid "Starting Steam game..."
+msgstr ""
+
+#: choutes_play/runner.py:609 choutes_play/runner.py:946
+#, python-format
+msgid "Failed to install %s"
+msgstr ""
+
+#: choutes_play/runner.py:612 choutes_play/runner.py:615
+#, python-format
+msgid "Not enough space to install %s"
+msgstr ""
+
+#: choutes_play/runner.py:613
+#, python-format
+msgid "It needs %s, but only %s is free."
+msgstr ""
+
+#: choutes_play/runner.py:629
+#, fuzzy, python-format
+#| msgid "Failed to remove prefix"
+msgid "Failed to repair %s"
+msgstr "प्रिफिक्स हटाउन सकिएन"
+
+#: choutes_play/runner.py:631
+#, python-format
+msgid "%s was repaired"
+msgstr ""
+
+#: choutes_play/runner.py:656 choutes_play/runner.py:795 choutes_play/runner.py:882
+#: choutes_play/runner.py:955 choutes_play/runner.py:1267
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installing"
+msgstr "%s इन्स्टल हुँदैछ..."
+
+#: choutes_play/runner.py:673 choutes_play/runner.py:813 choutes_play/runner.py:900
+#: choutes_play/runner.py:972
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installed"
+msgstr "%s इन्स्टल हुँदैछ..."
+
+#: choutes_play/runner.py:680 choutes_play/runner.py:903 choutes_play/runner.py:993
+msgid "Syncing saves"
+msgstr ""
+
+#: choutes_play/runner.py:697 choutes_play/runner.py:838 choutes_play/runner.py:980
+#, python-format
+msgid "Failed to launch %s"
+msgstr ""
+
+#: choutes_play/runner.py:723
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installing prerequisites"
+msgstr "%s इन्स्टल हुँदैछ..."
+
+#: choutes_play/runner.py:798 choutes_play/runner.py:885 choutes_play/runner.py:958
+#: choutes_play/runner.py:1200 choutes_play/runner.py:1267
+msgid "Verifying"
+msgstr ""
+
+#: choutes_play/runner.py:1077
+#, python-format
+msgid "%s was not found"
+msgstr ""
+
+#: choutes_play/runner.py:1078
+msgid "Please install it or use another Proton version."
+msgstr ""
+
+#: choutes_play/runner.py:1236 choutes_play/runner.py:1273
+#, python-format
+msgid "Time remaining: %s"
+msgstr ""
+
+#: choutes_play/runner.py:1240 choutes_play/runner.py:1267 choutes_play/runner.py:1269
+#: choutes_play/runner.py:1271
+msgid "Downloading"
+msgstr "डाउनलोड हुँदैछ"
+
+#: choutes_play/runner.py:1320 choutes_play/runner.py:1339
+msgid "{} is up to date"
+msgstr ""
+
+#: choutes_play/runner.py:1323 choutes_play/runner.py:1328
+msgid "Updating {}..."
+msgstr ""
+
+#: choutes_play/runner.py:1332
+msgid "{} are up to date"
+msgstr ""
+
+#: choutes_play/runner.py:1394
+msgid "The keys and values were successfully added to the registry."
+msgstr ""
+
+#: choutes_play/tray_sni.py:264
+msgid "Open Choutes Play"
+msgstr ""
+
+#: choutes_play/tray_sni.py:265
+msgid "Quit"
+msgstr ""
+
+#: choutes_play/utils.py:1269 choutes_play/utils.py:1282
+msgid "Open"
+msgstr ""
+
+#: choutes_play/utils.py:1332
+msgid "Windows files"
+msgstr ""
+
+#: choutes_play/utils.py:1340
+msgid "All files"
+msgstr ""
+
+#: choutes_play/utils.py:1519
+msgid "Image files"
+msgstr ""
+
+#: choutes_play/utils.py:1561
+msgid "Confirmation"
+msgstr ""
+
+#: choutes_play/utils.py:1646
+msgid "The selected file is not a valid image."
+msgstr ""
+
+#: choutes_play/utils.py:1647
+msgid "Please choose another one."
+msgstr ""
+
+#: choutes_play/utils.py:1753 choutes_play/utils.py:1761
+msgid "MangoHud not found"
+msgstr ""
+
+#: choutes_play/utils.py:1754
+msgid "To use MangoHud, Choutes Play needs the MangoHud extension."
+msgstr ""
+
+#: choutes_play/utils.py:1760 choutes_play/utils.py:1774
+msgid ""
+"Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more"
+msgstr ""
+
+#: choutes_play/utils.py:1768 choutes_play/utils.py:1776
+msgid "Tweaks your system to improve performance"
+msgstr ""
+
+#: choutes_play/utils.py:1768
+msgid "GameMode not found"
+msgstr ""
+
+#: choutes_play/utils.py:1782
+msgid "Select an icon for the shortcut"
+msgstr ""
+
+#: choutes_play/utils.py:2227 choutes_play/utils.py:2228 choutes_play/utils.py:2229
+#: choutes_play/utils.py:2230
+msgid "Latest"
+msgstr ""
+
+#: choutes_play/utils.py:2254 choutes_play/utils.py:2260
+msgid "Flatpak"
+msgstr ""
+
+#: choutes_play/utils.py:2304
+msgid "Failed to download Legendary"
+msgstr ""
+
+#: choutes_play/utils.py:2368
+msgid "Failed to download GOGDL"
+msgstr ""
+
+#: choutes_play/utils.py:2417
+#, python-format
+msgid "Could not remove %s"
+msgstr ""
+
+#: choutes_play/utils.py:2429 choutes_play/utils.py:2506 choutes_play/utils.py:2555
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall failed"
+msgstr "%s इन्स्टल भएन!"
+
+#: choutes_play/utils.py:2467
+msgid "Failed to download Battle.net"
+msgstr ""
+
+#: choutes_play/utils.py:2659
+msgid "Select a command or script"
+msgstr ""
+
+#: choutes_play/utils.py:2708
+msgid "Presets"
+msgstr ""
+
+#: choutes_play/utils.py:2877 choutes_play/utils.py:3022
+msgid "Enable"
+msgstr ""
+
+#: choutes_play/utils.py:2884
+msgid "Path to the application"
+msgstr ""
+
+#: choutes_play/utils.py:2896
+msgid "Select an additional application"
+msgstr ""
+
+#: choutes_play/utils.py:2914
+msgid "Delay (seconds)"
+msgstr ""
+
+#: choutes_play/utils.py:2923
+msgid "Run the application first"
+msgstr ""
+
+#: choutes_play/utils.py:2979
+msgid "Lossless Scaling Location"
+msgstr ""
+
+#: choutes_play/utils.py:2985
+msgid "Lossless.dll location"
+msgstr ""
+
+#: choutes_play/utils.py:2997
+msgid "Select the Lossless.dll file"
+msgstr ""
+
+#: choutes_play/utils.py:3025
+msgid "Multiplier"
+msgstr ""
+
+#: choutes_play/utils.py:3030
+msgid "Multiply the FPS"
+msgstr ""
+
+#: choutes_play/utils.py:3032
+msgid "Flow Scale"
+msgstr ""
+
+#: choutes_play/utils.py:3041
+msgid "Lower the internal motion estimation resolution"
+msgstr ""
+
+#: choutes_play/utils.py:3043
+msgid "Performance Mode"
+msgstr ""
+
+#: choutes_play/utils.py:3044
+msgid "Massively improve performance at the cost of quality"
+msgstr ""
+
+#: choutes_play/utils.py:3046
+msgid "HDR Mode"
+msgstr ""
+
+#: choutes_play/utils.py:3047
+msgid "Enable special HDR-only behavior"
+msgstr ""
+
+#: choutes_play/utils.py:3049
+msgid "Present Mode (Experimental)"
+msgstr ""
+
+#: choutes_play/utils.py:3053
+msgid "Override the present mode"
+msgstr ""
+
+#: choutes_play/utils.py:3464
+msgid "No SteamGridDB API key configured."
+msgstr ""
+
+#: choutes_play/utils.py:3465
+msgid "Add your API key in Settings first."
+msgstr ""
+
+#: choutes_play/utils.py:3478
+msgid "Choose a cover"
+msgstr ""
+
+#: choutes_play/utils.py:3479
+msgid "Choose a banner"
+msgstr ""
+
+#: choutes_play/utils.py:3480
+msgid "Choose an icon"
+msgstr ""
+
+#: choutes_play/utils.py:3614
+msgid "No results found"
+msgstr ""
+
+#: choutes_play/utils.py:3972
+msgid "Are you enjoying Choutes Play?"
+msgstr ""
+
+#: choutes_play/utils.py:3976
+msgid "Please consider donating"
+msgstr ""
+
+#: choutes_play/utils.py:3982
+msgid "Never show this message again"
+msgstr ""
+
+#: choutes_play/utils.py:4024
+#, python-format
+msgid "The local saves of %s are different from the cloud saves."
+msgstr ""
+
+#: choutes_play/utils.py:4025
+msgid "Which saves do you want to keep?"
+msgstr ""
+
+#: choutes_play/utils.py:4026
+msgid "Keep cloud saves"
+msgstr ""
+
+#: choutes_play/utils.py:4027
+msgid "Keep local saves"
+msgstr ""
+
+#: choutes_play/utils.py:4029
+msgid "Save conflict"
+msgstr ""
+
+#~ msgid "Search..."
+#~ msgstr "खोज..."
+
+#, fuzzy
+#~| msgid "Search..."
+#~ msgid "Search"
+#~ msgstr "खोज..."
+
+#~ msgid "Run"
+#~ msgstr "सुरु गर्नुहोस्"
+
+#~ msgid "Run a file in the prefix"
+#~ msgstr "प्रिफिक्समा फाइल चलाउनुहोस्"
+
+#~ msgid "Add"
+#~ msgstr "थप्नुहोस्"
+
+#~ msgid "Manage categories..."
+#~ msgstr "श्रेणीहरूको व्यवस्थापन..."
+
+#, fuzzy
+#~| msgid "Dominant color"
+#~ msgid "Solid color"
+#~ msgstr "प्रमुख रङ"
+
+#~ msgid "Default Proton"
+#~ msgstr "पूर्वनिर्धारित प्रोटोन"
+
+#~ msgid "Close"
+#~ msgstr "बन्द गर्नुहोस्"
+
+#~ msgid "Backup/Restore Settings"
+#~ msgstr "सेटिङहरूको ब्याकअप/पुनर्स्थापना"
+
+#~ msgid "Discrete GPU"
+#~ msgstr "डिस्क्रिट GPU"
+
+#, fuzzy
+#~| msgid "Automatic Backup"
+#~ msgid "Automatic backup failed."
+#~ msgstr "स्वचालित ब्याकअप"
+
+#~ msgid "Proton may generate huge log files."
+#~ msgstr "प्रोटोनले धेरै ठूला लग फाइलहरू बनाउन सक्छ।"
+
+#~ msgid "Enable logging only when debugging a problem."
+#~ msgstr "समस्या डिबग गर्दा मात्र लगिङ सक्षम गर्नुहोस्।"
+
+#~ msgid "Logging"
+#~ msgstr "लगिङ"
+
+#, fuzzy
+#~| msgid "Playtime"
+#~ msgid "Playtime: —"
+#~ msgstr "खेल समय"
+
+#, fuzzy
+#~| msgid "Light"
+#~ msgid "Right"
+#~ msgstr "उज्यालो"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "{} played"
+#~ msgstr "अन्तिम पटक खेलेको"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "Last week"
+#~ msgstr "अन्तिम पटक खेलेको"
+
+#, fuzzy
+#~| msgid "Monthly"
+#~ msgid "Last month"
+#~ msgstr "मासिक"
+
+#, fuzzy
+#~| msgid "Monthly"
+#~ msgid "months"
+#~ msgstr "मासिक"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "Last year"
+#~ msgstr "अन्तिम पटक खेलेको"
+
+#, fuzzy
+#~| msgid "Daily"
+#~ msgid "day"
+#~ msgstr "दैनिक"
+
+#, fuzzy
+#~| msgid "Backup now"
+#~ msgid "Backup now ({})"
+#~ msgstr "अहिल्यै ब्याकअप गर्नुहोस्"
+
+#~ msgid "Prefixes and Protons will not be backed up!"
+#~ msgstr "प्रिफिक्सहरू र प्रोटोनहरू ब्याकअप हुने छैनन्!"
+
+#~ msgid "Categories and sort"
+#~ msgstr "श्रेणीहरू र क्रम मिलाउनु"
+
+#~ msgid "Mode"
+#~ msgstr "मोड"
+
+#~ msgid "UI Customization"
+#~ msgstr "UI अनुकूलन"

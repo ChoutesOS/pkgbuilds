@@ -210,6 +210,13 @@ missing_added() {   # the packages of ADDED_PACKAGES that are not installed, one
   for p in "${ADDED_PACKAGES[@]}"; do
     pacman -Q -- "${p}" >/dev/null 2>&1 || echo "${p}"
   done
+  # Choutes Play replaces Faugus Launcher: a computer where Faugus Launcher or its games are gets it.
+  pacman -Q choutes-play >/dev/null 2>&1 || ! faugus_present || echo choutes-play
+}
+faugus_present() {
+  flatpak info --system io.github.Faugus.faugus-launcher >/dev/null 2>&1 && return 0
+  compgen -G '/home/*/.var/app/io.github.Faugus.faugus-launcher' >/dev/null && return 0
+  compgen -G '/home/*/.config/faugus-launcher' >/dev/null
 }
 added_packages() {
   local missing=()

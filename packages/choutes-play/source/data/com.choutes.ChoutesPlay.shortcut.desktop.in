@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Create Shortcut with Choutes Play
+Name[pt_BR]=Criar Atalho com Choutes Play
+Name[it]=Crea Scorciatoia con Choutes Play
+Name[ru]=Создать ярлык с помощью Choutes Play
+Exec=choutes-play --shortcut %f
+MimeType=application/x-ms-dos-executable;application/x-msi;application/x-ms-shortcut;application/x-bat;text/x-ms-regedit
+Icon=@ICON@
+NoDisplay=true

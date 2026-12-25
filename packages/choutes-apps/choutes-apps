@@ -59,12 +59,12 @@ SETUP_AUTOSTART = Path("/etc/xdg/autostart/choutes-setup.desktop")
 # Written by the profile helper when ChoutesOS Setup is done (the setup is required until then).
 SETUP_DONE = Path("/var/lib/choutes/setup-done")
 PROFILE_GAMING = ["steam", "gamemode", "lib32-gamemode", "mangohud", "lib32-mangohud", "gamescope",
-                  "io.github.Faugus.faugus-launcher", "com.vysp3r.ProtonPlus", "org.prismlauncher.PrismLauncher",
+                  "choutes-play", "com.vysp3r.ProtonPlus", "org.prismlauncher.PrismLauncher",
                   "org.vinegarhq.Sober", "org.freedesktop.Platform.VulkanLayer.MangoHud"]
 PROFILE_WORK = ["org.onlyoffice.desktopeditors"]
 PROFILE_NAMES = {"steam": "Steam", "gamemode": "GameMode", "lib32-gamemode": "GameMode", "mangohud": "MangoHud",
                  "lib32-mangohud": "MangoHud", "org.freedesktop.Platform.VulkanLayer.MangoHud": "MangoHud",
-                 "gamescope": "Gamescope", "io.github.Faugus.faugus-launcher": "Faugus Launcher",
+                 "gamescope": "Gamescope", "choutes-play": "Choutes Play",
                  "com.vysp3r.ProtonPlus": "ProtonPlus", "org.prismlauncher.PrismLauncher": "Prism Launcher",
                  "org.vinegarhq.Sober": "Sober", "org.onlyoffice.desktopeditors": "ONLYOFFICE"}
 # Tasks of the helpers that need no password (polkit rule 48-choutes-apps.rules): applications,
@@ -184,7 +184,7 @@ CATEGORIES = [
 APPS = [
     ("choutes-store", "Software", "Find and install applications and games"),
     ("steam", "Steam", "Your games and the Steam store"),
-    ("io.github.Faugus.faugus-launcher", "Faugus Launcher", "Windows games outside Steam"),
+    ("com.choutes.ChoutesPlay", "Choutes Play", "Windows games outside Steam"),
     ("com.vysp3r.ProtonPlus", "ProtonPlus", "Proton and Wine versions"),
     ("org.prismlauncher.PrismLauncher", "Prism Launcher", "Minecraft"),
     ("org.vinegarhq.Sober", "Sober", "Roblox"),
@@ -2558,7 +2558,7 @@ FEATURED = ["com.spotify.Client", "com.obsproject.Studio", "com.heroicgameslaunc
             "org.gimp.GIMP", "org.libreoffice.LibreOffice", "org.videolan.VLC", "com.usebottles.bottles",
             "org.kde.kdenlive", "org.blender.Blender", "com.discordapp.Discord", "md.obsidian.Obsidian",
             "org.prismlauncher.PrismLauncher", "org.kde.krita", "com.github.tchx84.Flatseal", "org.inkscape.Inkscape",
-            "io.github.Faugus.faugus-launcher", "com.vysp3r.ProtonPlus", "org.mozilla.firefox", "org.audacityteam.Audacity"]
+            "com.vysp3r.ProtonPlus", "org.mozilla.firefox", "org.audacityteam.Audacity"]
 # Applications that are not on Flathub: installed from the Flatpak repository of their developer
 # with its .flatpakref file (the file adds that repository; the runtime comes from Flathub). The
 # application ID, name, and icon are read from the file, kept for a week, and offered with the
@@ -2820,7 +2820,7 @@ def odrs_reviews(app_id):
 GAME_LAUNCHERS = [
     # id, name, what it is for, desktop files (the first found is opened), Flathub id (its page in Software)
     ("steam", "Steam", "Your Steam library, Proton for Windows games", ["steam.desktop", "com.valvesoftware.Steam.desktop"], "com.valvesoftware.Steam"),
-    ("faugus", "Faugus Launcher", "Windows games outside Steam (Epic, GOG, installers)", ["io.github.Faugus.faugus-launcher.desktop"], "io.github.Faugus.faugus-launcher"),
+    ("play", "Choutes Play", "Windows games outside Steam (Epic, GOG, installers)", ["com.choutes.ChoutesPlay.desktop"], ""),
     ("heroic", "Heroic", "Epic Games, GOG, and Amazon games", ["com.heroicgameslauncher.hgl.desktop", "heroic.desktop"], "com.heroicgameslauncher.hgl"),
     ("lutris", "Lutris", "Games from many stores and emulators", ["net.lutris.Lutris.desktop", "lutris.desktop"], "net.lutris.Lutris"),
     ("prism", "Prism Launcher", "Minecraft: Java Edition with mods", ["org.prismlauncher.PrismLauncher.desktop"], "org.prismlauncher.PrismLauncher"),
@@ -3379,7 +3379,7 @@ WINE_PREFIX = Path(os.environ.get("WINEPREFIX", str(Path.home() / ".wine")))
 WINE_MENU = Path.home() / ".local/share/applications/wine"
 WINDOWS_APPS = "/usr/lib/choutes/windows-apps"
 # Flatpak games that tell Discord what is played (Rich Presence), through the socket of Discord only.
-DISCORD_FLATPAKS = ["org.vinegarhq.Sober", "org.prismlauncher.PrismLauncher", "io.github.Faugus.faugus-launcher",
+DISCORD_FLATPAKS = ["org.vinegarhq.Sober", "org.prismlauncher.PrismLauncher",
                     "com.heroicgameslauncher.hgl", "net.lutris.Lutris", "com.usebottles.bottles"]
 DISCORD_CHOICE = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "choutes-discord-status"
 
@@ -3408,7 +3408,7 @@ def windows_info():
         programs = [{"name": "Notepad++", "path": "", "icon": ""}, {"name": "7-Zip File Manager", "path": "", "icon": ""}]
     return {"wine": bool(wine), "version": version, "ready": (WINE_PREFIX / "system.reg").exists(),
             "prefix": str(WINE_PREFIX), "winetricks": bool(shutil.which("winetricks")),
-            "faugus": bool(run(["flatpak", "info", "io.github.Faugus.faugus-launcher"], timeout=10)) if shutil.which("flatpak") else False,
+            "play": bool(shutil.which("choutes-play")),
             "programs": programs[:60], "discord": discord_status_on()}
 
 
@@ -5732,7 +5732,7 @@ def main():
 
         @pyqtSlot(str, bool)
         def runWindowsFile(self, url, game):
-            """A .exe or .msi chosen in the window: as a program (Wine) or as a game (Faugus and Proton)."""
+            """A .exe or .msi chosen in the window: as a program (Wine) or as a game (Choutes Play and Proton)."""
             path = QUrl(url).toLocalFile() if url.startswith("file:") else url
             if path and Path(path).is_file():
                 QProcess.startDetached(WINDOWS_APPS, (["--game"] if game else []) + [path])

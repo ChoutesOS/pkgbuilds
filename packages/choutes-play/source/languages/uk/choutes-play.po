@@ -1,0 +1,1993 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the choutes-play package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes-play\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 22:58+0000\n"
+"PO-Revision-Date: 2026-12-23 19:21+0000\n"
+"Last-Translator: Михайло Щетінін "
+"<karnemorkon@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Ukrainian <https://hosted.weblate.org/projects/choutes-play-"
+"launcher/choutes-play/uk/>\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+
+#: choutes_play/backup.py:177 choutes_play/backup.py:326
+msgid "Calculating..."
+msgstr "Обчислення..."
+
+#: choutes_play/backup.py:199
+msgid "Game"
+msgstr "Гра"
+
+#: choutes_play/backup.py:204 choutes_play/backup.py:368 choutes_play/launcher.py:9994
+msgid "Prefix"
+msgstr "Префікс"
+
+#: choutes_play/backup.py:209 choutes_play/backup.py:393 choutes_play/launcher.py:3297
+#: choutes_play/launcher.py:3326
+msgid "Size"
+msgstr "Розмір"
+
+#: choutes_play/backup.py:221 choutes_play/backup.py:284 choutes_play/backup.py:405
+#: choutes_play/backup.py:534
+msgid "Total:"
+msgstr "Всього:"
+
+#: choutes_play/backup.py:347
+msgid "Game/App"
+msgstr "Гра/Додаток"
+
+#: choutes_play/backup.py:389
+msgid "Shortcuts"
+msgstr "Посилання"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:8105
+msgid "Proton"
+msgstr "Proton"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:9915
+#: choutes_play/launcher.py:9951 choutes_play/utils.py:2880
+msgid "Path"
+msgstr "Шлях"
+
+#: choutes_play/backup.py:640
+msgid "Backup Destination"
+msgstr "Місцеположення резервної копії"
+
+#: choutes_play/backup.py:653
+msgid "Backup destination path"
+msgstr "Директорія призначення резервної копії"
+
+#: choutes_play/backup.py:666
+msgid "No backup yet"
+msgstr "Резервної копії поки що немає"
+
+#: choutes_play/backup.py:667 choutes_play/backup.py:1019
+msgid "Last backup:"
+msgstr "Остання резервна копія:"
+
+#: choutes_play/backup.py:671 choutes_play/backup.py:937
+msgid "Backup now"
+msgstr "Створити резервну копію"
+
+#: choutes_play/backup.py:682
+msgid "Automatic Backup"
+msgstr "Автоматичне резервне копіювання"
+
+#: choutes_play/backup.py:688
+msgid "Monday"
+msgstr "Понеділок"
+
+#: choutes_play/backup.py:689
+msgid "Tuesday"
+msgstr "Вівторок"
+
+#: choutes_play/backup.py:690
+msgid "Wednesday"
+msgstr "Середа"
+
+#: choutes_play/backup.py:691
+msgid "Thursday"
+msgstr "Четвер"
+
+#: choutes_play/backup.py:692
+msgid "Friday"
+msgstr "П'ятниця"
+
+#: choutes_play/backup.py:693
+msgid "Saturday"
+msgstr "Субота"
+
+#: choutes_play/backup.py:694
+msgid "Sunday"
+msgstr "Неділя"
+
+#: choutes_play/backup.py:779 choutes_play/backup.py:1114 choutes_play/launcher.py:3375
+#: choutes_play/launcher.py:8210 choutes_play/launcher.py:8937 choutes_play/launcher.py:9068
+#: choutes_play/launcher.py:9598 choutes_play/launcher.py:9654 choutes_play/launcher.py:10076
+#: choutes_play/launcher.py:10610 choutes_play/proton_manager.py:401
+#: choutes_play/proton_manager.py:490 choutes_play/shortcut.py:76 choutes_play/utils.py:1270
+#: choutes_play/utils.py:1281
+msgid "Cancel"
+msgstr "Відмінити"
+
+#: choutes_play/backup.py:783 choutes_play/backup.py:1118 choutes_play/backup.py:1306
+#: choutes_play/launcher.py:8214 choutes_play/launcher.py:8734 choutes_play/launcher.py:8941
+#: choutes_play/launcher.py:10080 choutes_play/launcher.py:10606 choutes_play/shortcut.py:80
+#: choutes_play/utils.py:1623
+msgid "Ok"
+msgstr "Ок"
+
+#: choutes_play/backup.py:825 choutes_play/backup.py:856 choutes_play/utils.py:2274
+msgid "Disabled"
+msgstr "Вимкнено"
+
+#: choutes_play/backup.py:826 choutes_play/backup.py:858
+msgid "Daily"
+msgstr "Щоденно"
+
+#: choutes_play/backup.py:831 choutes_play/backup.py:852
+msgid "Weekly"
+msgstr "Щотижнево"
+
+#: choutes_play/backup.py:837 choutes_play/backup.py:854
+msgid "Monthly"
+msgstr "Щомісяця"
+
+#: choutes_play/backup.py:854
+msgid "Day"
+msgstr "День"
+
+#: choutes_play/backup.py:900
+msgid "Select the backup destination"
+msgstr "Виберіть місце призначення для резервного копіювання"
+
+#: choutes_play/backup.py:943
+msgid "Cancelling..."
+msgstr "Скасування..."
+
+#: choutes_play/backup.py:960
+msgid "Do you want to save the backup settings?"
+msgstr "Ви хочете зберегти налаштування резервної копії?"
+
+#: choutes_play/backup.py:962 choutes_play/backup.py:1320 choutes_play/launcher.py:1532
+#: choutes_play/launcher.py:3079 choutes_play/launcher.py:3976 choutes_play/launcher.py:5387
+#: choutes_play/launcher.py:7372 choutes_play/launcher.py:8734
+msgid "Yes"
+msgstr "Так"
+
+#: choutes_play/backup.py:963 choutes_play/backup.py:1321 choutes_play/launcher.py:1533
+#: choutes_play/launcher.py:3080 choutes_play/launcher.py:3976 choutes_play/launcher.py:5388
+#: choutes_play/launcher.py:7373 choutes_play/launcher.py:8735
+msgid "No"
+msgstr "Ні"
+
+#: choutes_play/backup.py:975 choutes_play/backup_daemon.py:566
+msgid "Backup failed: not enough disk space ({} needed, {} available)."
+msgstr ""
+"Не вдалося створити резервну копію: недостатньо місця на диску (потрібно {}, "
+"доступно {})."
+
+#: choutes_play/backup.py:985 choutes_play/backup.py:1027
+msgid "Cancel backup"
+msgstr "Скасувати резервне копіювання"
+
+#: choutes_play/backup.py:1104
+msgid "Extracting backup..."
+msgstr "Вилучення резервної копії..."
+
+#: choutes_play/backup.py:1261
+msgid "Restoring backup..."
+msgstr "Відновлення резервної копії..."
+
+#: choutes_play/backup.py:1303
+msgid "Failed to restore backup:"
+msgstr "Не вдалося відновити резервну копію:"
+
+#: choutes_play/backup.py:1304 choutes_play/backup.py:1318 choutes_play/launcher.py:8675
+msgid "Restore Backup"
+msgstr "Відновлення резервної копії"
+
+#: choutes_play/backup.py:1317 choutes_play/launcher.py:8721
+msgid "Are you sure you want to overwrite the settings?"
+msgstr "Ви впевнені, що хочете перезаписати налаштування?"
+
+#: choutes_play/backup_daemon.py:158
+msgid "Default Prefix"
+msgstr "Префікс за замовчуванням"
+
+#: choutes_play/backup_daemon.py:517
+msgid "Backup started"
+msgstr "Резервне копіювання розпочато"
+
+#: choutes_play/backup_daemon.py:529
+msgid "Backup cancelled"
+msgstr "Резервне копіювання скасовано"
+
+#: choutes_play/backup_daemon.py:531
+msgid "Backup completed"
+msgstr "Резервне копіювання завершено"
+
+#: choutes_play/backup_daemon.py:589 choutes_play/backup_daemon.py:784
+msgid "Backup failed."
+msgstr "Не вдалося створити резервну копію."
+
+#: choutes_play/keyboard.py:34
+msgid "Virtual Keyboard"
+msgstr "Віртуальна клавіатура"
+
+#: choutes_play/launcher.py:1511 choutes_play/launcher.py:1750 choutes_play/launcher.py:2124
+#: choutes_play/launcher.py:2145 choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3062 choutes_play/launcher.py:3125
+msgid "All"
+msgstr "Усе"
+
+#: choutes_play/launcher.py:1513 choutes_play/launcher.py:1752 choutes_play/launcher.py:2138
+#: choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+msgid "Uncategorized"
+msgstr "Без категорії"
+
+#: choutes_play/launcher.py:1530
+msgid "Are you sure you want to quit?"
+msgstr "Ви впевнені, що хочете вийти?"
+
+#: choutes_play/launcher.py:1539
+msgid "An installation is in progress."
+msgstr "В даний час триває встановлення."
+
+#: choutes_play/launcher.py:1542
+msgid "A backup is in progress."
+msgstr "Зараз виконується резервне копіювання."
+
+#: choutes_play/launcher.py:1721
+msgid "Kill all running games"
+msgstr "Зупинити всі запущені ігри"
+
+#: choutes_play/launcher.py:1727
+msgid "Filter..."
+msgstr "Фільтр..."
+
+#: choutes_play/launcher.py:1737
+msgid "Alphabetical"
+msgstr "Алфавітний"
+
+#: choutes_play/launcher.py:1738 choutes_play/launcher.py:4477
+msgid "Playtime"
+msgstr "Час гри"
+
+#: choutes_play/launcher.py:1739 choutes_play/launcher.py:5337
+msgid "Last played"
+msgstr "Остання гра"
+
+#: choutes_play/launcher.py:1740 choutes_play/launcher.py:3255
+msgid "Custom"
+msgstr "Користувацька"
+
+#: choutes_play/launcher.py:2139 choutes_play/launcher.py:2140 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3061 choutes_play/launcher.py:4133 choutes_play/launcher.py:4144
+#: choutes_play/launcher.py:5459
+msgid "None"
+msgstr "Жоден"
+
+#: choutes_play/launcher.py:2986
+msgid "Manage categories"
+msgstr "Управління категоріями"
+
+#: choutes_play/launcher.py:3020
+msgid "Manage Categories"
+msgstr "Керування категоріями"
+
+#: choutes_play/launcher.py:3076 choutes_play/launcher.py:3947
+msgid "Are you sure you want to delete?"
+msgstr "Ви впевнені, що хочете видалити?"
+
+#: choutes_play/launcher.py:3077 choutes_play/launcher.py:4184
+msgid "Delete"
+msgstr "Видалити"
+
+#: choutes_play/launcher.py:3252 choutes_play/launcher.py:3265 choutes_play/launcher.py:3272
+#: choutes_play/launcher.py:8062 choutes_play/launcher.py:8123 choutes_play/launcher.py:10013
+#: choutes_play/shortcut.py:51 choutes_play/utils.py:2227 choutes_play/utils.py:2270
+#: choutes_play/utils.py:3054
+msgid "Default"
+msgstr "За замовчуванням"
+
+#: choutes_play/launcher.py:3253
+msgid "Accent color"
+msgstr "Акцентний колір"
+
+#: choutes_play/launcher.py:3254
+msgid "Dominant color"
+msgstr "Домінуючий колір"
+
+#: choutes_play/launcher.py:3257
+msgid "Background color"
+msgstr "Колір фону"
+
+#: choutes_play/launcher.py:3266
+msgid "Light"
+msgstr "Світла"
+
+#: choutes_play/launcher.py:3267
+msgid "Dark"
+msgstr "Темна"
+
+#: choutes_play/launcher.py:3269
+msgid "Color Scheme"
+msgstr "Колірна схема"
+
+#: choutes_play/launcher.py:3272
+msgid "Accent Color"
+msgstr "Акцентний колір"
+
+#: choutes_play/launcher.py:3273 choutes_play/launcher.py:3274
+msgid "Background"
+msgstr "Фон"
+
+#: choutes_play/launcher.py:3274
+msgid "Widgets"
+msgstr "Віджети"
+
+#: choutes_play/launcher.py:3274
+msgid "Text/Icon"
+msgstr "Текст/Піктограма"
+
+#: choutes_play/launcher.py:3275 choutes_play/launcher.py:3340
+msgid "Overview"
+msgstr "Огляд"
+
+#: choutes_play/launcher.py:3276 choutes_play/launcher.py:8930 choutes_play/launcher.py:9871
+#: choutes_play/launcher.py:9897 choutes_play/launcher.py:9929 choutes_play/shortcut.py:41
+msgid "Title"
+msgstr "Назва"
+
+#: choutes_play/launcher.py:3277
+msgid "Title outline"
+msgstr "Структура заголовка"
+
+#: choutes_play/launcher.py:3278
+msgid "Details text"
+msgstr "Детальніше"
+
+#: choutes_play/launcher.py:3279
+msgid "Details background"
+msgstr "Деталі фону"
+
+#: choutes_play/launcher.py:3280
+msgid "Details border"
+msgstr "Рамка деталей"
+
+#: choutes_play/launcher.py:3292
+msgid "Above"
+msgstr "Вище"
+
+#: choutes_play/launcher.py:3293
+msgid "Below"
+msgstr "Нижче"
+
+#: choutes_play/launcher.py:3296 choutes_play/launcher.py:3324
+msgid "Position"
+msgstr "Позиція"
+
+#: choutes_play/launcher.py:3302
+msgid "Top"
+msgstr "Зверху"
+
+#: choutes_play/launcher.py:3302
+msgid "Middle"
+msgstr "Посередені"
+
+#: choutes_play/launcher.py:3302
+msgid "Bottom"
+msgstr "Знизу"
+
+#: choutes_play/launcher.py:3304
+msgid "Sets how games are positioned on the screen"
+msgstr "Визначає, як ігри розміщуються на екрані"
+
+#: choutes_play/launcher.py:3306
+msgid "Vertical"
+msgstr "Вертикально"
+
+#: choutes_play/launcher.py:3307
+msgid "Horizontal"
+msgstr "Горизонтально"
+
+#: choutes_play/launcher.py:3308
+msgid "Sets how games are scrolled through"
+msgstr "Визначає спосіб перегляду ігор"
+
+#: choutes_play/launcher.py:3310
+msgid "Carousel"
+msgstr "Карусель"
+
+#: choutes_play/launcher.py:3311
+msgid "Shelf"
+msgstr "Полиця"
+
+#: choutes_play/launcher.py:3325
+msgid "Orientation"
+msgstr "Орієнтація"
+
+#: choutes_play/launcher.py:3327
+msgid "Style"
+msgstr "Стиль"
+
+#: choutes_play/launcher.py:3331
+msgid "Layout"
+msgstr "Макет"
+
+#: choutes_play/launcher.py:3337
+msgid "Labels"
+msgstr "Назви"
+
+#: choutes_play/launcher.py:3337
+msgid "Displays the game title below the cover"
+msgstr "Відображає назву гри під обкладинкою"
+
+#: choutes_play/launcher.py:3338
+msgid "Platform icons"
+msgstr "Піктограми платформ"
+
+#: choutes_play/launcher.py:3338
+msgid "Displays the platform icon on each game"
+msgstr "Відображає піктограму платформи в кожній грі"
+
+#: choutes_play/launcher.py:3339
+msgid "Banner"
+msgstr "Банер"
+
+#: choutes_play/launcher.py:3339 choutes_play/launcher.py:3668
+msgid "Displays a banner for the currently selected game"
+msgstr "Відображає банер для поточної обраної гри"
+
+#: choutes_play/launcher.py:3340
+msgid ""
+"Displays a panel with the game title, categories, playtime, and last played "
+"date"
+msgstr ""
+"Відображає панель із назвою гри, категоріями, часом гри та датою останнього "
+"запуску"
+
+#: choutes_play/launcher.py:3341
+msgid "Hidden games"
+msgstr "Показати приховані ігри"
+
+#: choutes_play/launcher.py:3341
+msgid "Displays hidden games"
+msgstr "Відобразити приховані ігри"
+
+#: choutes_play/launcher.py:3341
+msgid "Ctrl+H toggles hidden games"
+msgstr "Ctrl+H перемикає видимість прихованих ігор"
+
+#: choutes_play/launcher.py:3342
+msgid "Auto-hide"
+msgstr "Автоматичне приховування"
+
+#: choutes_play/launcher.py:3342
+msgid "Automatically hides widgets"
+msgstr "Автоматично приховує віджети"
+
+#: choutes_play/launcher.py:3343
+msgid "Filter"
+msgstr "Фільтр"
+
+#: choutes_play/launcher.py:3343
+msgid "Displays a button to filter games"
+msgstr "Відображає кнопку для фільтрування ігор"
+
+#: choutes_play/launcher.py:3343
+msgid "Ctrl+F opens the filter"
+msgstr "Ctrl+F відкриває фільтр"
+
+#: choutes_play/launcher.py:3344 choutes_play/launcher.py:5321
+msgid "Categories"
+msgstr "Категорії"
+
+#: choutes_play/launcher.py:3344
+msgid "Displays a button to manage game categories"
+msgstr "Відображає кнопку для керування категоріями ігор"
+
+#: choutes_play/launcher.py:3345
+msgid "Clock"
+msgstr "Годинник"
+
+#: choutes_play/launcher.py:3345
+msgid "Displays a clock"
+msgstr "Відображає годинник"
+
+#: choutes_play/launcher.py:3346
+msgid "Sort"
+msgstr "Сортуваня"
+
+#: choutes_play/launcher.py:3346
+msgid "Displays a button to change the game sorting order"
+msgstr "Відображає кнопку для зміни порядку сортування ігор"
+
+#: choutes_play/launcher.py:3347
+msgid "Kill"
+msgstr "Вбити"
+
+#: choutes_play/launcher.py:3347
+msgid "Displays a button to kill all running games"
+msgstr "Відображає кнопку для завершення всіх запущених ігор"
+
+#: choutes_play/launcher.py:3353
+msgid "Display"
+msgstr "Показати"
+
+#: choutes_play/launcher.py:3378
+msgid "Done"
+msgstr "Готово"
+
+#: choutes_play/launcher.py:3390
+msgid "Restore Defaults"
+msgstr "Відновити налаштування за замовчуванням"
+
+#: choutes_play/launcher.py:3531
+msgid "Opacity"
+msgstr "Непрозорість"
+
+#: choutes_play/launcher.py:3669
+msgid "Covers or Showcase mode with SteamGridDB"
+msgstr "Обкладинки або режим «Вітрина» за допомогою SteamGridDB"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Rows"
+msgstr "Максимальна кількість рядків"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Columns"
+msgstr "Максимальна кількість стовпців"
+
+#: choutes_play/launcher.py:3832
+msgid "Shut down"
+msgstr "Вимкнути"
+
+#: choutes_play/launcher.py:3833
+msgid "Reboot"
+msgstr "Перезавантаження"
+
+#: choutes_play/launcher.py:3834
+msgid "Close Choutes Play"
+msgstr "Закрити Choutes Play"
+
+#: choutes_play/launcher.py:3949
+msgid "Uninstall the game"
+msgstr "Видалити гру"
+
+#: choutes_play/launcher.py:3954
+msgid "Delete the prefix:"
+msgstr "Видалити префікс:"
+
+#: choutes_play/launcher.py:3961
+#, python-format
+msgid "WARNING: This prefix is used by %d other games."
+msgstr "ПОПЕРЕДЖЕННЯ: Цей префікс використовується %d іншими іграми."
+
+#: choutes_play/launcher.py:3963
+msgid "WARNING: This prefix is used by 1 other game."
+msgstr "ПОПЕРЕДЖЕННЯ: Цей префікс використовується ще 1 грою."
+
+#: choutes_play/launcher.py:4080
+msgid "Playtime: {}"
+msgstr "Тривалість гри: {}"
+
+#: choutes_play/launcher.py:4088
+msgid "Playing for: {}"
+msgstr "Грає за: {}"
+
+#: choutes_play/launcher.py:4093
+msgid "Last played: {}"
+msgstr "Остання гра: {}"
+
+#: choutes_play/launcher.py:4094 choutes_play/launcher.py:5338
+msgid "Never played"
+msgstr "Ніколи не грав/грала"
+
+#: choutes_play/launcher.py:4122
+msgid "Remove from hidden"
+msgstr "Видалити з прихованого"
+
+#: choutes_play/launcher.py:4122
+msgid "Hide"
+msgstr "Приховати"
+
+#: choutes_play/launcher.py:4125 choutes_play/utils.py:3880
+msgid "Stop"
+msgstr "Зупинити"
+
+#: choutes_play/launcher.py:4127
+msgid "Play with logs"
+msgstr "Грати з журналами"
+
+#: choutes_play/launcher.py:4129
+msgid "Play"
+msgstr "Грати"
+
+#: choutes_play/launcher.py:4183
+msgid "Edit"
+msgstr "Редагувати"
+
+#: choutes_play/launcher.py:4187
+msgid "Repair"
+msgstr "Ремонт"
+
+#: choutes_play/launcher.py:4188 choutes_play/launcher.py:5385
+msgid "Uninstall"
+msgstr "Видалити"
+
+#: choutes_play/launcher.py:4191
+msgid "Duplicate"
+msgstr "Дублікат"
+
+#: choutes_play/launcher.py:4194 choutes_play/launcher.py:5321
+msgid "Category"
+msgstr "Категорія"
+
+#: choutes_play/launcher.py:4196
+msgid "Open game location"
+msgstr "Відкрити розташування гри"
+
+#: choutes_play/launcher.py:4199
+msgid "Open prefix location"
+msgstr "Відкрити розташування префікса"
+
+#: choutes_play/launcher.py:4202
+msgid "Show logs"
+msgstr "Показати журнали"
+
+#: choutes_play/launcher.py:4209
+msgid "Run file in the prefix"
+msgstr "Запустити файл у префіксі"
+
+#: choutes_play/launcher.py:4223
+msgid "Clear recent"
+msgstr "Очистити нещодавні"
+
+#: choutes_play/launcher.py:4226 choutes_play/launcher.py:4274
+msgid "Recent"
+msgstr "Нещодавні"
+
+#: choutes_play/launcher.py:4344
+msgid "{} hour"
+msgstr "{} година"
+
+#: choutes_play/launcher.py:4344
+msgid "{} hours"
+msgstr "{} годин"
+
+#: choutes_play/launcher.py:4347
+msgid "{} minute"
+msgstr "{} хвилина"
+
+#: choutes_play/launcher.py:4347
+msgid "{} minutes"
+msgstr "{} хвилин"
+
+#: choutes_play/launcher.py:4354 choutes_play/launcher.py:4371
+msgid "Less than a minute"
+msgstr "Менше хвилини"
+
+#: choutes_play/launcher.py:4403
+msgid "Just now"
+msgstr "Щойно"
+
+#: choutes_play/launcher.py:4408
+msgid "A minute ago"
+msgstr "Хвилину тому"
+
+#: choutes_play/launcher.py:4409
+msgid "{} minutes ago"
+msgstr "{} хвилин тому"
+
+#: choutes_play/launcher.py:4414
+msgid "An hour ago"
+msgstr "Годину тому"
+
+#: choutes_play/launcher.py:4415
+msgid "{} hours ago"
+msgstr "{} годин тому"
+
+#: choutes_play/launcher.py:4420
+msgid "Yesterday"
+msgstr "Вчора"
+
+#: choutes_play/launcher.py:4421
+msgid "{} days ago"
+msgstr "{} днів тому"
+
+#: choutes_play/launcher.py:4426
+msgid "A week ago"
+msgstr "Тиждень тому"
+
+#: choutes_play/launcher.py:4427
+msgid "{} weeks ago"
+msgstr "{} тижнів тому"
+
+#: choutes_play/launcher.py:4432
+msgid "A month ago"
+msgstr "Місяць тому"
+
+#: choutes_play/launcher.py:4433
+msgid "{} months ago"
+msgstr "{} місяців тому"
+
+#: choutes_play/launcher.py:4437
+msgid "A year ago"
+msgstr "Рік тому"
+
+#: choutes_play/launcher.py:4438
+msgid "{} years ago"
+msgstr "{} років тому"
+
+#: choutes_play/launcher.py:5326
+msgid "Playing for"
+msgstr "Грає за"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d"
+msgstr "%-d %B"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d, %Y"
+msgstr "%-d %B %Y"
+
+#: choutes_play/launcher.py:5384
+#, python-format
+msgid "Uninstall %s?"
+msgstr "Видалити %s?"
+
+#: choutes_play/launcher.py:5396
+#, python-format
+msgid "Failed to uninstall %s"
+msgstr "Не вдалося видалити %s"
+
+#: choutes_play/launcher.py:5555
+msgid "Select a file to run in the prefix"
+msgstr "Виберіть файл для запуску в префіксі"
+
+#: choutes_play/launcher.py:5598
+#, python-format
+msgid "%s Logs"
+msgstr "%s журналів"
+
+#: choutes_play/launcher.py:5635 choutes_play/utils.py:1617
+msgid "Copy to clipboard"
+msgstr "Копіювати в буфер обміну"
+
+#: choutes_play/launcher.py:5639
+msgid "Open file location"
+msgstr "Відкрити розташування файлу"
+
+#: choutes_play/launcher.py:5689 choutes_play/launcher.py:7183
+#, python-format
+msgid "%s already exists"
+msgstr "%s вже існує"
+
+#: choutes_play/launcher.py:5828 choutes_play/launcher.py:7026
+#, python-format
+msgid "%s is running"
+msgstr "%s працює"
+
+#: choutes_play/launcher.py:6320 choutes_play/launcher.py:8732
+msgid "Settings"
+msgstr "Налаштування"
+
+#: choutes_play/launcher.py:6709
+msgid "Steam games can't run"
+msgstr "Ігри Steam не запускались"
+
+#: choutes_play/launcher.py:6710
+msgid "To run Steam games, Choutes Play needs access to the host system."
+msgstr "Щоб запускати ігри Steam, Choutes Play потребує доступу до хост-системи."
+
+#: choutes_play/launcher.py:6710 choutes_play/utils.py:1754
+msgid "Run the command below in a terminal, then restart Choutes Play."
+msgstr ""
+"Виконайте наведену нижче команду в терміналі, а потім перезапустіть Choutes Play."
+
+#: choutes_play/launcher.py:6958
+#, python-format
+msgid "Edit %s"
+msgstr "Редагувати %s"
+
+#: choutes_play/launcher.py:7083
+msgid "Failed to remove prefix"
+msgstr "Не вдалося видалити префікс"
+
+#: choutes_play/launcher.py:7324
+msgid "No internet connection"
+msgstr "Немає підключення до Інтернету"
+
+#: choutes_play/launcher.py:7358
+msgid "Do you want to discard these prefixes?"
+msgstr "Ви хочете відкинути ці префікси?"
+
+#: choutes_play/launcher.py:7359
+msgid "Do you want to discard this prefix?"
+msgstr "Ви дійсно хочете видалити цей префікс?"
+
+#: choutes_play/launcher.py:7420 choutes_play/runner.py:1323 choutes_play/runner.py:1330
+msgid "Downloading {}..."
+msgstr "Завантаження {}..."
+
+#: choutes_play/launcher.py:7479
+#, python-format
+msgid "%s was not installed!"
+msgstr "%s не встановлено!"
+
+#: choutes_play/launcher.py:7526
+msgid "Download complete"
+msgstr "Завантаження завершено"
+
+#: choutes_play/launcher.py:7533
+#, python-format
+msgid "Error during download: %s"
+msgstr "Помилка під час завантаження: %s"
+
+#: choutes_play/launcher.py:7538
+#, python-format
+msgid "Installing %s..."
+msgstr "Встановлення %s..."
+
+#: choutes_play/launcher.py:7540 choutes_play/launcher.py:7543 choutes_play/launcher.py:7546
+#: choutes_play/launcher.py:7550
+msgid "Please close the login window and wait."
+msgstr "Будь ласка, закрийте вікно входу та зачекайте."
+
+#: choutes_play/launcher.py:7549
+msgid "Please don't change the installation path."
+msgstr "Будь ласка, не змінюйте шлях встановлення."
+
+#: choutes_play/launcher.py:7556
+msgid "Please close Wargaming to finish the installation."
+msgstr "Будь ласка, закрийте Wargaming, щоб завершити встановлення."
+
+#: choutes_play/launcher.py:8043
+msgid "Language"
+msgstr "Мова"
+
+#: choutes_play/launcher.py:8047
+msgid "Interface Mode"
+msgstr "Режим інтерфейсу"
+
+#: choutes_play/launcher.py:8051
+msgid "List"
+msgstr "Список"
+
+#: choutes_play/launcher.py:8052
+msgid "Grid"
+msgstr "Сітка"
+
+#: choutes_play/launcher.py:8053
+msgid "Covers"
+msgstr "Обкладинки"
+
+#: choutes_play/launcher.py:8054
+msgid "Showcase"
+msgstr "Вітрина"
+
+#: choutes_play/launcher.py:8056
+msgid "Customize"
+msgstr "Налаштувати"
+
+#: choutes_play/launcher.py:8059
+msgid "Theme"
+msgstr "Тема"
+
+#: choutes_play/launcher.py:8063
+msgid "System Theme"
+msgstr "Системна тема"
+
+#: choutes_play/launcher.py:8067
+msgid "Startup Window Size"
+msgstr "Розмір вікна запуску"
+
+#: choutes_play/launcher.py:8071
+msgid "Default size"
+msgstr "Розмір за замовчуванням"
+
+#: choutes_play/launcher.py:8072
+msgid "Remember size"
+msgstr "Запам'ятати розмір"
+
+#: choutes_play/launcher.py:8073
+msgid "Maximized"
+msgstr "Запускати розгорнутим"
+
+#: choutes_play/launcher.py:8074
+msgid "Fullscreen"
+msgstr "Повноекранний режим"
+
+#: choutes_play/launcher.py:8075 choutes_play/launcher.py:8488
+msgid "Alt+Enter toggles fullscreen"
+msgstr "Alt+Enter перемикає повноекранний режим"
+
+#: choutes_play/launcher.py:8077
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: choutes_play/launcher.py:8078
+msgid "Automatically fetches game icons, covers, and banners from SteamGridDB"
+msgstr "Автоматично завантажує іконки ігор, обкладинки та банери з SteamGridDB"
+
+#: choutes_play/launcher.py:8082
+msgid "API Key"
+msgstr "Ключ API"
+
+#: choutes_play/launcher.py:8089
+msgid "Prefixes Location"
+msgstr "Розташування префіксів"
+
+#: choutes_play/launcher.py:8093
+msgid "The location where prefixes are created"
+msgstr "Директорія де створюються префікси"
+
+#: choutes_play/launcher.py:8102 choutes_play/launcher.py:10093
+msgid "Tools"
+msgstr "Інструменти"
+
+#: choutes_play/launcher.py:8109
+msgid "Runtime"
+msgstr "Середовище виконання"
+
+#: choutes_play/launcher.py:8114 choutes_play/launcher.py:8561
+msgid "Proton Manager"
+msgstr "Менеджер Proton"
+
+#: choutes_play/launcher.py:8117
+msgid "Miscellaneous"
+msgstr "Різне"
+
+#: choutes_play/launcher.py:8120 choutes_play/launcher.py:10010 choutes_play/shortcut.py:48
+msgid "GPU"
+msgstr "GPU"
+
+#: choutes_play/launcher.py:8129
+msgid "Auto-close"
+msgstr "Автоматичне закриття"
+
+#: choutes_play/launcher.py:8130
+msgid "Automatically closes the application when launching a game"
+msgstr "Автоматично закриває програму під час запуску гри"
+
+#: choutes_play/launcher.py:8132
+msgid "Autostart"
+msgstr "Автостарт"
+
+#: choutes_play/launcher.py:8133
+msgid "Automatically starts the application with the system"
+msgstr "Автоматично запускає програму разом із системою"
+
+#: choutes_play/launcher.py:8135
+msgid "System tray icon"
+msgstr "Піктограма системного трея"
+
+#: choutes_play/launcher.py:8136
+msgid "Displays the application icon in the system tray"
+msgstr "Відображає піктограму програми в системному лотку"
+
+#: choutes_play/launcher.py:8139
+msgid "Minimized startup"
+msgstr "Мінімізований запуск"
+
+#: choutes_play/launcher.py:8140
+msgid "Starts the application minimized to the system tray"
+msgstr "Запускає програму у згорнутому вигляді в системному треї"
+
+#: choutes_play/launcher.py:8143
+msgid "Monochrome icon"
+msgstr "Монохромний значок"
+
+#: choutes_play/launcher.py:8144
+msgid "Displays a monochrome application icon in the system tray"
+msgstr "Відображає монохромну піктограму програми в системному треї"
+
+#: choutes_play/launcher.py:8147
+msgid "Splash window"
+msgstr "Спливне вікно під час запуску"
+
+#: choutes_play/launcher.py:8148
+msgid ""
+"Displays a splash window with information about Proton, Steam Linux Runtime, "
+"and other required components when launching a game"
+msgstr ""
+"Під час запуску гри відображає вступне вікно з інформацією про Proton, Steam "
+"Linux Runtime та інші необхідні компоненти"
+
+#: choutes_play/launcher.py:8151
+msgid "Automatic updates"
+msgstr "Автоматичні оновлення"
+
+#: choutes_play/launcher.py:8152
+msgid ""
+"Checks for and updates Proton, Steam Linux Runtime, and other required "
+"components when launching a game"
+msgstr ""
+"Під час запуску гри перевіряє наявність та оновлює Proton, Steam Linux "
+"Runtime та інші необхідні компоненти"
+
+#: choutes_play/launcher.py:8155 choutes_play/launcher.py:9464
+msgid "What's new"
+msgstr "Що нового"
+
+#: choutes_play/launcher.py:8156
+msgid "Displays the release notes when the application starts"
+msgstr "Відображає інформацію про версію під час запуску програми"
+
+#: choutes_play/launcher.py:8159
+msgid "AppImage update"
+msgstr "Оновлення AppImage"
+
+#: choutes_play/launcher.py:8160
+msgid "Checks for a new version of the AppImage when the application starts"
+msgstr "Під час запуску програми перевіряється наявність нової версії AppImage"
+
+#: choutes_play/launcher.py:8164
+msgid "Auto-create shortcuts"
+msgstr "Автоматичне створення ярликів"
+
+#: choutes_play/launcher.py:8166
+msgid ""
+"Automatically creates shortcuts when installing something through the file "
+"manager"
+msgstr ""
+"Автоматично створює ярлики під час встановлення чогось через файловий "
+"менеджер"
+
+#: choutes_play/launcher.py:8169
+msgid "Title Bar"
+msgstr "Заголовок вікна"
+
+#: choutes_play/launcher.py:8172 choutes_play/utils.py:2233
+msgid "System"
+msgstr "Система"
+
+#: choutes_play/launcher.py:8174
+msgid "Hidden"
+msgstr "Приховано"
+
+#: choutes_play/launcher.py:8176
+msgid "System: title bar drawn by the window manager"
+msgstr "Система: рядок заголовка, що відображається диспетчером вікон"
+
+#: choutes_play/launcher.py:8176
+msgid "GTK: default GTK header bar"
+msgstr "GTK: стандартна панель заголовка GTK"
+
+#: choutes_play/launcher.py:8176
+msgid ""
+"Hidden: hides the title bar of the main window, keeping only the window "
+"buttons"
+msgstr ""
+"«Приховано»: приховує рядок заголовка головного вікна, залишаючи лише кнопки "
+"вікна"
+
+#: choutes_play/launcher.py:8178
+msgid "Gamepad navigation"
+msgstr "Навігація Gamepad"
+
+#: choutes_play/launcher.py:8179
+msgid "Allows navigation through the application using a gamepad"
+msgstr "Дозволяє керувати додатком за допомогою геймпада"
+
+#: choutes_play/launcher.py:8181 choutes_play/launcher.py:10032 choutes_play/shortcut.py:71
+msgid "Wayland driver"
+msgstr "Драйвер Wayland"
+
+#: choutes_play/launcher.py:8182 choutes_play/launcher.py:10033 choutes_play/shortcut.py:72
+msgid "Runs games using the Wine Wayland driver"
+msgstr "Запускає ігри за допомогою драйвера Wine Wayland"
+
+#: choutes_play/launcher.py:8185 choutes_play/launcher.py:10035 choutes_play/shortcut.py:74
+msgid "Runs 32-bit games using the 64-bit driver"
+msgstr "Запускає 32-бітні ігри за допомогою 64-бітного драйвера"
+
+#: choutes_play/launcher.py:8195 choutes_play/launcher.py:10022
+msgid "Cloud Sync"
+msgstr "Хмарна синхронізація"
+
+#: choutes_play/launcher.py:8196 choutes_play/launcher.py:10023
+msgid ""
+"Syncs the saves and playtime of Steam, GOG and Epic Games with the cloud"
+msgstr "Синхронізує збереження та час гри із хмарою Steam, GOG та Epic Games"
+
+#: choutes_play/launcher.py:8199 choutes_play/launcher.py:10027 choutes_play/shortcut.py:66
+msgid "May fix gamepad issues with some games"
+msgstr "Може виправити проблеми з геймпадом у деяких іграх"
+
+#: choutes_play/launcher.py:8200 choutes_play/launcher.py:10028 choutes_play/shortcut.py:67
+msgid "No Sleep"
+msgstr "Без сну"
+
+#: choutes_play/launcher.py:8201 choutes_play/launcher.py:10029 choutes_play/shortcut.py:68
+msgid "Prevents the system from suspending while gaming"
+msgstr "Запобігає зависанню системи під час гри"
+
+#: choutes_play/launcher.py:8203 choutes_play/launcher.py:10031 choutes_play/shortcut.py:70
+msgid "Shows the running game as your Discord activity"
+msgstr "Показує запущену гру як вашу активність у Discord"
+
+#: choutes_play/launcher.py:8205
+msgid "Support the Project"
+msgstr "Підтримайте проєкт"
+
+#: choutes_play/launcher.py:8223
+msgid "Global Environment Variables"
+msgstr "Глобальні змінні середовища"
+
+#: choutes_play/launcher.py:8259
+msgid "Version"
+msgstr "Версія"
+
+#: choutes_play/launcher.py:8302
+msgid "Default Prefix Tools"
+msgstr "Інструменти префіксів за замовчуванням"
+
+#: choutes_play/launcher.py:8332
+msgid "A lightweight and minimalist game launcher"
+msgstr "Легкий та мінімалістичний запускач ігор"
+
+#: choutes_play/launcher.py:8341
+msgid "Report a Bug"
+msgstr "Повідомити про помилку"
+
+#: choutes_play/launcher.py:8354 choutes_play/launcher.py:10092 choutes_play/launcher.py:10239
+#: choutes_play/shortcut.py:151
+msgid "General"
+msgstr "Загальні"
+
+#: choutes_play/launcher.py:8355
+msgid "Defaults"
+msgstr "Значення за замовчуванням"
+
+#: choutes_play/launcher.py:8356
+msgid "Interface"
+msgstr "Інтерфейс"
+
+#: choutes_play/launcher.py:8357
+msgid "About"
+msgstr "Про"
+
+#: choutes_play/launcher.py:8365
+msgid "Backup"
+msgstr "Створити резервну копію"
+
+#: choutes_play/launcher.py:8365
+msgid "Restore"
+msgstr "Відновити"
+
+#: choutes_play/launcher.py:8439
+#, python-format
+msgid "Clear Logs (%s)"
+msgstr "Очистити журнали (%s)"
+
+#: choutes_play/launcher.py:8442
+msgid "Clear Logs"
+msgstr "Очистити журнали"
+
+#: choutes_play/launcher.py:8488
+msgid "Grid, Covers or Showcase mode"
+msgstr "Режим сітки, обкладинок або вітрини"
+
+#: choutes_play/launcher.py:8606
+msgid "Do you want to save the changes?"
+msgstr "Ви хочете зберегти зміни?"
+
+#: choutes_play/launcher.py:8636
+msgid "Backup Settings"
+msgstr "Резервна копія Налаштувань"
+
+#: choutes_play/launcher.py:8643
+msgid "Select a backup file to restore"
+msgstr "Виберіть файл резервного копіювання для відновлення"
+
+#: choutes_play/launcher.py:8649
+msgid "Choutes Play Backup files"
+msgstr "Файли резервного копіювання Choutes Play"
+
+#: choutes_play/launcher.py:8664 choutes_play/launcher.py:8698
+msgid "This is not a valid Choutes Play backup file."
+msgstr "Це недійсний файл резервної копії Choutes Play."
+
+#: choutes_play/launcher.py:8742 choutes_play/launcher.py:11649
+msgid "Select a prefix location"
+msgstr "Виберіть місце розташування префікса"
+
+#: choutes_play/launcher.py:8928
+#, python-format
+msgid "Duplicate %s"
+msgstr "Дублікати %s"
+
+#: choutes_play/launcher.py:8989
+msgid "Sign in to Steam"
+msgstr "Увійти в Steam"
+
+#: choutes_play/launcher.py:9014
+msgid "Username"
+msgstr "Ім'я користувача"
+
+#: choutes_play/launcher.py:9014
+msgid "Password"
+msgstr "Пароль"
+
+#: choutes_play/launcher.py:9070 choutes_play/launcher.py:9893 choutes_play/launcher.py:11130
+msgid "Sign in"
+msgstr "Увійти"
+
+#: choutes_play/launcher.py:9084 choutes_play/launcher.py:9892 choutes_play/launcher.py:11127
+#: choutes_play/launcher.py:11139
+msgid "Loading..."
+msgstr "Завантаження..."
+
+#: choutes_play/launcher.py:9090
+msgid "Failed to download Aurelia"
+msgstr "Не вдалося завантажити Aurelia"
+
+#: choutes_play/launcher.py:9142 choutes_play/launcher.py:9221
+msgid "Approve this sign-in in your Steam Mobile app."
+msgstr "Підтвердьте цей вхід у мобільному додатку Steam."
+
+#: choutes_play/launcher.py:9157
+msgid "QR sign-in is unavailable"
+msgstr "Реєстрація за допомогою QR-коду недоступна"
+
+#: choutes_play/launcher.py:9183 choutes_play/launcher.py:9194 choutes_play/launcher.py:9378
+msgid "Signing in..."
+msgstr "Вхід..."
+
+#: choutes_play/launcher.py:9224
+msgid "Steam Guard code sent to your email"
+msgstr "Код Steam Guard надіслано на вашу електронну пошту"
+
+#: choutes_play/launcher.py:9226
+msgid "Steam Guard code from your Steam Mobile app"
+msgstr "Код Steam Guard із мобільного додатка Steam"
+
+#: choutes_play/launcher.py:9236
+msgid "Approve this sign-in in your Steam Mobile app, then sign in again."
+msgstr ""
+"Підтвердьте цей вхід у мобільному додатку Steam, а потім увійдіть знову."
+
+#: choutes_play/launcher.py:9256 choutes_play/utils.py:2307 choutes_play/utils.py:2371
+#: choutes_play/utils.py:2378 choutes_play/utils.py:2470
+msgid "Sign-in failed"
+msgstr "Не вдалося увійти"
+
+#: choutes_play/launcher.py:9277
+msgid "Sign in to Epic Games"
+msgstr "Увійти в Epic Games"
+
+#: choutes_play/launcher.py:9403
+msgid "Sign in to GOG"
+msgstr "Увійти в GOG"
+
+#: choutes_play/launcher.py:9422
+msgid "Sign in to Battle.net"
+msgstr "Увійдіть у Battle.net"
+
+#: choutes_play/launcher.py:9478
+msgid "Don't show this next time"
+msgstr "Наступного разу не показувати це"
+
+#: choutes_play/launcher.py:9592
+msgid "Blizzard does not allow third-party apps to connect to Battle.net."
+msgstr "Blizzard не дозволяє стороннім додаткам підключатися до Battle.net."
+
+#: choutes_play/launcher.py:9593
+msgid ""
+"Use it at your own risk: your account could be suspended or banned.\n"
+"If you prefer a safe option, install the official Battle.net client."
+msgstr ""
+"Користуйтеся ним на власний ризик: ваш обліковий запис може бути тимчасово "
+"заблоковано або назавжди заблоковано.\n"
+"Якщо ви віддаєте перевагу безпечному варіанту, встановіть офіційний клієнт "
+"Battle.net."
+
+#: choutes_play/launcher.py:9596 choutes_play/utils.py:1561
+msgid "Warning"
+msgstr "Попередження"
+
+#: choutes_play/launcher.py:9597 choutes_play/utils.py:3992
+msgid "Continue"
+msgstr "Продовжити"
+
+#: choutes_play/launcher.py:9600
+msgid "Install Battle.net"
+msgstr "Встановити Battle.net"
+
+#: choutes_play/launcher.py:9611
+#, python-brace-format
+msgid "Choutes Play {0} is available."
+msgstr "Choutes Play {0} є в наявності."
+
+#: choutes_play/launcher.py:9612
+msgid "Do you want to install it?"
+msgstr "Ви хочете його встановити?"
+
+#: choutes_play/launcher.py:9614
+msgid "Install"
+msgstr "Встановити"
+
+#: choutes_play/launcher.py:9615
+msgid "Later"
+msgstr "Пізніше"
+
+#: choutes_play/launcher.py:9617 choutes_play/launcher.py:9623
+msgid "Update"
+msgstr "Оновлення"
+
+#: choutes_play/launcher.py:9649
+#, python-brace-format
+msgid "Downloading Choutes Play {0}..."
+msgstr "Завантаження Choutes Play {0}..."
+
+#: choutes_play/launcher.py:9680
+msgid "Failed to install the update."
+msgstr "Не вдалося встановити оновлення."
+
+#: choutes_play/launcher.py:9745
+msgid "New"
+msgstr "Нове"
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Pre-launch"
+msgstr "Перед запуском"
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Command or script to run before the game"
+msgstr "Команда або скрипт для запуску перед грою"
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Post-launch"
+msgstr "Після запуску"
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Command or script to run after the game"
+msgstr "Команда або скрипт для запуску після гри"
+
+#: choutes_play/launcher.py:9851
+msgid "Steam User"
+msgstr "Користувач Steam"
+
+#: choutes_play/launcher.py:9868 choutes_play/launcher.py:10413 choutes_play/launcher.py:10415
+msgid "No Steam users found"
+msgstr "Користувачів Steam не знайдено"
+
+#: choutes_play/launcher.py:9884
+msgid "User"
+msgstr "Користувач"
+
+#: choutes_play/launcher.py:9910
+msgid "Account"
+msgstr "Обліковий запис"
+
+#: choutes_play/launcher.py:9955
+msgid "Path to the game executable"
+msgstr "Шлях до виконуваного файлу гри"
+
+#: choutes_play/launcher.py:9972
+msgid "Select an executable"
+msgstr "Виберіть виконуваний файл"
+
+#: choutes_play/launcher.py:9973
+msgid "Run an installer"
+msgstr "Запустіть інсталятор"
+
+#: choutes_play/launcher.py:9990
+#, fuzzy
+#| msgid "Specific Proton"
+msgid "Specific Runtime"
+msgstr "Обрати Proton"
+
+#: choutes_play/launcher.py:9998
+msgid "Path to the prefix"
+msgstr "Шлях до префіксу"
+
+#: choutes_play/launcher.py:10006
+msgid "Specific Proton"
+msgstr "Обрати Proton"
+
+#: choutes_play/launcher.py:10017 choutes_play/shortcut.py:55
+msgid "Game Arguments"
+msgstr "Параметри гри"
+
+#: choutes_play/launcher.py:10045
+msgid "Shortcut"
+msgstr "Посилання"
+
+#: choutes_play/launcher.py:10050
+msgid "Desktop"
+msgstr "Робочий стіл"
+
+#: choutes_play/launcher.py:10051
+msgid "App Menu"
+msgstr "Меню програм"
+
+#: choutes_play/launcher.py:10052
+msgid "Steam"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:10094 choutes_play/shortcut.py:152 choutes_play/utils.py:2710
+msgid "Launch Arguments"
+msgstr "Аргументи запуску"
+
+#: choutes_play/launcher.py:10095 choutes_play/shortcut.py:153
+msgid "Additional Application"
+msgstr "Додатковий додаток"
+
+#: choutes_play/launcher.py:10219
+msgid "Refresh"
+msgstr "Оновити"
+
+#: choutes_play/launcher.py:10222
+msgid "Load from file"
+msgstr "Завантаження з файлу"
+
+#: choutes_play/launcher.py:10225
+msgid "Load from URL"
+msgstr "Завантаження з URL"
+
+#: choutes_play/launcher.py:10228 choutes_play/proton_manager.py:334
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:426 choutes_play/proton_manager.py:453
+#: choutes_play/proton_manager.py:521
+msgid "Remove"
+msgstr "Видалити"
+
+#: choutes_play/launcher.py:10409
+msgid "Steam not found"
+msgstr "Steam не знайдено"
+
+#: choutes_play/launcher.py:10410
+msgid "To add Steam shortcuts, Choutes Play needs access to Steam."
+msgstr "Щоб додати ярлики Steam, програмі Choutes Play потрібен доступ до Steam."
+
+#: choutes_play/launcher.py:10410
+msgid "Run the commands below in a terminal, then restart Choutes Play."
+msgstr ""
+"Виконайте наведені нижче команди в терміналі, а потім перезапустіть Choutes Play."
+
+#: choutes_play/launcher.py:10419 choutes_play/shortcut.py:169
+msgid "Vulkan Layer not found"
+msgstr "Шар Vulkan не знайдено"
+
+#: choutes_play/launcher.py:10570
+msgid "Select an image for the cover"
+msgstr "Виберіть зображення для обкладинки"
+
+#: choutes_play/launcher.py:10571
+msgid "Select an image for the banner"
+msgstr "Виберіть зображення для банера"
+
+#: choutes_play/launcher.py:10572
+msgid "Select an image for the icon"
+msgstr "Виберіть зображення для значка"
+
+#: choutes_play/launcher.py:10602
+msgid "Enter the image URL"
+msgstr "Введіть URL-адресу зображення"
+
+#: choutes_play/launcher.py:11129
+msgid "Not logged in"
+msgstr "Не увійшли в систему"
+
+#: choutes_play/launcher.py:11130
+msgid "Switch User"
+msgstr "Змінити користувача"
+
+#: choutes_play/launcher.py:11333
+msgid "Select an install location"
+msgstr "Виберіть місце встановлення"
+
+#: choutes_play/launcher.py:11349
+msgid "Add a game"
+msgstr "Додати гру"
+
+#: choutes_play/launcher.py:11356
+msgid "Install a launcher"
+msgstr "Встановити програму запуску"
+
+#: choutes_play/launcher.py:11364
+msgid "Experimental"
+msgstr "Експериментальний"
+
+#: choutes_play/launcher.py:11418
+msgid "Select the game installer"
+msgstr "Виберіть інсталятор гри"
+
+#: choutes_play/launcher.py:11626
+msgid "Select the game executable"
+msgstr "Виберіть виконуваний файл гри"
+
+#: choutes_play/proton_manager.py:161
+msgid "Retry"
+msgstr "Повторити спробу"
+
+#: choutes_play/proton_manager.py:203
+#, python-format
+msgid "GitHub rate limit reached until %s"
+msgstr "Досягнуто ліміту запитів GitHub; обмеження діє до %s"
+
+#: choutes_play/proton_manager.py:205
+msgid "GitHub rate limit reached"
+msgstr "Досягнуто ліміту запитів GitHub"
+
+#: choutes_play/proton_manager.py:207
+msgid "Set the GITHUB_TOKEN environment variable to raise the limit"
+msgstr "Встановіть змінну середовища GITHUB_TOKEN, щоб збільшити ліміт"
+
+#: choutes_play/proton_manager.py:209
+msgid "Could not reach the server"
+msgstr "Не вдалося зв’язатися із сервером"
+
+#: choutes_play/proton_manager.py:235
+msgid "Could not load releases"
+msgstr "Не вдалося завантажити релізи"
+
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:393 choutes_play/proton_manager.py:426
+#: choutes_play/proton_manager.py:527 choutes_play/proton_manager.py:531
+#: choutes_play/proton_manager.py:541
+msgid "Download"
+msgstr "Завантажити"
+
+#: choutes_play/proton_manager.py:425
+msgid "Download failed"
+msgstr "Завантаження не вдалося"
+
+#: choutes_play/runner.py:298
+msgid "Starting Steam game..."
+msgstr "Почати гру Steam ..."
+
+#: choutes_play/runner.py:609 choutes_play/runner.py:946
+#, python-format
+msgid "Failed to install %s"
+msgstr "Не вдалося встановити %s"
+
+#: choutes_play/runner.py:612 choutes_play/runner.py:615
+#, python-format
+msgid "Not enough space to install %s"
+msgstr "Недостатньо місця для встановлення %s"
+
+#: choutes_play/runner.py:613
+#, python-format
+msgid "It needs %s, but only %s is free."
+msgstr "Для цього потрібно %s, але вільним є лише %s."
+
+#: choutes_play/runner.py:629
+#, python-format
+msgid "Failed to repair %s"
+msgstr "Не вдалося відновити %s"
+
+#: choutes_play/runner.py:631
+#, python-format
+msgid "%s was repaired"
+msgstr "%s було відремонтовано"
+
+#: choutes_play/runner.py:656 choutes_play/runner.py:795 choutes_play/runner.py:882
+#: choutes_play/runner.py:955 choutes_play/runner.py:1267
+msgid "Installing"
+msgstr "Встановлення"
+
+#: choutes_play/runner.py:673 choutes_play/runner.py:813 choutes_play/runner.py:900
+#: choutes_play/runner.py:972
+msgid "Installed"
+msgstr "Встановлено"
+
+#: choutes_play/runner.py:680 choutes_play/runner.py:903 choutes_play/runner.py:993
+msgid "Syncing saves"
+msgstr "Синхронізація збережених даних"
+
+#: choutes_play/runner.py:697 choutes_play/runner.py:838 choutes_play/runner.py:980
+#, python-format
+msgid "Failed to launch %s"
+msgstr "Не вдалося запустити %s"
+
+#: choutes_play/runner.py:723
+msgid "Installing prerequisites"
+msgstr "Встановлення необхідних компонентів"
+
+#: choutes_play/runner.py:798 choutes_play/runner.py:885 choutes_play/runner.py:958
+#: choutes_play/runner.py:1200 choutes_play/runner.py:1267
+msgid "Verifying"
+msgstr "Перевірка"
+
+#: choutes_play/runner.py:1077
+#, python-format
+msgid "%s was not found"
+msgstr "%s не знайдено"
+
+#: choutes_play/runner.py:1078
+msgid "Please install it or use another Proton version."
+msgstr "Будь ласка, встановіть його або скористайтеся іншою версією Proton."
+
+#: choutes_play/runner.py:1236 choutes_play/runner.py:1273
+#, python-format
+msgid "Time remaining: %s"
+msgstr "Залишок часу: %s"
+
+#: choutes_play/runner.py:1240 choutes_play/runner.py:1267 choutes_play/runner.py:1269
+#: choutes_play/runner.py:1271
+msgid "Downloading"
+msgstr "Завантаження"
+
+#: choutes_play/runner.py:1320 choutes_play/runner.py:1339
+msgid "{} is up to date"
+msgstr "{} не потребує оновлення"
+
+#: choutes_play/runner.py:1323 choutes_play/runner.py:1328
+msgid "Updating {}..."
+msgstr "Оновлення {}..."
+
+#: choutes_play/runner.py:1332
+msgid "{} are up to date"
+msgstr "{} є актуальними"
+
+#: choutes_play/runner.py:1394
+msgid "The keys and values were successfully added to the registry."
+msgstr "Ключі та значення успішно додано до реєстру."
+
+#: choutes_play/tray_sni.py:264
+msgid "Open Choutes Play"
+msgstr "Відкрити Choutes Play"
+
+#: choutes_play/tray_sni.py:265
+msgid "Quit"
+msgstr "Війти"
+
+#: choutes_play/utils.py:1269 choutes_play/utils.py:1282
+msgid "Open"
+msgstr "Відкрити"
+
+#: choutes_play/utils.py:1332
+msgid "Windows files"
+msgstr "Файли Windows"
+
+#: choutes_play/utils.py:1340
+msgid "All files"
+msgstr "Всі файли"
+
+#: choutes_play/utils.py:1519
+msgid "Image files"
+msgstr "Файли зображень"
+
+#: choutes_play/utils.py:1561
+msgid "Confirmation"
+msgstr "Підтвердження"
+
+#: choutes_play/utils.py:1646
+msgid "The selected file is not a valid image."
+msgstr "Вибраний файл не є дійсним зображенням."
+
+#: choutes_play/utils.py:1647
+msgid "Please choose another one."
+msgstr "Будь ласка, оберіть інший."
+
+#: choutes_play/utils.py:1753 choutes_play/utils.py:1761
+msgid "MangoHud not found"
+msgstr "MangoHud не знайдено"
+
+#: choutes_play/utils.py:1754
+msgid "To use MangoHud, Choutes Play needs the MangoHud extension."
+msgstr "Щоб користуватися MangoHud, Choutes Play потребує розширення MangoHud."
+
+#: choutes_play/utils.py:1760 choutes_play/utils.py:1774
+msgid ""
+"Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more"
+msgstr ""
+"Відображає накладання для моніторингу FPS, температури, завантаження "
+"процесора/графічного процесора тощо"
+
+#: choutes_play/utils.py:1768 choutes_play/utils.py:1776
+msgid "Tweaks your system to improve performance"
+msgstr "Налаштовує вашу систему для покращення продуктивності"
+
+#: choutes_play/utils.py:1768
+msgid "GameMode not found"
+msgstr "GameMode не знайдено"
+
+#: choutes_play/utils.py:1782
+msgid "Select an icon for the shortcut"
+msgstr "Виберіть іконку для ярлика"
+
+#: choutes_play/utils.py:2227 choutes_play/utils.py:2228 choutes_play/utils.py:2229
+#: choutes_play/utils.py:2230
+msgid "Latest"
+msgstr "Останній"
+
+#: choutes_play/utils.py:2254 choutes_play/utils.py:2260
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: choutes_play/utils.py:2304
+msgid "Failed to download Legendary"
+msgstr "Не вдалося завантажити «Legendary»"
+
+#: choutes_play/utils.py:2368
+msgid "Failed to download GOGDL"
+msgstr "Не вдалося завантажити GOGDL"
+
+#: choutes_play/utils.py:2417
+#, python-format
+msgid "Could not remove %s"
+msgstr "Не вдалося видалити %s"
+
+#: choutes_play/utils.py:2429 choutes_play/utils.py:2506 choutes_play/utils.py:2555
+msgid "Uninstall failed"
+msgstr "Видалення не вдалося"
+
+#: choutes_play/utils.py:2467
+msgid "Failed to download Battle.net"
+msgstr "Не вдалося завантажити Battle.net"
+
+#: choutes_play/utils.py:2659
+msgid "Select a command or script"
+msgstr "Виберіть команду або скрипт"
+
+#: choutes_play/utils.py:2708
+msgid "Presets"
+msgstr "Пресети"
+
+#: choutes_play/utils.py:2877 choutes_play/utils.py:3022
+msgid "Enable"
+msgstr "Увімкнути"
+
+#: choutes_play/utils.py:2884
+msgid "Path to the application"
+msgstr "Шлях до застосунку"
+
+#: choutes_play/utils.py:2896
+msgid "Select an additional application"
+msgstr "Виберіть додатковий застосунок"
+
+#: choutes_play/utils.py:2914
+msgid "Delay (seconds)"
+msgstr "Затримка (секунди)"
+
+#: choutes_play/utils.py:2923
+msgid "Run the application first"
+msgstr "Спочатку запустіть програму"
+
+#: choutes_play/utils.py:2979
+msgid "Lossless Scaling Location"
+msgstr "Розташування Lossless Scaling"
+
+#: choutes_play/utils.py:2985
+msgid "Lossless.dll location"
+msgstr "Розташування Lossless.dll"
+
+#: choutes_play/utils.py:2997
+msgid "Select the Lossless.dll file"
+msgstr "Виберіть файл Lossless.dll"
+
+#: choutes_play/utils.py:3025
+msgid "Multiplier"
+msgstr "Множник"
+
+#: choutes_play/utils.py:3030
+msgid "Multiply the FPS"
+msgstr "Множник FPS"
+
+#: choutes_play/utils.py:3032
+msgid "Flow Scale"
+msgstr "Масштаб потоку"
+
+#: choutes_play/utils.py:3041
+msgid "Lower the internal motion estimation resolution"
+msgstr "Зменште роздільну здатність внутрішньої оцінки руху"
+
+#: choutes_play/utils.py:3043
+msgid "Performance Mode"
+msgstr "Режим продуктивності"
+
+#: choutes_play/utils.py:3044
+msgid "Massively improve performance at the cost of quality"
+msgstr "Значно покращити продуктивність за рахунок якості"
+
+#: choutes_play/utils.py:3046
+msgid "HDR Mode"
+msgstr "HDR режим"
+
+#: choutes_play/utils.py:3047
+msgid "Enable special HDR-only behavior"
+msgstr "Увімкнути спеціальну поведінку лише для HDR"
+
+#: choutes_play/utils.py:3049
+msgid "Present Mode (Experimental)"
+msgstr "Режим презентації (експериментально)"
+
+#: choutes_play/utils.py:3053
+msgid "Override the present mode"
+msgstr "Ігнорувати режим презентації"
+
+#: choutes_play/utils.py:3464
+msgid "No SteamGridDB API key configured."
+msgstr "Ключ API SteamGridDB не налаштовано."
+
+#: choutes_play/utils.py:3465
+msgid "Add your API key in Settings first."
+msgstr "Спочатку додайте свій ключ API у налаштуваннях."
+
+#: choutes_play/utils.py:3478
+msgid "Choose a cover"
+msgstr "Виберіть обкладинку"
+
+#: choutes_play/utils.py:3479
+msgid "Choose a banner"
+msgstr "Виберіть банер"
+
+#: choutes_play/utils.py:3480
+msgid "Choose an icon"
+msgstr "Виберіть іконку"
+
+#: choutes_play/utils.py:3614
+msgid "No results found"
+msgstr "Немає результатів"
+
+#: choutes_play/utils.py:3972
+msgid "Are you enjoying Choutes Play?"
+msgstr "Тобі подобається Choutes Play?"
+
+#: choutes_play/utils.py:3976
+msgid "Please consider donating"
+msgstr "Будь ласка, підтримайте донатом"
+
+#: choutes_play/utils.py:3982
+msgid "Never show this message again"
+msgstr "Ніколи більше не показувати це повідомлення"
+
+#: choutes_play/utils.py:4024
+#, python-format
+msgid "The local saves of %s are different from the cloud saves."
+msgstr "Локальні збереження %s відрізняються від хмарних збережень."
+
+#: choutes_play/utils.py:4025
+msgid "Which saves do you want to keep?"
+msgstr "Які заощадження ви хочете зберегти?"
+
+#: choutes_play/utils.py:4026
+msgid "Keep cloud saves"
+msgstr "Зберігати збереження в хмарі"
+
+#: choutes_play/utils.py:4027
+msgid "Keep local saves"
+msgstr "Зберігати локальні збереження"
+
+#: choutes_play/utils.py:4029
+msgid "Save conflict"
+msgstr "Зберегти конфлікт"
+
+#, fuzzy
+#~| msgid "Present Mode (Experimental)"
+#~ msgid "Battle.net (Experimental)"
+#~ msgstr "Режим презентації (експериментально)"
+
+#~ msgid "Text"
+#~ msgstr "Текст"
+
+#~ msgid "Zoom"
+#~ msgstr "Масштаб"
+
+#~ msgid "Search..."
+#~ msgstr "Пошук..."
+
+#, fuzzy
+#~| msgid "Search..."
+#~ msgid "Search"
+#~ msgstr "Пошук..."
+
+#~ msgid "Displays a zoom slider to adjust the size of games"
+#~ msgstr "Відображає повзунок масштабування для регулювання розміру ігор"
+
+#~ msgid "Windows Game"
+#~ msgstr "Windows Гра"
+
+#~ msgid "Linux Game"
+#~ msgstr "Linux гра"
+
+#~ msgid "Run"
+#~ msgstr "Запустити"
+
+#~ msgid "Run a file in the prefix"
+#~ msgstr "Запустити файл у префіксі"
+
+#~ msgid "Already installed in this location"
+#~ msgstr "Уже встановлено в цьому місці"
+
+#~ msgid "Add"
+#~ msgstr "Додати"
+
+#~ msgid "Manage categories..."
+#~ msgstr "Керування категоріями..."
+
+#~ msgid "New Game/App"
+#~ msgstr "Нова гра / додаток"
+
+#~ msgid "Lossless Scaling Frame Generation"
+#~ msgstr "Генерація кадрів масштабування без втрат"
+
+#~ msgid "Overview Color"
+#~ msgstr "Огляд кольору"
+
+#~ msgid "Solid color"
+#~ msgstr "Суцільний колір"
+
+#~ msgid "Default Proton"
+#~ msgstr "Proton за замовчуванням"
+
+#~ msgid "Covers or Carrousel mode"
+#~ msgstr "Режим обкладинок або каруселі"
+
+#~ msgid "Grid or Covers mode"
+#~ msgstr "Режим сітки або обкладинок"
+
+#~ msgid "Adwaita theme"
+#~ msgstr "Adwaita тема"
+
+#, python-format
+#~ msgid "Delete %s"
+#~ msgstr "Видалити %s"
+
+#~ msgid "Header bar"
+#~ msgstr "Панель заголовка"
+
+#~ msgid "Components are up to date"
+#~ msgstr "Компоненти оновлені"
+
+#~ msgid "Close"
+#~ msgstr "Закрити"
+
+#~ msgid "Backup/Restore Settings"
+#~ msgstr "Налаштування резервного копіювання/відновлення"
+
+#~ msgid "Interface Sounds"
+#~ msgstr "Звуки інтерфейсу"
+
+#~ msgid "Sound"
+#~ msgstr "Звук"
+
+#~ msgid "Volume"
+#~ msgstr "Гучність"
+
+#~ msgid "Navigate"
+#~ msgstr "Навігація"
+
+#~ msgid "Sound file"
+#~ msgstr "Звуковий файл"
+
+#~ msgid "Preview"
+#~ msgstr "Попередній перегляд"
+
+#~ msgid "Select a sound file"
+#~ msgstr "Виберіть звуковий файл"
+
+#~ msgid "Audio files"
+#~ msgstr "Аудіофайли"
+
+#~ msgid "Launch Settings"
+#~ msgstr "Налаштування запуску"
+
+#~ msgid "Additional application to run with the game"
+#~ msgstr "Додатковий додаток для запуску разом із грою"
+
+#~ msgid "Extracting"
+#~ msgstr "Розпакування"
+
+#~ msgid "Discrete GPU"
+#~ msgstr "Дискретна GPU"
+
+#~ msgid "Internet connection error"
+#~ msgstr "Помилка підключення до Інтернету"

@@ -1,0 +1,2162 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the choutes-play package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes-play\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 22:58+0000\n"
+"PO-Revision-Date: 2026-12-16 22:51+0000\n"
+"Last-Translator: Loïc "
+"<loc637d4b91fab64b58@users.noreply.hosted.weblate.org>\n"
+"Language-Team: French <https://hosted.weblate.org/projects/choutes-play/"
+"choutes-play/fr/>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+
+#: choutes_play/backup.py:177 choutes_play/backup.py:326
+msgid "Calculating..."
+msgstr "Calcul en cours..."
+
+#: choutes_play/backup.py:199
+msgid "Game"
+msgstr "Jeu"
+
+#: choutes_play/backup.py:204 choutes_play/backup.py:368 choutes_play/launcher.py:9994
+msgid "Prefix"
+msgstr "Préfixe"
+
+#: choutes_play/backup.py:209 choutes_play/backup.py:393 choutes_play/launcher.py:3297
+#: choutes_play/launcher.py:3326
+msgid "Size"
+msgstr "Taille"
+
+#: choutes_play/backup.py:221 choutes_play/backup.py:284 choutes_play/backup.py:405
+#: choutes_play/backup.py:534
+msgid "Total:"
+msgstr "Total :"
+
+#: choutes_play/backup.py:347
+msgid "Game/App"
+msgstr "Jeu / Application"
+
+#: choutes_play/backup.py:389
+msgid "Shortcuts"
+msgstr "Raccourcis"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:8105
+msgid "Proton"
+msgstr "Proton"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:9915
+#: choutes_play/launcher.py:9951 choutes_play/utils.py:2880
+msgid "Path"
+msgstr "Chemin"
+
+#: choutes_play/backup.py:640
+msgid "Backup Destination"
+msgstr "Destination de la sauvegarde"
+
+#: choutes_play/backup.py:653
+msgid "Backup destination path"
+msgstr "Chemin vers la sauvegarde"
+
+#: choutes_play/backup.py:666
+msgid "No backup yet"
+msgstr "Pas encore de sauvegarde"
+
+#: choutes_play/backup.py:667 choutes_play/backup.py:1019
+msgid "Last backup:"
+msgstr "Dernière sauvegarde :"
+
+#: choutes_play/backup.py:671 choutes_play/backup.py:937
+msgid "Backup now"
+msgstr "Sauvegarder maintenant"
+
+#: choutes_play/backup.py:682
+msgid "Automatic Backup"
+msgstr "Sauvegardes automatiques"
+
+#: choutes_play/backup.py:688
+msgid "Monday"
+msgstr "Lundi"
+
+#: choutes_play/backup.py:689
+msgid "Tuesday"
+msgstr "Mardi"
+
+#: choutes_play/backup.py:690
+msgid "Wednesday"
+msgstr "Mercredi"
+
+#: choutes_play/backup.py:691
+msgid "Thursday"
+msgstr "Jeudi"
+
+#: choutes_play/backup.py:692
+msgid "Friday"
+msgstr "Vendredi"
+
+#: choutes_play/backup.py:693
+msgid "Saturday"
+msgstr "Samedi"
+
+#: choutes_play/backup.py:694
+msgid "Sunday"
+msgstr "Dimanche"
+
+#: choutes_play/backup.py:779 choutes_play/backup.py:1114 choutes_play/launcher.py:3375
+#: choutes_play/launcher.py:8210 choutes_play/launcher.py:8937 choutes_play/launcher.py:9068
+#: choutes_play/launcher.py:9598 choutes_play/launcher.py:9654 choutes_play/launcher.py:10076
+#: choutes_play/launcher.py:10610 choutes_play/proton_manager.py:401
+#: choutes_play/proton_manager.py:490 choutes_play/shortcut.py:76 choutes_play/utils.py:1270
+#: choutes_play/utils.py:1281
+msgid "Cancel"
+msgstr "Annuler"
+
+#: choutes_play/backup.py:783 choutes_play/backup.py:1118 choutes_play/backup.py:1306
+#: choutes_play/launcher.py:8214 choutes_play/launcher.py:8734 choutes_play/launcher.py:8941
+#: choutes_play/launcher.py:10080 choutes_play/launcher.py:10606 choutes_play/shortcut.py:80
+#: choutes_play/utils.py:1623
+msgid "Ok"
+msgstr "Ok"
+
+#: choutes_play/backup.py:825 choutes_play/backup.py:856 choutes_play/utils.py:2274
+msgid "Disabled"
+msgstr "Désactivé"
+
+#: choutes_play/backup.py:826 choutes_play/backup.py:858
+msgid "Daily"
+msgstr "Quotidiennes"
+
+#: choutes_play/backup.py:831 choutes_play/backup.py:852
+msgid "Weekly"
+msgstr "Hebdomadaires"
+
+#: choutes_play/backup.py:837 choutes_play/backup.py:854
+msgid "Monthly"
+msgstr "Mensuelles"
+
+#: choutes_play/backup.py:854
+msgid "Day"
+msgstr "Jour"
+
+#: choutes_play/backup.py:900
+msgid "Select the backup destination"
+msgstr "Sélectionner l'emplacement de la sauvegarde"
+
+#: choutes_play/backup.py:943
+msgid "Cancelling..."
+msgstr "Annulation..."
+
+#: choutes_play/backup.py:960
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to save the backup settings?"
+msgstr "Voulez-vous enregistrer les modifications ?"
+
+#: choutes_play/backup.py:962 choutes_play/backup.py:1320 choutes_play/launcher.py:1532
+#: choutes_play/launcher.py:3079 choutes_play/launcher.py:3976 choutes_play/launcher.py:5387
+#: choutes_play/launcher.py:7372 choutes_play/launcher.py:8734
+msgid "Yes"
+msgstr "Oui"
+
+#: choutes_play/backup.py:963 choutes_play/backup.py:1321 choutes_play/launcher.py:1533
+#: choutes_play/launcher.py:3080 choutes_play/launcher.py:3976 choutes_play/launcher.py:5388
+#: choutes_play/launcher.py:7373 choutes_play/launcher.py:8735
+msgid "No"
+msgstr "Non"
+
+#: choutes_play/backup.py:975 choutes_play/backup_daemon.py:566
+msgid "Backup failed: not enough disk space ({} needed, {} available)."
+msgstr ""
+"La sauvegarde a échoué : espace insuffisant (nécessaire : {}, disponible : "
+"{})."
+
+#: choutes_play/backup.py:985 choutes_play/backup.py:1027
+msgid "Cancel backup"
+msgstr "Annuler la sauvegarde"
+
+#: choutes_play/backup.py:1104
+msgid "Extracting backup..."
+msgstr "Extraction de la sauvegarde..."
+
+#: choutes_play/backup.py:1261
+msgid "Restoring backup..."
+msgstr "Restauration de la sauvegarde..."
+
+#: choutes_play/backup.py:1303
+msgid "Failed to restore backup:"
+msgstr "La restauration de la sauvegarde a échoué :"
+
+#: choutes_play/backup.py:1304 choutes_play/backup.py:1318 choutes_play/launcher.py:8675
+msgid "Restore Backup"
+msgstr "Restaurer la sauvegarde"
+
+#: choutes_play/backup.py:1317 choutes_play/launcher.py:8721
+msgid "Are you sure you want to overwrite the settings?"
+msgstr "Etes-vous sûr de vouloir remplacer les paramètres ?"
+
+#: choutes_play/backup_daemon.py:158
+msgid "Default Prefix"
+msgstr "Préfixe par défaut"
+
+#: choutes_play/backup_daemon.py:517
+msgid "Backup started"
+msgstr "Sauvegarde démarrée"
+
+#: choutes_play/backup_daemon.py:529
+msgid "Backup cancelled"
+msgstr "Sauvegarde annulée"
+
+#: choutes_play/backup_daemon.py:531
+msgid "Backup completed"
+msgstr "Sauvegarde finie"
+
+#: choutes_play/backup_daemon.py:589 choutes_play/backup_daemon.py:784
+msgid "Backup failed."
+msgstr "La sauvegarde a échoué."
+
+#: choutes_play/keyboard.py:34
+msgid "Virtual Keyboard"
+msgstr "Clavier virtuel"
+
+#: choutes_play/launcher.py:1511 choutes_play/launcher.py:1750 choutes_play/launcher.py:2124
+#: choutes_play/launcher.py:2145 choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3062 choutes_play/launcher.py:3125
+msgid "All"
+msgstr "Tout"
+
+#: choutes_play/launcher.py:1513 choutes_play/launcher.py:1752 choutes_play/launcher.py:2138
+#: choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+msgid "Uncategorized"
+msgstr "Non-catégorisé"
+
+#: choutes_play/launcher.py:1530
+msgid "Are you sure you want to quit?"
+msgstr "Êtes-vous sûr de vouloir partir ?"
+
+#: choutes_play/launcher.py:1539
+msgid "An installation is in progress."
+msgstr "Une installation est en cours."
+
+#: choutes_play/launcher.py:1542
+msgid "A backup is in progress."
+msgstr "Une sauvegarde est en cours."
+
+#: choutes_play/launcher.py:1721
+msgid "Kill all running games"
+msgstr "Tuer tous les jeux lancés"
+
+#: choutes_play/launcher.py:1727
+msgid "Filter..."
+msgstr ""
+
+#: choutes_play/launcher.py:1737
+msgid "Alphabetical"
+msgstr "Alphabétique"
+
+#: choutes_play/launcher.py:1738 choutes_play/launcher.py:4477
+msgid "Playtime"
+msgstr "Temps de jeu"
+
+#: choutes_play/launcher.py:1739 choutes_play/launcher.py:5337
+msgid "Last played"
+msgstr "Dernier jeu lancé"
+
+#: choutes_play/launcher.py:1740 choutes_play/launcher.py:3255
+msgid "Custom"
+msgstr "Custom"
+
+#: choutes_play/launcher.py:2139 choutes_play/launcher.py:2140 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3061 choutes_play/launcher.py:4133 choutes_play/launcher.py:4144
+#: choutes_play/launcher.py:5459
+msgid "None"
+msgstr "Aucun"
+
+#: choutes_play/launcher.py:2986
+msgid "Manage categories"
+msgstr "Gérer les catégories"
+
+#: choutes_play/launcher.py:3020
+msgid "Manage Categories"
+msgstr "Gérer les catégories"
+
+#: choutes_play/launcher.py:3076 choutes_play/launcher.py:3947
+msgid "Are you sure you want to delete?"
+msgstr "Êtes-vous sûr de vouloirs supprimer ?"
+
+#: choutes_play/launcher.py:3077 choutes_play/launcher.py:4184
+msgid "Delete"
+msgstr "Supprimer"
+
+#: choutes_play/launcher.py:3252 choutes_play/launcher.py:3265 choutes_play/launcher.py:3272
+#: choutes_play/launcher.py:8062 choutes_play/launcher.py:8123 choutes_play/launcher.py:10013
+#: choutes_play/shortcut.py:51 choutes_play/utils.py:2227 choutes_play/utils.py:2270
+#: choutes_play/utils.py:3054
+msgid "Default"
+msgstr "Défaut"
+
+#: choutes_play/launcher.py:3253
+msgid "Accent color"
+msgstr "Couleur d'accentuation"
+
+#: choutes_play/launcher.py:3254
+msgid "Dominant color"
+msgstr "Couleur dominante"
+
+#: choutes_play/launcher.py:3257
+msgid "Background color"
+msgstr "Couleur d'arrière-plan"
+
+#: choutes_play/launcher.py:3266
+msgid "Light"
+msgstr "Clair"
+
+#: choutes_play/launcher.py:3267
+msgid "Dark"
+msgstr "Sombre"
+
+#: choutes_play/launcher.py:3269
+msgid "Color Scheme"
+msgstr "Schéma de couleur"
+
+#: choutes_play/launcher.py:3272
+msgid "Accent Color"
+msgstr "Couleur d'accentuation"
+
+#: choutes_play/launcher.py:3273 choutes_play/launcher.py:3274
+msgid "Background"
+msgstr "Arrière-plan"
+
+#: choutes_play/launcher.py:3274
+msgid "Widgets"
+msgstr "Widgets"
+
+#: choutes_play/launcher.py:3274
+msgid "Text/Icon"
+msgstr "Texte / Icône"
+
+#: choutes_play/launcher.py:3275 choutes_play/launcher.py:3340
+msgid "Overview"
+msgstr "Aperçu"
+
+#: choutes_play/launcher.py:3276 choutes_play/launcher.py:8930 choutes_play/launcher.py:9871
+#: choutes_play/launcher.py:9897 choutes_play/launcher.py:9929 choutes_play/shortcut.py:41
+msgid "Title"
+msgstr "Titre"
+
+#: choutes_play/launcher.py:3277
+msgid "Title outline"
+msgstr ""
+
+#: choutes_play/launcher.py:3278
+msgid "Details text"
+msgstr ""
+
+#: choutes_play/launcher.py:3279
+#, fuzzy
+#| msgid "Background"
+msgid "Details background"
+msgstr "Arrière-plan"
+
+#: choutes_play/launcher.py:3280
+msgid "Details border"
+msgstr ""
+
+#: choutes_play/launcher.py:3292
+msgid "Above"
+msgstr ""
+
+#: choutes_play/launcher.py:3293
+msgid "Below"
+msgstr ""
+
+#: choutes_play/launcher.py:3296 choutes_play/launcher.py:3324
+msgid "Position"
+msgstr "Position"
+
+#: choutes_play/launcher.py:3302
+msgid "Top"
+msgstr "En haut"
+
+#: choutes_play/launcher.py:3302
+msgid "Middle"
+msgstr "Au milieu"
+
+#: choutes_play/launcher.py:3302
+msgid "Bottom"
+msgstr "En bas"
+
+#: choutes_play/launcher.py:3304
+msgid "Sets how games are positioned on the screen"
+msgstr "Règle la manière dont les jeux sont positionnés sur l'écran"
+
+#: choutes_play/launcher.py:3306
+msgid "Vertical"
+msgstr "Verticale"
+
+#: choutes_play/launcher.py:3307
+msgid "Horizontal"
+msgstr "Horizontale"
+
+#: choutes_play/launcher.py:3308
+msgid "Sets how games are scrolled through"
+msgstr "Défini la manière dont les jeux défilent"
+
+#: choutes_play/launcher.py:3310
+#, fuzzy
+#| msgid "Carrousel"
+msgid "Carousel"
+msgstr "Carrousel"
+
+#: choutes_play/launcher.py:3311
+msgid "Shelf"
+msgstr ""
+
+#: choutes_play/launcher.py:3325
+msgid "Orientation"
+msgstr "Orientation"
+
+#: choutes_play/launcher.py:3327
+msgid "Style"
+msgstr ""
+
+#: choutes_play/launcher.py:3331
+msgid "Layout"
+msgstr "Disposition"
+
+#: choutes_play/launcher.py:3337
+msgid "Labels"
+msgstr "Etiquettes"
+
+#: choutes_play/launcher.py:3337
+msgid "Displays the game title below the cover"
+msgstr "Affiche le titre du jeu sous la couverture"
+
+#: choutes_play/launcher.py:3338
+msgid "Platform icons"
+msgstr "Icônes des plateformes"
+
+#: choutes_play/launcher.py:3338
+msgid "Displays the platform icon on each game"
+msgstr "Affiche l'icône de la plateforme pour chaque jeu"
+
+#: choutes_play/launcher.py:3339
+msgid "Banner"
+msgstr "Bannière"
+
+#: choutes_play/launcher.py:3339 choutes_play/launcher.py:3668
+msgid "Displays a banner for the currently selected game"
+msgstr "Affiche une bannière pour le jeu actuellement sélectionné"
+
+#: choutes_play/launcher.py:3340
+msgid ""
+"Displays a panel with the game title, categories, playtime, and last played "
+"date"
+msgstr ""
+"Affiche un panneau avec le titre du jeu, ses catégories, le temps de jeu, et "
+"la date du dernier lancement"
+
+#: choutes_play/launcher.py:3341
+msgid "Hidden games"
+msgstr "Jeux masqués"
+
+#: choutes_play/launcher.py:3341
+msgid "Displays hidden games"
+msgstr "Affiche les jeux masqués"
+
+#: choutes_play/launcher.py:3341
+msgid "Ctrl+H toggles hidden games"
+msgstr "Ctrl+H montre les jeux masqués"
+
+#: choutes_play/launcher.py:3342
+msgid "Auto-hide"
+msgstr "Masquer automatiquement"
+
+#: choutes_play/launcher.py:3342
+msgid "Automatically hides widgets"
+msgstr "Masque automatiquement les widgets"
+
+#: choutes_play/launcher.py:3343
+msgid "Filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+#, fuzzy
+#| msgid "Displays a button to manage game categories"
+msgid "Displays a button to filter games"
+msgstr "Affiche un bouton pour gérer les catégories de jeux"
+
+#: choutes_play/launcher.py:3343
+msgid "Ctrl+F opens the filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3344 choutes_play/launcher.py:5321
+msgid "Categories"
+msgstr "Catégories"
+
+#: choutes_play/launcher.py:3344
+msgid "Displays a button to manage game categories"
+msgstr "Affiche un bouton pour gérer les catégories de jeux"
+
+#: choutes_play/launcher.py:3345
+msgid "Clock"
+msgstr ""
+
+#: choutes_play/launcher.py:3345
+#, fuzzy
+#| msgid "Display"
+msgid "Displays a clock"
+msgstr "Ecran"
+
+#: choutes_play/launcher.py:3346
+msgid "Sort"
+msgstr "Trier"
+
+#: choutes_play/launcher.py:3346
+msgid "Displays a button to change the game sorting order"
+msgstr "Affiche un bouton pour changer l'ordre de tri des jeux"
+
+#: choutes_play/launcher.py:3347
+msgid "Kill"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+#, fuzzy
+#| msgid "Displays a button to manage game categories"
+msgid "Displays a button to kill all running games"
+msgstr "Affiche un bouton pour gérer les catégories de jeux"
+
+#: choutes_play/launcher.py:3353
+msgid "Display"
+msgstr "Ecran"
+
+#: choutes_play/launcher.py:3378
+msgid "Done"
+msgstr "Fait"
+
+#: choutes_play/launcher.py:3390
+msgid "Restore Defaults"
+msgstr "Restaurer les paramètres par défaut"
+
+#: choutes_play/launcher.py:3531
+msgid "Opacity"
+msgstr "Opacité"
+
+#: choutes_play/launcher.py:3669
+#, fuzzy
+#| msgid "Covers or Carrousel mode with SteamGridDB"
+msgid "Covers or Showcase mode with SteamGridDB"
+msgstr "Mode bannières ou carrousel avec SteamGridDB"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Rows"
+msgstr "Rangées maximales"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Columns"
+msgstr "Colonnes maximales"
+
+#: choutes_play/launcher.py:3832
+msgid "Shut down"
+msgstr "Eteindre"
+
+#: choutes_play/launcher.py:3833
+msgid "Reboot"
+msgstr "Redémarrer"
+
+#: choutes_play/launcher.py:3834
+msgid "Close Choutes Play"
+msgstr "Fermer Choutes Play"
+
+#: choutes_play/launcher.py:3949
+msgid "Uninstall the game"
+msgstr "Désinstaller le jeu"
+
+#: choutes_play/launcher.py:3954
+msgid "Delete the prefix:"
+msgstr "Supprimer le préfixe :"
+
+#: choutes_play/launcher.py:3961
+#, python-format
+msgid "WARNING: This prefix is used by %d other games."
+msgstr "ATTENTION : ce préfixe est utilisé par %d autres jeux."
+
+#: choutes_play/launcher.py:3963
+msgid "WARNING: This prefix is used by 1 other game."
+msgstr "ATTENTION : ce préfixe est utilisé par 1 autre jeu."
+
+#: choutes_play/launcher.py:4080
+msgid "Playtime: {}"
+msgstr "Temps de jeu : {}"
+
+#: choutes_play/launcher.py:4088
+msgid "Playing for: {}"
+msgstr "En jeu depuis : {}"
+
+#: choutes_play/launcher.py:4093
+msgid "Last played: {}"
+msgstr "Dernier jeu lancé : {}"
+
+#: choutes_play/launcher.py:4094 choutes_play/launcher.py:5338
+msgid "Never played"
+msgstr "Jamais lancé"
+
+#: choutes_play/launcher.py:4122
+msgid "Remove from hidden"
+msgstr "Enlever des jeux cachés"
+
+#: choutes_play/launcher.py:4122
+msgid "Hide"
+msgstr "Masquer"
+
+#: choutes_play/launcher.py:4125 choutes_play/utils.py:3880
+msgid "Stop"
+msgstr "Arrêter"
+
+#: choutes_play/launcher.py:4127
+msgid "Play with logs"
+msgstr "Jouer avec journalisation"
+
+#: choutes_play/launcher.py:4129
+msgid "Play"
+msgstr "Jouer"
+
+#: choutes_play/launcher.py:4183
+msgid "Edit"
+msgstr "Modifier"
+
+#: choutes_play/launcher.py:4187
+msgid "Repair"
+msgstr "Réparer"
+
+#: choutes_play/launcher.py:4188 choutes_play/launcher.py:5385
+msgid "Uninstall"
+msgstr "Désinstaller"
+
+#: choutes_play/launcher.py:4191
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+#: choutes_play/launcher.py:4194 choutes_play/launcher.py:5321
+msgid "Category"
+msgstr "Catégorie"
+
+#: choutes_play/launcher.py:4196
+msgid "Open game location"
+msgstr "Ouvrir l'emplacement du jeu"
+
+#: choutes_play/launcher.py:4199
+msgid "Open prefix location"
+msgstr "Ouvrir l'emplacement du préfixe"
+
+#: choutes_play/launcher.py:4202
+msgid "Show logs"
+msgstr "Afficher les journaux"
+
+#: choutes_play/launcher.py:4209
+msgid "Run file in the prefix"
+msgstr "Lancer un fichier dans le préfixe"
+
+#: choutes_play/launcher.py:4223
+msgid "Clear recent"
+msgstr "Vider récent"
+
+#: choutes_play/launcher.py:4226 choutes_play/launcher.py:4274
+msgid "Recent"
+msgstr "Récent"
+
+#: choutes_play/launcher.py:4344
+msgid "{} hour"
+msgstr "{} heure"
+
+#: choutes_play/launcher.py:4344
+msgid "{} hours"
+msgstr "{} heures"
+
+#: choutes_play/launcher.py:4347
+msgid "{} minute"
+msgstr "{} minute"
+
+#: choutes_play/launcher.py:4347
+msgid "{} minutes"
+msgstr "{} minutes"
+
+#: choutes_play/launcher.py:4354 choutes_play/launcher.py:4371
+msgid "Less than a minute"
+msgstr "Moins d'une minute"
+
+#: choutes_play/launcher.py:4403
+msgid "Just now"
+msgstr "A l'instant"
+
+#: choutes_play/launcher.py:4408
+msgid "A minute ago"
+msgstr "Il y a une minute"
+
+#: choutes_play/launcher.py:4409
+msgid "{} minutes ago"
+msgstr "Il y a {} minutes"
+
+#: choutes_play/launcher.py:4414
+msgid "An hour ago"
+msgstr "Il y a une heure"
+
+#: choutes_play/launcher.py:4415
+msgid "{} hours ago"
+msgstr "Il y a {} heures"
+
+#: choutes_play/launcher.py:4420
+msgid "Yesterday"
+msgstr "Hier"
+
+#: choutes_play/launcher.py:4421
+msgid "{} days ago"
+msgstr "Il y a {} jours"
+
+#: choutes_play/launcher.py:4426
+msgid "A week ago"
+msgstr "Il y a une semaine"
+
+#: choutes_play/launcher.py:4427
+msgid "{} weeks ago"
+msgstr "Il y a {} semaines"
+
+#: choutes_play/launcher.py:4432
+msgid "A month ago"
+msgstr "Il y a un mois"
+
+#: choutes_play/launcher.py:4433
+msgid "{} months ago"
+msgstr "Il y a {} mois"
+
+#: choutes_play/launcher.py:4437
+msgid "A year ago"
+msgstr "Il y a un an"
+
+#: choutes_play/launcher.py:4438
+msgid "{} years ago"
+msgstr "Il y a {} ans"
+
+#: choutes_play/launcher.py:5326
+#, fuzzy
+#| msgid "Playing for: {}"
+msgid "Playing for"
+msgstr "En jeu depuis : {}"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d"
+msgstr ""
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d, %Y"
+msgstr ""
+
+#: choutes_play/launcher.py:5384
+#, python-format
+msgid "Uninstall %s?"
+msgstr "Désinstaller %s ?"
+
+#: choutes_play/launcher.py:5396
+#, python-format
+msgid "Failed to uninstall %s"
+msgstr "La désinstallation de %s a échoué"
+
+#: choutes_play/launcher.py:5555
+msgid "Select a file to run in the prefix"
+msgstr "Sélectionner un fichier à lancer dans le préfixe"
+
+#: choutes_play/launcher.py:5598
+#, python-format
+msgid "%s Logs"
+msgstr "%s Journaux"
+
+#: choutes_play/launcher.py:5635 choutes_play/utils.py:1617
+msgid "Copy to clipboard"
+msgstr "Copier vers le presse-papier"
+
+#: choutes_play/launcher.py:5639
+msgid "Open file location"
+msgstr "Ouvrir l'emplacement du fichier"
+
+#: choutes_play/launcher.py:5689 choutes_play/launcher.py:7183
+#, python-format
+msgid "%s already exists"
+msgstr "%s existe déjà"
+
+#: choutes_play/launcher.py:5828 choutes_play/launcher.py:7026
+#, python-format
+msgid "%s is running"
+msgstr "%s est en cours d'exécution"
+
+#: choutes_play/launcher.py:6320 choutes_play/launcher.py:8732
+msgid "Settings"
+msgstr "Paramètres"
+
+#: choutes_play/launcher.py:6709
+#, fuzzy
+#| msgid "GameMode not found"
+msgid "Steam games can't run"
+msgstr "GameMode introuvable"
+
+#: choutes_play/launcher.py:6710
+msgid "To run Steam games, Choutes Play needs access to the host system."
+msgstr ""
+
+#: choutes_play/launcher.py:6710 choutes_play/utils.py:1754
+msgid "Run the command below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:6958
+#, python-format
+msgid "Edit %s"
+msgstr "Modifier %s"
+
+#: choutes_play/launcher.py:7083
+msgid "Failed to remove prefix"
+msgstr "La suppression du préfixe a échoué"
+
+#: choutes_play/launcher.py:7324
+msgid "No internet connection"
+msgstr "Aucune connexion internet"
+
+#: choutes_play/launcher.py:7358
+msgid "Do you want to discard these prefixes?"
+msgstr "Voulez-vous abandonner ces préfixes ?"
+
+#: choutes_play/launcher.py:7359
+msgid "Do you want to discard this prefix?"
+msgstr "Voulez-vous abandonner ce préfixe ?"
+
+#: choutes_play/launcher.py:7420 choutes_play/runner.py:1323 choutes_play/runner.py:1330
+#, fuzzy
+#| msgid "Downloading %s..."
+msgid "Downloading {}..."
+msgstr "Téléchargement de %s..."
+
+#: choutes_play/launcher.py:7479
+#, python-format
+msgid "%s was not installed!"
+msgstr "%s n'est pas installé !"
+
+#: choutes_play/launcher.py:7526
+msgid "Download complete"
+msgstr "Téléchargement terminé"
+
+#: choutes_play/launcher.py:7533
+#, python-format
+msgid "Error during download: %s"
+msgstr "Erreur lors du téléchargement : %s"
+
+#: choutes_play/launcher.py:7538
+#, python-format
+msgid "Installing %s..."
+msgstr "Installation de %s..."
+
+#: choutes_play/launcher.py:7540 choutes_play/launcher.py:7543 choutes_play/launcher.py:7546
+#: choutes_play/launcher.py:7550
+msgid "Please close the login window and wait."
+msgstr "Veuillez fermer la fenêtre de connexion et attendre."
+
+#: choutes_play/launcher.py:7549
+msgid "Please don't change the installation path."
+msgstr "Veuillez ne pas changer le chemin d'installation."
+
+#: choutes_play/launcher.py:7556
+msgid "Please close Wargaming to finish the installation."
+msgstr "Veuillez fermer Wargaming afin de terminer l'installation."
+
+#: choutes_play/launcher.py:8043
+msgid "Language"
+msgstr "Langue"
+
+#: choutes_play/launcher.py:8047
+msgid "Interface Mode"
+msgstr "Mode d'interface"
+
+#: choutes_play/launcher.py:8051
+msgid "List"
+msgstr "Liste"
+
+#: choutes_play/launcher.py:8052
+msgid "Grid"
+msgstr "Grille"
+
+#: choutes_play/launcher.py:8053
+msgid "Covers"
+msgstr "Affiches"
+
+#: choutes_play/launcher.py:8054
+msgid "Showcase"
+msgstr ""
+
+#: choutes_play/launcher.py:8056
+msgid "Customize"
+msgstr "Personnaliser"
+
+#: choutes_play/launcher.py:8059
+msgid "Theme"
+msgstr "Thème"
+
+#: choutes_play/launcher.py:8063
+msgid "System Theme"
+msgstr "Thème du système"
+
+#: choutes_play/launcher.py:8067
+msgid "Startup Window Size"
+msgstr "Taille de la fenêtre de démarrage"
+
+#: choutes_play/launcher.py:8071
+msgid "Default size"
+msgstr "Taille par défaut"
+
+#: choutes_play/launcher.py:8072
+msgid "Remember size"
+msgstr "Se souvenir de la taille"
+
+#: choutes_play/launcher.py:8073
+msgid "Maximized"
+msgstr "Maximisée"
+
+#: choutes_play/launcher.py:8074
+msgid "Fullscreen"
+msgstr "Plein écran"
+
+#: choutes_play/launcher.py:8075 choutes_play/launcher.py:8488
+msgid "Alt+Enter toggles fullscreen"
+msgstr "Alt+Entrer active le mode plein écran"
+
+#: choutes_play/launcher.py:8077
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: choutes_play/launcher.py:8078
+msgid "Automatically fetches game icons, covers, and banners from SteamGridDB"
+msgstr ""
+"Importe automatiquement les icônes de jeux, affiches, et bannières depuis "
+"SteamGridDB"
+
+#: choutes_play/launcher.py:8082
+msgid "API Key"
+msgstr "clé d'API"
+
+#: choutes_play/launcher.py:8089
+msgid "Prefixes Location"
+msgstr "Emplacement des préfixes"
+
+#: choutes_play/launcher.py:8093
+msgid "The location where prefixes are created"
+msgstr "L'emplacement où les préfixes sont créés"
+
+#: choutes_play/launcher.py:8102 choutes_play/launcher.py:10093
+msgid "Tools"
+msgstr "Outils"
+
+#: choutes_play/launcher.py:8109
+msgid "Runtime"
+msgstr "Runtime"
+
+#: choutes_play/launcher.py:8114 choutes_play/launcher.py:8561
+msgid "Proton Manager"
+msgstr "Gestionnaire de Proton"
+
+#: choutes_play/launcher.py:8117
+msgid "Miscellaneous"
+msgstr "Divers"
+
+#: choutes_play/launcher.py:8120 choutes_play/launcher.py:10010 choutes_play/shortcut.py:48
+msgid "GPU"
+msgstr "GPU"
+
+#: choutes_play/launcher.py:8129
+msgid "Auto-close"
+msgstr "Fermer automatiquement"
+
+#: choutes_play/launcher.py:8130
+msgid "Automatically closes the application when launching a game"
+msgstr "Ferme automatiquement l'application après le lancement d'un jeu"
+
+#: choutes_play/launcher.py:8132
+msgid "Autostart"
+msgstr "Démarrage automatique"
+
+#: choutes_play/launcher.py:8133
+msgid "Automatically starts the application with the system"
+msgstr "Démarre automatiquement l'application avec le système"
+
+#: choutes_play/launcher.py:8135
+msgid "System tray icon"
+msgstr "Icône dans la barre des tâches"
+
+#: choutes_play/launcher.py:8136
+msgid "Displays the application icon in the system tray"
+msgstr "Affiche l'icône de l'application dans la barre d'état"
+
+#: choutes_play/launcher.py:8139
+msgid "Minimized startup"
+msgstr "Démarrage minimisé"
+
+#: choutes_play/launcher.py:8140
+msgid "Starts the application minimized to the system tray"
+msgstr "Démarre l'application minimisée dans la barre d'état"
+
+#: choutes_play/launcher.py:8143
+msgid "Monochrome icon"
+msgstr "Icône monochrome"
+
+#: choutes_play/launcher.py:8144
+msgid "Displays a monochrome application icon in the system tray"
+msgstr "Affiche une icône monochrome de l'application dans la barre d'état"
+
+#: choutes_play/launcher.py:8147
+msgid "Splash window"
+msgstr "Ecran de démarrage"
+
+#: choutes_play/launcher.py:8148
+msgid ""
+"Displays a splash window with information about Proton, Steam Linux Runtime, "
+"and other required components when launching a game"
+msgstr ""
+"Affiche une fenêtre de démarrage avec des informations sur Proton, Steam "
+"Linux Runtime et les autres composants requis lors du lancement d'un jeu"
+
+#: choutes_play/launcher.py:8151
+msgid "Automatic updates"
+msgstr "Mises à jour automatiques"
+
+#: choutes_play/launcher.py:8152
+msgid ""
+"Checks for and updates Proton, Steam Linux Runtime, and other required "
+"components when launching a game"
+msgstr ""
+"Vérifie et mets à jour Proton, la Steam Linux Runtime, et d'autres éléments "
+"nécessaires lors du lancement d'un jeu"
+
+#: choutes_play/launcher.py:8155 choutes_play/launcher.py:9464
+msgid "What's new"
+msgstr "Nouveautés"
+
+#: choutes_play/launcher.py:8156
+msgid "Displays the release notes when the application starts"
+msgstr "Affiche les nouveautés de version au lancement de l'application"
+
+#: choutes_play/launcher.py:8159
+#, fuzzy
+#| msgid "Automatic updates"
+msgid "AppImage update"
+msgstr "Mises à jour automatiques"
+
+#: choutes_play/launcher.py:8160
+#, fuzzy
+#| msgid "Displays the release notes when the application starts"
+msgid "Checks for a new version of the AppImage when the application starts"
+msgstr "Affiche les nouveautés de version au lancement de l'application"
+
+#: choutes_play/launcher.py:8164
+msgid "Auto-create shortcuts"
+msgstr "Création automatique des raccourcis"
+
+#: choutes_play/launcher.py:8166
+msgid ""
+"Automatically creates shortcuts when installing something through the file "
+"manager"
+msgstr ""
+"Créé automatiquement les raccourcis lors de l'installation d'un programme à "
+"travers le gestionnaire de fichiers"
+
+#: choutes_play/launcher.py:8169
+msgid "Title Bar"
+msgstr "Bar de titre"
+
+#: choutes_play/launcher.py:8172 choutes_play/utils.py:2233
+msgid "System"
+msgstr "système"
+
+#: choutes_play/launcher.py:8174
+msgid "Hidden"
+msgstr "Masqué"
+
+#: choutes_play/launcher.py:8176
+msgid "System: title bar drawn by the window manager"
+msgstr "Système : la barre de titre est gérée par le gestionnaire de fenêtres"
+
+#: choutes_play/launcher.py:8176
+msgid "GTK: default GTK header bar"
+msgstr "GTK : la décoration par défaut de GTK"
+
+#: choutes_play/launcher.py:8176
+msgid ""
+"Hidden: hides the title bar of the main window, keeping only the window "
+"buttons"
+msgstr ""
+"Masqué : masque la barre de titre de la fenêtre principale, ne garde que les "
+"boutons de fenêtre"
+
+#: choutes_play/launcher.py:8178
+msgid "Gamepad navigation"
+msgstr "Navigation à la manette"
+
+#: choutes_play/launcher.py:8179
+msgid "Allows navigation through the application using a gamepad"
+msgstr "Autorise la navigation à travers l'application avec une manette"
+
+#: choutes_play/launcher.py:8181 choutes_play/launcher.py:10032 choutes_play/shortcut.py:71
+msgid "Wayland driver"
+msgstr "Driver Wayland"
+
+#: choutes_play/launcher.py:8182 choutes_play/launcher.py:10033 choutes_play/shortcut.py:72
+msgid "Runs games using the Wine Wayland driver"
+msgstr "Lance les jeux en utilisant le driver Wayland de Wine"
+
+#: choutes_play/launcher.py:8185 choutes_play/launcher.py:10035 choutes_play/shortcut.py:74
+msgid "Runs 32-bit games using the 64-bit driver"
+msgstr "Lance les jeux 32 bits en utilisant le driver 64 bits"
+
+#: choutes_play/launcher.py:8195 choutes_play/launcher.py:10022
+msgid "Cloud Sync"
+msgstr "Synchronisation dans le cloud"
+
+#: choutes_play/launcher.py:8196 choutes_play/launcher.py:10023
+#, fuzzy
+#| msgid "Syncs the saves and playtime of GOG and Epic Games with the cloud"
+msgid ""
+"Syncs the saves and playtime of Steam, GOG and Epic Games with the cloud"
+msgstr ""
+"Synchronise les sauvegardes et temps de jeu de GOG et Epic Games dans le "
+"cloud"
+
+#: choutes_play/launcher.py:8199 choutes_play/launcher.py:10027 choutes_play/shortcut.py:66
+msgid "May fix gamepad issues with some games"
+msgstr "Pourrait régler pour certains jeux des problèmes avec les manettes"
+
+#: choutes_play/launcher.py:8200 choutes_play/launcher.py:10028 choutes_play/shortcut.py:67
+msgid "No Sleep"
+msgstr "Pas de veille"
+
+#: choutes_play/launcher.py:8201 choutes_play/launcher.py:10029 choutes_play/shortcut.py:68
+msgid "Prevents the system from suspending while gaming"
+msgstr ""
+"Empêcher le système d'entrer en veille quand un jeu est en cours d'éxécution"
+
+#: choutes_play/launcher.py:8203 choutes_play/launcher.py:10031 choutes_play/shortcut.py:70
+msgid "Shows the running game as your Discord activity"
+msgstr "Affiche le jeu lancé comme votre activité Discord"
+
+#: choutes_play/launcher.py:8205
+msgid "Support the Project"
+msgstr "Soutenir le projet"
+
+#: choutes_play/launcher.py:8223
+msgid "Global Environment Variables"
+msgstr "Variables d'environnement globales"
+
+#: choutes_play/launcher.py:8259
+msgid "Version"
+msgstr "Version"
+
+#: choutes_play/launcher.py:8302
+msgid "Default Prefix Tools"
+msgstr "Outils par défaut des préfixes"
+
+#: choutes_play/launcher.py:8332
+msgid "A lightweight and minimalist game launcher"
+msgstr "Un lanceur de jeu léger et minimaliste"
+
+#: choutes_play/launcher.py:8341
+msgid "Report a Bug"
+msgstr "Signaler un bug"
+
+#: choutes_play/launcher.py:8354 choutes_play/launcher.py:10092 choutes_play/launcher.py:10239
+#: choutes_play/shortcut.py:151
+msgid "General"
+msgstr "Général"
+
+#: choutes_play/launcher.py:8355
+msgid "Defaults"
+msgstr "Défauts"
+
+#: choutes_play/launcher.py:8356
+msgid "Interface"
+msgstr "Interface"
+
+#: choutes_play/launcher.py:8357
+msgid "About"
+msgstr "À propos"
+
+#: choutes_play/launcher.py:8365
+msgid "Backup"
+msgstr "Sauvegarder"
+
+#: choutes_play/launcher.py:8365
+msgid "Restore"
+msgstr "Restaurer"
+
+#: choutes_play/launcher.py:8439
+#, python-format
+msgid "Clear Logs (%s)"
+msgstr "Nettoyer les journaux (%s)"
+
+#: choutes_play/launcher.py:8442
+msgid "Clear Logs"
+msgstr "Nettoyer les journaux"
+
+#: choutes_play/launcher.py:8488
+#, fuzzy
+#| msgid "Grid, Covers or Carrousel mode"
+msgid "Grid, Covers or Showcase mode"
+msgstr "Mode grille, bannières, ou carrousel"
+
+#: choutes_play/launcher.py:8606
+msgid "Do you want to save the changes?"
+msgstr "Voulez-vous enregistrer les modifications ?"
+
+#: choutes_play/launcher.py:8636
+msgid "Backup Settings"
+msgstr "Réglages de sauvegarde"
+
+#: choutes_play/launcher.py:8643
+msgid "Select a backup file to restore"
+msgstr "Sélectionner une sauvegarde à restaurer"
+
+#: choutes_play/launcher.py:8649
+msgid "Choutes Play Backup files"
+msgstr "Fichiers de sauvegardes de Choutes Play"
+
+#: choutes_play/launcher.py:8664 choutes_play/launcher.py:8698
+msgid "This is not a valid Choutes Play backup file."
+msgstr "Ceci n'est pas un fichier de sauvegarde de Choutes Play valide."
+
+#: choutes_play/launcher.py:8742 choutes_play/launcher.py:11649
+msgid "Select a prefix location"
+msgstr "Sélectionnez un emplacement pour le préfixe"
+
+#: choutes_play/launcher.py:8928
+#, python-format
+msgid "Duplicate %s"
+msgstr "Doublon %s"
+
+#: choutes_play/launcher.py:8989
+#, fuzzy
+#| msgid "Sign in to GOG"
+msgid "Sign in to Steam"
+msgstr "Se connecter à GOG"
+
+#: choutes_play/launcher.py:9014
+#, fuzzy
+#| msgid "User"
+msgid "Username"
+msgstr "Utilisateur"
+
+#: choutes_play/launcher.py:9014
+msgid "Password"
+msgstr ""
+
+#: choutes_play/launcher.py:9070 choutes_play/launcher.py:9893 choutes_play/launcher.py:11130
+msgid "Sign in"
+msgstr "Se connecter"
+
+#: choutes_play/launcher.py:9084 choutes_play/launcher.py:9892 choutes_play/launcher.py:11127
+#: choutes_play/launcher.py:11139
+msgid "Loading..."
+msgstr "Chargement..."
+
+#: choutes_play/launcher.py:9090
+#, fuzzy
+#| msgid "Failed to download Legendary"
+msgid "Failed to download Aurelia"
+msgstr "Le téléchargement de Legendary a échoué"
+
+#: choutes_play/launcher.py:9142 choutes_play/launcher.py:9221
+msgid "Approve this sign-in in your Steam Mobile app."
+msgstr ""
+
+#: choutes_play/launcher.py:9157
+msgid "QR sign-in is unavailable"
+msgstr ""
+
+#: choutes_play/launcher.py:9183 choutes_play/launcher.py:9194 choutes_play/launcher.py:9378
+msgid "Signing in..."
+msgstr "Connexion en cours..."
+
+#: choutes_play/launcher.py:9224
+msgid "Steam Guard code sent to your email"
+msgstr ""
+
+#: choutes_play/launcher.py:9226
+msgid "Steam Guard code from your Steam Mobile app"
+msgstr ""
+
+#: choutes_play/launcher.py:9236
+msgid "Approve this sign-in in your Steam Mobile app, then sign in again."
+msgstr ""
+
+#: choutes_play/launcher.py:9256 choutes_play/utils.py:2307 choutes_play/utils.py:2371
+#: choutes_play/utils.py:2378 choutes_play/utils.py:2470
+msgid "Sign-in failed"
+msgstr "La connexion a échoué"
+
+#: choutes_play/launcher.py:9277
+msgid "Sign in to Epic Games"
+msgstr "Se connecter à Epic Games"
+
+#: choutes_play/launcher.py:9403
+msgid "Sign in to GOG"
+msgstr "Se connecter à GOG"
+
+#: choutes_play/launcher.py:9422
+#, fuzzy
+#| msgid "Sign in to GOG"
+msgid "Sign in to Battle.net"
+msgstr "Se connecter à GOG"
+
+#: choutes_play/launcher.py:9478
+msgid "Don't show this next time"
+msgstr "Ne plus afficher"
+
+#: choutes_play/launcher.py:9592
+msgid "Blizzard does not allow third-party apps to connect to Battle.net."
+msgstr ""
+
+#: choutes_play/launcher.py:9593
+msgid ""
+"Use it at your own risk: your account could be suspended or banned.\n"
+"If you prefer a safe option, install the official Battle.net client."
+msgstr ""
+
+#: choutes_play/launcher.py:9596 choutes_play/utils.py:1561
+msgid "Warning"
+msgstr "Avertissement"
+
+#: choutes_play/launcher.py:9597 choutes_play/utils.py:3992
+msgid "Continue"
+msgstr "Continuer"
+
+#: choutes_play/launcher.py:9600
+#, fuzzy
+#| msgid "Install a launcher"
+msgid "Install Battle.net"
+msgstr "Installer un lanceur"
+
+#: choutes_play/launcher.py:9611
+#, python-brace-format
+msgid "Choutes Play {0} is available."
+msgstr ""
+
+#: choutes_play/launcher.py:9612
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to install it?"
+msgstr "Voulez-vous enregistrer les modifications ?"
+
+#: choutes_play/launcher.py:9614
+#, fuzzy
+#| msgid "Installed"
+msgid "Install"
+msgstr "Installé"
+
+#: choutes_play/launcher.py:9615
+#, fuzzy
+#| msgid "Latest"
+msgid "Later"
+msgstr "Plus récent"
+
+#: choutes_play/launcher.py:9617 choutes_play/launcher.py:9623
+msgid "Update"
+msgstr ""
+
+#: choutes_play/launcher.py:9649
+#, fuzzy, python-brace-format
+#| msgid "Downloading %s..."
+msgid "Downloading Choutes Play {0}..."
+msgstr "Téléchargement de %s..."
+
+#: choutes_play/launcher.py:9680
+#, fuzzy
+#| msgid "Failed to install %s"
+msgid "Failed to install the update."
+msgstr "L'installation de %s a échoué"
+
+#: choutes_play/launcher.py:9745
+msgid "New"
+msgstr "Nouveau"
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Pre-launch"
+msgstr "Pré-lancement"
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Command or script to run before the game"
+msgstr "Commande ou script à lancer avant le jeu"
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Post-launch"
+msgstr "Post-lancement"
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Command or script to run after the game"
+msgstr "Commande ou script à lancer après le jeu"
+
+#: choutes_play/launcher.py:9851
+msgid "Steam User"
+msgstr "Utilisateur Steam"
+
+#: choutes_play/launcher.py:9868 choutes_play/launcher.py:10413 choutes_play/launcher.py:10415
+msgid "No Steam users found"
+msgstr "Aucun utilisateur Steam trouvé"
+
+#: choutes_play/launcher.py:9884
+msgid "User"
+msgstr "Utilisateur"
+
+#: choutes_play/launcher.py:9910
+msgid "Account"
+msgstr ""
+
+#: choutes_play/launcher.py:9955
+msgid "Path to the game executable"
+msgstr "Chemin vers l'exécutable du jeu"
+
+#: choutes_play/launcher.py:9972
+msgid "Select an executable"
+msgstr "Sélectionner un exécutable"
+
+#: choutes_play/launcher.py:9973
+msgid "Run an installer"
+msgstr "Lancer un installateur"
+
+#: choutes_play/launcher.py:9990
+#, fuzzy
+#| msgid "Specific Proton"
+msgid "Specific Runtime"
+msgstr "Version spécifique de Proton"
+
+#: choutes_play/launcher.py:9998
+msgid "Path to the prefix"
+msgstr "Chemin vers le préfixe"
+
+#: choutes_play/launcher.py:10006
+msgid "Specific Proton"
+msgstr "Version spécifique de Proton"
+
+#: choutes_play/launcher.py:10017 choutes_play/shortcut.py:55
+msgid "Game Arguments"
+msgstr "Arguments du jeu"
+
+#: choutes_play/launcher.py:10045
+msgid "Shortcut"
+msgstr "Raccourci"
+
+#: choutes_play/launcher.py:10050
+msgid "Desktop"
+msgstr "Bureau"
+
+#: choutes_play/launcher.py:10051
+msgid "App Menu"
+msgstr "Menu des applications"
+
+#: choutes_play/launcher.py:10052
+msgid "Steam"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:10094 choutes_play/shortcut.py:152 choutes_play/utils.py:2710
+msgid "Launch Arguments"
+msgstr "Arguments de lancement"
+
+#: choutes_play/launcher.py:10095 choutes_play/shortcut.py:153
+msgid "Additional Application"
+msgstr "Application additionnelle"
+
+#: choutes_play/launcher.py:10219
+msgid "Refresh"
+msgstr "Rafraîchir"
+
+#: choutes_play/launcher.py:10222
+msgid "Load from file"
+msgstr "Charger depuis un fichier"
+
+#: choutes_play/launcher.py:10225
+msgid "Load from URL"
+msgstr "Charger depuis une URL"
+
+#: choutes_play/launcher.py:10228 choutes_play/proton_manager.py:334
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:426 choutes_play/proton_manager.py:453
+#: choutes_play/proton_manager.py:521
+msgid "Remove"
+msgstr "Enlever"
+
+#: choutes_play/launcher.py:10409
+#, fuzzy
+#| msgid "GameMode not found"
+msgid "Steam not found"
+msgstr "GameMode introuvable"
+
+#: choutes_play/launcher.py:10410
+msgid "To add Steam shortcuts, Choutes Play needs access to Steam."
+msgstr ""
+
+#: choutes_play/launcher.py:10410
+msgid "Run the commands below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:10419 choutes_play/shortcut.py:169
+msgid "Vulkan Layer not found"
+msgstr "Vulkan Layer introuvable"
+
+#: choutes_play/launcher.py:10570
+msgid "Select an image for the cover"
+msgstr "Sélectionner une image pour l'affiche"
+
+#: choutes_play/launcher.py:10571
+msgid "Select an image for the banner"
+msgstr "Sélectionner une image pour la bannière"
+
+#: choutes_play/launcher.py:10572
+msgid "Select an image for the icon"
+msgstr "Sélectionner une image pour l'icône"
+
+#: choutes_play/launcher.py:10602
+msgid "Enter the image URL"
+msgstr "Entrer l'URL de l'image"
+
+#: choutes_play/launcher.py:11129
+msgid "Not logged in"
+msgstr "Déconnecté"
+
+#: choutes_play/launcher.py:11130
+msgid "Switch User"
+msgstr "Changer d'utilisateur"
+
+#: choutes_play/launcher.py:11333
+msgid "Select an install location"
+msgstr "Sélectionner l'emplacement d'installation"
+
+#: choutes_play/launcher.py:11349
+msgid "Add a game"
+msgstr "Ajouter un jeu"
+
+#: choutes_play/launcher.py:11356
+msgid "Install a launcher"
+msgstr "Installer un lanceur"
+
+#: choutes_play/launcher.py:11364
+#, fuzzy
+#| msgid "WOW64 (experimental)"
+msgid "Experimental"
+msgstr "WOW64 (expérimental)"
+
+#: choutes_play/launcher.py:11418
+msgid "Select the game installer"
+msgstr "Sélectionner l'installateur du jeu"
+
+#: choutes_play/launcher.py:11626
+msgid "Select the game executable"
+msgstr "Sélectionner l'exécutable du jeu"
+
+#: choutes_play/proton_manager.py:161
+msgid "Retry"
+msgstr "Réessayer"
+
+#: choutes_play/proton_manager.py:203
+#, python-format
+msgid "GitHub rate limit reached until %s"
+msgstr "Limite de requêtes GitHub atteinte jusqu'au %s"
+
+#: choutes_play/proton_manager.py:205
+msgid "GitHub rate limit reached"
+msgstr "Limite de requêtes GitHub atteinte"
+
+#: choutes_play/proton_manager.py:207
+msgid "Set the GITHUB_TOKEN environment variable to raise the limit"
+msgstr ""
+"Paramétrez la variable d'environnement GITHUB_TOKEN afin d'augmenter la "
+"limite"
+
+#: choutes_play/proton_manager.py:209
+msgid "Could not reach the server"
+msgstr "Impossible d'atteindre le serveur"
+
+#: choutes_play/proton_manager.py:235
+msgid "Could not load releases"
+msgstr "Impossible de charger les versions"
+
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:393 choutes_play/proton_manager.py:426
+#: choutes_play/proton_manager.py:527 choutes_play/proton_manager.py:531
+#: choutes_play/proton_manager.py:541
+msgid "Download"
+msgstr "Télécharger"
+
+#: choutes_play/proton_manager.py:425
+msgid "Download failed"
+msgstr "Échec du téléchargement"
+
+#: choutes_play/runner.py:298
+msgid "Starting Steam game..."
+msgstr "Démarrage du jeu Steam..."
+
+#: choutes_play/runner.py:609 choutes_play/runner.py:946
+#, python-format
+msgid "Failed to install %s"
+msgstr "L'installation de %s a échoué"
+
+#: choutes_play/runner.py:612 choutes_play/runner.py:615
+#, fuzzy, python-format
+#| msgid "Do you want to save the changes?"
+msgid "Not enough space to install %s"
+msgstr "Voulez-vous enregistrer les modifications ?"
+
+#: choutes_play/runner.py:613
+#, python-format
+msgid "It needs %s, but only %s is free."
+msgstr ""
+
+#: choutes_play/runner.py:629
+#, python-format
+msgid "Failed to repair %s"
+msgstr "Impossible de réparer %s"
+
+#: choutes_play/runner.py:631
+#, python-format
+msgid "%s was repaired"
+msgstr "%s a été réparé"
+
+#: choutes_play/runner.py:656 choutes_play/runner.py:795 choutes_play/runner.py:882
+#: choutes_play/runner.py:955 choutes_play/runner.py:1267
+msgid "Installing"
+msgstr "Installation"
+
+#: choutes_play/runner.py:673 choutes_play/runner.py:813 choutes_play/runner.py:900
+#: choutes_play/runner.py:972
+msgid "Installed"
+msgstr "Installé"
+
+#: choutes_play/runner.py:680 choutes_play/runner.py:903 choutes_play/runner.py:993
+msgid "Syncing saves"
+msgstr "Synchronisation des sauvegardes"
+
+#: choutes_play/runner.py:697 choutes_play/runner.py:838 choutes_play/runner.py:980
+#, python-format
+msgid "Failed to launch %s"
+msgstr "Le lancement de %s a échoué"
+
+#: choutes_play/runner.py:723
+msgid "Installing prerequisites"
+msgstr "Installation des prérequis"
+
+#: choutes_play/runner.py:798 choutes_play/runner.py:885 choutes_play/runner.py:958
+#: choutes_play/runner.py:1200 choutes_play/runner.py:1267
+msgid "Verifying"
+msgstr "Vérification"
+
+#: choutes_play/runner.py:1077
+#, python-format
+msgid "%s was not found"
+msgstr "%s introuvable"
+
+#: choutes_play/runner.py:1078
+msgid "Please install it or use another Proton version."
+msgstr "Veuillez installer ou utiliser une autre version de Proton."
+
+#: choutes_play/runner.py:1236 choutes_play/runner.py:1273
+#, python-format
+msgid "Time remaining: %s"
+msgstr "Temps restant : %s"
+
+#: choutes_play/runner.py:1240 choutes_play/runner.py:1267 choutes_play/runner.py:1269
+#: choutes_play/runner.py:1271
+msgid "Downloading"
+msgstr "Téléchargement"
+
+#: choutes_play/runner.py:1320 choutes_play/runner.py:1339
+#, fuzzy
+#| msgid "is up to date"
+msgid "{} is up to date"
+msgstr "est à jour"
+
+#: choutes_play/runner.py:1323 choutes_play/runner.py:1328
+#, fuzzy
+#| msgid "Updating"
+msgid "Updating {}..."
+msgstr "Mise à jour"
+
+#: choutes_play/runner.py:1332
+#, fuzzy
+#| msgid "are up to date"
+msgid "{} are up to date"
+msgstr "sont à jour"
+
+#: choutes_play/runner.py:1394
+msgid "The keys and values were successfully added to the registry."
+msgstr "Les clés et valeurs ont été ajoutées au registre avec succès."
+
+#: choutes_play/tray_sni.py:264
+msgid "Open Choutes Play"
+msgstr "Ouvrir Choutes Play"
+
+#: choutes_play/tray_sni.py:265
+msgid "Quit"
+msgstr "Quitter"
+
+#: choutes_play/utils.py:1269 choutes_play/utils.py:1282
+msgid "Open"
+msgstr "Ouvrir"
+
+#: choutes_play/utils.py:1332
+msgid "Windows files"
+msgstr "Fichiers Windows"
+
+#: choutes_play/utils.py:1340
+msgid "All files"
+msgstr "Tous les fichiers"
+
+#: choutes_play/utils.py:1519
+msgid "Image files"
+msgstr "Fichiers d'images"
+
+#: choutes_play/utils.py:1561
+msgid "Confirmation"
+msgstr "Confirmation"
+
+#: choutes_play/utils.py:1646
+msgid "The selected file is not a valid image."
+msgstr "Le fichier sélectionné n'est pas un fichier d'image valide."
+
+#: choutes_play/utils.py:1647
+msgid "Please choose another one."
+msgstr "Veuillez en choisir un autre."
+
+#: choutes_play/utils.py:1753 choutes_play/utils.py:1761
+msgid "MangoHud not found"
+msgstr "MangoHud introuvable"
+
+#: choutes_play/utils.py:1754
+msgid "To use MangoHud, Choutes Play needs the MangoHud extension."
+msgstr ""
+
+#: choutes_play/utils.py:1760 choutes_play/utils.py:1774
+msgid ""
+"Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more"
+msgstr ""
+"Afficher un overlay afin de surveiller les FPS, températures, la charge CPU/"
+"GPU et autres"
+
+#: choutes_play/utils.py:1768 choutes_play/utils.py:1776
+msgid "Tweaks your system to improve performance"
+msgstr "Modifie votre système pour améliorer les performances"
+
+#: choutes_play/utils.py:1768
+msgid "GameMode not found"
+msgstr "GameMode introuvable"
+
+#: choutes_play/utils.py:1782
+msgid "Select an icon for the shortcut"
+msgstr "Sélectionner une icône pour le raccourci"
+
+#: choutes_play/utils.py:2227 choutes_play/utils.py:2228 choutes_play/utils.py:2229
+#: choutes_play/utils.py:2230
+msgid "Latest"
+msgstr "Plus récent"
+
+#: choutes_play/utils.py:2254 choutes_play/utils.py:2260
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: choutes_play/utils.py:2304
+msgid "Failed to download Legendary"
+msgstr "Le téléchargement de Legendary a échoué"
+
+#: choutes_play/utils.py:2368
+msgid "Failed to download GOGDL"
+msgstr "Le téléchargement de GOGDL a échoué"
+
+#: choutes_play/utils.py:2417
+#, python-format
+msgid "Could not remove %s"
+msgstr "Impossible de supprimer %s"
+
+#: choutes_play/utils.py:2429 choutes_play/utils.py:2506 choutes_play/utils.py:2555
+msgid "Uninstall failed"
+msgstr "La désinstallation a échoué"
+
+#: choutes_play/utils.py:2467
+#, fuzzy
+#| msgid "Failed to download Legendary"
+msgid "Failed to download Battle.net"
+msgstr "Le téléchargement de Legendary a échoué"
+
+#: choutes_play/utils.py:2659
+msgid "Select a command or script"
+msgstr "Sélectionner une commande ou un script"
+
+#: choutes_play/utils.py:2708
+msgid "Presets"
+msgstr "Préréglages"
+
+#: choutes_play/utils.py:2877 choutes_play/utils.py:3022
+msgid "Enable"
+msgstr "Activer"
+
+#: choutes_play/utils.py:2884
+msgid "Path to the application"
+msgstr "Chemin vers l'application"
+
+#: choutes_play/utils.py:2896
+msgid "Select an additional application"
+msgstr "Sélectionner une application additionnelle"
+
+#: choutes_play/utils.py:2914
+msgid "Delay (seconds)"
+msgstr "Délai (secondes)"
+
+#: choutes_play/utils.py:2923
+msgid "Run the application first"
+msgstr "Lancer l'application d'abord"
+
+#: choutes_play/utils.py:2979
+msgid "Lossless Scaling Location"
+msgstr "Emplacement de Lossless Scaling"
+
+#: choutes_play/utils.py:2985
+msgid "Lossless.dll location"
+msgstr "Emplacement de Lossless.dll"
+
+#: choutes_play/utils.py:2997
+msgid "Select the Lossless.dll file"
+msgstr "Sélectionner le fichier Lossless.dll"
+
+#: choutes_play/utils.py:3025
+msgid "Multiplier"
+msgstr "Multiplicateur"
+
+#: choutes_play/utils.py:3030
+msgid "Multiply the FPS"
+msgstr "Multiplie les FPS"
+
+#: choutes_play/utils.py:3032
+msgid "Flow Scale"
+msgstr "Échelle de débit"
+
+#: choutes_play/utils.py:3041
+msgid "Lower the internal motion estimation resolution"
+msgstr "Baisse la résolution de l'estimation interne du mouvement"
+
+#: choutes_play/utils.py:3043
+msgid "Performance Mode"
+msgstr "Mode performance"
+
+#: choutes_play/utils.py:3044
+msgid "Massively improve performance at the cost of quality"
+msgstr "Améliore massivement les performances aux dépens de la qualité"
+
+#: choutes_play/utils.py:3046
+msgid "HDR Mode"
+msgstr "Mode HDR"
+
+#: choutes_play/utils.py:3047
+msgid "Enable special HDR-only behavior"
+msgstr "Active un comportement unique au HDR"
+
+#: choutes_play/utils.py:3049
+msgid "Present Mode (Experimental)"
+msgstr "Mode présent (expérimental)"
+
+#: choutes_play/utils.py:3053
+msgid "Override the present mode"
+msgstr "Outrepasse le mode présent"
+
+#: choutes_play/utils.py:3464
+msgid "No SteamGridDB API key configured."
+msgstr "Aucune clé d'API SteamGridDB configurée."
+
+#: choutes_play/utils.py:3465
+msgid "Add your API key in Settings first."
+msgstr "Ajoutez d'abord votre clé API dans les paramètres."
+
+#: choutes_play/utils.py:3478
+msgid "Choose a cover"
+msgstr "Choisissez une affiche"
+
+#: choutes_play/utils.py:3479
+msgid "Choose a banner"
+msgstr "Choisissez une bannière"
+
+#: choutes_play/utils.py:3480
+msgid "Choose an icon"
+msgstr "Choisissez une icône"
+
+#: choutes_play/utils.py:3614
+msgid "No results found"
+msgstr "Aucun résultat"
+
+#: choutes_play/utils.py:3972
+msgid "Are you enjoying Choutes Play?"
+msgstr "Appréciez-vous Choutes Play ?"
+
+#: choutes_play/utils.py:3976
+msgid "Please consider donating"
+msgstr "Veuillez considérer une donation"
+
+#: choutes_play/utils.py:3982
+msgid "Never show this message again"
+msgstr "Ne plus afficher ce message"
+
+#: choutes_play/utils.py:4024
+#, python-format
+msgid "The local saves of %s are different from the cloud saves."
+msgstr "La sauvegarde locale de %s est différente de la sauvegarde distante."
+
+#: choutes_play/utils.py:4025
+msgid "Which saves do you want to keep?"
+msgstr "Quelle sauvegarde souhaitez-vous conserver ?"
+
+#: choutes_play/utils.py:4026
+msgid "Keep cloud saves"
+msgstr "Conserver la sauvegarde distante"
+
+#: choutes_play/utils.py:4027
+msgid "Keep local saves"
+msgstr "Conserver la sauvegarde locale"
+
+#: choutes_play/utils.py:4029
+msgid "Save conflict"
+msgstr "Conserver le conflit"
+
+#, fuzzy
+#~| msgid "Present Mode (Experimental)"
+#~ msgid "Battle.net (Experimental)"
+#~ msgstr "Mode présent (expérimental)"
+
+#~ msgid "Text"
+#~ msgstr "Texte"
+
+#~ msgid "Zoom"
+#~ msgstr "Zoom"
+
+#~ msgid "Search..."
+#~ msgstr "Rechercher..."
+
+#, fuzzy
+#~| msgid "Search..."
+#~ msgid "Search"
+#~ msgstr "Rechercher..."
+
+#~ msgid "Displays a zoom slider to adjust the size of games"
+#~ msgstr "Affiche une barre de zoom pour ajuster la taille des jeux"
+
+#~ msgid "Windows Game"
+#~ msgstr "Jeu Windows"
+
+#~ msgid "Linux Game"
+#~ msgstr "Jeu Linux"
+
+#~ msgid "Run"
+#~ msgstr "Lancer"
+
+#~ msgid "Run a file in the prefix"
+#~ msgstr "Lancer un fichier dans le préfixe"
+
+#~ msgid "Already installed in this location"
+#~ msgstr "Déjà présent à cet emplacement"
+
+#~ msgid "Add"
+#~ msgstr "Ajouter"
+
+#~ msgid "Manage categories..."
+#~ msgstr "Gérer les catégories..."
+
+#~ msgid "New Game/App"
+#~ msgstr "Nouveau jeu / application"
+
+#~ msgid "Lossless Scaling Frame Generation"
+#~ msgstr "Lossless Scaling Frame Generation"
+
+#~ msgid "Overview Color"
+#~ msgstr "Couleur de l'aperçu"
+
+#~ msgid "Solid color"
+#~ msgstr "Couleur solide"
+
+#~ msgid "Default Proton"
+#~ msgstr "Proton par défaut"
+
+#~ msgid "Covers or Carrousel mode"
+#~ msgstr "Mode bannière ou carrousel"
+
+#~ msgid "Grid or Covers mode"
+#~ msgstr "Mode grille ou bannières"
+
+#~ msgid "Adwaita theme"
+#~ msgstr "Thème Adwaita"
+
+#, python-format
+#~ msgid "Delete %s"
+#~ msgstr "Supprimer %s"
+
+#~ msgid "Header bar"
+#~ msgstr "Barre d'en-tête"
+
+#~ msgid "Components are up to date"
+#~ msgstr "Les composants sont à jour"
+
+#~ msgid "Close"
+#~ msgstr "Fermer"
+
+#~ msgid "Backup/Restore Settings"
+#~ msgstr "Paramètres de sauvegarde / restauration"
+
+#~ msgid "Interface Sounds"
+#~ msgstr "Sons de l'interface"
+
+#~ msgid "Sound"
+#~ msgstr "Son"
+
+#~ msgid "Volume"
+#~ msgstr "Volume"
+
+#~ msgid "Navigate"
+#~ msgstr "Naviguer"
+
+#~ msgid "Sound file"
+#~ msgstr "Fichier son"
+
+#~ msgid "Preview"
+#~ msgstr "Aperçu"
+
+#~ msgid "Select a sound file"
+#~ msgstr "Sélectionner un fichier audio"
+
+#~ msgid "Audio files"
+#~ msgstr "Fichiers audio"
+
+#~ msgid "Launch Settings"
+#~ msgstr "Paramètres de lancement"
+
+#~ msgid "Additional application to run with the game"
+#~ msgstr "Application additionnelle à lance avec le jeu"
+
+#~ msgid "Extracting"
+#~ msgstr "Extraction"
+
+#~ msgid "Discrete GPU"
+#~ msgstr "GPU discret"
+
+#~ msgid "Internet connection error"
+#~ msgstr "Erreur de connexion à internet"
+
+#, fuzzy
+#~| msgid "Automatic Backup"
+#~ msgid "Automatic backup failed."
+#~ msgstr "Sauvegardes automatiques"
+
+#, fuzzy
+#~| msgid "Backup"
+#~ msgid "Backing up..."
+#~ msgstr "Sauvegarder"
+
+#~ msgid "Proton may generate huge log files."
+#~ msgstr "Proton peut générer des journaux lourds."
+
+#~ msgid "Enable logging only when debugging a problem."
+#~ msgstr ""
+#~ "Activer la journalisation uniquement lors du débogage d'un problème."
+
+#~ msgid "Logging"
+#~ msgstr "Journalisation"
+
+#, fuzzy
+#~| msgid "Playtime"
+#~ msgid "Playtime: —"
+#~ msgstr "Temps de jeu"
+
+#, fuzzy
+#~| msgid "Light"
+#~ msgid "Right"
+#~ msgstr "Clair"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "{} played"
+#~ msgstr "Dernier jeu lancé"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "Last week"
+#~ msgstr "Dernier jeu lancé"
+
+#, fuzzy
+#~| msgid "Monthly"
+#~ msgid "Last month"
+#~ msgstr "Mensuelles"
+
+#, fuzzy
+#~| msgid "Monthly"
+#~ msgid "months"
+#~ msgstr "Mensuelles"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "Last year"
+#~ msgstr "Dernier jeu lancé"
+
+#, fuzzy
+#~| msgid "Daily"
+#~ msgid "day"
+#~ msgstr "Quotidiennes"
+
+#, fuzzy
+#~| msgid "Last backup:"
+#~ msgid "Choutes Play Backup"
+#~ msgstr "Dernière sauvegarde :"
+
+#, fuzzy
+#~| msgid "Backup now"
+#~ msgid "Backup now ({})"
+#~ msgstr "Sauvegarder maintenant"
+
+#~ msgid "Prefixes and Protons will not be backed up!"
+#~ msgstr "Les préfixes et protons ne seront pas sauvegardés !"
+
+#~ msgid "ZIP files"
+#~ msgstr "Fichiers ZIP"
+
+#, fuzzy
+#~| msgid "Select a file to run in the prefix"
+#~ msgid "Select an installer to run in the prefix"
+#~ msgstr "Sélectionner un fichier à lancer dans le préfixe"
+
+#, fuzzy
+#~| msgid "Steam"
+#~ msgid "SteamRT4"
+#~ msgstr "Steam"
+
+#~ msgid "Runs the game without the Steam Runtime"
+#~ msgstr "Lance le jeu sans Steam Runtime"
+
+#~ msgid "SteamGridDB API Key"
+#~ msgstr "clé d'API SteamGridDB"
+
+#~ msgid "Categories and sort"
+#~ msgstr "Catégories et tri"
+
+#~ msgid "Choutes Play Proton Manager"
+#~ msgstr "Gestionnaire de Proton Choutes Play"
+
+#~ msgid "Error during download"
+#~ msgstr "Erreur lors du téléchargement"
+
+#~ msgid "Mode"
+#~ msgstr "Mode"
+
+#~ msgid "UI Customization"
+#~ msgstr "Personnalisation de l'UI"
+
+#~ msgid "Environment"
+#~ msgstr "Environnement"

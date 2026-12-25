@@ -60,7 +60,7 @@ Window {
     readonly property var profiles: [
         { id: "gaming", title: qsTr("Gaming"), icon: "choutes-profile-gaming",
           line: qsTr("Steam, game launchers, and the tools that make games run best."),
-          items: [qsTr("Steam"), qsTr("Faugus Launcher"), qsTr("ProtonPlus"), qsTr("Prism Launcher"), qsTr("Sober"), qsTr("GameMode, MangoHud, Gamescope")] },
+          items: [qsTr("Steam"), qsTr("Choutes Play"), qsTr("ProtonPlus"), qsTr("Prism Launcher"), qsTr("Sober"), qsTr("GameMode, MangoHud, Gamescope")] },
         { id: "daily", title: qsTr("Daily Use"), icon: "choutes-profile-daily",
           line: qsTr("Work, study, browsing, and Windows programs, without the games."),
           items: [qsTr("ONLYOFFICE"), qsTr("Windows App Support"), qsTr("Helium, Showtime, Gwenview"), qsTr("Printing and scanning")] },

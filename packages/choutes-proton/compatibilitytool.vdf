@@ -1,0 +1,13 @@
+"compatibilitytools"
+{
+  "compat_tools"
+  {
+    "choutes-proton" // Internal name of this tool
+    {
+      "install_path" "."
+      "display_name" "Choutes Proton"
+      "from_oslist"  "windows"
+      "to_oslist"    "linux"
+    }
+  }
+}

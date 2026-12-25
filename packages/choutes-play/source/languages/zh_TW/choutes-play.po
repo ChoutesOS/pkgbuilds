@@ -1,0 +1,2228 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 22:58+0000\n"
+"PO-Revision-Date: 2026-12-23 23:26+0000\n"
+"Last-Translator: orange-seele <orange-seele@users.noreply.hosted.weblate.org>"
+"\n"
+"Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
+"projects/choutes-play/choutes-play/zh_Hant/>\n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: choutes_play/backup.py:177 choutes_play/backup.py:326
+msgid "Calculating..."
+msgstr "正在計算..."
+
+#: choutes_play/backup.py:199
+msgid "Game"
+msgstr "遊戲"
+
+#: choutes_play/backup.py:204 choutes_play/backup.py:368 choutes_play/launcher.py:9994
+msgid "Prefix"
+msgstr "Prefix"
+
+#: choutes_play/backup.py:209 choutes_play/backup.py:393 choutes_play/launcher.py:3297
+#: choutes_play/launcher.py:3326
+msgid "Size"
+msgstr "檔案大小"
+
+#: choutes_play/backup.py:221 choutes_play/backup.py:284 choutes_play/backup.py:405
+#: choutes_play/backup.py:534
+msgid "Total:"
+msgstr "總計："
+
+#: choutes_play/backup.py:347
+msgid "Game/App"
+msgstr "遊戲 / 應用程式"
+
+#: choutes_play/backup.py:389
+msgid "Shortcuts"
+msgstr "捷徑"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:8105
+msgid "Proton"
+msgstr "Proton"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:9915
+#: choutes_play/launcher.py:9951 choutes_play/utils.py:2880
+msgid "Path"
+msgstr "路徑"
+
+#: choutes_play/backup.py:640
+msgid "Backup Destination"
+msgstr "備份儲存位置"
+
+#: choutes_play/backup.py:653
+msgid "Backup destination path"
+msgstr "備份儲存路徑"
+
+#: choutes_play/backup.py:666
+msgid "No backup yet"
+msgstr "尚無備份存檔"
+
+#: choutes_play/backup.py:667 choutes_play/backup.py:1019
+msgid "Last backup:"
+msgstr "上次備份："
+
+#: choutes_play/backup.py:671 choutes_play/backup.py:937
+msgid "Backup now"
+msgstr "立即備份"
+
+#: choutes_play/backup.py:682
+msgid "Automatic Backup"
+msgstr "自動備份"
+
+#: choutes_play/backup.py:688
+msgid "Monday"
+msgstr "星期一"
+
+#: choutes_play/backup.py:689
+msgid "Tuesday"
+msgstr "星期二"
+
+#: choutes_play/backup.py:690
+msgid "Wednesday"
+msgstr "星期三"
+
+#: choutes_play/backup.py:691
+msgid "Thursday"
+msgstr "星期四"
+
+#: choutes_play/backup.py:692
+msgid "Friday"
+msgstr "星期五"
+
+#: choutes_play/backup.py:693
+msgid "Saturday"
+msgstr "星期六"
+
+#: choutes_play/backup.py:694
+msgid "Sunday"
+msgstr "星期日"
+
+#: choutes_play/backup.py:779 choutes_play/backup.py:1114 choutes_play/launcher.py:3375
+#: choutes_play/launcher.py:8210 choutes_play/launcher.py:8937 choutes_play/launcher.py:9068
+#: choutes_play/launcher.py:9598 choutes_play/launcher.py:9654 choutes_play/launcher.py:10076
+#: choutes_play/launcher.py:10610 choutes_play/proton_manager.py:401
+#: choutes_play/proton_manager.py:490 choutes_play/shortcut.py:76 choutes_play/utils.py:1270
+#: choutes_play/utils.py:1281
+msgid "Cancel"
+msgstr "取消"
+
+#: choutes_play/backup.py:783 choutes_play/backup.py:1118 choutes_play/backup.py:1306
+#: choutes_play/launcher.py:8214 choutes_play/launcher.py:8734 choutes_play/launcher.py:8941
+#: choutes_play/launcher.py:10080 choutes_play/launcher.py:10606 choutes_play/shortcut.py:80
+#: choutes_play/utils.py:1623
+msgid "Ok"
+msgstr "確定"
+
+#: choutes_play/backup.py:825 choutes_play/backup.py:856 choutes_play/utils.py:2274
+msgid "Disabled"
+msgstr "已停用"
+
+#: choutes_play/backup.py:826 choutes_play/backup.py:858
+msgid "Daily"
+msgstr "每日"
+
+#: choutes_play/backup.py:831 choutes_play/backup.py:852
+msgid "Weekly"
+msgstr "每週"
+
+#: choutes_play/backup.py:837 choutes_play/backup.py:854
+msgid "Monthly"
+msgstr "每月"
+
+#: choutes_play/backup.py:854
+msgid "Day"
+msgstr "日"
+
+#: choutes_play/backup.py:900
+msgid "Select the backup destination"
+msgstr "選擇備份儲存位置"
+
+#: choutes_play/backup.py:943
+msgid "Cancelling..."
+msgstr "正在取消..."
+
+#: choutes_play/backup.py:960
+msgid "Do you want to save the backup settings?"
+msgstr "要儲存備份設定嗎？"
+
+#: choutes_play/backup.py:962 choutes_play/backup.py:1320 choutes_play/launcher.py:1532
+#: choutes_play/launcher.py:3079 choutes_play/launcher.py:3976 choutes_play/launcher.py:5387
+#: choutes_play/launcher.py:7372 choutes_play/launcher.py:8734
+msgid "Yes"
+msgstr "是"
+
+#: choutes_play/backup.py:963 choutes_play/backup.py:1321 choutes_play/launcher.py:1533
+#: choutes_play/launcher.py:3080 choutes_play/launcher.py:3976 choutes_play/launcher.py:5388
+#: choutes_play/launcher.py:7373 choutes_play/launcher.py:8735
+msgid "No"
+msgstr "否"
+
+#: choutes_play/backup.py:975 choutes_play/backup_daemon.py:566
+msgid "Backup failed: not enough disk space ({} needed, {} available)."
+msgstr "備份失敗：磁碟空間不足 (需要 {}，可用 {})。"
+
+#: choutes_play/backup.py:985 choutes_play/backup.py:1027
+msgid "Cancel backup"
+msgstr "取消備份"
+
+#: choutes_play/backup.py:1104
+msgid "Extracting backup..."
+msgstr "正在解壓縮備份檔..."
+
+#: choutes_play/backup.py:1261
+msgid "Restoring backup..."
+msgstr "正在還原備份..."
+
+#: choutes_play/backup.py:1303
+msgid "Failed to restore backup:"
+msgstr "還原備份失敗："
+
+#: choutes_play/backup.py:1304 choutes_play/backup.py:1318 choutes_play/launcher.py:8675
+msgid "Restore Backup"
+msgstr "還原備份"
+
+#: choutes_play/backup.py:1317 choutes_play/launcher.py:8721
+msgid "Are you sure you want to overwrite the settings?"
+msgstr "確定要覆寫現有設定嗎？"
+
+#: choutes_play/backup_daemon.py:158
+msgid "Default Prefix"
+msgstr "預設 Prefix"
+
+#: choutes_play/backup_daemon.py:517
+msgid "Backup started"
+msgstr "已開始備份"
+
+#: choutes_play/backup_daemon.py:529
+msgid "Backup cancelled"
+msgstr "已取消備份"
+
+#: choutes_play/backup_daemon.py:531
+msgid "Backup completed"
+msgstr "備份已完成"
+
+#: choutes_play/backup_daemon.py:589 choutes_play/backup_daemon.py:784
+msgid "Backup failed."
+msgstr "備份失敗。"
+
+#: choutes_play/keyboard.py:34
+msgid "Virtual Keyboard"
+msgstr "虛擬鍵盤"
+
+#: choutes_play/launcher.py:1511 choutes_play/launcher.py:1750 choutes_play/launcher.py:2124
+#: choutes_play/launcher.py:2145 choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3062 choutes_play/launcher.py:3125
+msgid "All"
+msgstr "所有遊戲"
+
+#: choutes_play/launcher.py:1513 choutes_play/launcher.py:1752 choutes_play/launcher.py:2138
+#: choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+msgid "Uncategorized"
+msgstr "未分類"
+
+#: choutes_play/launcher.py:1530
+msgid "Are you sure you want to quit?"
+msgstr "確定要結束嗎？"
+
+#: choutes_play/launcher.py:1539
+msgid "An installation is in progress."
+msgstr "目前正在安裝中。"
+
+#: choutes_play/launcher.py:1542
+msgid "A backup is in progress."
+msgstr "目前正在備份中。"
+
+#: choutes_play/launcher.py:1721
+msgid "Kill all running games"
+msgstr "強制結束所有執行中的遊戲"
+
+#: choutes_play/launcher.py:1727
+msgid "Filter..."
+msgstr "篩選…"
+
+#: choutes_play/launcher.py:1737
+msgid "Alphabetical"
+msgstr "依名稱排序"
+
+#: choutes_play/launcher.py:1738 choutes_play/launcher.py:4477
+msgid "Playtime"
+msgstr "依遊玩時數排序"
+
+#: choutes_play/launcher.py:1739 choutes_play/launcher.py:5337
+msgid "Last played"
+msgstr "依最近遊玩時間排序"
+
+#: choutes_play/launcher.py:1740 choutes_play/launcher.py:3255
+msgid "Custom"
+msgstr "自訂"
+
+#: choutes_play/launcher.py:2139 choutes_play/launcher.py:2140 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3061 choutes_play/launcher.py:4133 choutes_play/launcher.py:4144
+#: choutes_play/launcher.py:5459
+msgid "None"
+msgstr "無"
+
+#: choutes_play/launcher.py:2986
+msgid "Manage categories"
+msgstr "管理分類"
+
+#: choutes_play/launcher.py:3020
+msgid "Manage Categories"
+msgstr "管理分類"
+
+#: choutes_play/launcher.py:3076 choutes_play/launcher.py:3947
+msgid "Are you sure you want to delete?"
+msgstr "確定要刪除嗎？"
+
+#: choutes_play/launcher.py:3077 choutes_play/launcher.py:4184
+msgid "Delete"
+msgstr "刪除"
+
+#: choutes_play/launcher.py:3252 choutes_play/launcher.py:3265 choutes_play/launcher.py:3272
+#: choutes_play/launcher.py:8062 choutes_play/launcher.py:8123 choutes_play/launcher.py:10013
+#: choutes_play/shortcut.py:51 choutes_play/utils.py:2227 choutes_play/utils.py:2270
+#: choutes_play/utils.py:3054
+msgid "Default"
+msgstr "預設"
+
+#: choutes_play/launcher.py:3253
+msgid "Accent color"
+msgstr "強調色"
+
+#: choutes_play/launcher.py:3254
+msgid "Dominant color"
+msgstr "主色調"
+
+#: choutes_play/launcher.py:3257
+msgid "Background color"
+msgstr "背景顏色"
+
+#: choutes_play/launcher.py:3266
+msgid "Light"
+msgstr "淺色模式"
+
+#: choutes_play/launcher.py:3267
+msgid "Dark"
+msgstr "深色模式"
+
+#: choutes_play/launcher.py:3269
+msgid "Color Scheme"
+msgstr "配色方案"
+
+#: choutes_play/launcher.py:3272
+msgid "Accent Color"
+msgstr "強調色"
+
+#: choutes_play/launcher.py:3273 choutes_play/launcher.py:3274
+msgid "Background"
+msgstr "背景"
+
+#: choutes_play/launcher.py:3274
+msgid "Widgets"
+msgstr "小工具"
+
+#: choutes_play/launcher.py:3274
+msgid "Text/Icon"
+msgstr "文字 / 圖示"
+
+#: choutes_play/launcher.py:3275 choutes_play/launcher.py:3340
+msgid "Overview"
+msgstr "概覽"
+
+#: choutes_play/launcher.py:3276 choutes_play/launcher.py:8930 choutes_play/launcher.py:9871
+#: choutes_play/launcher.py:9897 choutes_play/launcher.py:9929 choutes_play/shortcut.py:41
+msgid "Title"
+msgstr "標題"
+
+#: choutes_play/launcher.py:3277
+msgid "Title outline"
+msgstr "標題外框"
+
+#: choutes_play/launcher.py:3278
+msgid "Details text"
+msgstr "詳細資訊文字"
+
+#: choutes_play/launcher.py:3279
+msgid "Details background"
+msgstr "詳細資訊背景"
+
+#: choutes_play/launcher.py:3280
+msgid "Details border"
+msgstr "詳細資訊邊框"
+
+#: choutes_play/launcher.py:3292
+msgid "Above"
+msgstr "上方"
+
+#: choutes_play/launcher.py:3293
+msgid "Below"
+msgstr "下方"
+
+#: choutes_play/launcher.py:3296 choutes_play/launcher.py:3324
+msgid "Position"
+msgstr "位置"
+
+#: choutes_play/launcher.py:3302
+msgid "Top"
+msgstr "頂部"
+
+#: choutes_play/launcher.py:3302
+msgid "Middle"
+msgstr "置中"
+
+#: choutes_play/launcher.py:3302
+msgid "Bottom"
+msgstr "底部"
+
+#: choutes_play/launcher.py:3304
+msgid "Sets how games are positioned on the screen"
+msgstr "設定遊戲在畫面上的排列方式"
+
+#: choutes_play/launcher.py:3306
+msgid "Vertical"
+msgstr "垂直"
+
+#: choutes_play/launcher.py:3307
+msgid "Horizontal"
+msgstr "水平"
+
+#: choutes_play/launcher.py:3308
+msgid "Sets how games are scrolled through"
+msgstr "設定遊戲清單的捲動方向"
+
+#: choutes_play/launcher.py:3310
+msgid "Carousel"
+msgstr "輪播"
+
+#: choutes_play/launcher.py:3311
+msgid "Shelf"
+msgstr "架位"
+
+#: choutes_play/launcher.py:3325
+msgid "Orientation"
+msgstr "排列方向"
+
+#: choutes_play/launcher.py:3327
+msgid "Style"
+msgstr "樣式"
+
+#: choutes_play/launcher.py:3331
+msgid "Layout"
+msgstr "排列方式"
+
+#: choutes_play/launcher.py:3337
+msgid "Labels"
+msgstr "標籤"
+
+#: choutes_play/launcher.py:3337
+msgid "Displays the game title below the cover"
+msgstr "在封面下方顯示遊戲名稱"
+
+#: choutes_play/launcher.py:3338
+msgid "Platform icons"
+msgstr "平台圖示"
+
+#: choutes_play/launcher.py:3338
+msgid "Displays the platform icon on each game"
+msgstr "在每款遊戲上顯示平台圖示"
+
+#: choutes_play/launcher.py:3339
+msgid "Banner"
+msgstr "橫幅"
+
+#: choutes_play/launcher.py:3339 choutes_play/launcher.py:3668
+msgid "Displays a banner for the currently selected game"
+msgstr "顯示目前選取遊戲的橫幅"
+
+#: choutes_play/launcher.py:3340
+msgid ""
+"Displays a panel with the game title, categories, playtime, and last played "
+"date"
+msgstr "顯示遊戲資訊面板，包含遊戲名稱、分類、遊玩時間與上次遊玩日期"
+
+#: choutes_play/launcher.py:3341
+msgid "Hidden games"
+msgstr "隱藏的遊戲"
+
+#: choutes_play/launcher.py:3341
+msgid "Displays hidden games"
+msgstr "顯示隱藏的遊戲"
+
+#: choutes_play/launcher.py:3341
+msgid "Ctrl+H toggles hidden games"
+msgstr "按 Ctrl+H 可切換顯示隱藏遊戲"
+
+#: choutes_play/launcher.py:3342
+msgid "Auto-hide"
+msgstr "自動隱藏"
+
+#: choutes_play/launcher.py:3342
+msgid "Automatically hides widgets"
+msgstr "自動隱藏小工具"
+
+#: choutes_play/launcher.py:3343
+msgid "Filter"
+msgstr "篩選"
+
+#: choutes_play/launcher.py:3343
+msgid "Displays a button to filter games"
+msgstr "顯示篩選遊戲的按鈕"
+
+#: choutes_play/launcher.py:3343
+msgid "Ctrl+F opens the filter"
+msgstr "按下 Ctrl+F 開啟篩選功能"
+
+#: choutes_play/launcher.py:3344 choutes_play/launcher.py:5321
+msgid "Categories"
+msgstr "分類"
+
+#: choutes_play/launcher.py:3344
+msgid "Displays a button to manage game categories"
+msgstr "顯示管理遊戲分類的按鈕"
+
+#: choutes_play/launcher.py:3345
+msgid "Clock"
+msgstr "時鐘"
+
+#: choutes_play/launcher.py:3345
+msgid "Displays a clock"
+msgstr "顯示時鐘"
+
+#: choutes_play/launcher.py:3346
+msgid "Sort"
+msgstr "排序方式"
+
+#: choutes_play/launcher.py:3346
+msgid "Displays a button to change the game sorting order"
+msgstr "顯示變更遊戲排序方式的按鈕"
+
+#: choutes_play/launcher.py:3347
+msgid "Kill"
+msgstr "強制結束"
+
+#: choutes_play/launcher.py:3347
+msgid "Displays a button to kill all running games"
+msgstr "顯示可強制結束所有執行中遊戲的按鈕"
+
+#: choutes_play/launcher.py:3353
+msgid "Display"
+msgstr "顯示"
+
+#: choutes_play/launcher.py:3378
+msgid "Done"
+msgstr "完成"
+
+#: choutes_play/launcher.py:3390
+msgid "Restore Defaults"
+msgstr "還原預設值"
+
+#: choutes_play/launcher.py:3531
+msgid "Opacity"
+msgstr "不透明度"
+
+#: choutes_play/launcher.py:3669
+msgid "Covers or Showcase mode with SteamGridDB"
+msgstr "使用 SteamGridDB 封面或展示模式"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Rows"
+msgstr "最大列數"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Columns"
+msgstr "最大欄數"
+
+#: choutes_play/launcher.py:3832
+msgid "Shut down"
+msgstr "關機"
+
+#: choutes_play/launcher.py:3833
+msgid "Reboot"
+msgstr "重新啟動"
+
+#: choutes_play/launcher.py:3834
+msgid "Close Choutes Play"
+msgstr "關閉 Choutes Play"
+
+#: choutes_play/launcher.py:3949
+msgid "Uninstall the game"
+msgstr "解除安裝遊戲"
+
+#: choutes_play/launcher.py:3954
+msgid "Delete the prefix:"
+msgstr "刪除 Prefix 目錄："
+
+#: choutes_play/launcher.py:3961
+#, python-format
+msgid "WARNING: This prefix is used by %d other games."
+msgstr "警告：此 Prefix 仍有 %d 款其他遊戲正在共用。"
+
+#: choutes_play/launcher.py:3963
+msgid "WARNING: This prefix is used by 1 other game."
+msgstr "警告：此 Prefix 仍有 1 款其他遊戲正在共用。"
+
+#: choutes_play/launcher.py:4080
+msgid "Playtime: {}"
+msgstr "遊玩時數"
+
+#: choutes_play/launcher.py:4088
+msgid "Playing for: {}"
+msgstr "本次遊玩時間：{}"
+
+#: choutes_play/launcher.py:4093
+msgid "Last played: {}"
+msgstr "上次遊玩：{}"
+
+#: choutes_play/launcher.py:4094 choutes_play/launcher.py:5338
+msgid "Never played"
+msgstr "從未遊玩"
+
+#: choutes_play/launcher.py:4122
+msgid "Remove from hidden"
+msgstr "取消隱藏"
+
+#: choutes_play/launcher.py:4122
+msgid "Hide"
+msgstr "隱藏"
+
+#: choutes_play/launcher.py:4125 choutes_play/utils.py:3880
+msgid "Stop"
+msgstr "停止"
+
+#: choutes_play/launcher.py:4127
+msgid "Play with logs"
+msgstr "啟動遊戲並記錄日誌"
+
+#: choutes_play/launcher.py:4129
+msgid "Play"
+msgstr "啟動遊戲"
+
+#: choutes_play/launcher.py:4183
+msgid "Edit"
+msgstr "編輯"
+
+#: choutes_play/launcher.py:4187
+msgid "Repair"
+msgstr "修復"
+
+#: choutes_play/launcher.py:4188 choutes_play/launcher.py:5385
+msgid "Uninstall"
+msgstr "解除安裝"
+
+#: choutes_play/launcher.py:4191
+msgid "Duplicate"
+msgstr "建立副本"
+
+#: choutes_play/launcher.py:4194 choutes_play/launcher.py:5321
+msgid "Category"
+msgstr "分類"
+
+#: choutes_play/launcher.py:4196
+msgid "Open game location"
+msgstr "開啟遊戲安裝目錄"
+
+#: choutes_play/launcher.py:4199
+msgid "Open prefix location"
+msgstr "開啟 Prefix 目錄"
+
+#: choutes_play/launcher.py:4202
+msgid "Show logs"
+msgstr "檢視日誌"
+
+#: choutes_play/launcher.py:4209
+msgid "Run file in the prefix"
+msgstr "在此 Prefix 中執行程式"
+
+#: choutes_play/launcher.py:4223
+msgid "Clear recent"
+msgstr "清除最近遊玩紀錄"
+
+#: choutes_play/launcher.py:4226 choutes_play/launcher.py:4274
+msgid "Recent"
+msgstr "最近遊玩"
+
+#: choutes_play/launcher.py:4344
+msgid "{} hour"
+msgstr "{} 小時"
+
+#: choutes_play/launcher.py:4344
+msgid "{} hours"
+msgstr "{} 小時"
+
+#: choutes_play/launcher.py:4347
+msgid "{} minute"
+msgstr "{} 分鐘"
+
+#: choutes_play/launcher.py:4347
+msgid "{} minutes"
+msgstr "{} 分鐘"
+
+#: choutes_play/launcher.py:4354 choutes_play/launcher.py:4371
+msgid "Less than a minute"
+msgstr "不到一分鐘"
+
+#: choutes_play/launcher.py:4403
+msgid "Just now"
+msgstr "剛剛"
+
+#: choutes_play/launcher.py:4408
+msgid "A minute ago"
+msgstr "1 分鐘前"
+
+#: choutes_play/launcher.py:4409
+msgid "{} minutes ago"
+msgstr "{} 分鐘前"
+
+#: choutes_play/launcher.py:4414
+msgid "An hour ago"
+msgstr "1 小時前"
+
+#: choutes_play/launcher.py:4415
+msgid "{} hours ago"
+msgstr "{} 小時前"
+
+#: choutes_play/launcher.py:4420
+msgid "Yesterday"
+msgstr "昨天"
+
+#: choutes_play/launcher.py:4421
+msgid "{} days ago"
+msgstr "{} 天前"
+
+#: choutes_play/launcher.py:4426
+msgid "A week ago"
+msgstr "1 週前"
+
+#: choutes_play/launcher.py:4427
+msgid "{} weeks ago"
+msgstr "{} 週前"
+
+#: choutes_play/launcher.py:4432
+msgid "A month ago"
+msgstr "1 個月前"
+
+#: choutes_play/launcher.py:4433
+msgid "{} months ago"
+msgstr "{} 個月前"
+
+#: choutes_play/launcher.py:4437
+msgid "A year ago"
+msgstr "1 年前"
+
+#: choutes_play/launcher.py:4438
+msgid "{} years ago"
+msgstr "{} 年前"
+
+#: choutes_play/launcher.py:5326
+msgid "Playing for"
+msgstr "本次遊玩時間"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d"
+msgstr "%B %-d"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d, %Y"
+msgstr "%B %-d, %Y"
+
+#: choutes_play/launcher.py:5384
+#, python-format
+msgid "Uninstall %s?"
+msgstr "要解除安裝 %s 嗎？"
+
+#: choutes_play/launcher.py:5396
+#, python-format
+msgid "Failed to uninstall %s"
+msgstr "無法解除安裝 %s"
+
+#: choutes_play/launcher.py:5555
+msgid "Select a file to run in the prefix"
+msgstr "選擇要在 Prefix 中執行的檔案"
+
+#: choutes_play/launcher.py:5598
+#, python-format
+msgid "%s Logs"
+msgstr "%s 日誌"
+
+#: choutes_play/launcher.py:5635 choutes_play/utils.py:1617
+msgid "Copy to clipboard"
+msgstr "複製至剪貼簿"
+
+#: choutes_play/launcher.py:5639
+msgid "Open file location"
+msgstr "開啟檔案位置"
+
+#: choutes_play/launcher.py:5689 choutes_play/launcher.py:7183
+#, python-format
+msgid "%s already exists"
+msgstr "%s 已經存在"
+
+#: choutes_play/launcher.py:5828 choutes_play/launcher.py:7026
+#, python-format
+msgid "%s is running"
+msgstr "%s 正在執行中"
+
+#: choutes_play/launcher.py:6320 choutes_play/launcher.py:8732
+msgid "Settings"
+msgstr "設定"
+
+#: choutes_play/launcher.py:6709
+msgid "Steam games can't run"
+msgstr "無法執行 Steam 遊戲"
+
+#: choutes_play/launcher.py:6710
+msgid "To run Steam games, Choutes Play needs access to the host system."
+msgstr "若要執行 Steam 遊戲，Choutes Play 必須取得主機系統的存取權限。"
+
+#: choutes_play/launcher.py:6710 choutes_play/utils.py:1754
+msgid "Run the command below in a terminal, then restart Choutes Play."
+msgstr "請在終端機中執行下列指令，然後重新啟動 Choutes Play。"
+
+#: choutes_play/launcher.py:6958
+#, python-format
+msgid "Edit %s"
+msgstr "編輯 %s"
+
+#: choutes_play/launcher.py:7083
+msgid "Failed to remove prefix"
+msgstr "刪除 Prefix 失敗"
+
+#: choutes_play/launcher.py:7324
+msgid "No internet connection"
+msgstr "無網際網路連線"
+
+#: choutes_play/launcher.py:7358
+msgid "Do you want to discard these prefixes?"
+msgstr "確定要捨棄這些 Prefix 嗎？"
+
+#: choutes_play/launcher.py:7359
+msgid "Do you want to discard this prefix?"
+msgstr "確定要捨棄此 Prefix 嗎？"
+
+#: choutes_play/launcher.py:7420 choutes_play/runner.py:1323 choutes_play/runner.py:1330
+msgid "Downloading {}..."
+msgstr "正在下載 {}..."
+
+#: choutes_play/launcher.py:7479
+#, python-format
+msgid "%s was not installed!"
+msgstr "未成功安裝 %s！"
+
+#: choutes_play/launcher.py:7526
+msgid "Download complete"
+msgstr "下載完成"
+
+#: choutes_play/launcher.py:7533
+#, python-format
+msgid "Error during download: %s"
+msgstr "下載時發生錯誤：%s"
+
+#: choutes_play/launcher.py:7538
+#, python-format
+msgid "Installing %s..."
+msgstr "正在安裝 %s..."
+
+#: choutes_play/launcher.py:7540 choutes_play/launcher.py:7543 choutes_play/launcher.py:7546
+#: choutes_play/launcher.py:7550
+msgid "Please close the login window and wait."
+msgstr "請關閉登入視窗並稍候。"
+
+#: choutes_play/launcher.py:7549
+msgid "Please don't change the installation path."
+msgstr "請勿變更安裝路徑。"
+
+#: choutes_play/launcher.py:7556
+msgid "Please close Wargaming to finish the installation."
+msgstr "請關閉 Wargaming 以完成安裝。"
+
+#: choutes_play/launcher.py:8043
+msgid "Language"
+msgstr "語言"
+
+#: choutes_play/launcher.py:8047
+msgid "Interface Mode"
+msgstr "檢視模式"
+
+#: choutes_play/launcher.py:8051
+msgid "List"
+msgstr "清單"
+
+#: choutes_play/launcher.py:8052
+msgid "Grid"
+msgstr "網格"
+
+#: choutes_play/launcher.py:8053
+msgid "Covers"
+msgstr "封面"
+
+#: choutes_play/launcher.py:8054
+msgid "Showcase"
+msgstr "展示"
+
+#: choutes_play/launcher.py:8056
+msgid "Customize"
+msgstr "自訂"
+
+#: choutes_play/launcher.py:8059
+msgid "Theme"
+msgstr "主題"
+
+#: choutes_play/launcher.py:8063
+msgid "System Theme"
+msgstr "系統主題"
+
+#: choutes_play/launcher.py:8067
+msgid "Startup Window Size"
+msgstr "啟動時視窗大小"
+
+#: choutes_play/launcher.py:8071
+msgid "Default size"
+msgstr "預設大小"
+
+#: choutes_play/launcher.py:8072
+msgid "Remember size"
+msgstr "記住上次視窗大小"
+
+#: choutes_play/launcher.py:8073
+msgid "Maximized"
+msgstr "最大化"
+
+#: choutes_play/launcher.py:8074
+msgid "Fullscreen"
+msgstr "全螢幕"
+
+#: choutes_play/launcher.py:8075 choutes_play/launcher.py:8488
+msgid "Alt+Enter toggles fullscreen"
+msgstr "按 Alt+Enter 可切換全螢幕"
+
+#: choutes_play/launcher.py:8077
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: choutes_play/launcher.py:8078
+msgid "Automatically fetches game icons, covers, and banners from SteamGridDB"
+msgstr "自動從 SteamGridDB 截取遊戲圖示、封面與橫幅"
+
+#: choutes_play/launcher.py:8082
+msgid "API Key"
+msgstr "API 金鑰"
+
+#: choutes_play/launcher.py:8089
+msgid "Prefixes Location"
+msgstr "Prefix 儲存目錄"
+
+#: choutes_play/launcher.py:8093
+msgid "The location where prefixes are created"
+msgstr "建立新 Prefix 的存放路徑"
+
+#: choutes_play/launcher.py:8102 choutes_play/launcher.py:10093
+msgid "Tools"
+msgstr "工具"
+
+#: choutes_play/launcher.py:8109
+msgid "Runtime"
+msgstr "執行環境 (Runtime)"
+
+#: choutes_play/launcher.py:8114 choutes_play/launcher.py:8561
+msgid "Proton Manager"
+msgstr "Proton 版本管理器"
+
+#: choutes_play/launcher.py:8117
+msgid "Miscellaneous"
+msgstr "其他"
+
+#: choutes_play/launcher.py:8120 choutes_play/launcher.py:10010 choutes_play/shortcut.py:48
+msgid "GPU"
+msgstr "GPU"
+
+#: choutes_play/launcher.py:8129
+msgid "Auto-close"
+msgstr "自動關閉"
+
+#: choutes_play/launcher.py:8130
+msgid "Automatically closes the application when launching a game"
+msgstr "啟動遊戲時自動關閉應用程式"
+
+#: choutes_play/launcher.py:8132
+msgid "Autostart"
+msgstr "開機時自動啟動"
+
+#: choutes_play/launcher.py:8133
+msgid "Automatically starts the application with the system"
+msgstr "隨系統開機自動啟動應用程式"
+
+#: choutes_play/launcher.py:8135
+msgid "System tray icon"
+msgstr "顯示系統匣圖示"
+
+#: choutes_play/launcher.py:8136
+msgid "Displays the application icon in the system tray"
+msgstr "在系統匣中顯示應用程式圖示"
+
+#: choutes_play/launcher.py:8139
+msgid "Minimized startup"
+msgstr "啟動時最小化至背景"
+
+#: choutes_play/launcher.py:8140
+msgid "Starts the application minimized to the system tray"
+msgstr "啟動應用程式時最小化至系統匣"
+
+#: choutes_play/launcher.py:8143
+msgid "Monochrome icon"
+msgstr "單色圖示"
+
+#: choutes_play/launcher.py:8144
+msgid "Displays a monochrome application icon in the system tray"
+msgstr "在系統匣中顯示單色應用程式圖示"
+
+#: choutes_play/launcher.py:8147
+msgid "Splash window"
+msgstr "啟動過渡畫面"
+
+#: choutes_play/launcher.py:8148
+msgid ""
+"Displays a splash window with information about Proton, Steam Linux Runtime, "
+"and other required components when launching a game"
+msgstr ""
+"啟動遊戲時顯示啟動過渡視窗，提供 Proton、Steam Linux Runtime 及其他必要元件的"
+"相關資訊"
+
+#: choutes_play/launcher.py:8151
+msgid "Automatic updates"
+msgstr "自動檢查更新"
+
+#: choutes_play/launcher.py:8152
+msgid ""
+"Checks for and updates Proton, Steam Linux Runtime, and other required "
+"components when launching a game"
+msgstr "啟動遊戲時檢查並更新 Proton、Steam Linux Runtime 及其他必要元件"
+
+#: choutes_play/launcher.py:8155 choutes_play/launcher.py:9464
+msgid "What's new"
+msgstr "最新消息"
+
+#: choutes_play/launcher.py:8156
+msgid "Displays the release notes when the application starts"
+msgstr "啟動應用程式時顯示版本更新說明"
+
+#: choutes_play/launcher.py:8159
+msgid "AppImage update"
+msgstr "AppImage 更新"
+
+#: choutes_play/launcher.py:8160
+msgid "Checks for a new version of the AppImage when the application starts"
+msgstr "啟動應用程式時檢查是否有新版 AppImage"
+
+#: choutes_play/launcher.py:8164
+msgid "Auto-create shortcuts"
+msgstr "自動建立遊戲捷徑"
+
+#: choutes_play/launcher.py:8166
+msgid ""
+"Automatically creates shortcuts when installing something through the file "
+"manager"
+msgstr "透過檔案管理器進行安裝時，自動建立遊戲捷徑"
+
+#: choutes_play/launcher.py:8169
+msgid "Title Bar"
+msgstr "標題列"
+
+#: choutes_play/launcher.py:8172 choutes_play/utils.py:2233
+msgid "System"
+msgstr "系統"
+
+#: choutes_play/launcher.py:8174
+msgid "Hidden"
+msgstr "隱藏"
+
+#: choutes_play/launcher.py:8176
+msgid "System: title bar drawn by the window manager"
+msgstr "System：由視窗管理員繪製標題列"
+
+#: choutes_play/launcher.py:8176
+msgid "GTK: default GTK header bar"
+msgstr "GTK：GTK 預設標題列"
+
+#: choutes_play/launcher.py:8176
+msgid ""
+"Hidden: hides the title bar of the main window, keeping only the window "
+"buttons"
+msgstr "Hidden：隱藏主視窗的標題列，僅保留視窗控制按鈕"
+
+#: choutes_play/launcher.py:8178
+msgid "Gamepad navigation"
+msgstr "遊戲手把介面導覽"
+
+#: choutes_play/launcher.py:8179
+msgid "Allows navigation through the application using a gamepad"
+msgstr "允許使用遊戲手把操作應用程式介面"
+
+#: choutes_play/launcher.py:8181 choutes_play/launcher.py:10032 choutes_play/shortcut.py:71
+msgid "Wayland driver"
+msgstr "Wayland 驅動程式"
+
+#: choutes_play/launcher.py:8182 choutes_play/launcher.py:10033 choutes_play/shortcut.py:72
+msgid "Runs games using the Wine Wayland driver"
+msgstr "使用 Wine Wayland 驅動程式執行遊戲"
+
+#: choutes_play/launcher.py:8185 choutes_play/launcher.py:10035 choutes_play/shortcut.py:74
+msgid "Runs 32-bit games using the 64-bit driver"
+msgstr "使用 64 位元驅動程式執行 32 位元遊戲"
+
+#: choutes_play/launcher.py:8195 choutes_play/launcher.py:10022
+msgid "Cloud Sync"
+msgstr "雲端同步"
+
+#: choutes_play/launcher.py:8196 choutes_play/launcher.py:10023
+msgid ""
+"Syncs the saves and playtime of Steam, GOG and Epic Games with the cloud"
+msgstr "將 Steam、GOG 和 Epic Games 的存檔與遊玩時間同步至雲端"
+
+#: choutes_play/launcher.py:8199 choutes_play/launcher.py:10027 choutes_play/shortcut.py:66
+msgid "May fix gamepad issues with some games"
+msgstr "可能解決部分遊戲的手把辨識問題"
+
+#: choutes_play/launcher.py:8200 choutes_play/launcher.py:10028 choutes_play/shortcut.py:67
+msgid "No Sleep"
+msgstr "防止系統休眠"
+
+#: choutes_play/launcher.py:8201 choutes_play/launcher.py:10029 choutes_play/shortcut.py:68
+msgid "Prevents the system from suspending while gaming"
+msgstr "阻止遊戲進行時，系統進入睡眠或暫停模式"
+
+#: choutes_play/launcher.py:8203 choutes_play/launcher.py:10031 choutes_play/shortcut.py:70
+msgid "Shows the running game as your Discord activity"
+msgstr "在 Discord 活動狀態中顯示目前正在遊玩的遊戲"
+
+#: choutes_play/launcher.py:8205
+msgid "Support the Project"
+msgstr "贊助專案"
+
+#: choutes_play/launcher.py:8223
+msgid "Global Environment Variables"
+msgstr "全域環境變數"
+
+#: choutes_play/launcher.py:8259
+msgid "Version"
+msgstr "版本"
+
+#: choutes_play/launcher.py:8302
+msgid "Default Prefix Tools"
+msgstr "預設 Prefix 管理工具"
+
+#: choutes_play/launcher.py:8332
+msgid "A lightweight and minimalist game launcher"
+msgstr "輕巧簡約的遊戲啟動器"
+
+#: choutes_play/launcher.py:8341
+msgid "Report a Bug"
+msgstr "回報錯誤"
+
+#: choutes_play/launcher.py:8354 choutes_play/launcher.py:10092 choutes_play/launcher.py:10239
+#: choutes_play/shortcut.py:151
+msgid "General"
+msgstr "一般"
+
+#: choutes_play/launcher.py:8355
+msgid "Defaults"
+msgstr "預設"
+
+#: choutes_play/launcher.py:8356
+msgid "Interface"
+msgstr "介面"
+
+#: choutes_play/launcher.py:8357
+msgid "About"
+msgstr "關於"
+
+#: choutes_play/launcher.py:8365
+msgid "Backup"
+msgstr "備份存檔"
+
+#: choutes_play/launcher.py:8365
+msgid "Restore"
+msgstr "還原存檔"
+
+#: choutes_play/launcher.py:8439
+#, python-format
+msgid "Clear Logs (%s)"
+msgstr "清除日誌 (%s)"
+
+#: choutes_play/launcher.py:8442
+msgid "Clear Logs"
+msgstr "清除日誌"
+
+#: choutes_play/launcher.py:8488
+msgid "Grid, Covers or Showcase mode"
+msgstr "格狀、封面或展示模式"
+
+#: choutes_play/launcher.py:8606
+msgid "Do you want to save the changes?"
+msgstr "是否儲存變更？"
+
+#: choutes_play/launcher.py:8636
+msgid "Backup Settings"
+msgstr "備份設定"
+
+#: choutes_play/launcher.py:8643
+msgid "Select a backup file to restore"
+msgstr "選擇要還原的備份檔"
+
+#: choutes_play/launcher.py:8649
+msgid "Choutes Play Backup files"
+msgstr "Choutes Play 備份檔"
+
+#: choutes_play/launcher.py:8664 choutes_play/launcher.py:8698
+msgid "This is not a valid Choutes Play backup file."
+msgstr "此檔案不是有效的 Choutes Play 備份檔。"
+
+#: choutes_play/launcher.py:8742 choutes_play/launcher.py:11649
+msgid "Select a prefix location"
+msgstr "選擇 Prefix 目錄路徑"
+
+#: choutes_play/launcher.py:8928
+#, python-format
+msgid "Duplicate %s"
+msgstr "建立 %s 的副本"
+
+#: choutes_play/launcher.py:8989
+msgid "Sign in to Steam"
+msgstr "登入 Steam"
+
+#: choutes_play/launcher.py:9014
+msgid "Username"
+msgstr "使用者名稱"
+
+#: choutes_play/launcher.py:9014
+msgid "Password"
+msgstr "密碼"
+
+#: choutes_play/launcher.py:9070 choutes_play/launcher.py:9893 choutes_play/launcher.py:11130
+msgid "Sign in"
+msgstr "登入"
+
+#: choutes_play/launcher.py:9084 choutes_play/launcher.py:9892 choutes_play/launcher.py:11127
+#: choutes_play/launcher.py:11139
+msgid "Loading..."
+msgstr "載入中..."
+
+#: choutes_play/launcher.py:9090
+msgid "Failed to download Aurelia"
+msgstr "無法下載 Aurelia"
+
+#: choutes_play/launcher.py:9142 choutes_play/launcher.py:9221
+msgid "Approve this sign-in in your Steam Mobile app."
+msgstr "請在 Steam 行動應用程式中核准這次登入。"
+
+#: choutes_play/launcher.py:9157
+msgid "QR sign-in is unavailable"
+msgstr "無法使用 QR Code 登入"
+
+#: choutes_play/launcher.py:9183 choutes_play/launcher.py:9194 choutes_play/launcher.py:9378
+msgid "Signing in..."
+msgstr "正在登入..."
+
+#: choutes_play/launcher.py:9224
+msgid "Steam Guard code sent to your email"
+msgstr "Steam Guard 驗證碼已寄送至你的電子郵件"
+
+#: choutes_play/launcher.py:9226
+msgid "Steam Guard code from your Steam Mobile app"
+msgstr "Steam 行動應用程式中的 Steam Guard 驗證碼"
+
+#: choutes_play/launcher.py:9236
+msgid "Approve this sign-in in your Steam Mobile app, then sign in again."
+msgstr "請在 Steam 行動應用程式中核准這次登入，然後重新登入。"
+
+#: choutes_play/launcher.py:9256 choutes_play/utils.py:2307 choutes_play/utils.py:2371
+#: choutes_play/utils.py:2378 choutes_play/utils.py:2470
+msgid "Sign-in failed"
+msgstr "登入失敗"
+
+#: choutes_play/launcher.py:9277
+msgid "Sign in to Epic Games"
+msgstr "登入 Epic Games"
+
+#: choutes_play/launcher.py:9403
+msgid "Sign in to GOG"
+msgstr "登入 GOG"
+
+#: choutes_play/launcher.py:9422
+msgid "Sign in to Battle.net"
+msgstr "登入 Battle.net"
+
+#: choutes_play/launcher.py:9478
+msgid "Don't show this next time"
+msgstr "下次不再顯示"
+
+#: choutes_play/launcher.py:9592
+msgid "Blizzard does not allow third-party apps to connect to Battle.net."
+msgstr "Blizzard 不允許第三方應用程式連線至 Battle.net。"
+
+#: choutes_play/launcher.py:9593
+msgid ""
+"Use it at your own risk: your account could be suspended or banned.\n"
+"If you prefer a safe option, install the official Battle.net client."
+msgstr ""
+"使用此功能需自行承擔風險：你的帳號可能會遭到停權或封鎖。\n"
+"若希望使用較安全的方式，請安裝官方 Battle.net 用戶端。"
+
+#: choutes_play/launcher.py:9596 choutes_play/utils.py:1561
+msgid "Warning"
+msgstr "警告"
+
+#: choutes_play/launcher.py:9597 choutes_play/utils.py:3992
+msgid "Continue"
+msgstr "繼續"
+
+#: choutes_play/launcher.py:9600
+msgid "Install Battle.net"
+msgstr "安裝 Battle.net"
+
+#: choutes_play/launcher.py:9611
+#, python-brace-format
+msgid "Choutes Play {0} is available."
+msgstr "Choutes Play {0} 已推出新版本。"
+
+#: choutes_play/launcher.py:9612
+msgid "Do you want to install it?"
+msgstr "要安裝此更新嗎？"
+
+#: choutes_play/launcher.py:9614
+msgid "Install"
+msgstr "安裝"
+
+#: choutes_play/launcher.py:9615
+msgid "Later"
+msgstr "稍後"
+
+#: choutes_play/launcher.py:9617 choutes_play/launcher.py:9623
+msgid "Update"
+msgstr "更新"
+
+#: choutes_play/launcher.py:9649
+#, python-brace-format
+msgid "Downloading Choutes Play {0}..."
+msgstr "正在下載 Choutes Play {0}..."
+
+#: choutes_play/launcher.py:9680
+msgid "Failed to install the update."
+msgstr "更新安裝失敗。"
+
+#: choutes_play/launcher.py:9745
+msgid "New"
+msgstr "新增"
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Pre-launch"
+msgstr "啟動前腳本"
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Command or script to run before the game"
+msgstr "在遊戲啟動前執行的指令或腳本"
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Post-launch"
+msgstr "結束後腳本"
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Command or script to run after the game"
+msgstr "在遊戲啟動後執行的指令或腳本"
+
+#: choutes_play/launcher.py:9851
+msgid "Steam User"
+msgstr "Steam 使用者帳號"
+
+#: choutes_play/launcher.py:9868 choutes_play/launcher.py:10413 choutes_play/launcher.py:10415
+msgid "No Steam users found"
+msgstr "找不到任何 Steam 使用者"
+
+#: choutes_play/launcher.py:9884
+msgid "User"
+msgstr "使用者"
+
+#: choutes_play/launcher.py:9910
+msgid "Account"
+msgstr "帳號"
+
+#: choutes_play/launcher.py:9955
+msgid "Path to the game executable"
+msgstr "遊戲主執行檔路徑"
+
+#: choutes_play/launcher.py:9972
+msgid "Select an executable"
+msgstr "選擇遊戲執行檔"
+
+#: choutes_play/launcher.py:9973
+msgid "Run an installer"
+msgstr "執行遊戲安裝程式"
+
+#: choutes_play/launcher.py:9990
+msgid "Specific Runtime"
+msgstr "指定執行環境"
+
+#: choutes_play/launcher.py:9998
+msgid "Path to the prefix"
+msgstr "Prefix 目錄路徑"
+
+#: choutes_play/launcher.py:10006
+msgid "Specific Proton"
+msgstr "指定 Proton"
+
+#: choutes_play/launcher.py:10017 choutes_play/shortcut.py:55
+msgid "Game Arguments"
+msgstr "遊戲啟動參數"
+
+#: choutes_play/launcher.py:10045
+msgid "Shortcut"
+msgstr "捷徑"
+
+#: choutes_play/launcher.py:10050
+msgid "Desktop"
+msgstr "桌面"
+
+#: choutes_play/launcher.py:10051
+msgid "App Menu"
+msgstr "應用程式選單"
+
+#: choutes_play/launcher.py:10052
+msgid "Steam"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:10094 choutes_play/shortcut.py:152 choutes_play/utils.py:2710
+msgid "Launch Arguments"
+msgstr "啟動參數"
+
+#: choutes_play/launcher.py:10095 choutes_play/shortcut.py:153
+msgid "Additional Application"
+msgstr "連動應用程式"
+
+#: choutes_play/launcher.py:10219
+msgid "Refresh"
+msgstr "重新整理"
+
+#: choutes_play/launcher.py:10222
+msgid "Load from file"
+msgstr "從檔案匯入"
+
+#: choutes_play/launcher.py:10225
+msgid "Load from URL"
+msgstr "從網址匯入"
+
+#: choutes_play/launcher.py:10228 choutes_play/proton_manager.py:334
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:426 choutes_play/proton_manager.py:453
+#: choutes_play/proton_manager.py:521
+msgid "Remove"
+msgstr "移除"
+
+#: choutes_play/launcher.py:10409
+msgid "Steam not found"
+msgstr "未偵測到 Steam"
+
+#: choutes_play/launcher.py:10410
+msgid "To add Steam shortcuts, Choutes Play needs access to Steam."
+msgstr "若要新增 Steam 捷徑，Choutes Play 必須取得 Steam 的存取權限。"
+
+#: choutes_play/launcher.py:10410
+msgid "Run the commands below in a terminal, then restart Choutes Play."
+msgstr "請在終端機中執行下列指令，然後重新啟動 Choutes Play。"
+
+#: choutes_play/launcher.py:10419 choutes_play/shortcut.py:169
+msgid "Vulkan Layer not found"
+msgstr "找不到 Vulkan Layer"
+
+#: choutes_play/launcher.py:10570
+msgid "Select an image for the cover"
+msgstr "選擇遊戲封面"
+
+#: choutes_play/launcher.py:10571
+msgid "Select an image for the banner"
+msgstr "選擇遊戲橫幅"
+
+#: choutes_play/launcher.py:10572
+msgid "Select an image for the icon"
+msgstr "選擇遊戲圖示"
+
+#: choutes_play/launcher.py:10602
+msgid "Enter the image URL"
+msgstr "輸入圖片網址"
+
+#: choutes_play/launcher.py:11129
+msgid "Not logged in"
+msgstr "尚未登入"
+
+#: choutes_play/launcher.py:11130
+msgid "Switch User"
+msgstr "切換使用者"
+
+#: choutes_play/launcher.py:11333
+msgid "Select an install location"
+msgstr "選擇安裝位置"
+
+#: choutes_play/launcher.py:11349
+msgid "Add a game"
+msgstr "新增遊戲"
+
+#: choutes_play/launcher.py:11356
+msgid "Install a launcher"
+msgstr "安裝啟動器"
+
+#: choutes_play/launcher.py:11364
+msgid "Experimental"
+msgstr "實驗性"
+
+#: choutes_play/launcher.py:11418
+msgid "Select the game installer"
+msgstr "選擇遊戲安裝程式"
+
+#: choutes_play/launcher.py:11626
+msgid "Select the game executable"
+msgstr "選擇遊戲主執行檔"
+
+#: choutes_play/proton_manager.py:161
+msgid "Retry"
+msgstr "重試"
+
+#: choutes_play/proton_manager.py:203
+#, python-format
+msgid "GitHub rate limit reached until %s"
+msgstr "已達 GitHub 請求次數上限，限制將於 %s 結束"
+
+#: choutes_play/proton_manager.py:205
+msgid "GitHub rate limit reached"
+msgstr "已達 GitHub 請求次數上限"
+
+#: choutes_play/proton_manager.py:207
+msgid "Set the GITHUB_TOKEN environment variable to raise the limit"
+msgstr "設定 GITHUB_TOKEN 環境變數以提高請求次數上限"
+
+#: choutes_play/proton_manager.py:209
+msgid "Could not reach the server"
+msgstr "無法連線至伺服器"
+
+#: choutes_play/proton_manager.py:235
+msgid "Could not load releases"
+msgstr "無法載入版本資訊"
+
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:393 choutes_play/proton_manager.py:426
+#: choutes_play/proton_manager.py:527 choutes_play/proton_manager.py:531
+#: choutes_play/proton_manager.py:541
+msgid "Download"
+msgstr "下載"
+
+#: choutes_play/proton_manager.py:425
+msgid "Download failed"
+msgstr "下載失敗"
+
+#: choutes_play/runner.py:298
+msgid "Starting Steam game..."
+msgstr "正在啟動 Steam 遊戲..."
+
+#: choutes_play/runner.py:609 choutes_play/runner.py:946
+#, python-format
+msgid "Failed to install %s"
+msgstr "無法安裝 %s"
+
+#: choutes_play/runner.py:612 choutes_play/runner.py:615
+#, python-format
+msgid "Not enough space to install %s"
+msgstr "磁碟空間不足，無法安裝 %s"
+
+#: choutes_play/runner.py:613
+#, python-format
+msgid "It needs %s, but only %s is free."
+msgstr "需要 %s 的空間，但目前僅有 %s 可用。"
+
+#: choutes_play/runner.py:629
+#, python-format
+msgid "Failed to repair %s"
+msgstr "無法修復 %s"
+
+#: choutes_play/runner.py:631
+#, python-format
+msgid "%s was repaired"
+msgstr "已修復 %s"
+
+#: choutes_play/runner.py:656 choutes_play/runner.py:795 choutes_play/runner.py:882
+#: choutes_play/runner.py:955 choutes_play/runner.py:1267
+msgid "Installing"
+msgstr "安裝中"
+
+#: choutes_play/runner.py:673 choutes_play/runner.py:813 choutes_play/runner.py:900
+#: choutes_play/runner.py:972
+msgid "Installed"
+msgstr "已安裝"
+
+#: choutes_play/runner.py:680 choutes_play/runner.py:903 choutes_play/runner.py:993
+msgid "Syncing saves"
+msgstr "正在同步存檔"
+
+#: choutes_play/runner.py:697 choutes_play/runner.py:838 choutes_play/runner.py:980
+#, python-format
+msgid "Failed to launch %s"
+msgstr "無法啟動 %s"
+
+#: choutes_play/runner.py:723
+msgid "Installing prerequisites"
+msgstr "正在安裝必要元件"
+
+#: choutes_play/runner.py:798 choutes_play/runner.py:885 choutes_play/runner.py:958
+#: choutes_play/runner.py:1200 choutes_play/runner.py:1267
+msgid "Verifying"
+msgstr "驗證中"
+
+#: choutes_play/runner.py:1077
+#, python-format
+msgid "%s was not found"
+msgstr "找不到 %s"
+
+#: choutes_play/runner.py:1078
+msgid "Please install it or use another Proton version."
+msgstr "請先安裝它，或切換至其他 Proton 版本。"
+
+#: choutes_play/runner.py:1236 choutes_play/runner.py:1273
+#, python-format
+msgid "Time remaining: %s"
+msgstr "剩餘時間：%s"
+
+#: choutes_play/runner.py:1240 choutes_play/runner.py:1267 choutes_play/runner.py:1269
+#: choutes_play/runner.py:1271
+msgid "Downloading"
+msgstr "正在下載"
+
+#: choutes_play/runner.py:1320 choutes_play/runner.py:1339
+msgid "{} is up to date"
+msgstr "{} 已是最新版本"
+
+#: choutes_play/runner.py:1323 choutes_play/runner.py:1328
+msgid "Updating {}..."
+msgstr "正在更新 {}..."
+
+#: choutes_play/runner.py:1332
+msgid "{} are up to date"
+msgstr "{} 均已是最新版本"
+
+#: choutes_play/runner.py:1394
+msgid "The keys and values were successfully added to the registry."
+msgstr "已成功將登錄檔機碼與數值寫入登錄。"
+
+#: choutes_play/tray_sni.py:264
+msgid "Open Choutes Play"
+msgstr "開啟 Choutes Play"
+
+#: choutes_play/tray_sni.py:265
+msgid "Quit"
+msgstr "離開"
+
+#: choutes_play/utils.py:1269 choutes_play/utils.py:1282
+msgid "Open"
+msgstr "開啟"
+
+#: choutes_play/utils.py:1332
+msgid "Windows files"
+msgstr "Windows 檔案"
+
+#: choutes_play/utils.py:1340
+msgid "All files"
+msgstr "所有檔案"
+
+#: choutes_play/utils.py:1519
+msgid "Image files"
+msgstr "影像檔案"
+
+#: choutes_play/utils.py:1561
+msgid "Confirmation"
+msgstr "確認"
+
+#: choutes_play/utils.py:1646
+msgid "The selected file is not a valid image."
+msgstr "所選檔案不是有效的影像檔。"
+
+#: choutes_play/utils.py:1647
+msgid "Please choose another one."
+msgstr "請重新選擇其他影像檔。"
+
+#: choutes_play/utils.py:1753 choutes_play/utils.py:1761
+msgid "MangoHud not found"
+msgstr "系統未安裝 MangoHud"
+
+#: choutes_play/utils.py:1754
+msgid "To use MangoHud, Choutes Play needs the MangoHud extension."
+msgstr "若要使用 MangoHud，Choutes Play 必須安裝 MangoHud 擴充功能。"
+
+#: choutes_play/utils.py:1760 choutes_play/utils.py:1774
+msgid ""
+"Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more"
+msgstr "顯示遊戲效能監控覆蓋層（FPS、硬體溫度、CPU/GPU 負載等）"
+
+#: choutes_play/utils.py:1768 choutes_play/utils.py:1776
+msgid "Tweaks your system to improve performance"
+msgstr "啟用系統最佳化以提升遊戲效能"
+
+#: choutes_play/utils.py:1768
+msgid "GameMode not found"
+msgstr "系統未安裝 GameMode"
+
+#: choutes_play/utils.py:1782
+msgid "Select an icon for the shortcut"
+msgstr "選擇捷徑圖示"
+
+#: choutes_play/utils.py:2227 choutes_play/utils.py:2228 choutes_play/utils.py:2229
+#: choutes_play/utils.py:2230
+msgid "Latest"
+msgstr "最新版本"
+
+#: choutes_play/utils.py:2254 choutes_play/utils.py:2260
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: choutes_play/utils.py:2304
+msgid "Failed to download Legendary"
+msgstr "無法下載 Legendary"
+
+#: choutes_play/utils.py:2368
+msgid "Failed to download GOGDL"
+msgstr "無法下載 GOGDL"
+
+#: choutes_play/utils.py:2417
+#, python-format
+msgid "Could not remove %s"
+msgstr "無法移除 %s"
+
+#: choutes_play/utils.py:2429 choutes_play/utils.py:2506 choutes_play/utils.py:2555
+msgid "Uninstall failed"
+msgstr "解除安裝失敗"
+
+#: choutes_play/utils.py:2467
+msgid "Failed to download Battle.net"
+msgstr "無法下載 Battle.net"
+
+#: choutes_play/utils.py:2659
+msgid "Select a command or script"
+msgstr "選擇指令或腳本"
+
+#: choutes_play/utils.py:2708
+msgid "Presets"
+msgstr "預設設定"
+
+#: choutes_play/utils.py:2877 choutes_play/utils.py:3022
+msgid "Enable"
+msgstr "啟用"
+
+#: choutes_play/utils.py:2884
+msgid "Path to the application"
+msgstr "程式路徑"
+
+#: choutes_play/utils.py:2896
+msgid "Select an additional application"
+msgstr "選擇要連動啟動的輔助程式"
+
+#: choutes_play/utils.py:2914
+msgid "Delay (seconds)"
+msgstr "延遲啟動（秒）"
+
+#: choutes_play/utils.py:2923
+msgid "Run the application first"
+msgstr "優先啟動此輔助程式"
+
+#: choutes_play/utils.py:2979
+msgid "Lossless Scaling Location"
+msgstr "Lossless Scaling 安裝路徑"
+
+#: choutes_play/utils.py:2985
+msgid "Lossless.dll location"
+msgstr "Lossless.dll 路徑"
+
+#: choutes_play/utils.py:2997
+msgid "Select the Lossless.dll file"
+msgstr "選擇 Lossless.dll 檔案"
+
+#: choutes_play/utils.py:3025
+msgid "Multiplier"
+msgstr "補幀倍率"
+
+#: choutes_play/utils.py:3030
+msgid "Multiply the FPS"
+msgstr "倍增遊戲輸出影格率 (FPS)"
+
+#: choutes_play/utils.py:3032
+msgid "Flow Scale"
+msgstr "光流尺度 (Flow Scale)"
+
+#: choutes_play/utils.py:3041
+msgid "Lower the internal motion estimation resolution"
+msgstr "降低動態向量預估 (Motion Estimation) 的內部解析度"
+
+#: choutes_play/utils.py:3043
+msgid "Performance Mode"
+msgstr "效能優先模式"
+
+#: choutes_play/utils.py:3044
+msgid "Massively improve performance at the cost of quality"
+msgstr "犧牲部分補幀畫質以大幅換取流暢度與效能"
+
+#: choutes_play/utils.py:3046
+msgid "HDR Mode"
+msgstr "HDR 模式"
+
+#: choutes_play/utils.py:3047
+msgid "Enable special HDR-only behavior"
+msgstr "啟用 HDR 專用功能"
+
+#: choutes_play/utils.py:3049
+msgid "Present Mode (Experimental)"
+msgstr "畫面呈現模式（實驗性）"
+
+#: choutes_play/utils.py:3053
+msgid "Override the present mode"
+msgstr "覆寫畫面呈現模式"
+
+#: choutes_play/utils.py:3464
+msgid "No SteamGridDB API key configured."
+msgstr "尚未設定 SteamGridDB API 金鑰。"
+
+#: choutes_play/utils.py:3465
+msgid "Add your API key in Settings first."
+msgstr "請先至「設定」中填入您的 API 金鑰。"
+
+#: choutes_play/utils.py:3478
+msgid "Choose a cover"
+msgstr "選擇遊戲封面"
+
+#: choutes_play/utils.py:3479
+msgid "Choose a banner"
+msgstr "選擇遊戲橫幅"
+
+#: choutes_play/utils.py:3480
+msgid "Choose an icon"
+msgstr "選擇遊戲圖示"
+
+#: choutes_play/utils.py:3614
+msgid "No results found"
+msgstr "查無結果"
+
+#: choutes_play/utils.py:3972
+msgid "Are you enjoying Choutes Play?"
+msgstr "喜歡使用 Choutes Play 嗎？"
+
+#: choutes_play/utils.py:3976
+msgid "Please consider donating"
+msgstr "歡迎贊助支持開發團隊"
+
+#: choutes_play/utils.py:3982
+msgid "Never show this message again"
+msgstr "不再顯示此提示"
+
+#: choutes_play/utils.py:4024
+#, python-format
+msgid "The local saves of %s are different from the cloud saves."
+msgstr "%s 的本機存檔與雲端存檔不同。"
+
+#: choutes_play/utils.py:4025
+msgid "Which saves do you want to keep?"
+msgstr "你想保留哪一份存檔？"
+
+#: choutes_play/utils.py:4026
+msgid "Keep cloud saves"
+msgstr "保留雲端存檔"
+
+#: choutes_play/utils.py:4027
+msgid "Keep local saves"
+msgstr "保留本機存檔"
+
+#: choutes_play/utils.py:4029
+msgid "Save conflict"
+msgstr "存檔衝突"
+
+#, fuzzy
+#~| msgid "Present Mode (Experimental)"
+#~ msgid "Battle.net (Experimental)"
+#~ msgstr "畫面呈現模式（實驗性）"
+
+#~ msgid "Text"
+#~ msgstr "文字"
+
+#~ msgid "Zoom"
+#~ msgstr "縮放比例"
+
+#~ msgid "Search..."
+#~ msgstr "搜尋..."
+
+#, fuzzy
+#~| msgid "Search..."
+#~ msgid "Search"
+#~ msgstr "搜尋..."
+
+#~ msgid "Displays a zoom slider to adjust the size of games"
+#~ msgstr "顯示縮放滑桿，以調整遊戲的顯示大小"
+
+#~ msgid "Windows Game"
+#~ msgstr "Windows 遊戲"
+
+#~ msgid "Linux Game"
+#~ msgstr "Linux 原生遊戲"
+
+#~ msgid "Run"
+#~ msgstr "啟動"
+
+#~ msgid "Run a file in the prefix"
+#~ msgstr "在此 Prefix 中執行程式"
+
+#~ msgid "Already installed in this location"
+#~ msgstr "此位置已安裝遊戲"
+
+#~ msgid "Add"
+#~ msgstr "新增"
+
+#~ msgid "Manage categories..."
+#~ msgstr "管理分類..."
+
+#~ msgid "Customize Appearance…"
+#~ msgstr "自訂外觀…"
+
+#~ msgid "New Game/App"
+#~ msgstr "新增遊戲 / 應用程式"
+
+#~ msgid "Lossless Scaling Frame Generation"
+#~ msgstr "Lossless Scaling 影格生成（補幀）"
+
+#~ msgid "Overview Color"
+#~ msgstr "概覽顏色"
+
+#~ msgid "Solid color"
+#~ msgstr "純色"
+
+#~ msgid "Default Proton"
+#~ msgstr "預設 Proton 版本"
+
+#~ msgid "Covers or Carrousel mode"
+#~ msgstr "封面或輪播模式"
+
+#~ msgid "Grid or Covers mode"
+#~ msgstr "網格或封面模式"
+
+#~ msgid "Adwaita theme"
+#~ msgstr "Adwaita 主題"
+
+#, python-format
+#~ msgid "Delete %s"
+#~ msgstr "刪除 %s"
+
+#~ msgid "Header bar"
+#~ msgstr "頂部工具列"
+
+#~ msgid "Components are up to date"
+#~ msgstr "所有組件皆為最新版本"
+
+#~ msgid "Close"
+#~ msgstr "關閉"
+
+#~ msgid "Backup/Restore Settings"
+#~ msgstr "備份 / 還原設定"
+
+#~ msgid "Interface Sounds"
+#~ msgstr "介面音效"
+
+#~ msgid "Sound"
+#~ msgstr "音效"
+
+#~ msgid "Volume"
+#~ msgstr "音量"
+
+#~ msgid "Navigate"
+#~ msgstr "瀏覽"
+
+#~ msgid "Sound file"
+#~ msgstr "音效檔案"
+
+#~ msgid "Preview"
+#~ msgstr "預覽"
+
+#~ msgid "Select a sound file"
+#~ msgstr "選擇音效檔案"
+
+#~ msgid "Audio files"
+#~ msgstr "音訊檔案"
+
+#~ msgid "Launch Settings"
+#~ msgstr "啟動設定"
+
+#~ msgid "Additional application to run with the game"
+#~ msgstr "啟動遊戲時一同執行的輔助程式"
+
+#~ msgid "Extracting"
+#~ msgstr "正在解壓縮"
+
+#~ msgid "Discrete GPU"
+#~ msgstr "獨立顯示卡"
+
+#~ msgid "Internet connection error"
+#~ msgstr "網路連線發生錯誤"
+
+#~ msgid "Info"
+#~ msgstr "詳細資訊"
+
+#, fuzzy
+#~| msgid "Automatic Backup"
+#~ msgid "Automatic backup failed."
+#~ msgstr "自動備份"
+
+#, fuzzy
+#~| msgid "Backup"
+#~ msgid "Backing up..."
+#~ msgstr "備份"
+
+#~ msgid "Proton may generate huge log files."
+#~ msgstr "Proton 可能會產生很大的紀錄檔案。"
+
+#~ msgid "Enable logging only when debugging a problem."
+#~ msgstr "只在問題除錯時啟用記錄。"
+
+#~ msgid "Logging"
+#~ msgstr "記錄"
+
+#, fuzzy
+#~| msgid "Playtime"
+#~ msgid "Playtime: —"
+#~ msgstr "遊玩時間"
+
+#, fuzzy
+#~| msgid "Light"
+#~ msgid "Right"
+#~ msgstr "淺色"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "{} played"
+#~ msgstr "最後遊玩"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "Last week"
+#~ msgstr "最後遊玩"
+
+#, fuzzy
+#~| msgid "Monthly"
+#~ msgid "Last month"
+#~ msgstr "每月"
+
+#, fuzzy
+#~| msgid "Monthly"
+#~ msgid "months"
+#~ msgstr "每月"
+
+#, fuzzy
+#~| msgid "Last played"
+#~ msgid "Last year"
+#~ msgstr "最後遊玩"
+
+#, fuzzy
+#~| msgid "Daily"
+#~ msgid "day"
+#~ msgstr "每日"
+
+#, fuzzy
+#~| msgid "Last backup:"
+#~ msgid "Choutes Play Backup"
+#~ msgstr "最後備份："
+
+#, fuzzy
+#~| msgid "Backup now"
+#~ msgid "Backup now ({})"
+#~ msgstr "立即備份"
+
+#~ msgid "Prefixes and Protons will not be backed up!"
+#~ msgstr "前綴與 Protons 不會備份！"
+
+#~ msgid "ZIP files"
+#~ msgstr "ZIP 檔案"
+
+#, fuzzy
+#~| msgid "Select a file to run in the prefix"
+#~ msgid "Select an installer to run in the prefix"
+#~ msgstr "選取一個要在此前綴中運行的檔案"
+
+#, fuzzy
+#~| msgid "Steam"
+#~ msgid "SteamRT4"
+#~ msgstr "Steam"
+
+#~ msgid "SteamGridDB API Key"
+#~ msgstr "SteamGridDB API 金鑰"
+
+#~ msgid "Categories and sort"
+#~ msgstr "分類與排序"
+
+#~ msgid "Choutes Play Proton Manager"
+#~ msgstr "Choutes Play Proton 管理員"
+
+#~ msgid "Error during download"
+#~ msgstr "下載時出錯"
+
+#~ msgid "Mode"
+#~ msgstr "模式"
+
+#~ msgid "UI Customization"
+#~ msgstr "介面自訂"
+
+#, fuzzy
+#~ msgid ""
+#~ "Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more\n"
+#~ "MangoHud not found"
+#~ msgstr "顯示一個監控 FPS、溫度、CPU/GPU 負載等等的疊層。"
+
+#, fuzzy
+#~ msgid ""
+#~ "Tweaks your system to improve performance\n"
+#~ "GameMode not found"
+#~ msgstr "微調系統以增進效能。"
+
+#~ msgid "-d3d11 -fullscreen"
+#~ msgstr "例： -d3d11 -fullscreen"
+
+#~ msgid "Run file inside the prefix"
+#~ msgstr "在此前綴中運行檔案"
+
+#, python-format
+#~ msgid "%s is already running."
+#~ msgstr "%s 已經在運行。"
+
+#, fuzzy
+#~ msgid "Show hero"
+#~ msgstr "顯示紀錄"
+
+#~ msgid "Start in fullscreen"
+#~ msgstr "以全螢幕啟動"
+
+#~ msgid "Close when running a game/app"
+#~ msgstr "運行遊戲/程式時關閉"
+
+#~ msgid "Start on boot"
+#~ msgstr "開機時啟動"
+
+#~ msgid "Enable logging"
+#~ msgstr "啟用紀錄"
+
+#~ msgid "Prevent Sleep"
+#~ msgstr "防止睡眠"
+
+#, fuzzy
+#~ msgid "Lossless.dll not found"
+#~ msgstr "找不到 %s。"
+
+#, fuzzy
+#~ msgid ""
+#~ "Lossless.dll NOT FOUND. If it's installed, go to Choutes Play's settings and "
+#~ "set the location."
+#~ msgstr "找不到 Lossless.dll。若已安裝，前往 Choutes Play 啟動器的設定並設定位置。"
+
+#~ msgid "Lossless Scaling Vulkan Layer NOT INSTALLED."
+#~ msgstr "未安裝 Lossless Scaling Vulkan 層。"
+
+#~ msgid ""
+#~ "Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more. "
+#~ "NOT INSTALLED."
+#~ msgstr "顯示一個監控 FPS、溫度、CPU/GPU 負載等等的疊層。未安裝。"
+
+#~ msgid "Tweaks your system to improve performance. NOT INSTALLED."
+#~ msgstr "微調系統以增進效能。未安裝。"
+
+#~ msgid "Show Uncategorized"
+#~ msgstr "顯示未分類"
+
+#~ msgid ""
+#~ "Add or remove a shortcut from Steam. Steam needs to be restarted. NO "
+#~ "STEAM USERS FOUND."
+#~ msgstr ""
+#~ "在 Steam 中增加或移除捷徑。需要重新啟動 Steam。沒有找到 Steam 使用者。"
+
+#, python-format
+#~ msgid "%s is running. Please close it first."
+#~ msgstr "%s 正在運行。請先將它關閉。"
+
+#~ msgid "Smaller banners"
+#~ msgstr "較小橫幅"
+
+#~ msgid "/path/to/Lossless.dll"
+#~ msgstr "/路徑/至/Lossless.dll"
+
+#~ msgid "Enable HDR (experimental)"
+#~ msgstr "啟用 HDR (實驗性)"
+
+#~ msgid "Game Title"
+#~ msgstr "遊戲標題"
+
+#~ msgid "/path/to/the/exe"
+#~ msgstr "/路徑/至/該/exe"
+
+#~ msgid "e.g.: PROTON_USE_WINED3D=1 gamescope -W 2560 -H 1440"
+#~ msgstr "例：PROTON_USE_WINED3D=1 gamescope -W 2560 -H 1440"
+
+#~ msgid "Add or remove a shortcut from the Desktop."
+#~ msgstr "在桌面上增加或移除捷徑。"
+
+#~ msgid "Add or remove a shortcut from the Application Menu."
+#~ msgstr "在程式選單中增加或移除捷徑。"
+
+#~ msgid "Add or remove a shortcut from Steam. Steam needs to be restarted."
+#~ msgstr "在 Steam 中增加或移除捷徑。需要重新啟動 Steam。"
+
+#~ msgid "/path/to/the/app"
+#~ msgstr "/路徑/至/該/程式"
+
+#~ msgid "Day of the week"
+#~ msgstr "星期幾"
+
+#~ msgid "Day of the month"
+#~ msgstr "日期"
+
+#, python-format
+#~ msgid "Extracting %s..."
+#~ msgstr "正在解壓縮 %s..."
+
+#~ msgid "Error during extraction"
+#~ msgstr "解壓縮時出錯"
+
+#~ msgid "Add to favorites"
+#~ msgstr "加到最愛"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "從最愛移除"
+
+#~ msgid "Finish installation"
+#~ msgstr "完成安裝"
+
+#~ msgid "Save the backup file as..."
+#~ msgstr "儲存備份檔案為..."
+
+#~ msgid "Save"
+#~ msgstr "儲存"
+
+#~ msgid "Only works with GE-Proton10 or Proton-EM-10."
+#~ msgstr "只在 GE-Proton10 或 Proton-EM-10 運作。"
+
+#~ msgid ""
+#~ "Only works with GE-Proton10-9 or superior and Proton-EM-10-24 or superior."
+#~ msgstr "只在 GE-Proton10 或更高及 Proton-EM-10 或更高運作。"
+
+#~ msgid ""
+#~ "May fix controller issues with some games. Only works with GE-Proton10 or "
+#~ "Proton-EM-10."
+#~ msgstr ""
+#~ "可能修復一些遊戲的控制器問題。只在 GE-Proton10 或 Proton-EM-10 運作。"

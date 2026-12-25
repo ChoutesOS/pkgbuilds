@@ -1,0 +1,26 @@
+# Test of Choutes Play: the move from real Faugus Launcher installs (Flatpak and package
+# layouts), every game, prefix, shortcut and setting checked, and screenshots of the app.
+name: Choutes Play test
+
+on:
+  push:
+    branches: [choutes-play]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, move Faugus Launcher installs, check, screenshots
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/choutes-play-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: choutes-play-test
+          path: out/
+          retention-days: 14

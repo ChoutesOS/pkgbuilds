@@ -1,0 +1,2360 @@
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+#
+# SPDX-FileCopyrightText: 2026 Sergiu Bivol <sergiu@cip.md>
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 22:58+0000\n"
+"PO-Revision-Date: 2026-08-29 01:19+0000\n"
+"Last-Translator: GitHub webhook <noreply-webhook-github-"
+"integration@weblate.org>\n"
+"Language-Team: Romanian <https://hosted.weblate.org/projects/choutes-play/"
+"choutes-play/ro/>\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
+"20)) ? 1 : 2;\n"
+"X-Generator: Weblate 2026.9.dev0\n"
+
+#: choutes_play/backup.py:177 choutes_play/backup.py:326
+#, fuzzy
+#| msgid "Extracting %s..."
+msgid "Calculating..."
+msgstr "Se extrage %s…"
+
+#: choutes_play/backup.py:199
+#, fuzzy
+#| msgid "Game/App"
+msgid "Game"
+msgstr "Joc/aplicație"
+
+#: choutes_play/backup.py:204 choutes_play/backup.py:368 choutes_play/launcher.py:9994
+msgid "Prefix"
+msgstr "Prefix"
+
+#: choutes_play/backup.py:209 choutes_play/backup.py:393 choutes_play/launcher.py:3297
+#: choutes_play/launcher.py:3326
+msgid "Size"
+msgstr ""
+
+#: choutes_play/backup.py:221 choutes_play/backup.py:284 choutes_play/backup.py:405
+#: choutes_play/backup.py:534
+msgid "Total:"
+msgstr ""
+
+#: choutes_play/backup.py:347
+msgid "Game/App"
+msgstr "Joc/aplicație"
+
+#: choutes_play/backup.py:389
+#, fuzzy
+#| msgid "Shortcut"
+msgid "Shortcuts"
+msgstr "Scurtătură"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:8105
+msgid "Proton"
+msgstr "Proton"
+
+#: choutes_play/backup.py:606 choutes_play/backup.py:1209 choutes_play/launcher.py:9915
+#: choutes_play/launcher.py:9951 choutes_play/utils.py:2880
+msgid "Path"
+msgstr "Cale"
+
+#: choutes_play/backup.py:640
+msgid "Backup Destination"
+msgstr ""
+
+#: choutes_play/backup.py:653
+msgid "Backup destination path"
+msgstr ""
+
+#: choutes_play/backup.py:666
+msgid "No backup yet"
+msgstr ""
+
+#: choutes_play/backup.py:667 choutes_play/backup.py:1019
+msgid "Last backup:"
+msgstr ""
+
+#: choutes_play/backup.py:671 choutes_play/backup.py:937
+#, fuzzy
+msgid "Backup now"
+msgstr "Creează copie de rezervă"
+
+#: choutes_play/backup.py:682
+msgid "Automatic Backup"
+msgstr ""
+
+#: choutes_play/backup.py:688
+msgid "Monday"
+msgstr ""
+
+#: choutes_play/backup.py:689
+msgid "Tuesday"
+msgstr ""
+
+#: choutes_play/backup.py:690
+msgid "Wednesday"
+msgstr ""
+
+#: choutes_play/backup.py:691
+msgid "Thursday"
+msgstr ""
+
+#: choutes_play/backup.py:692
+msgid "Friday"
+msgstr ""
+
+#: choutes_play/backup.py:693
+msgid "Saturday"
+msgstr ""
+
+#: choutes_play/backup.py:694
+msgid "Sunday"
+msgstr ""
+
+#: choutes_play/backup.py:779 choutes_play/backup.py:1114 choutes_play/launcher.py:3375
+#: choutes_play/launcher.py:8210 choutes_play/launcher.py:8937 choutes_play/launcher.py:9068
+#: choutes_play/launcher.py:9598 choutes_play/launcher.py:9654 choutes_play/launcher.py:10076
+#: choutes_play/launcher.py:10610 choutes_play/proton_manager.py:401
+#: choutes_play/proton_manager.py:490 choutes_play/shortcut.py:76 choutes_play/utils.py:1270
+#: choutes_play/utils.py:1281
+msgid "Cancel"
+msgstr "Renunță"
+
+#: choutes_play/backup.py:783 choutes_play/backup.py:1118 choutes_play/backup.py:1306
+#: choutes_play/launcher.py:8214 choutes_play/launcher.py:8734 choutes_play/launcher.py:8941
+#: choutes_play/launcher.py:10080 choutes_play/launcher.py:10606 choutes_play/shortcut.py:80
+#: choutes_play/utils.py:1623
+msgid "Ok"
+msgstr "Bine"
+
+#: choutes_play/backup.py:825 choutes_play/backup.py:856 choutes_play/utils.py:2274
+#, fuzzy
+#| msgid "Disable Hidraw"
+msgid "Disabled"
+msgstr "Dezactivează Hidraw"
+
+#: choutes_play/backup.py:826 choutes_play/backup.py:858
+msgid "Daily"
+msgstr ""
+
+#: choutes_play/backup.py:831 choutes_play/backup.py:852
+msgid "Weekly"
+msgstr ""
+
+#: choutes_play/backup.py:837 choutes_play/backup.py:854
+msgid "Monthly"
+msgstr ""
+
+#: choutes_play/backup.py:854
+msgid "Day"
+msgstr ""
+
+#: choutes_play/backup.py:900
+#, fuzzy
+msgid "Select the backup destination"
+msgstr "Alegeți un fișier cu copia de rezervă de restabilit"
+
+#: choutes_play/backup.py:943
+#, fuzzy
+#| msgid "Extracting %s..."
+msgid "Cancelling..."
+msgstr "Se extrage %s…"
+
+#: choutes_play/backup.py:960
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to save the backup settings?"
+msgstr "Doriți să salvați modificările?"
+
+#: choutes_play/backup.py:962 choutes_play/backup.py:1320 choutes_play/launcher.py:1532
+#: choutes_play/launcher.py:3079 choutes_play/launcher.py:3976 choutes_play/launcher.py:5387
+#: choutes_play/launcher.py:7372 choutes_play/launcher.py:8734
+msgid "Yes"
+msgstr "Da"
+
+#: choutes_play/backup.py:963 choutes_play/backup.py:1321 choutes_play/launcher.py:1533
+#: choutes_play/launcher.py:3080 choutes_play/launcher.py:3976 choutes_play/launcher.py:5388
+#: choutes_play/launcher.py:7373 choutes_play/launcher.py:8735
+msgid "No"
+msgstr "Nu"
+
+#: choutes_play/backup.py:975 choutes_play/backup_daemon.py:566
+msgid "Backup failed: not enough disk space ({} needed, {} available)."
+msgstr ""
+
+#: choutes_play/backup.py:985 choutes_play/backup.py:1027
+#, fuzzy
+#| msgid "Cancel"
+msgid "Cancel backup"
+msgstr "Renunță"
+
+#: choutes_play/backup.py:1104
+#, fuzzy
+#| msgid "Extracting %s..."
+msgid "Extracting backup..."
+msgstr "Se extrage %s…"
+
+#: choutes_play/backup.py:1261
+msgid "Restoring backup..."
+msgstr ""
+
+#: choutes_play/backup.py:1303
+#, fuzzy
+msgid "Failed to restore backup:"
+msgstr "Eliminarea prefixului a eșuat."
+
+#: choutes_play/backup.py:1304 choutes_play/backup.py:1318 choutes_play/launcher.py:8675
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Backup"
+msgstr "Restabilește"
+
+#: choutes_play/backup.py:1317 choutes_play/launcher.py:8721
+msgid "Are you sure you want to overwrite the settings?"
+msgstr "Sigur doriți să suprascrieți configurările?"
+
+#: choutes_play/backup_daemon.py:158
+#, fuzzy
+#| msgid "Default Prefix Tools"
+msgid "Default Prefix"
+msgstr "Unelte implicite pentru prefix"
+
+#: choutes_play/backup_daemon.py:517
+#, fuzzy
+msgid "Backup started"
+msgstr "Copiază/restabilește configurările"
+
+#: choutes_play/backup_daemon.py:529
+#, fuzzy
+msgid "Backup cancelled"
+msgstr "Creează copie de rezervă"
+
+#: choutes_play/backup_daemon.py:531
+#, fuzzy
+msgid "Backup completed"
+msgstr "Creează copie de rezervă"
+
+#: choutes_play/backup_daemon.py:589 choutes_play/backup_daemon.py:784
+#, fuzzy
+msgid "Backup failed."
+msgstr "Creează copie de rezervă"
+
+#: choutes_play/keyboard.py:34
+msgid "Virtual Keyboard"
+msgstr ""
+
+#: choutes_play/launcher.py:1511 choutes_play/launcher.py:1750 choutes_play/launcher.py:2124
+#: choutes_play/launcher.py:2145 choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3062 choutes_play/launcher.py:3125
+msgid "All"
+msgstr ""
+
+#: choutes_play/launcher.py:1513 choutes_play/launcher.py:1752 choutes_play/launcher.py:2138
+#: choutes_play/launcher.py:2963 choutes_play/launcher.py:3041
+msgid "Uncategorized"
+msgstr ""
+
+#: choutes_play/launcher.py:1530
+#, fuzzy
+#| msgid "Are you sure you want to delete %s?"
+msgid "Are you sure you want to quit?"
+msgstr "Sigur doriți să ștergeți %s?"
+
+#: choutes_play/launcher.py:1539
+msgid "An installation is in progress."
+msgstr ""
+
+#: choutes_play/launcher.py:1542
+msgid "A backup is in progress."
+msgstr ""
+
+#: choutes_play/launcher.py:1721
+#, fuzzy
+msgid "Kill all running games"
+msgstr "Închide forțat toate jocurile ce rulează"
+
+#: choutes_play/launcher.py:1727
+msgid "Filter..."
+msgstr ""
+
+#: choutes_play/launcher.py:1737
+msgid "Alphabetical"
+msgstr ""
+
+#: choutes_play/launcher.py:1738 choutes_play/launcher.py:4477
+#, fuzzy
+msgid "Playtime"
+msgstr "Joacă"
+
+#: choutes_play/launcher.py:1739 choutes_play/launcher.py:5337
+msgid "Last played"
+msgstr ""
+
+#: choutes_play/launcher.py:1740 choutes_play/launcher.py:3255
+msgid "Custom"
+msgstr ""
+
+#: choutes_play/launcher.py:2139 choutes_play/launcher.py:2140 choutes_play/launcher.py:3041
+#: choutes_play/launcher.py:3061 choutes_play/launcher.py:4133 choutes_play/launcher.py:4144
+#: choutes_play/launcher.py:5459
+msgid "None"
+msgstr ""
+
+#: choutes_play/launcher.py:2986
+msgid "Manage categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3020
+msgid "Manage Categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3076 choutes_play/launcher.py:3947
+#, fuzzy
+#| msgid "Are you sure you want to delete %s?"
+msgid "Are you sure you want to delete?"
+msgstr "Sigur doriți să ștergeți %s?"
+
+#: choutes_play/launcher.py:3077 choutes_play/launcher.py:4184
+msgid "Delete"
+msgstr "Șterge"
+
+#: choutes_play/launcher.py:3252 choutes_play/launcher.py:3265 choutes_play/launcher.py:3272
+#: choutes_play/launcher.py:8062 choutes_play/launcher.py:8123 choutes_play/launcher.py:10013
+#: choutes_play/shortcut.py:51 choutes_play/utils.py:2227 choutes_play/utils.py:2270
+#: choutes_play/utils.py:3054
+#, fuzzy
+msgid "Default"
+msgstr "Proton implicit"
+
+#: choutes_play/launcher.py:3253
+msgid "Accent color"
+msgstr ""
+
+#: choutes_play/launcher.py:3254
+msgid "Dominant color"
+msgstr ""
+
+#: choutes_play/launcher.py:3257
+#, fuzzy
+msgid "Background color"
+msgstr "Creează copie de rezervă"
+
+#: choutes_play/launcher.py:3266
+msgid "Light"
+msgstr ""
+
+#: choutes_play/launcher.py:3267
+msgid "Dark"
+msgstr ""
+
+#: choutes_play/launcher.py:3269
+msgid "Color Scheme"
+msgstr ""
+
+#: choutes_play/launcher.py:3272
+msgid "Accent Color"
+msgstr ""
+
+#: choutes_play/launcher.py:3273 choutes_play/launcher.py:3274
+#, fuzzy
+msgid "Background"
+msgstr "Creează copie de rezervă"
+
+#: choutes_play/launcher.py:3274
+msgid "Widgets"
+msgstr ""
+
+#: choutes_play/launcher.py:3274
+msgid "Text/Icon"
+msgstr ""
+
+#: choutes_play/launcher.py:3275 choutes_play/launcher.py:3340
+msgid "Overview"
+msgstr ""
+
+#: choutes_play/launcher.py:3276 choutes_play/launcher.py:8930 choutes_play/launcher.py:9871
+#: choutes_play/launcher.py:9897 choutes_play/launcher.py:9929 choutes_play/shortcut.py:41
+msgid "Title"
+msgstr "Titlu"
+
+#: choutes_play/launcher.py:3277
+msgid "Title outline"
+msgstr ""
+
+#: choutes_play/launcher.py:3278
+msgid "Details text"
+msgstr ""
+
+#: choutes_play/launcher.py:3279
+#, fuzzy
+msgid "Details background"
+msgstr "Creează copie de rezervă"
+
+#: choutes_play/launcher.py:3280
+msgid "Details border"
+msgstr ""
+
+#: choutes_play/launcher.py:3292
+msgid "Above"
+msgstr ""
+
+#: choutes_play/launcher.py:3293
+msgid "Below"
+msgstr ""
+
+#: choutes_play/launcher.py:3296 choutes_play/launcher.py:3324
+msgid "Position"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Top"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Middle"
+msgstr ""
+
+#: choutes_play/launcher.py:3302
+msgid "Bottom"
+msgstr ""
+
+#: choutes_play/launcher.py:3304
+msgid "Sets how games are positioned on the screen"
+msgstr ""
+
+#: choutes_play/launcher.py:3306
+msgid "Vertical"
+msgstr ""
+
+#: choutes_play/launcher.py:3307
+msgid "Horizontal"
+msgstr ""
+
+#: choutes_play/launcher.py:3308
+msgid "Sets how games are scrolled through"
+msgstr ""
+
+#: choutes_play/launcher.py:3310
+msgid "Carousel"
+msgstr ""
+
+#: choutes_play/launcher.py:3311
+msgid "Shelf"
+msgstr ""
+
+#: choutes_play/launcher.py:3325
+msgid "Orientation"
+msgstr ""
+
+#: choutes_play/launcher.py:3327
+msgid "Style"
+msgstr ""
+
+#: choutes_play/launcher.py:3331
+msgid "Layout"
+msgstr ""
+
+#: choutes_play/launcher.py:3337
+msgid "Labels"
+msgstr ""
+
+#: choutes_play/launcher.py:3337
+msgid "Displays the game title below the cover"
+msgstr ""
+
+#: choutes_play/launcher.py:3338
+msgid "Platform icons"
+msgstr ""
+
+#: choutes_play/launcher.py:3338
+msgid "Displays the platform icon on each game"
+msgstr ""
+
+#: choutes_play/launcher.py:3339
+msgid "Banner"
+msgstr ""
+
+#: choutes_play/launcher.py:3339 choutes_play/launcher.py:3668
+msgid "Displays a banner for the currently selected game"
+msgstr ""
+
+#: choutes_play/launcher.py:3340
+msgid ""
+"Displays a panel with the game title, categories, playtime, and last played "
+"date"
+msgstr ""
+
+#: choutes_play/launcher.py:3341
+#, fuzzy
+msgid "Hidden games"
+msgstr "Arată jocurile ascunse"
+
+#: choutes_play/launcher.py:3341
+#, fuzzy
+msgid "Displays hidden games"
+msgstr "Arată jocurile ascunse"
+
+#: choutes_play/launcher.py:3341
+#, fuzzy
+msgid "Ctrl+H toggles hidden games"
+msgstr "Apăsați Ctrl+H pentru a ascunde/arăta jocuri."
+
+#: choutes_play/launcher.py:3342
+msgid "Auto-hide"
+msgstr ""
+
+#: choutes_play/launcher.py:3342
+msgid "Automatically hides widgets"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+msgid "Filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3343
+#, fuzzy
+msgid "Displays a button to filter games"
+msgstr "Închide forțat toate jocurile ce rulează"
+
+#: choutes_play/launcher.py:3343
+msgid "Ctrl+F opens the filter"
+msgstr ""
+
+#: choutes_play/launcher.py:3344 choutes_play/launcher.py:5321
+msgid "Categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3344
+msgid "Displays a button to manage game categories"
+msgstr ""
+
+#: choutes_play/launcher.py:3345
+msgid "Clock"
+msgstr ""
+
+#: choutes_play/launcher.py:3345
+msgid "Displays a clock"
+msgstr ""
+
+#: choutes_play/launcher.py:3346
+msgid "Sort"
+msgstr ""
+
+#: choutes_play/launcher.py:3346
+msgid "Displays a button to change the game sorting order"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+msgid "Kill"
+msgstr ""
+
+#: choutes_play/launcher.py:3347
+#, fuzzy
+msgid "Displays a button to kill all running games"
+msgstr "Închide forțat toate jocurile ce rulează"
+
+#: choutes_play/launcher.py:3353
+msgid "Display"
+msgstr ""
+
+#: choutes_play/launcher.py:3378
+msgid "Done"
+msgstr ""
+
+#: choutes_play/launcher.py:3390
+#, fuzzy
+#| msgid "Restore"
+msgid "Restore Defaults"
+msgstr "Restabilește"
+
+#: choutes_play/launcher.py:3531
+msgid "Opacity"
+msgstr ""
+
+#: choutes_play/launcher.py:3669
+#, fuzzy
+msgid "Covers or Showcase mode with SteamGridDB"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Rows"
+msgstr ""
+
+#: choutes_play/launcher.py:3678
+msgid "Maximum Columns"
+msgstr ""
+
+#: choutes_play/launcher.py:3832
+msgid "Shut down"
+msgstr "Stinge"
+
+#: choutes_play/launcher.py:3833
+msgid "Reboot"
+msgstr "Repornește"
+
+#: choutes_play/launcher.py:3834
+#, fuzzy
+msgid "Close Choutes Play"
+msgstr "Deschide Lansatorul Choutes Play"
+
+#: choutes_play/launcher.py:3949
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall the game"
+msgstr "%s nu a fost instalat!"
+
+#: choutes_play/launcher.py:3954
+#, fuzzy
+msgid "Delete the prefix:"
+msgstr "Elimină și prefixul"
+
+#: choutes_play/launcher.py:3961
+#, python-format
+msgid "WARNING: This prefix is used by %d other games."
+msgstr ""
+
+#: choutes_play/launcher.py:3963
+msgid "WARNING: This prefix is used by 1 other game."
+msgstr ""
+
+#: choutes_play/launcher.py:4080
+#, fuzzy
+msgid "Playtime: {}"
+msgstr "Joacă"
+
+#: choutes_play/launcher.py:4088
+#, fuzzy
+msgid "Playing for: {}"
+msgstr "Joacă"
+
+#: choutes_play/launcher.py:4093
+msgid "Last played: {}"
+msgstr ""
+
+#: choutes_play/launcher.py:4094 choutes_play/launcher.py:5338
+msgid "Never played"
+msgstr ""
+
+#: choutes_play/launcher.py:4122
+msgid "Remove from hidden"
+msgstr "Elimină din ascunse"
+
+#: choutes_play/launcher.py:4122
+msgid "Hide"
+msgstr "Ascunde"
+
+#: choutes_play/launcher.py:4125 choutes_play/utils.py:3880
+msgid "Stop"
+msgstr "Oprește"
+
+#: choutes_play/launcher.py:4127
+msgid "Play with logs"
+msgstr ""
+
+#: choutes_play/launcher.py:4129
+msgid "Play"
+msgstr "Joacă"
+
+#: choutes_play/launcher.py:4183
+msgid "Edit"
+msgstr "Modifică"
+
+#: choutes_play/launcher.py:4187
+msgid "Repair"
+msgstr ""
+
+#: choutes_play/launcher.py:4188 choutes_play/launcher.py:5385
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall"
+msgstr "%s nu a fost instalat!"
+
+#: choutes_play/launcher.py:4191
+msgid "Duplicate"
+msgstr "Duplică"
+
+#: choutes_play/launcher.py:4194 choutes_play/launcher.py:5321
+msgid "Category"
+msgstr ""
+
+#: choutes_play/launcher.py:4196
+msgid "Open game location"
+msgstr "Deschide amplasarea jocului"
+
+#: choutes_play/launcher.py:4199
+msgid "Open prefix location"
+msgstr "Deschide amplasarea prefixului"
+
+#: choutes_play/launcher.py:4202
+msgid "Show logs"
+msgstr "Arată jurnale"
+
+#: choutes_play/launcher.py:4209
+#, fuzzy
+msgid "Run file in the prefix"
+msgstr "Rulează un fișier în cadrul prefixului"
+
+#: choutes_play/launcher.py:4223
+msgid "Clear recent"
+msgstr ""
+
+#: choutes_play/launcher.py:4226 choutes_play/launcher.py:4274
+msgid "Recent"
+msgstr ""
+
+#: choutes_play/launcher.py:4344
+#, fuzzy
+#| msgid "hour"
+msgid "{} hour"
+msgstr "oră"
+
+#: choutes_play/launcher.py:4344
+#, fuzzy
+#| msgid "hours"
+msgid "{} hours"
+msgstr "ore"
+
+#: choutes_play/launcher.py:4347
+#, fuzzy
+#| msgid "minute"
+msgid "{} minute"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4347
+#, fuzzy
+#| msgid "minutes"
+msgid "{} minutes"
+msgstr "minute"
+
+#: choutes_play/launcher.py:4354 choutes_play/launcher.py:4371
+msgid "Less than a minute"
+msgstr ""
+
+#: choutes_play/launcher.py:4403
+msgid "Just now"
+msgstr ""
+
+#: choutes_play/launcher.py:4408
+#, fuzzy
+#| msgid "minute"
+msgid "A minute ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4409
+#, fuzzy
+#| msgid "minute"
+msgid "{} minutes ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4414
+msgid "An hour ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4415
+msgid "{} hours ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4420
+msgid "Yesterday"
+msgstr ""
+
+#: choutes_play/launcher.py:4421
+msgid "{} days ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4426
+#, fuzzy
+#| msgid "minute"
+msgid "A week ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4427
+msgid "{} weeks ago"
+msgstr ""
+
+#: choutes_play/launcher.py:4432
+#, fuzzy
+#| msgid "minute"
+msgid "A month ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4433
+#, fuzzy
+#| msgid "minute"
+msgid "{} months ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4437
+#, fuzzy
+#| msgid "minute"
+msgid "A year ago"
+msgstr "minut"
+
+#: choutes_play/launcher.py:4438
+msgid "{} years ago"
+msgstr ""
+
+#: choutes_play/launcher.py:5326
+#, fuzzy
+msgid "Playing for"
+msgstr "Joacă"
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d"
+msgstr ""
+
+#: choutes_play/launcher.py:5336
+msgid "%B %-d, %Y"
+msgstr ""
+
+#: choutes_play/launcher.py:5384
+#, fuzzy, python-format
+#| msgid "Installing %s..."
+msgid "Uninstall %s?"
+msgstr "Se instalează %s…"
+
+#: choutes_play/launcher.py:5396
+#, python-format
+msgid "Failed to uninstall %s"
+msgstr ""
+
+#: choutes_play/launcher.py:5555
+#, fuzzy
+msgid "Select a file to run in the prefix"
+msgstr "Alegeți fișierul de rulat în cadrul prefixului"
+
+#: choutes_play/launcher.py:5598
+#, python-format
+msgid "%s Logs"
+msgstr "Jurnale %s"
+
+#: choutes_play/launcher.py:5635 choutes_play/utils.py:1617
+msgid "Copy to clipboard"
+msgstr "Copiază în clipboard"
+
+#: choutes_play/launcher.py:5639
+msgid "Open file location"
+msgstr "Deschide amplasarea fișierului"
+
+#: choutes_play/launcher.py:5689 choutes_play/launcher.py:7183
+#, fuzzy, python-format
+msgid "%s already exists"
+msgstr "%s există deja."
+
+#: choutes_play/launcher.py:5828 choutes_play/launcher.py:7026
+#, fuzzy, python-format
+msgid "%s is running"
+msgstr "%s rulează deja."
+
+#: choutes_play/launcher.py:6320 choutes_play/launcher.py:8732
+msgid "Settings"
+msgstr "Configurări"
+
+#: choutes_play/launcher.py:6709
+#, fuzzy
+msgid "Steam games can't run"
+msgstr "%s nu a fost găsit."
+
+#: choutes_play/launcher.py:6710
+msgid "To run Steam games, Choutes Play needs access to the host system."
+msgstr ""
+
+#: choutes_play/launcher.py:6710 choutes_play/utils.py:1754
+msgid "Run the command below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:6958
+#, python-format
+msgid "Edit %s"
+msgstr "Modifică %s"
+
+#: choutes_play/launcher.py:7083
+#, fuzzy
+msgid "Failed to remove prefix"
+msgstr "Eliminarea prefixului a eșuat."
+
+#: choutes_play/launcher.py:7324
+#, fuzzy
+msgid "No internet connection"
+msgstr "Fără conexiune la Internet."
+
+#: choutes_play/launcher.py:7358
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to discard these prefixes?"
+msgstr "Doriți să salvați modificările?"
+
+#: choutes_play/launcher.py:7359
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to discard this prefix?"
+msgstr "Doriți să salvați modificările?"
+
+#: choutes_play/launcher.py:7420 choutes_play/runner.py:1323 choutes_play/runner.py:1330
+#, fuzzy
+#| msgid "Downloading %s..."
+msgid "Downloading {}..."
+msgstr "Se descarcă %s…"
+
+#: choutes_play/launcher.py:7479
+#, python-format
+msgid "%s was not installed!"
+msgstr "%s nu a fost instalat!"
+
+#: choutes_play/launcher.py:7526
+msgid "Download complete"
+msgstr "Descărcare încheiată"
+
+#: choutes_play/launcher.py:7533
+#, python-format
+msgid "Error during download: %s"
+msgstr "Eroare la descărcare: %s"
+
+#: choutes_play/launcher.py:7538
+#, python-format
+msgid "Installing %s..."
+msgstr "Se instalează %s…"
+
+#: choutes_play/launcher.py:7540 choutes_play/launcher.py:7543 choutes_play/launcher.py:7546
+#: choutes_play/launcher.py:7550
+msgid "Please close the login window and wait."
+msgstr "Închideți fereastra de autentificare și așteptați."
+
+#: choutes_play/launcher.py:7549
+msgid "Please don't change the installation path."
+msgstr "Nu modificați calea de instalare."
+
+#: choutes_play/launcher.py:7556
+msgid "Please close Wargaming to finish the installation."
+msgstr "Închideți Wargaming pentru a finaliza instalarea."
+
+#: choutes_play/launcher.py:8043
+msgid "Language"
+msgstr "Limbă"
+
+#: choutes_play/launcher.py:8047
+#, fuzzy
+msgid "Interface Mode"
+msgstr "Regimul interfeței"
+
+#: choutes_play/launcher.py:8051
+msgid "List"
+msgstr ""
+
+#: choutes_play/launcher.py:8052
+msgid "Grid"
+msgstr ""
+
+#: choutes_play/launcher.py:8053
+msgid "Covers"
+msgstr ""
+
+#: choutes_play/launcher.py:8054
+#, fuzzy
+#| msgid "Show labels"
+msgid "Showcase"
+msgstr "Arată etichetele"
+
+#: choutes_play/launcher.py:8056
+msgid "Customize"
+msgstr ""
+
+#: choutes_play/launcher.py:8059
+msgid "Theme"
+msgstr ""
+
+#: choutes_play/launcher.py:8063
+msgid "System Theme"
+msgstr ""
+
+#: choutes_play/launcher.py:8067
+msgid "Startup Window Size"
+msgstr ""
+
+#: choutes_play/launcher.py:8071
+#, fuzzy
+msgid "Default size"
+msgstr "Proton implicit"
+
+#: choutes_play/launcher.py:8072
+msgid "Remember size"
+msgstr ""
+
+#: choutes_play/launcher.py:8073
+#, fuzzy
+msgid "Maximized"
+msgstr "Pornește maximizat"
+
+#: choutes_play/launcher.py:8074
+#, fuzzy
+msgid "Fullscreen"
+msgstr "exemplu: -d3d11 -fullscreen"
+
+#: choutes_play/launcher.py:8075 choutes_play/launcher.py:8488
+msgid "Alt+Enter toggles fullscreen"
+msgstr "Alt+Enter comută ecranul complet"
+
+#: choutes_play/launcher.py:8077
+#, fuzzy
+msgid "SteamGridDB"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:8078
+msgid "Automatically fetches game icons, covers, and banners from SteamGridDB"
+msgstr ""
+
+#: choutes_play/launcher.py:8082
+msgid "API Key"
+msgstr ""
+
+#: choutes_play/launcher.py:8089
+#, fuzzy
+#| msgid "Default Prefixes Location"
+msgid "Prefixes Location"
+msgstr "Amplasare implicită pentru prefixe"
+
+#: choutes_play/launcher.py:8093
+msgid "The location where prefixes are created"
+msgstr ""
+
+#: choutes_play/launcher.py:8102 choutes_play/launcher.py:10093
+msgid "Tools"
+msgstr "Unelte"
+
+#: choutes_play/launcher.py:8109
+msgid "Runtime"
+msgstr ""
+
+#: choutes_play/launcher.py:8114 choutes_play/launcher.py:8561
+msgid "Proton Manager"
+msgstr "Gestionarul de Proton"
+
+#: choutes_play/launcher.py:8117
+msgid "Miscellaneous"
+msgstr "Diverse"
+
+#: choutes_play/launcher.py:8120 choutes_play/launcher.py:10010 choutes_play/shortcut.py:48
+msgid "GPU"
+msgstr ""
+
+#: choutes_play/launcher.py:8129
+msgid "Auto-close"
+msgstr ""
+
+#: choutes_play/launcher.py:8130
+msgid "Automatically closes the application when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8132
+msgid "Autostart"
+msgstr ""
+
+#: choutes_play/launcher.py:8133
+msgid "Automatically starts the application with the system"
+msgstr ""
+
+#: choutes_play/launcher.py:8135
+msgid "System tray icon"
+msgstr "Pictogramă în tava de sistem"
+
+#: choutes_play/launcher.py:8136
+msgid "Displays the application icon in the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8139
+msgid "Minimized startup"
+msgstr ""
+
+#: choutes_play/launcher.py:8140
+#, fuzzy
+msgid "Starts the application minimized to the system tray"
+msgstr "Pornește maximizat"
+
+#: choutes_play/launcher.py:8143
+msgid "Monochrome icon"
+msgstr "Pictogramă monocromă"
+
+#: choutes_play/launcher.py:8144
+msgid "Displays a monochrome application icon in the system tray"
+msgstr ""
+
+#: choutes_play/launcher.py:8147
+#, fuzzy
+msgid "Splash window"
+msgstr "Dezactivează fereastra de întâmpinare"
+
+#: choutes_play/launcher.py:8148
+msgid ""
+"Displays a splash window with information about Proton, Steam Linux Runtime, "
+"and other required components when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8151
+#, fuzzy
+msgid "Automatic updates"
+msgstr "Dezactivează actualizările automate"
+
+#: choutes_play/launcher.py:8152
+msgid ""
+"Checks for and updates Proton, Steam Linux Runtime, and other required "
+"components when launching a game"
+msgstr ""
+
+#: choutes_play/launcher.py:8155 choutes_play/launcher.py:9464
+msgid "What's new"
+msgstr ""
+
+#: choutes_play/launcher.py:8156
+msgid "Displays the release notes when the application starts"
+msgstr ""
+
+#: choutes_play/launcher.py:8159
+#, fuzzy
+msgid "AppImage update"
+msgstr "Dezactivează actualizările automate"
+
+#: choutes_play/launcher.py:8160
+msgid "Checks for a new version of the AppImage when the application starts"
+msgstr ""
+
+#: choutes_play/launcher.py:8164
+msgid "Auto-create shortcuts"
+msgstr ""
+
+#: choutes_play/launcher.py:8166
+msgid ""
+"Automatically creates shortcuts when installing something through the file "
+"manager"
+msgstr ""
+
+#: choutes_play/launcher.py:8169
+#, fuzzy
+#| msgid "Title"
+msgid "Title Bar"
+msgstr "Titlu"
+
+#: choutes_play/launcher.py:8172 choutes_play/utils.py:2233
+msgid "System"
+msgstr ""
+
+#: choutes_play/launcher.py:8174
+#, fuzzy
+msgid "Hidden"
+msgstr "Arată jocurile ascunse"
+
+#: choutes_play/launcher.py:8176
+msgid "System: title bar drawn by the window manager"
+msgstr ""
+
+#: choutes_play/launcher.py:8176
+msgid "GTK: default GTK header bar"
+msgstr ""
+
+#: choutes_play/launcher.py:8176
+msgid ""
+"Hidden: hides the title bar of the main window, keeping only the window "
+"buttons"
+msgstr ""
+
+#: choutes_play/launcher.py:8178
+msgid "Gamepad navigation"
+msgstr ""
+
+#: choutes_play/launcher.py:8179
+msgid "Allows navigation through the application using a gamepad"
+msgstr ""
+
+#: choutes_play/launcher.py:8181 choutes_play/launcher.py:10032 choutes_play/shortcut.py:71
+#, fuzzy
+msgid "Wayland driver"
+msgstr "Folosește driver Wayland (experimental)"
+
+#: choutes_play/launcher.py:8182 choutes_play/launcher.py:10033 choutes_play/shortcut.py:72
+msgid "Runs games using the Wine Wayland driver"
+msgstr ""
+
+#: choutes_play/launcher.py:8185 choutes_play/launcher.py:10035 choutes_play/shortcut.py:74
+msgid "Runs 32-bit games using the 64-bit driver"
+msgstr ""
+
+#: choutes_play/launcher.py:8195 choutes_play/launcher.py:10022
+msgid "Cloud Sync"
+msgstr ""
+
+#: choutes_play/launcher.py:8196 choutes_play/launcher.py:10023
+msgid ""
+"Syncs the saves and playtime of Steam, GOG and Epic Games with the cloud"
+msgstr ""
+
+#: choutes_play/launcher.py:8199 choutes_play/launcher.py:10027 choutes_play/shortcut.py:66
+msgid "May fix gamepad issues with some games"
+msgstr ""
+
+#: choutes_play/launcher.py:8200 choutes_play/launcher.py:10028 choutes_play/shortcut.py:67
+msgid "No Sleep"
+msgstr ""
+
+#: choutes_play/launcher.py:8201 choutes_play/launcher.py:10029 choutes_play/shortcut.py:68
+msgid "Prevents the system from suspending while gaming"
+msgstr ""
+
+#: choutes_play/launcher.py:8203 choutes_play/launcher.py:10031 choutes_play/shortcut.py:70
+msgid "Shows the running game as your Discord activity"
+msgstr ""
+
+#: choutes_play/launcher.py:8205
+msgid "Support the Project"
+msgstr "Susțineți proiectul"
+
+#: choutes_play/launcher.py:8223
+msgid "Global Environment Variables"
+msgstr "Variabile de mediu globale"
+
+#: choutes_play/launcher.py:8259
+msgid "Version"
+msgstr ""
+
+#: choutes_play/launcher.py:8302
+msgid "Default Prefix Tools"
+msgstr "Unelte implicite pentru prefix"
+
+#: choutes_play/launcher.py:8332
+msgid "A lightweight and minimalist game launcher"
+msgstr ""
+
+#: choutes_play/launcher.py:8341
+msgid "Report a Bug"
+msgstr ""
+
+#: choutes_play/launcher.py:8354 choutes_play/launcher.py:10092 choutes_play/launcher.py:10239
+#: choutes_play/shortcut.py:151
+msgid "General"
+msgstr ""
+
+#: choutes_play/launcher.py:8355
+#, fuzzy
+msgid "Defaults"
+msgstr "Proton implicit"
+
+#: choutes_play/launcher.py:8356
+#, fuzzy
+msgid "Interface"
+msgstr "Regimul interfeței"
+
+#: choutes_play/launcher.py:8357
+msgid "About"
+msgstr ""
+
+#: choutes_play/launcher.py:8365
+msgid "Backup"
+msgstr "Creează copie de rezervă"
+
+#: choutes_play/launcher.py:8365
+msgid "Restore"
+msgstr "Restabilește"
+
+#: choutes_play/launcher.py:8439
+#, python-format
+msgid "Clear Logs (%s)"
+msgstr "Curăță jurnalele (%s)"
+
+#: choutes_play/launcher.py:8442
+msgid "Clear Logs"
+msgstr "Curăță jurnalele"
+
+#: choutes_play/launcher.py:8488
+#, fuzzy
+msgid "Grid, Covers or Showcase mode"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:8606
+msgid "Do you want to save the changes?"
+msgstr "Doriți să salvați modificările?"
+
+#: choutes_play/launcher.py:8636
+#, fuzzy
+msgid "Backup Settings"
+msgstr "Copiază/restabilește configurările"
+
+#: choutes_play/launcher.py:8643
+msgid "Select a backup file to restore"
+msgstr "Alegeți un fișier cu copia de rezervă de restabilit"
+
+#: choutes_play/launcher.py:8649
+msgid "Choutes Play Backup files"
+msgstr ""
+
+#: choutes_play/launcher.py:8664 choutes_play/launcher.py:8698
+#, fuzzy
+msgid "This is not a valid Choutes Play backup file."
+msgstr ""
+"Acest fișier nu conține o copie de rezervă validă pentru Lansatorul Choutes Play."
+
+#: choutes_play/launcher.py:8742 choutes_play/launcher.py:11649
+msgid "Select a prefix location"
+msgstr "Alegeți amplasarea prefixului"
+
+#: choutes_play/launcher.py:8928
+#, python-format
+msgid "Duplicate %s"
+msgstr "Duplică %s"
+
+#: choutes_play/launcher.py:8989
+msgid "Sign in to Steam"
+msgstr ""
+
+#: choutes_play/launcher.py:9014
+msgid "Username"
+msgstr ""
+
+#: choutes_play/launcher.py:9014
+msgid "Password"
+msgstr ""
+
+#: choutes_play/launcher.py:9070 choutes_play/launcher.py:9893 choutes_play/launcher.py:11130
+msgid "Sign in"
+msgstr ""
+
+#: choutes_play/launcher.py:9084 choutes_play/launcher.py:9892 choutes_play/launcher.py:11127
+#: choutes_play/launcher.py:11139
+#, fuzzy
+#| msgid "Downloading..."
+msgid "Loading..."
+msgstr "Se descarcă…"
+
+#: choutes_play/launcher.py:9090
+#, fuzzy
+msgid "Failed to download Aurelia"
+msgstr "Eliminarea prefixului a eșuat."
+
+#: choutes_play/launcher.py:9142 choutes_play/launcher.py:9221
+msgid "Approve this sign-in in your Steam Mobile app."
+msgstr ""
+
+#: choutes_play/launcher.py:9157
+msgid "QR sign-in is unavailable"
+msgstr ""
+
+#: choutes_play/launcher.py:9183 choutes_play/launcher.py:9194 choutes_play/launcher.py:9378
+msgid "Signing in..."
+msgstr ""
+
+#: choutes_play/launcher.py:9224
+msgid "Steam Guard code sent to your email"
+msgstr ""
+
+#: choutes_play/launcher.py:9226
+msgid "Steam Guard code from your Steam Mobile app"
+msgstr ""
+
+#: choutes_play/launcher.py:9236
+msgid "Approve this sign-in in your Steam Mobile app, then sign in again."
+msgstr ""
+
+#: choutes_play/launcher.py:9256 choutes_play/utils.py:2307 choutes_play/utils.py:2371
+#: choutes_play/utils.py:2378 choutes_play/utils.py:2470
+msgid "Sign-in failed"
+msgstr ""
+
+#: choutes_play/launcher.py:9277
+msgid "Sign in to Epic Games"
+msgstr ""
+
+#: choutes_play/launcher.py:9403
+msgid "Sign in to GOG"
+msgstr ""
+
+#: choutes_play/launcher.py:9422
+msgid "Sign in to Battle.net"
+msgstr ""
+
+#: choutes_play/launcher.py:9478
+msgid "Don't show this next time"
+msgstr ""
+
+#: choutes_play/launcher.py:9592
+msgid "Blizzard does not allow third-party apps to connect to Battle.net."
+msgstr ""
+
+#: choutes_play/launcher.py:9593
+msgid ""
+"Use it at your own risk: your account could be suspended or banned.\n"
+"If you prefer a safe option, install the official Battle.net client."
+msgstr ""
+
+#: choutes_play/launcher.py:9596 choutes_play/utils.py:1561
+msgid "Warning"
+msgstr ""
+
+#: choutes_play/launcher.py:9597 choutes_play/utils.py:3992
+msgid "Continue"
+msgstr "Continuă"
+
+#: choutes_play/launcher.py:9600
+msgid "Install Battle.net"
+msgstr ""
+
+#: choutes_play/launcher.py:9611
+#, python-brace-format
+msgid "Choutes Play {0} is available."
+msgstr ""
+
+#: choutes_play/launcher.py:9612
+#, fuzzy
+#| msgid "Do you want to save the changes?"
+msgid "Do you want to install it?"
+msgstr "Doriți să salvați modificările?"
+
+#: choutes_play/launcher.py:9614
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Install"
+msgstr "Se instalează %s…"
+
+#: choutes_play/launcher.py:9615
+msgid "Later"
+msgstr ""
+
+#: choutes_play/launcher.py:9617 choutes_play/launcher.py:9623
+msgid "Update"
+msgstr ""
+
+#: choutes_play/launcher.py:9649
+#, fuzzy, python-brace-format
+#| msgid "Downloading %s..."
+msgid "Downloading Choutes Play {0}..."
+msgstr "Se descarcă %s…"
+
+#: choutes_play/launcher.py:9680
+msgid "Failed to install the update."
+msgstr ""
+
+#: choutes_play/launcher.py:9745
+msgid "New"
+msgstr ""
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Pre-launch"
+msgstr ""
+
+#: choutes_play/launcher.py:9817 choutes_play/shortcut.py:92
+msgid "Command or script to run before the game"
+msgstr ""
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Post-launch"
+msgstr ""
+
+#: choutes_play/launcher.py:9819 choutes_play/shortcut.py:94
+msgid "Command or script to run after the game"
+msgstr ""
+
+#: choutes_play/launcher.py:9851
+#, fuzzy
+msgid "Steam User"
+msgstr "Joc Steam"
+
+#: choutes_play/launcher.py:9868 choutes_play/launcher.py:10413 choutes_play/launcher.py:10415
+msgid "No Steam users found"
+msgstr ""
+
+#: choutes_play/launcher.py:9884
+msgid "User"
+msgstr ""
+
+#: choutes_play/launcher.py:9910
+msgid "Account"
+msgstr ""
+
+#: choutes_play/launcher.py:9955
+msgid "Path to the game executable"
+msgstr ""
+
+#: choutes_play/launcher.py:9972
+#, fuzzy
+msgid "Select an executable"
+msgstr "Alegeți .exe-ul jocului"
+
+#: choutes_play/launcher.py:9973
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Run an installer"
+msgstr "%s nu a fost instalat!"
+
+#: choutes_play/launcher.py:9990
+#, fuzzy
+#| msgid "Default Proton"
+msgid "Specific Runtime"
+msgstr "Proton implicit"
+
+#: choutes_play/launcher.py:9998
+#, fuzzy
+msgid "Path to the prefix"
+msgstr "/calea/către/prefix"
+
+#: choutes_play/launcher.py:10006
+#, fuzzy
+#| msgid "Default Proton"
+msgid "Specific Proton"
+msgstr "Proton implicit"
+
+#: choutes_play/launcher.py:10017 choutes_play/shortcut.py:55
+msgid "Game Arguments"
+msgstr "Argumente pentru joc"
+
+#: choutes_play/launcher.py:10045
+msgid "Shortcut"
+msgstr "Scurtătură"
+
+#: choutes_play/launcher.py:10050
+msgid "Desktop"
+msgstr "Birou"
+
+#: choutes_play/launcher.py:10051
+msgid "App Menu"
+msgstr "Meniu de aplicații"
+
+#: choutes_play/launcher.py:10052
+msgid "Steam"
+msgstr "Steam"
+
+#: choutes_play/launcher.py:10094 choutes_play/shortcut.py:152 choutes_play/utils.py:2710
+msgid "Launch Arguments"
+msgstr "Argumente pentru lansare"
+
+#: choutes_play/launcher.py:10095 choutes_play/shortcut.py:153
+msgid "Additional Application"
+msgstr "Aplicație suplimentară"
+
+#: choutes_play/launcher.py:10219
+msgid "Refresh"
+msgstr "Împrospătează"
+
+#: choutes_play/launcher.py:10222
+msgid "Load from file"
+msgstr "Încarcă din fișier"
+
+#: choutes_play/launcher.py:10225
+msgid "Load from URL"
+msgstr "Încarcă din URL"
+
+#: choutes_play/launcher.py:10228 choutes_play/proton_manager.py:334
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:426 choutes_play/proton_manager.py:453
+#: choutes_play/proton_manager.py:521
+msgid "Remove"
+msgstr "Elimină"
+
+#: choutes_play/launcher.py:10409
+#, fuzzy
+msgid "Steam not found"
+msgstr "%s nu a fost găsit."
+
+#: choutes_play/launcher.py:10410
+msgid "To add Steam shortcuts, Choutes Play needs access to Steam."
+msgstr ""
+
+#: choutes_play/launcher.py:10410
+msgid "Run the commands below in a terminal, then restart Choutes Play."
+msgstr ""
+
+#: choutes_play/launcher.py:10419 choutes_play/shortcut.py:169
+#, fuzzy
+msgid "Vulkan Layer not found"
+msgstr "%s nu a fost găsit."
+
+#: choutes_play/launcher.py:10570
+#, fuzzy
+msgid "Select an image for the cover"
+msgstr "Alegeți o imagine pentru bandieră"
+
+#: choutes_play/launcher.py:10571
+msgid "Select an image for the banner"
+msgstr "Alegeți o imagine pentru bandieră"
+
+#: choutes_play/launcher.py:10572
+#, fuzzy
+msgid "Select an image for the icon"
+msgstr "Alegeți o imagine pentru bandieră"
+
+#: choutes_play/launcher.py:10602
+msgid "Enter the image URL"
+msgstr "Introduceți URL-ul imaginii"
+
+#: choutes_play/launcher.py:11129
+msgid "Not logged in"
+msgstr ""
+
+#: choutes_play/launcher.py:11130
+#, fuzzy
+msgid "Switch User"
+msgstr "Joc Steam"
+
+#: choutes_play/launcher.py:11333
+#, fuzzy
+#| msgid "Select a prefix location"
+msgid "Select an install location"
+msgstr "Alegeți amplasarea prefixului"
+
+#: choutes_play/launcher.py:11349
+#, fuzzy
+#| msgid "Steam Game"
+msgid "Add a game"
+msgstr "Joc Steam"
+
+#: choutes_play/launcher.py:11356
+msgid "Install a launcher"
+msgstr ""
+
+#: choutes_play/launcher.py:11364
+#, fuzzy
+msgid "Experimental"
+msgstr "Activează WOW64 (experimental)"
+
+#: choutes_play/launcher.py:11418
+#, fuzzy
+msgid "Select the game installer"
+msgstr "Alegeți .exe-ul jocului"
+
+#: choutes_play/launcher.py:11626
+#, fuzzy
+msgid "Select the game executable"
+msgstr "Alegeți .exe-ul jocului"
+
+#: choutes_play/proton_manager.py:161
+msgid "Retry"
+msgstr ""
+
+#: choutes_play/proton_manager.py:203
+#, python-format
+msgid "GitHub rate limit reached until %s"
+msgstr ""
+
+#: choutes_play/proton_manager.py:205
+msgid "GitHub rate limit reached"
+msgstr ""
+
+#: choutes_play/proton_manager.py:207
+msgid "Set the GITHUB_TOKEN environment variable to raise the limit"
+msgstr ""
+
+#: choutes_play/proton_manager.py:209
+msgid "Could not reach the server"
+msgstr ""
+
+#: choutes_play/proton_manager.py:235
+msgid "Could not load releases"
+msgstr ""
+
+#: choutes_play/proton_manager.py:361 choutes_play/proton_manager.py:379
+#: choutes_play/proton_manager.py:393 choutes_play/proton_manager.py:426
+#: choutes_play/proton_manager.py:527 choutes_play/proton_manager.py:531
+#: choutes_play/proton_manager.py:541
+msgid "Download"
+msgstr "Descarcă"
+
+#: choutes_play/proton_manager.py:425
+#, fuzzy
+#| msgid "Download"
+msgid "Download failed"
+msgstr "Descarcă"
+
+#: choutes_play/runner.py:298
+msgid "Starting Steam game..."
+msgstr "Se pornește un joc Steam…"
+
+#: choutes_play/runner.py:609 choutes_play/runner.py:946
+#, python-format
+msgid "Failed to install %s"
+msgstr ""
+
+#: choutes_play/runner.py:612 choutes_play/runner.py:615
+#, fuzzy, python-format
+#| msgid "Do you want to save the changes?"
+msgid "Not enough space to install %s"
+msgstr "Doriți să salvați modificările?"
+
+#: choutes_play/runner.py:613
+#, python-format
+msgid "It needs %s, but only %s is free."
+msgstr ""
+
+#: choutes_play/runner.py:629
+#, fuzzy, python-format
+msgid "Failed to repair %s"
+msgstr "Eliminarea prefixului a eșuat."
+
+#: choutes_play/runner.py:631
+#, python-format
+msgid "%s was repaired"
+msgstr ""
+
+#: choutes_play/runner.py:656 choutes_play/runner.py:795 choutes_play/runner.py:882
+#: choutes_play/runner.py:955 choutes_play/runner.py:1267
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installing"
+msgstr "Se instalează %s…"
+
+#: choutes_play/runner.py:673 choutes_play/runner.py:813 choutes_play/runner.py:900
+#: choutes_play/runner.py:972
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installed"
+msgstr "Se instalează %s…"
+
+#: choutes_play/runner.py:680 choutes_play/runner.py:903 choutes_play/runner.py:993
+msgid "Syncing saves"
+msgstr ""
+
+#: choutes_play/runner.py:697 choutes_play/runner.py:838 choutes_play/runner.py:980
+#, python-format
+msgid "Failed to launch %s"
+msgstr ""
+
+#: choutes_play/runner.py:723
+#, fuzzy
+#| msgid "Installing %s..."
+msgid "Installing prerequisites"
+msgstr "Se instalează %s…"
+
+#: choutes_play/runner.py:798 choutes_play/runner.py:885 choutes_play/runner.py:958
+#: choutes_play/runner.py:1200 choutes_play/runner.py:1267
+msgid "Verifying"
+msgstr ""
+
+#: choutes_play/runner.py:1077
+#, fuzzy, python-format
+msgid "%s was not found"
+msgstr "%s nu a fost găsit."
+
+#: choutes_play/runner.py:1078
+msgid "Please install it or use another Proton version."
+msgstr "Instalați-l sau folosiți altă versiune de Proton."
+
+#: choutes_play/runner.py:1236 choutes_play/runner.py:1273
+#, python-format
+msgid "Time remaining: %s"
+msgstr ""
+
+#: choutes_play/runner.py:1240 choutes_play/runner.py:1267 choutes_play/runner.py:1269
+#: choutes_play/runner.py:1271
+msgid "Downloading"
+msgstr "Se descarcă"
+
+#: choutes_play/runner.py:1320 choutes_play/runner.py:1339
+#, fuzzy
+msgid "{} is up to date"
+msgstr "GE-Proton este la zi"
+
+#: choutes_play/runner.py:1323 choutes_play/runner.py:1328
+#, fuzzy
+#| msgid "Updating BattlEye..."
+msgid "Updating {}..."
+msgstr "Se actualizează BattlEye…"
+
+#: choutes_play/runner.py:1332
+#, fuzzy
+msgid "{} are up to date"
+msgstr "GE-Proton este la zi"
+
+#: choutes_play/runner.py:1394
+msgid "The keys and values were successfully added to the registry."
+msgstr "Cheile și valorile au fost adăugate cu succes la registru."
+
+#: choutes_play/tray_sni.py:264
+#, fuzzy
+msgid "Open Choutes Play"
+msgstr "Deschide Lansatorul Choutes Play"
+
+#: choutes_play/tray_sni.py:265
+msgid "Quit"
+msgstr "Termină"
+
+#: choutes_play/utils.py:1269 choutes_play/utils.py:1282
+msgid "Open"
+msgstr "Deschide"
+
+#: choutes_play/utils.py:1332
+msgid "Windows files"
+msgstr "Fișiere Windows"
+
+#: choutes_play/utils.py:1340
+msgid "All files"
+msgstr "Toate fișierele"
+
+#: choutes_play/utils.py:1519
+msgid "Image files"
+msgstr "Fișiere cu imagine"
+
+#: choutes_play/utils.py:1561
+msgid "Confirmation"
+msgstr ""
+
+#: choutes_play/utils.py:1646
+msgid "The selected file is not a valid image."
+msgstr "Fișierul ales nu este o imagine validă."
+
+#: choutes_play/utils.py:1647
+msgid "Please choose another one."
+msgstr "Alegeți altul."
+
+#: choutes_play/utils.py:1753 choutes_play/utils.py:1761
+#, fuzzy
+msgid "MangoHud not found"
+msgstr "%s nu a fost găsit."
+
+#: choutes_play/utils.py:1754
+msgid "To use MangoHud, Choutes Play needs the MangoHud extension."
+msgstr ""
+
+#: choutes_play/utils.py:1760 choutes_play/utils.py:1774
+#, fuzzy
+msgid ""
+"Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more"
+msgstr ""
+"Arată o suprapunere pentru monitorizarea ratei de cadre, temperaturii, "
+"încărcării procesorului și plăcii grafice, și altele."
+
+#: choutes_play/utils.py:1768 choutes_play/utils.py:1776
+#, fuzzy
+msgid "Tweaks your system to improve performance"
+msgstr "Vă ajustează sistemul pentru a-i îmbunătăți performanța."
+
+#: choutes_play/utils.py:1768
+#, fuzzy
+msgid "GameMode not found"
+msgstr "%s nu a fost găsit."
+
+#: choutes_play/utils.py:1782
+msgid "Select an icon for the shortcut"
+msgstr "Alegeți o pictogramă pentru scurtătură"
+
+#: choutes_play/utils.py:2227 choutes_play/utils.py:2228 choutes_play/utils.py:2229
+#: choutes_play/utils.py:2230
+msgid "Latest"
+msgstr ""
+
+#: choutes_play/utils.py:2254 choutes_play/utils.py:2260
+msgid "Flatpak"
+msgstr ""
+
+#: choutes_play/utils.py:2304
+msgid "Failed to download Legendary"
+msgstr ""
+
+#: choutes_play/utils.py:2368
+msgid "Failed to download GOGDL"
+msgstr ""
+
+#: choutes_play/utils.py:2417
+#, python-format
+msgid "Could not remove %s"
+msgstr ""
+
+#: choutes_play/utils.py:2429 choutes_play/utils.py:2506 choutes_play/utils.py:2555
+#, fuzzy
+#| msgid "%s was not installed!"
+msgid "Uninstall failed"
+msgstr "%s nu a fost instalat!"
+
+#: choutes_play/utils.py:2467
+msgid "Failed to download Battle.net"
+msgstr ""
+
+#: choutes_play/utils.py:2659
+#, fuzzy
+msgid "Select a command or script"
+msgstr "Alegeți o pictogramă pentru scurtătură"
+
+#: choutes_play/utils.py:2708
+msgid "Presets"
+msgstr ""
+
+#: choutes_play/utils.py:2877 choutes_play/utils.py:3022
+msgid "Enable"
+msgstr "Activează"
+
+#: choutes_play/utils.py:2884
+#, fuzzy
+msgid "Path to the application"
+msgstr "Rulează mai întâi aplicația"
+
+#: choutes_play/utils.py:2896
+msgid "Select an additional application"
+msgstr "Alegeți o aplicație suplimentară"
+
+#: choutes_play/utils.py:2914
+msgid "Delay (seconds)"
+msgstr "Întârziere (secunde)"
+
+#: choutes_play/utils.py:2923
+msgid "Run the application first"
+msgstr "Rulează mai întâi aplicația"
+
+#: choutes_play/utils.py:2979
+msgid "Lossless Scaling Location"
+msgstr "Amplasarea „Lossless Scaling”"
+
+#: choutes_play/utils.py:2985
+#, fuzzy
+msgid "Lossless.dll location"
+msgstr "Amplasarea „Lossless Scaling”"
+
+#: choutes_play/utils.py:2997
+msgid "Select the Lossless.dll file"
+msgstr "Alegeți fișierul Lossless.dll"
+
+#: choutes_play/utils.py:3025
+msgid "Multiplier"
+msgstr "Multiplicator"
+
+#: choutes_play/utils.py:3030
+#, fuzzy
+msgid "Multiply the FPS"
+msgstr "Multiplică rata de cadre."
+
+#: choutes_play/utils.py:3032
+msgid "Flow Scale"
+msgstr "Scara debitului"
+
+#: choutes_play/utils.py:3041
+#, fuzzy
+msgid "Lower the internal motion estimation resolution"
+msgstr "Scade rezoluția internă a estimării mișcării."
+
+#: choutes_play/utils.py:3043
+msgid "Performance Mode"
+msgstr "Regim de performanță"
+
+#: choutes_play/utils.py:3044
+#, fuzzy
+msgid "Massively improve performance at the cost of quality"
+msgstr "Crește masiv performanța în detrimentul calității."
+
+#: choutes_play/utils.py:3046
+msgid "HDR Mode"
+msgstr "Regim HDR"
+
+#: choutes_play/utils.py:3047
+#, fuzzy
+msgid "Enable special HDR-only behavior"
+msgstr "Activează comportamentul special pentru HDR exclusiv."
+
+#: choutes_play/utils.py:3049
+msgid "Present Mode (Experimental)"
+msgstr "Regim de prezentare (experimental)"
+
+#: choutes_play/utils.py:3053
+#, fuzzy
+msgid "Override the present mode"
+msgstr "Supradefinește regimul de prezentare."
+
+#: choutes_play/utils.py:3464
+msgid "No SteamGridDB API key configured."
+msgstr ""
+
+#: choutes_play/utils.py:3465
+msgid "Add your API key in Settings first."
+msgstr ""
+
+#: choutes_play/utils.py:3478
+#, fuzzy
+msgid "Choose a cover"
+msgstr "Pictogramă în tava de sistem"
+
+#: choutes_play/utils.py:3479
+#, fuzzy
+msgid "Choose a banner"
+msgstr "Pictogramă în tava de sistem"
+
+#: choutes_play/utils.py:3480
+#, fuzzy
+msgid "Choose an icon"
+msgstr "Pictogramă în tava de sistem"
+
+#: choutes_play/utils.py:3614
+msgid "No results found"
+msgstr ""
+
+#: choutes_play/utils.py:3972
+#, fuzzy
+msgid "Are you enjoying Choutes Play?"
+msgstr "Vă place Lansatorul Choutes Play?"
+
+#: choutes_play/utils.py:3976
+msgid "Please consider donating"
+msgstr "Vă rugăm să donați"
+
+#: choutes_play/utils.py:3982
+msgid "Never show this message again"
+msgstr "Nu mai arăta acest mesaj niciodată"
+
+#: choutes_play/utils.py:4024
+#, python-format
+msgid "The local saves of %s are different from the cloud saves."
+msgstr ""
+
+#: choutes_play/utils.py:4025
+msgid "Which saves do you want to keep?"
+msgstr ""
+
+#: choutes_play/utils.py:4026
+msgid "Keep cloud saves"
+msgstr ""
+
+#: choutes_play/utils.py:4027
+msgid "Keep local saves"
+msgstr ""
+
+#: choutes_play/utils.py:4029
+msgid "Save conflict"
+msgstr ""
+
+#, fuzzy
+#~| msgid "Present Mode (Experimental)"
+#~ msgid "Battle.net (Experimental)"
+#~ msgstr "Regim de prezentare (experimental)"
+
+#~ msgid "Search..."
+#~ msgstr "Caută…"
+
+#, fuzzy
+#~| msgid "Search..."
+#~ msgid "Search"
+#~ msgstr "Caută…"
+
+#~ msgid "Windows Game"
+#~ msgstr "Joc Windows"
+
+#~ msgid "Linux Game"
+#~ msgstr "Joc Linux"
+
+#~ msgid "Run"
+#~ msgstr "Rulează"
+
+#, fuzzy
+#~ msgid "Run a file in the prefix"
+#~ msgstr "Rulează un fișier în cadrul prefixului"
+
+#~ msgid "New Game/App"
+#~ msgstr "Joc/aplicație nouă"
+
+#~ msgid "Lossless Scaling Frame Generation"
+#~ msgstr "Generarea cadrelor Lossless Scaling"
+
+#~ msgid "Default Proton"
+#~ msgstr "Proton implicit"
+
+#, fuzzy
+#~ msgid "Covers or Carrousel mode"
+#~ msgstr "Steam"
+
+#, fuzzy
+#~ msgid "Grid or Covers mode"
+#~ msgstr "Steam"
+
+#, python-format
+#~ msgid "Delete %s"
+#~ msgstr "Șterge %s"
+
+#~ msgid "Components are up to date"
+#~ msgstr "Componentele sunt la zi"
+
+#~ msgid "Close"
+#~ msgstr "Închide"
+
+#~ msgid "Backup/Restore Settings"
+#~ msgstr "Copiază/restabilește configurările"
+
+#, fuzzy
+#~ msgid "Interface Sounds"
+#~ msgstr "Regimul interfeței"
+
+#, fuzzy
+#~| msgid "Windows files"
+#~ msgid "Sound file"
+#~ msgstr "Fișiere Windows"
+
+#, fuzzy
+#~| msgid "Select the Lossless.dll file"
+#~ msgid "Select a sound file"
+#~ msgstr "Alegeți fișierul Lossless.dll"
+
+#, fuzzy
+#~| msgid "All files"
+#~ msgid "Audio files"
+#~ msgstr "Toate fișierele"
+
+#, fuzzy
+#~ msgid "Launch Settings"
+#~ msgstr "Configurări"
+
+#, fuzzy
+#~ msgid "Additional application to run with the game"
+#~ msgstr ""
+#~ "Aplicație suplimentară de rulat împreună cu jocul, ca Cheat Engine, "
+#~ "antrenori, modificări…"
+
+#, fuzzy
+#~ msgid "Extracting"
+#~ msgstr "Se extrage…"
+
+#, fuzzy
+#~ msgid "Discrete GPU"
+#~ msgstr "Folosește placa grafică discretă"
+
+#, fuzzy
+#~ msgid "Internet connection error"
+#~ msgstr "Eroare de conexiune la Internet."
+
+#, fuzzy
+#~ msgid "Automatic backup failed."
+#~ msgstr "Dezactivează actualizările automate"
+
+#, fuzzy
+#~| msgid "Backup"
+#~ msgid "Backing up..."
+#~ msgstr "Creează copie de rezervă"
+
+#~ msgid "Proton may generate huge log files."
+#~ msgstr "Proton poate genera fișiere cu jurnal uriașe."
+
+#~ msgid "Enable logging only when debugging a problem."
+#~ msgstr "Activați jurnalizarea doar când depanați o problemă."
+
+#, fuzzy
+#~ msgid "Playtime: —"
+#~ msgstr "Joacă"
+
+#, fuzzy
+#~| msgid "Backup"
+#~ msgid "Choutes Play Backup"
+#~ msgstr "Creează copie de rezervă"
+
+#, fuzzy
+#~ msgid "Backup now ({})"
+#~ msgstr "Creează copie de rezervă"
+
+#, fuzzy
+#~ msgid "Prefixes and Protons will not be backed up!"
+#~ msgstr "Prefixele și executorii nu vor fi copiați!"
+
+#~ msgid "ZIP files"
+#~ msgstr "Fișiere ZIP"
+
+#, fuzzy
+#~ msgid "Select an installer to run in the prefix"
+#~ msgstr "Alegeți fișierul de rulat în cadrul prefixului"
+
+#, fuzzy
+#~| msgid "Steam"
+#~ msgid "SteamRT4"
+#~ msgstr "Steam"
+
+#, fuzzy
+#~ msgid "SteamGridDB API Key"
+#~ msgstr "Steam"
+
+#~ msgid "Choutes Play Proton Manager"
+#~ msgstr "Gestionarul de Proton Choutes Play"
+
+#~ msgid "Error during download"
+#~ msgstr "Eroare la descărcare"
+
+#, fuzzy
+#~ msgid "Mode"
+#~ msgstr "Regim HDR"
+
+#, fuzzy
+#~ msgid ""
+#~ "Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more\n"
+#~ "MangoHud not found"
+#~ msgstr ""
+#~ "Arată o suprapunere pentru monitorizarea ratei de cadre, temperaturii, "
+#~ "încărcării procesorului și plăcii grafice, și altele."
+
+#, fuzzy
+#~ msgid ""
+#~ "Tweaks your system to improve performance\n"
+#~ "GameMode not found"
+#~ msgstr "Vă ajustează sistemul pentru a-i îmbunătăți performanța."
+
+#~ msgid "-d3d11 -fullscreen"
+#~ msgstr "exemplu: -d3d11 -fullscreen"
+
+#~ msgid "Run file inside the prefix"
+#~ msgstr "Rulează fișier în cadrul prefixului"
+
+#, python-format
+#~ msgid "%s is already running."
+#~ msgstr "%s rulează deja."
+
+#, fuzzy
+#~ msgid "Show hero"
+#~ msgstr "Arată jurnale"
+
+#~ msgid "Start in fullscreen"
+#~ msgstr "Pornește în ecran complet"
+
+#~ msgid "Close when running a game/app"
+#~ msgstr "Închide când rulează joc/aplicație"
+
+#~ msgid "Start on boot"
+#~ msgstr "Pornește la demarare"
+
+#~ msgid "Enable logging"
+#~ msgstr "Activează jurnalizarea"
+
+#~ msgid "Prevent Sleep"
+#~ msgstr "Previne adormirea"
+
+#, fuzzy
+#~ msgid "Lossless.dll not found"
+#~ msgstr "%s nu a fost găsit."
+
+#, fuzzy
+#~ msgid ""
+#~ "Lossless.dll NOT FOUND. If it's installed, go to Choutes Play's settings and "
+#~ "set the location."
+#~ msgstr ""
+#~ "Lossless.dll NU A FOST GĂSIT. Dacă acesta e instalat, mergeți în "
+#~ "configurările Lansatorului Choutes Play și stabiliți amplasarea."
+
+#~ msgid "Lossless Scaling Vulkan Layer NOT INSTALLED."
+#~ msgstr "Stratul Vulkan pentru Lossless Scaling NU E INSTALAT."
+
+#~ msgid ""
+#~ "Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more. "
+#~ "NOT INSTALLED."
+#~ msgstr ""
+#~ "Arată o suprapunere pentru monitorizarea ratei de cadre, temperaturii, "
+#~ "încărcării procesorului și plăcii grafice, și altele. NU ESTE INSTALAT."
+
+#~ msgid "Tweaks your system to improve performance. NOT INSTALLED."
+#~ msgstr ""
+#~ "Vă ajustează sistemul pentru a-i îmbunătăți performanța. NU ESTE INSTALAT."
+
+#~ msgid "Add to favorites"
+#~ msgstr "Adaugă la favorite"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "Elimină din favorite"
+
+#~ msgid ""
+#~ "Add or remove a shortcut from Steam. Steam needs to be restarted. NO "
+#~ "STEAM USERS FOUND."
+#~ msgstr ""
+#~ "Adaugă sau elimină o scurtătură din Steam. Steam trebuie repornit. NU AU "
+#~ "FOST GĂSIȚI UTILIZATORI STEAM."
+
+#, python-format
+#~ msgid "%s is running. Please close it first."
+#~ msgstr "%s rulează. Închideți-l mai întâi."
+
+#~ msgid "Finish installation"
+#~ msgstr "Finalizează instalarea"
+
+#~ msgid "Smaller banners"
+#~ msgstr "Bandiere mai mici"
+
+#~ msgid "/path/to/Lossless.dll"
+#~ msgstr "/calea/către/Lossless.dll"
+
+#~ msgid "Only works with GE-Proton10 or Proton-EM-10."
+#~ msgstr "Funcționează doar cu GE-Proton10 sau Proton-EM-10."
+
+#~ msgid "Enable HDR (experimental)"
+#~ msgstr "Activează HDR (experimental)"
+
+#~ msgid ""
+#~ "Only works with GE-Proton10-9 or superior and Proton-EM-10-24 or superior."
+#~ msgstr ""
+#~ "Funcționează doar cu GE-Proton10-9 sau ulterior și Proton-EM-10-24 sau "
+#~ "ulterior."
+
+#~ msgid ""
+#~ "May fix controller issues with some games. Only works with GE-Proton10 or "
+#~ "Proton-EM-10."
+#~ msgstr ""
+#~ "Poate rezolva problemele cu controlori în unele jocuri. Funcționează doar "
+#~ "cu GE-Proton10 sau Proton-EM-10."
+
+#~ msgid "Save the backup file as..."
+#~ msgstr "Salvează copia de rezervă ca…"
+
+#~ msgid "Save"
+#~ msgstr "Salvează"
+
+#~ msgid "Game Title"
+#~ msgstr "Titlul jocului"
+
+#~ msgid "/path/to/the/exe"
+#~ msgstr "/calea/către/exe"
+
+#~ msgid "e.g.: PROTON_USE_WINED3D=1 gamescope -W 2560 -H 1440"
+#~ msgstr "exemplu: PROTON_USE_WINED3D=1 gamescope -W 2560 -H 1440"
+
+#~ msgid "Add or remove a shortcut from the Desktop."
+#~ msgstr "Adaugă sau elimină o scurtătură de pe birou."
+
+#~ msgid "Add or remove a shortcut from the Application Menu."
+#~ msgstr "Adaugă sau elimină o scurtătură din meniul de aplicații."
+
+#~ msgid "Add or remove a shortcut from Steam. Steam needs to be restarted."
+#~ msgstr "Adaugă sau elimină o scurtătură din Steam. Steam trebuie repornit."
+
+#~ msgid "/path/to/the/app"
+#~ msgstr "/calea/către/aplicație"
+
+#~ msgid "Error during extraction"
+#~ msgstr "Eroare la extragere"
+
+#~ msgid "Updating UMU-Launcher..."
+#~ msgstr "Se actualizează UMU-Launcher…"
+
+#~ msgid "UMU-Launcher is up to date"
+#~ msgstr "UMU-Launcher este la zi"
+
+#~ msgid "Updating Easy Anti-Cheat..."
+#~ msgstr "Se actualizează Easy Anti-Cheat…"
+
+#~ msgid "Downloading UMU-Proton..."
+#~ msgstr "Se descarcă UMU-Proton…"
+
+#~ msgid "Downloading Steam Runtime..."
+#~ msgstr "Se descarcă Steam Runtime…"
+
+#~ msgid "Extracting Steam Runtime..."
+#~ msgstr "Se extrage Steam Runtime…"
+
+#~ msgid "Extracting UMU-Proton..."
+#~ msgstr "Se extrage UMU-Proton…"
+
+#~ msgid "UMU-Proton is up to date"
+#~ msgstr "UMU-Proton este la zi"
+
+#~ msgid "Steam Runtime is up to date"
+#~ msgstr "Steam Runtime este la zi"
+
+#~ msgid "Downloading GE-Proton..."
+#~ msgstr "Se descarcă GE-Proton…"
+
+#~ msgid "Extracting GE-Proton..."
+#~ msgstr "Se extrage GE-Proton…"
+
+#~ msgid "Downloading Proton-EM..."
+#~ msgstr "Se descarcă Proton-EM…"
+
+#~ msgid "Extracting Proton-EM..."
+#~ msgstr "Se extrage Proton-EM…"
+
+#~ msgid "Proton-EM is up to date"
+#~ msgstr "Proton-EM este la zi"

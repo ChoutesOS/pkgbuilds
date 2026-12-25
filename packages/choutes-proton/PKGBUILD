@@ -1,0 +1,35 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+# Choutes Proton: the Proton build that ChoutesOS uses by default (Choutes Play and Steam).
+# It is GE-Proton (https://github.com/GloriousEggroll/proton-ge-custom) unchanged, under the
+# name "Choutes Proton". Proton is BSD-3-Clause and each of its parts keeps its own license
+# (Wine LGPL-2.1+, DXVK Zlib, VKD3D-Proton LGPL-2.1+, FFmpeg LGPL-2.1+ and others); all their
+# license texts are installed. The ChoutesOS packaging files are GPL-3.0-or-later.
+pkgname=choutes-proton
+_ge=GE-Proton11-19
+pkgver=11.19
+pkgrel=1
+pkgdesc='Choutes Proton: runs Windows games, the default Proton of ChoutesOS (GE-Proton 11-19)'
+arch=('x86_64')
+url='https://choutes.com'
+license=('BSD-3-Clause' 'LGPL-2.1-or-later' 'Zlib' 'MIT' 'GPL-3.0-or-later')
+depends=('python' 'vulkan-icd-loader' 'lib32-vulkan-icd-loader')
+optdepends=('steam: to use Choutes Proton in Steam')
+options=('!strip' '!debug' 'staticlibs')
+source=("https://github.com/GloriousEggroll/proton-ge-custom/releases/download/${_ge}/${_ge}-x86_64.tar.gz"
+        'compatibilitytool.vdf'
+        'LICENSE.packaging')
+noextract=("${_ge}-x86_64.tar.gz")
+sha512sums=('b50f3727df97500a25964e17325383498a9aab774851197cb08f78b3c4dd91a05b40b299b33816eb5dfbadabe8bb8ac988a1cd9890c9aef3c5c2eee596e71dc5'
+            '428208c8c28387ce8843b03ea555a372c5864c9d20d540861b45311af1040380315cb35094f5949d891a24e2caa7df131467ceb0451b6cbf73808c86e6801dab'
+            'd361e5e8201481c6346ee6a886592c51265112be550d5224f1a7a6e116255c2f1ab8788df579d9b8372ed7bfd19bac4b6e70e00b472642966ab5b319b99a2686')
+
+package() {
+  local dest="${pkgdir}/usr/share/steam/compatibilitytools.d/choutes-proton"
+  install -d "${dest}"
+  bsdtar -xf "${srcdir}/${_ge}-x86_64.tar.gz" -C "${dest}" --strip-components=1
+  install -m644 "${srcdir}/compatibilitytool.vdf" "${dest}/compatibilitytool.vdf"
+  local lic="${pkgdir}/usr/share/licenses/${pkgname}"
+  install -d "${lic}"
+  find "${dest}" -maxdepth 1 -type f \( -iname 'LICENSE*' -o -iname 'PATENTS*' \) -exec install -m644 -t "${lic}" {} +
+  install -m644 "${srcdir}/LICENSE.packaging" "${lic}/LICENSE.packaging"
+}

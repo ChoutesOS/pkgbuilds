@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.choutes.ChoutesPlay</id>
+  <name>Choutes Play</name>
+  <developer id="com.choutes">
+    <name>ChoutesOS</name>
+  </developer>
+  <summary>A lightweight and minimalist game launcher</summary>
+  <url type="homepage">https://choutes.com</url>
+  <url type="bugtracker">https://github.com/ChoutesOS/ChoutesOS/issues</url>
+  <url type="vcs-browser">https://github.com/ChoutesOS/pkgbuilds/tree/release1/packages/choutes-play</url>
+  <project_license>MIT</project_license>
+  <metadata_license>CC0-1.0</metadata_license>
+  <branding>
+    <color type="primary" scheme_preference="light">#A57BFF</color>
+    <color type="primary" scheme_preference="dark">#5B3FD6</color>
+  </branding>
+  <description>
+    <p>Choutes Play is the game launcher of ChoutesOS. It is based on Faugus Launcher (MIT).</p>
+    <p>Main Features:</p>
+    <ul>
+      <li>Play Windows games using Proton</li>
+      <li>Play Linux native games</li>
+      <li>Run Windows games directly from the .exe file</li>
+      <li>Prefix management</li>
+      <li>Shortcut and Steam shortcut management</li>
+    </ul>
+    <p>Integrated tools:</p>
+    <ul>
+      <li>Winetricks: A helper tool to easily install dependencies, fonts, DLLs, and tweaks for Wine.</li>
+      <li>Winecfg: Wine's graphical interface to configure Windows versions, libraries, drivers, and integrations.</li>
+      <li>MangoHud: Shows an overlay for monitoring FPS, temperatures, CPU/GPU load and more.</li>
+      <li>Feral GameMode: Tweaks your system to improve performance.</li>
+      <li>Prefer SDL: May fix controller issues in some games.</li>
+      <li>Additional Application: An additional application to run with the game, like Cheat Engine, Trainers, Mods...</li>
+      <li>Lossless Scaling Frame Generation: Create fake frames to increase the framerate.</li>
+      <li>Proton Manager: Download/Remove popular Proton builds.</li>
+      <li>Wine Wayland Driver support (Experimental).</li>
+      <li>HDR Support (Experimental).</li>
+    </ul>
+  </description>
+  <categories>
+    <category>Game</category>
+  </categories>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-cartoon">none</content_attribute>
+    <content_attribute id="violence-fantasy">none</content_attribute>
+    <content_attribute id="drugs-alcohol">none</content_attribute>
+    <content_attribute id="language-profanity">none</content_attribute>
+  </content_rating>
+  <launchable type="desktop-id">com.choutes.ChoutesPlay.desktop</launchable>
+  <releases>
+    <release version="1.0.0" date="2026-12-25">
+      <description>
+        <p>First release of Choutes Play, with Choutes Proton as the default runner. Games and settings from Faugus Launcher move over automatically.</p>
+      </description>
+    </release>
+  </releases>
+</component>

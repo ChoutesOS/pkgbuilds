@@ -9,7 +9,7 @@ The mode is chosen in Welcome (~/.config/choutes/performance.conf, [Performance]
             itself (GameMode: priority for the game, full power) and off when the game ends.
 
 Games are found without any setting in the game: Steam games (also with Proton), Windows
-games and programs (Wine, Proton, umu, Faugus Launcher, Lutris, Heroic), and Gamescope.
+games and programs (Wine, Proton, umu, Choutes Play, Lutris, Heroic), and Gamescope.
 Nothing leaves this computer: the service only looks at the programs of this user.
 """
 import configparser
@@ -25,7 +25,7 @@ MODES = ("everyday", "gaming", "automatic")
 UID = os.getuid()
 SELF = os.getpid()
 LAUNCHERS = {"steam", "steamwebhelper", "steam-runtime", "pressure-vessel", "reaper", "srt-bwrap",
-             "faugus-launcher", "lutris", "heroic", "wineserver", "services.exe", "winedevice.exe",
+             "choutes-play", "faugus-launcher", "lutris", "heroic", "wineserver", "services.exe", "winedevice.exe",
              "plugplay.exe", "explorer.exe", "rpcss.exe", "svchost.exe", "tabtip.exe", "conhost.exe",
              "start.exe", "winedbg", "wine", "steamerrorreporter.exe", "umu-run", "python3", "bash", "sh"}
 
@@ -70,7 +70,7 @@ def environ(pid):
     for item in raw.split(b"\0"):
         key, _, value = item.partition(b"=")
         if key in (b"SteamAppId", b"SteamGameId", b"STEAM_COMPAT_APP_ID", b"WINEPREFIX", b"UMU_ID",
-                   b"LUTRIS_GAME_UUID", b"HEROIC_APP_NAME", b"FAUGUS_LOG"):
+                   b"LUTRIS_GAME_UUID", b"HEROIC_APP_NAME", b"CHOUTES_PLAY_LOG", b"FAUGUS_LOG"):
             env[key.decode()] = value.decode(errors="replace")
     return env
 
@@ -103,7 +103,7 @@ def games():
             if app and app != "0" and app != "769":     # 769: the Steam client itself
                 is_game = True
             elif (first.endswith(".exe") or name.endswith(".exe")) and (
-                    "WINEPREFIX" in env or "UMU_ID" in env or "FAUGUS_LOG" in env or "LUTRIS_GAME_UUID" in env
+                    "WINEPREFIX" in env or "UMU_ID" in env or "CHOUTES_PLAY_LOG" in env or "FAUGUS_LOG" in env or "LUTRIS_GAME_UUID" in env
                     or "HEROIC_APP_NAME" in env or "\\" in first or "/" in first):
                 is_game = True
         if is_game:

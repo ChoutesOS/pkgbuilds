@@ -1,0 +1,40 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+# Choutes Play is based on Faugus Launcher (https://github.com/Faugus/faugus-launcher, MIT).
+# Its source, renamed for ChoutesOS, is in ./source.
+pkgname=choutes-play
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Choutes Play: the game launcher of ChoutesOS for Windows and Linux games'
+arch=('any')
+url='https://choutes.com'
+license=('MIT' 'CC-BY-4.0')
+depends=('python' 'python-gobject' 'python-requests' 'python-pillow' 'python-vdf' 'python-psutil'
+         'python-qrcode' 'python-pefile' 'icoextract' 'gtk4' 'libadwaita' 'libmanette' 'webkitgtk-6.0'
+         'choutes-proton')
+optdepends=('mangohud: performance overlay'
+            'gamemode: system tweaks while a game runs'
+            'gamescope: game window compositor')
+makedepends=('meson' 'gettext')
+# Faugus Launcher installed from a package is replaced by this one.
+conflicts=('faugus-launcher')
+replaces=('faugus-launcher')
+install=choutes-play.install
+source=('choutes-play.desktop.migrate')
+sha256sums=('96e4616f023bb36c2ea01cf75c9e83d265241b00c1a7e6e885fc05d3a5112b98')
+
+build() {
+  meson setup --prefix=/usr --buildtype=plain "${srcdir}/build" "${startdir}/source"
+  meson compile -C "${srcdir}/build"
+}
+
+check() {
+  cd "${startdir}/source"
+  python3 -c 'import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]' choutes_play/*.py
+}
+
+package() {
+  meson install -C "${srcdir}/build" --destdir "${pkgdir}"
+  install -Dm644 "${srcdir}/choutes-play.desktop.migrate" \
+    "${pkgdir}/etc/xdg/autostart/com.choutes.ChoutesPlay.migrate.desktop"
+  install -Dm644 "${startdir}/source/assets/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/ASSETS-LICENSE"
+}

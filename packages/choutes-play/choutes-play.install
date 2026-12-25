@@ -1,0 +1,17 @@
+# Faugus Launcher is replaced by Choutes Play. Each user's games and settings move over when
+# they log in (/etc/xdg/autostart/com.choutes.ChoutesPlay.migrate.desktop); the app itself is
+# removed here. Its data in ~/.var/app stays until that move has happened.
+remove_faugus() {
+  if command -v flatpak >/dev/null 2>&1 \
+     && flatpak info --system io.github.Faugus.faugus-launcher >/dev/null 2>&1; then
+    flatpak uninstall --system -y --noninteractive io.github.Faugus.faugus-launcher >/dev/null 2>&1 || true
+  fi
+}
+
+post_install() {
+  remove_faugus
+}
+
+post_upgrade() {
+  remove_faugus
+}

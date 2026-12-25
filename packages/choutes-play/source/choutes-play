@@ -1,0 +1,22 @@
+#!/bin/sh
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
+if [ -d "$SCRIPT_DIR/assets/icons" ]; then
+	export XDG_DATA_DIRS="$SCRIPT_DIR/assets:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+fi
+
+# Move an existing Faugus Launcher install over once (see choutes_play/migrate.py).
+marker="${XDG_STATE_HOME:-$HOME/.local/state}/choutes-play/migrated-from-faugus"
+if [ "$(cat "$marker" 2>/dev/null)" != done ]; then
+	/usr/bin/python3 -m choutes_play.migrate
+fi
+
+case "$1" in
+	--migrate)  exit 0;;
+	--shortcut) exec /usr/bin/python3 -m choutes_play.shortcut "$2";;
+	--game)     exec /usr/bin/python3 -m choutes_play.runner --game "$2";;
+	--run)      msg="$2"; shift 2; exec /usr/bin/python3 -m choutes_play.runner "$msg" "$@";;
+	--daemon)   exec /usr/bin/python3 -m choutes_play.backup_daemon --daemon;;
+	*)          exec /usr/bin/python3 -m choutes_play.tray_only "$@";;
+esac

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Choutes Play (move games from Faugus Launcher)
+Exec=/usr/bin/choutes-play --migrate
+NoDisplay=true
+X-KDE-autostart-phase=2
