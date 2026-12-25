@@ -1,0 +1,129 @@
+// The notifications of the Action Center, the Windows 10 look of quick
+// settings (Win+A): the newest first, "Clear all", and a line when there
+// is nothing. The toasts and the history stay the clock's; this is only
+// the list. Choutes's own drawing.
+import QtQuick
+import QtQuick.Controls as QQC2
+import org.kde.notificationmanager as NotificationManager
+import org.choutes.ui
+import org.choutes.shell
+
+Item {
+    id: area
+    objectName: "actionCenterNotifications"
+
+    signal openSettings(string page)
+
+    NotificationManager.Notifications {
+        id: notes
+        showExpired: true
+        showDismissed: true
+        showJobs: false
+        groupMode: NotificationManager.Notifications.GroupDisabled
+        sortMode: NotificationManager.Notifications.SortByDate
+    }
+
+    AcrylicSurface { anchors.fill: parent }
+
+    Text {
+        id: heading
+        x: 16
+        y: 14
+        text: i18nd("choutes_shell_quicksettings", "Notifications")
+        font: Tokens.bodyStrong
+        color: Tokens.textPrimary
+    }
+    QQC2.AbstractButton {
+        id: clearAll
+        objectName: "clearAllNotifications"
+        visible: notes.count > 0
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        anchors.verticalCenter: heading.verticalCenter
+        implicitWidth: clearText.implicitWidth
+        implicitHeight: 24
+        Accessible.name: clearText.text
+        onClicked: notes.clear(NotificationManager.Notifications.ClearHistory)
+        contentItem: Text {
+            id: clearText
+            text: i18nd("choutes_shell_quicksettings", "Clear all")
+            font: Tokens.body
+            color: clearAll.hovered ? Tokens.textPrimary : Tokens.accentText
+            verticalAlignment: Text.AlignVCenter
+        }
+    }
+
+    ListView {
+        id: list
+        anchors { left: parent.left; right: parent.right; top: heading.bottom; bottom: manage.top
+                  topMargin: 12; bottomMargin: 8; leftMargin: 8; rightMargin: 8 }
+        clip: true
+        spacing: 4
+        model: notes
+        delegate: Rectangle {
+            required property var model
+            width: ListView.view.width
+            height: lines.implicitHeight + 16
+            color: Tokens.fillSubtleHover
+            radius: Tokens.radiusControl
+            Column {
+                id: lines
+                x: 8
+                y: 8
+                width: parent.width - 16
+                spacing: 2
+                Text {
+                    width: parent.width
+                    text: model.applicationName || ""
+                    font: Tokens.caption
+                    color: Tokens.textSecondary
+                    elide: Text.ElideRight
+                }
+                Text {
+                    width: parent.width
+                    text: model.summary || ""
+                    font: Tokens.bodyStrong
+                    color: Tokens.textPrimary
+                    elide: Text.ElideRight
+                }
+                Text {
+                    width: parent.width
+                    visible: text !== ""
+                    text: model.body || ""
+                    textFormat: Text.PlainText
+                    font: Tokens.body
+                    color: Tokens.textSecondary
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+    Text {
+        objectName: "noNotifications"
+        visible: notes.count === 0
+        anchors.centerIn: list
+        text: i18nd("choutes_shell_quicksettings", "No new notifications")
+        font: Tokens.body
+        color: Tokens.textSecondary
+    }
+    QQC2.AbstractButton {
+        id: manage
+        anchors.left: parent.left
+        anchors.leftMargin: 16
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 12
+        implicitWidth: manageText.implicitWidth
+        implicitHeight: 24
+        Accessible.name: manageText.text
+        onClicked: area.openSettings("system/notifications")
+        contentItem: Text {
+            id: manageText
+            text: i18nd("choutes_shell_quicksettings", "Manage notifications")
+            font: Tokens.body
+            color: manage.hovered ? Tokens.textPrimary : Tokens.accentText
+            verticalAlignment: Text.AlignVCenter
+        }
+    }
+}

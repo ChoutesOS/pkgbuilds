@@ -1,0 +1,31 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+# The ChoutesOS QML building blocks (org.choutes.ui): colours, type, rust-glass surfaces and the
+# controls the ChoutesOS shell draws with. Built from github.com/ChoutesOS/ui.
+pkgname=choutes-ui
+pkgver=1.0.0
+pkgrel=1
+_commit=4980c02d777fbaed11638f3e43d86393798c1c75
+pkgdesc='ChoutesOS QML building blocks (org.choutes.ui) and the window blur plugin'
+arch=('x86_64')
+url='https://github.com/ChoutesOS/ui'
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-declarative' 'kconfig' 'kwindowsystem' 'kirigami')
+makedepends=('cmake' 'extra-cmake-modules' 'ninja' 'git')
+source=("ui::git+https://github.com/ChoutesOS/ui.git#commit=${_commit}")
+sha256sums=('SKIP')
+
+build() {
+  cmake -S ui -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=None \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+  test -f "${pkgdir}/usr/lib/qt6/qml/org/choutes/ui/qmldir" \
+    || { echo "org.choutes.ui was not installed" >&2; return 1; }
+  install -Dm644 ui/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 ui/CREDITS.md "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS.md"
+}
