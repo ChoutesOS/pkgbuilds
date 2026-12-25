@@ -60,5 +60,19 @@ echo "== fix runs once: a later choice of the user is kept"
 fresh; "$fix"; w kdeglobals Sounds Enable false; "$fix"
 v=$(kreadconfig6 --group Sounds --key Enable); echo "   Enable=$v"; [ "$v" = false ] || fail=1
 
+vol() { python3 /src/scripts/system-sounds-test/volume.py "$@"; }
+role() { measure "paplay as a system sound (event)" paplay --property=media.role=event /usr/share/sounds/choutes/stereo/desktop-login.oga; }
+for case in "0 1" "3 0"; do
+  set -- $case; fresh
+  echo "== notification sounds saved at $1% with mute $2 (other audio still plays)"; vol "$1" "$2"
+  echo " before fix:"; measure "paplay (music, videos)" paplay /usr/share/sounds/choutes/stereo/desktop-login.oga || fail=1
+  role && { echo "   !! expected silence"; fail=1; }; all silent
+  "$fix" --audio; echo "   fix exit $?"; vol
+  echo " after fix:"; role || fail=1; all sound
+done
+echo "== notification sounds at 60%: kept"
+fresh; vol 60 0; "$fix" --audio; vol
+python3 /src/scripts/system-sounds-test/volume.py | grep -q 'volume 60% mute 0' || fail=1
+
 [ $fail = 0 ] && echo "RESULT: passed" || echo "RESULT: FAILED"
 exit $fail
