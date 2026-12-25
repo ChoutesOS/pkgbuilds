@@ -15,12 +15,14 @@ Item {
     property real pointerY: height / 2
     property bool rim: true
     anchors.fill: parent
+    // the light goes with rust-glass when it is turned off in Settings
+    visible: theme.glass
 
     // The light follows the pointer with the spring of rust-glass (SMOOTH: 0.38 s, damping 0.86).
     property real lx: pointerX
     property real ly: pointerY
-    Behavior on lx { SpringAnimation { spring: 5; damping: 0.55; epsilon: 0.5 } }
-    Behavior on ly { SpringAnimation { spring: 5; damping: 0.55; epsilon: 0.5 } }
+    Behavior on lx { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.55 : 1; epsilon: 0.5 } }
+    Behavior on ly { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.55 : 1; epsilon: 0.5 } }
 
     Shape {
         anchors.fill: parent

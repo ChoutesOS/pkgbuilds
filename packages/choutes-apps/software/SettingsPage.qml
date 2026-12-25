@@ -115,9 +115,17 @@ PageScroll {
                     color: Theme.text
                 }
                 Text {
-                    text: i18nc("@info %1 is a version number", "Version %1", Qt.application.version)
+                    text: Qt.application.version !== "" ? i18nc("@info %1 is a version number", "Version %1", Qt.application.version)
+                                                        : i18nc("@info", "Version unknown")
                     font: Theme.caption
                     color: Theme.textSecondary
+                }
+                Text {
+                    text: i18nc("@info", "Part of ChoutesOS. Free and open source (GPL-3.0-or-later), no telemetry.")
+                    font: Theme.caption
+                    color: Theme.textTertiary
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
                 }
             }
         }

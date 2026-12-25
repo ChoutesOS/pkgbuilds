@@ -36,8 +36,8 @@ Rectangle {
         origin.y: btn.height / 2
         xScale: area.pressed ? 1.05 : 1
         yScale: area.pressed ? 0.9 : 1
-        Behavior on xScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
-        Behavior on yScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
+        Behavior on xScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
+        Behavior on yScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
     }
 
     Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }

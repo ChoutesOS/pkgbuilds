@@ -81,7 +81,7 @@ Window {
         border.width: 1
         border.color: theme.c.border
         scale: statusArea.pressed ? 0.98 : 1
-        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+        Behavior on scale { SpringAnimation { spring: theme.glass ? 6 : 30; damping: theme.glass ? 0.38 : 1; epsilon: 0.002 } }
         ChoutesSheen {
             radius: parent.radius
             hovered: statusArea.containsMouse
@@ -178,7 +178,7 @@ Window {
         border.width: 1
         border.color: toolArea.containsMouse ? theme.c.borderStrong : theme.c.border
         scale: toolArea.pressed ? 0.98 : 1
-        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+        Behavior on scale { SpringAnimation { spring: theme.glass ? 6 : 30; damping: theme.glass ? 0.38 : 1; epsilon: 0.002 } }
         ChoutesSheen {
             radius: parent.radius
             hovered: toolArea.containsMouse
@@ -325,7 +325,7 @@ Window {
             ParallelAnimation {
                 id: focusIn
                 NumberAnimation { target: content; property: "opacity"; from: 0; to: 1; duration: 250; easing.type: Easing.OutQuint }
-                SpringAnimation { target: content; property: "scale"; from: 0.985; to: 1; spring: 4; damping: 0.45; epsilon: 0.0005 }
+                SpringAnimation { target: content; property: "scale"; from: 0.985; to: 1; spring: theme.glass ? 4 : 30; damping: theme.glass ? 0.45 : 1; epsilon: 0.0005 }
             }
             Component.onCompleted: focusIn.start()
 
@@ -386,7 +386,7 @@ Window {
                     Text {
                         width: parent.width
                         text: [qsTr("Version %1").arg(root.info.version || ""), qsTr("Kernel %1").arg(root.info.kernel || ""),
-                               qsTr("KDE Plasma %1").arg(root.info.plasma || "")].join("   ·   ")
+                               qsTr("Desktop %1").arg(root.info.plasma || "")].join("   ·   ")
                         color: theme.c.textMuted
                         font.family: "Inter"
                         font.pixelSize: 13
@@ -657,7 +657,7 @@ Window {
                             border.width: 1
                             border.color: appArea.containsMouse ? theme.c.borderStrong : theme.c.border
                             scale: appArea.pressed ? 0.98 : 1
-                            Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+                            Behavior on scale { SpringAnimation { spring: theme.glass ? 6 : 30; damping: theme.glass ? 0.38 : 1; epsilon: 0.002 } }
                             ChoutesSheen {
                                 radius: parent.radius
                                 hovered: appArea.containsMouse
@@ -912,7 +912,7 @@ Window {
                                 x: 4
                                 anchors.verticalCenter: parent.verticalCenter
                                 Repeater {
-                                    model: [{ id: "choutes", label: qsTr("ChoutesOS") }, { id: "kde", label: qsTr("Original KDE") }]
+                                    model: [{ id: "choutes", label: qsTr("ChoutesOS") }, { id: "kde", label: qsTr("Classic") }]
                                     Rectangle {
                                         id: keysButton
                                         required property var modelData

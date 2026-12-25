@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A place in the navigation rail: its icon over a short name. The
-// place you are on has its icon filled; the accent pill beside it is
-// drawn by the rail, so it can slide from one place to the next.
+// A place in the navigation pane, as in ChoutesOS Settings: 40 high, 6 px
+// in from both sides, its glyph and its name. The place you are on has an
+// accent tint and its name in accent; the violet-to-magenta pill beside
+// it is drawn by the pane, so it can slide from one place to the next.
+// With the pane narrow only the glyph shows, its name as a tooltip.
 import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Controls as QQC2
@@ -12,19 +14,23 @@ T.AbstractButton {
     // the glyph's name; "<glyph>-filled" is shown when selected
     property string glyph
     property bool selected: false
-    // a small mark at the top right of the icon: a number, or a
-    // download arrow while something installs
+    // icons only (the narrow pane)
+    property bool compact: false
+    // a small mark beside the name: a number, or a download arrow while
+    // something installs
     property int badgeCount: 0
     property bool busy: false
     // the key that comes here ("Ctrl+1"), shown in the tooltip
     property string shortcut
 
-    QQC2.ToolTip.visible: hovered && shortcut !== ""
-    QQC2.ToolTip.delay: 600
-    QQC2.ToolTip.text: i18nc("@info:tooltip a place and its keyboard shortcut", "%1 (%2)", text, shortcut)
+    QQC2.ToolTip.visible: hovered && (compact || shortcut !== "")
+    QQC2.ToolTip.delay: compact ? 300 : 600
+    QQC2.ToolTip.text: shortcut === "" ? text
+                     : i18nc("@info:tooltip a place and its keyboard shortcut", "%1 (%2)", text, shortcut)
 
-    implicitWidth: Theme.railItemWidth
-    implicitHeight: Theme.railItemHeight
+    implicitHeight: Theme.paneItemHeight
+    leftInset: Theme.s3 - 2
+    rightInset: Theme.s3 - 2
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.PageTab
@@ -36,23 +42,22 @@ T.AbstractButton {
     background: Item {
         Rectangle {
             anchors.fill: parent
-            anchors.margins: 2
             radius: Theme.radiusControl
-            color: item.selected ? (item.hovered ? Theme.controlHover : Theme.control)
-                 : item.down ? Theme.subtlePressed
+            color: item.down ? Theme.subtlePressed
+                 : item.selected ? Qt.alpha(Theme.accent, Theme.night ? 0.18 : 0.12)
                  : item.hovered ? Theme.subtleHover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.durationFaster } }
         }
-        FocusRing { shown: item.visualFocus; anchors.margins: 2 - Theme.focusRingOffset }
+        FocusRing { shown: item.visualFocus }
     }
 
     contentItem: Item {
         Item {
             id: iconBox
-            width: Theme.railIcon
-            height: Theme.railIcon
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 9
+            width: 20
+            height: 20
+            x: item.compact ? (parent.width - width) / 2 : Theme.s4
+            anchors.verticalCenter: parent.verticalCenter
             // pressed, the icon gives a little
             scale: item.down ? 0.9 : 1
             Behavior on scale { NumberAnimation { duration: Theme.durationFaster } }
@@ -60,16 +65,17 @@ T.AbstractButton {
             Glyph {
                 anchors.fill: parent
                 name: item.glyph
-                size: Theme.railIcon
-                color: Theme.textSecondary
+                size: 20
+                color: Theme.text
                 opacity: item.selected ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
             }
             Glyph {
                 anchors.fill: parent
-                name: item.glyph + "-filled"
-                size: Theme.railIcon
-                color: Theme.text
+                // the search icon of the narrow pane is never chosen and has no filled one
+                name: item.glyph === "search" ? item.glyph : item.glyph + "-filled"
+                size: 20
+                color: Theme.accentText
                 opacity: item.selected ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
             }
@@ -113,16 +119,13 @@ T.AbstractButton {
             }
         }
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: iconBox.bottom
-            anchors.topMargin: 5
-            width: parent.width - 4
-            horizontalAlignment: Text.AlignHCenter
+            visible: !item.compact
+            x: Theme.s4 + 20 + Theme.s4
+            width: parent.width - x - Theme.s3
+            anchors.verticalCenter: parent.verticalCenter
             text: item.text
-            font.family: "Inter"
-            font.pixelSize: 11
-            font.weight: item.selected ? Font.DemiBold : Font.Medium
-            color: item.selected ? Theme.text : Theme.textSecondary
+            font: item.selected ? Theme.bodyStrong : Theme.body
+            color: item.selected ? Theme.accentText : Theme.text
             elide: Text.ElideRight
             Accessible.ignored: true
         }

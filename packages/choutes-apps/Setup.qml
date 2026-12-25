@@ -130,7 +130,7 @@ Window {
                         height: width
                         radius: width / 2
                         color: index <= root.page ? root.accent : root.faint
-                        Behavior on width { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.05 } }
+                        Behavior on width { SpringAnimation { spring: theme.glass ? 4 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
@@ -158,8 +158,8 @@ Window {
         transform: Scale {
             origin.x: btn.width / 2; origin.y: btn.height / 2
             xScale: tap.pressed ? 1.05 : 1; yScale: tap.pressed ? 0.9 : 1
-            Behavior on xScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
-            Behavior on yScale { SpringAnimation { spring: 5; damping: 0.28; epsilon: 0.002 } }
+            Behavior on xScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
+            Behavior on yScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
         }
         color: primary ? (hover.hovered ? "#A475FA" : root.accent) : (hover.hovered ? root.cardHover : root.card)
         border.width: 1
@@ -318,7 +318,7 @@ Window {
                     border.width: 3
                     border.color: root.failed ? "#FF9AA8" : "#D9D6E0"
                     scale: root.page === 4 ? 1 : 0.6
-                    Behavior on scale { SpringAnimation { spring: 3.5; damping: 0.3; epsilon: 0.002 } }
+                    Behavior on scale { SpringAnimation { spring: theme.glass ? 3.5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.002 } }
                     ChoutesGlyph {
                         visible: !root.failed
                         anchors.centerIn: parent
@@ -488,7 +488,7 @@ Window {
                                     height: width
                                     radius: width / 2
                                     color: root.accent
-                                    Behavior on width { SpringAnimation { spring: 5; damping: 0.3; epsilon: 0.05 } }
+                                    Behavior on width { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
                                 }
                             }
                             HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
@@ -571,7 +571,7 @@ Window {
                                     height: width
                                     radius: width / 2
                                     color: root.accent
-                                    Behavior on width { SpringAnimation { spring: 5; damping: 0.3; epsilon: 0.05 } }
+                                    Behavior on width { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
                                 }
                             }
                             HoverHandler { id: lookHover; cursorShape: Qt.PointingHandCursor }

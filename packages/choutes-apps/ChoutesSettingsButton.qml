@@ -251,7 +251,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("%1, version %2. Part of ChoutesOS: free and open source (GPL-3.0-or-later), without telemetry.").arg(sb.appTitle).arg(backend.appVersion)
+                            text: qsTr("%1, version %2. Part of ChoutesOS: free and open source (GPL-3.0-or-later), without telemetry.").arg(sb.appTitle).arg(backend.appVersion || qsTr("unknown"))
                             color: theme.c.textMuted
                             font.family: "Inter"
                             font.pixelSize: 12

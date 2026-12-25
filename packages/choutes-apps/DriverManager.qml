@@ -197,8 +197,7 @@ Window {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.margins: 10
-        width: root.width < 900 ? 220 : 264
+        width: root.width < 1008 ? 248 : 300
         appName: qsTr("Drivers")
         appIcon: "file://" + backend.dataDir + "/choutes-drivers.svg"
         appGlyph: "cpu"
@@ -228,7 +227,7 @@ Window {
         anchors.left: navPane.right
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: 42
+        anchors.leftMargin: 32
         anchors.rightMargin: 32
         anchors.topMargin: 22
         spacing: 4
@@ -271,7 +270,7 @@ Window {
         anchors.left: navPane.right
         anchors.right: parent.right
         anchors.top: pageTitle.bottom
-        anchors.leftMargin: 42
+        anchors.leftMargin: 32
         anchors.rightMargin: 32
         anchors.topMargin: 18
         height: 176
@@ -642,7 +641,7 @@ Window {
             ParallelAnimation {
                 id: focusIn
                 NumberAnimation { target: searchArea; property: "opacity"; from: 0; to: 1; duration: 250; easing.type: Easing.OutQuint }
-                SpringAnimation { target: searchArea; property: "scale"; from: 0.985; to: 1; spring: 4; damping: 0.45; epsilon: 0.0005 }
+                SpringAnimation { target: searchArea; property: "scale"; from: 0.985; to: 1; spring: theme.glass ? 4 : 30; damping: theme.glass ? 0.45 : 1; epsilon: 0.0005 }
             }
             Component.onCompleted: focusIn.start()
 

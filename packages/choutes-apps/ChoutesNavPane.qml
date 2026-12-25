@@ -1,8 +1,10 @@
 /*
-    The navigation pane of the ChoutesOS applications since 5.5.14, as in ChoutesOS Settings and
-    Task Manager: the application's icon and name, its parts, and Settings
-    at the bottom. The selection is a pane of glass that slides to the chosen part with a spring
-    and stretches while it moves (rust-glass); the ChoutesOS accent pill rides on it.
+    The navigation pane of the ChoutesOS applications, the one of ChoutesOS Settings: on the
+    window colour, the application's icon and name, its parts, and Settings at the bottom. The
+    chosen part has an accent tint and its name in accent, with the violet-to-magenta pill; the
+    tint slides to the next part with a spring and stretches while it moves (rust-glass; a plain
+    slide with the Rust-glass effect off in Settings). Beside it, the layer the page sits on, its
+    top left corner round, as the page layer of Settings.
     Used by ChoutesFrame, and on its own by windows with their own page (Drivers).
     sections: [{label, glyph}]; current: the part shown; chosen(index) when one is clicked.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -19,21 +21,33 @@ Rectangle {
     property bool settings: true
     signal chosen(int index)
 
-    radius: 18
-    color: theme.c.surfaceAlt
-    border.width: 1
-    border.color: theme.c.border
-    ChoutesSheen { radius: nav.radius }
+    color: "transparent"
+
+    // The page layer of Settings, drawn here so every window with this pane has it: right of the
+    // pane to the window edge, behind the page (the backdrop is further back, z -1).
+    Rectangle {
+        parent: nav.parent
+        z: -0.5
+        x: nav.x + nav.width
+        y: nav.y
+        width: parent ? parent.width - x + radius : 0
+        height: parent ? parent.height - y + radius : 0
+        radius: 16
+        color: theme.c.surfaceAlt
+        border.width: 1
+        border.color: theme.c.border
+    }
 
     // The application: icon and name (as the user card at the top of ChoutesOS Settings).
     Row {
         id: appRow
         x: 16
-        y: 18
+        y: 12
+        height: 28
         spacing: 12
         Item {
-            width: 34
-            height: 34
+            width: 28
+            height: 28
             Image {
                 id: iconImage
                 anchors.fill: parent
@@ -53,18 +67,18 @@ Rectangle {
             ChoutesIconTile {
                 anchors.fill: parent
                 visible: iconImage.status !== Image.Ready
-                size: 34
+                size: 28
                 glyph: nav.appGlyph
                 tone: "accent"
             }
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            width: nav.width - 16 - 34 - 12 - 16
+            width: nav.width - 16 - 28 - 12 - 16
             text: nav.appName
             color: theme.c.text
             font.family: "Inter"
-            font.pixelSize: 15
+            font.pointSize: 10
             font.weight: Font.DemiBold
             elide: Text.ElideRight
         }
@@ -76,35 +90,36 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: appRow.bottom
-        anchors.topMargin: 22
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
+        anchors.topMargin: 20
+        anchors.leftMargin: 6
+        anchors.rightMargin: 6
         height: nav.sections.length * 42
 
-        // The selection: glass that slides with a spring and stretches while it moves.
+        // The selection: an accent tint that slides with a spring and stretches while it moves.
         Rectangle {
             id: blob
             visible: nav.sections.length > 0 && nav.current >= 0
             readonly property real target: nav.current * 42
             property real centre: target
-            Behavior on centre { SpringAnimation { spring: 3.2; damping: 0.32; epsilon: 0.2 } }
-            readonly property real stretch: Math.min(14, Math.abs(target - centre) * 0.4)
+            Behavior on centre { SpringAnimation { spring: theme.glass ? 3.2 : 30; damping: theme.glass ? 0.32 : 1; epsilon: 0.2 } }
+            readonly property real stretch: theme.glass ? Math.min(14, Math.abs(target - centre) * 0.4) : 0
             x: 0
             y: centre - stretch / 2
             width: parent.width
             height: 40 + stretch
             radius: 10
-            color: theme.c.raised
-            border.width: 1
-            border.color: theme.c.borderStrong
+            color: Qt.alpha(theme.c.accent, theme.dark ? 0.18 : 0.12)
             Rectangle {
-                // the ChoutesOS accent pill
-                x: 5
+                // the violet-to-magenta pill of Settings (plain accent with the effect off)
+                x: 3
                 anchors.verticalCenter: parent.verticalCenter
                 width: 3
-                height: 16 + blob.stretch * 0.6
+                height: 18 + blob.stretch * 0.6
                 radius: 1.5
-                color: theme.c.accent
+                gradient: Gradient {
+                    GradientStop { position: 0; color: theme.c.accent }
+                    GradientStop { position: 1; color: theme.glass ? Qt.tint(theme.c.accent, "#8cc040ff") : theme.c.accent }
+                }
             }
         }
 
@@ -122,21 +137,21 @@ Rectangle {
                 color: navHover.hovered && !chosen ? theme.c.surfaceHover : "transparent"
                 Behavior on color { ColorAnimation { duration: 167 } }
                 ChoutesGlyph {
-                    x: 18
+                    x: 12
                     anchors.verticalCenter: parent.verticalCenter
                     name: navItem.modelData.glyph || "dot"
                     size: 18
                     lineWidth: 1.8
-                    color: navItem.chosen ? theme.c.accentText : theme.c.textMuted
+                    color: navItem.chosen ? theme.c.accentText : theme.c.text
                 }
                 Text {
-                    x: 48
-                    width: parent.width - 56
+                    x: 44
+                    width: parent.width - 52
                     anchors.verticalCenter: parent.verticalCenter
                     text: navItem.modelData.label
-                    color: theme.c.text
+                    color: navItem.chosen ? theme.c.accentText : theme.c.text
                     font.family: "Inter"
-                    font.pixelSize: 14
+                    font.pointSize: 10
                     font.weight: navItem.chosen ? Font.DemiBold : Font.Normal
                     elide: Text.ElideRight
                 }

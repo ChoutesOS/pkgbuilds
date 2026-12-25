@@ -297,7 +297,7 @@ Window {
                         border.width: 1
                         border.color: theme.c.border
                         scale: rowArea.pressed ? 0.99 : 1
-                        Behavior on scale { SpringAnimation { spring: 6; damping: 0.38; epsilon: 0.002 } }
+                        Behavior on scale { SpringAnimation { spring: theme.glass ? 6 : 30; damping: theme.glass ? 0.38 : 1; epsilon: 0.002 } }
                         ChoutesSheen {
                             radius: parent.radius
                             hovered: rowArea.containsMouse

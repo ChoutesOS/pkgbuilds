@@ -343,6 +343,20 @@ def app_theme_pref():
     return value if value in ("system", "light", "dark") else "system"
 
 
+# The "Rust-glass effect" switch of Settings (Colors, Visual effects, Performance), the one every
+# ChoutesOS application follows: kdeglobals [ChoutesOS] TransparencyEffects. Missing means on.
+GLOBALS = os.path.expanduser("~/.config/kdeglobals")
+
+
+def rust_glass():
+    config = configparser.ConfigParser(strict=False, interpolation=None)
+    try:
+        config.read(GLOBALS)
+    except configparser.Error:
+        return True
+    return config.get("ChoutesOS", "TransparencyEffects", fallback="true").strip().lower() not in ("false", "0", "off", "no")
+
+
 def set_app_theme_pref(value):
     if value not in ("system", "light", "dark"):
         return
@@ -4472,7 +4486,7 @@ PALETTES = {
     # apps. Surfaces, borders and soft tones see through to the aurora (#AARRGGBB); the
     # window colour, text, the accent and menus (popup) stay solid.
     "dark": {
-        "bg": "#16121F", "sidebar": "#0F0C17", "surface": "#14FFFFFF", "surfaceAlt": "#0DFFFFFF",
+        "bg": "#120F1A", "sidebar": "#0E0C15", "surface": "#14FFFFFF", "surfaceAlt": "#0DFFFFFF",
         "surfaceHover": "#1FFFFFFF", "raised": "#24FFFFFF", "border": "#1FFFFFFF", "borderStrong": "#38FFFFFF",
         "divider": "#14FFFFFF", "track": "#29FFFFFF",
         "text": "#F4F2F8", "textMuted": "#BDB8C8", "textFaint": "#9C97A8", "onAccent": "#FFFFFF",
@@ -4492,7 +4506,7 @@ PALETTES = {
         "bar": "#E61B1626",
     },
     "light": {
-        "bg": "#F6F3FB", "sidebar": "#EEE9F6", "surface": "#B8FFFFFF", "surfaceAlt": "#80FFFFFF",
+        "bg": "#F6F3FB", "sidebar": "#EFEBF7", "surface": "#B8FFFFFF", "surfaceAlt": "#80FFFFFF",
         "surfaceHover": "#E6FFFFFF", "raised": "#D9FFFFFF", "border": "#1C17151C", "borderStrong": "#3317151C",
         "divider": "#1217151C", "track": "#1F17151C",
         "text": "#17151C", "textMuted": "#4E4B57", "textFaint": "#67636F", "onAccent": "#FFFFFF",
@@ -4551,6 +4565,29 @@ def system_accent():
     except OSError:
         pass
     return accent or selection or DEFAULT_ACCENT
+
+
+def _over(colour, bg):
+    """#AARRGGBB drawn over the opaque bg, as an opaque #RRGGBB."""
+    if len(colour) != 9:
+        return colour
+    alpha = int(colour[1:3], 16) / 255
+    return _mix(bg, "#" + colour[3:], alpha)
+
+
+# Rust-glass off: every see-through surface becomes the solid colour it shows over the window
+# colour, and the light on edges goes.
+GLASS_KEYS = ("surface", "surfaceAlt", "surfaceHover", "raised", "heroTop", "supportStart", "supportEnd",
+              "btnBg", "btnHover", "btnPressed", "glassTint", "bar")
+
+
+def solid(colours):
+    bg = colours["bg"]
+    out = dict(colours)
+    for key in GLASS_KEYS:
+        out[key] = _over(colours[key], bg)
+    out.update({"sheen": "#00000000", "rim": "#00000000"})
+    return out
 
 
 def palette(dark, accent):
@@ -5098,7 +5135,7 @@ def main():
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
         os.environ["QT_QUICK_BACKEND"] = "software"
 
-    from PyQt6.QtCore import (QEvent, QObject, QProcess, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot,
+    from PyQt6.QtCore import (QEvent, QFileSystemWatcher, QObject, QProcess, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot,
                               qInstallMessageHandler)
     from PyQt6.QtGui import QDesktopServices, QGuiApplication, QIcon, QPalette
     from PyQt6.QtQml import QQmlApplicationEngine
@@ -5135,7 +5172,24 @@ def main():
             self._pref = app_theme_pref()
             self._dark = self._wanted()
             self._accent = system_accent()
+            self._glass = rust_glass()
             app.installEventFilter(self)
+            # the switch in Settings changes it while the window is open
+            self._watch = QFileSystemWatcher(self)
+            self._watch.addPath(os.path.dirname(GLOBALS))
+            if os.path.exists(GLOBALS):
+                self._watch.addPath(GLOBALS)
+            self._watch.directoryChanged.connect(self._reread)
+            self._watch.fileChanged.connect(self._reread)
+
+        def _reread(self, *_):
+            # an editor or KConfig replaces the file: watch the new one
+            if os.path.exists(GLOBALS) and GLOBALS not in self._watch.files():
+                self._watch.addPath(GLOBALS)
+            glass = rust_glass()
+            if glass != self._glass:
+                self._glass = glass
+                self.changed.emit()
 
         def _detect(self):
             return self._app.palette().color(QPalette.ColorRole.Window).lightness() < 128
@@ -5178,9 +5232,15 @@ def main():
         def dark(self):
             return self._dark
 
+        @pyqtProperty(bool, notify=changed)
+        def glass(self):
+            """Rust-glass on (see-through glass, light on edges, springs) or off (solid, plain)."""
+            return self._glass
+
         @pyqtProperty("QVariantMap", notify=changed)
         def c(self):
-            return palette(self._dark, self._accent)
+            colours = palette(self._dark, self._accent)
+            return colours if self._glass else solid(colours)
 
     RootSession = root_session_class()
 
@@ -8165,6 +8225,8 @@ def main():
         qt_args += ["-platform", f"offscreen:configfile={screen}"]
     app = QGuiApplication(qt_args)
     app.setApplicationName(f"choutes-{app_name}")
+    # About shows it (Qt.application.version); the selftest has no pacman and shows none
+    app.setApplicationVersion(app_version())
     app.setApplicationDisplayName(titles[app_name])
     app.setDesktopFileName({"welcome": "choutes-welcome", "drivers": "choutes-drivers",
                             "store": "choutes-store",

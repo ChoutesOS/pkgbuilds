@@ -27,6 +27,12 @@ Item {
             GradientStop { position: 1; color: backdrop.dark ? "#09080E" : "#E7E2F1" }
         }
     }
+    // the Rust-glass effect off in Settings: the plain window colour of Settings
+    Rectangle {
+        anchors.fill: parent
+        visible: !theme.glass
+        color: theme.c.bg
+    }
     Image {
         anchors.fill: parent
         source: backdrop.dark ? "file:///usr/share/sddm/themes/choutes/background-blur.jpg"
@@ -36,7 +42,8 @@ Item {
         fillMode: Image.PreserveAspectCrop
         horizontalAlignment: Image.AlignRight
         smooth: true
-        visible: status === Image.Ready
+        // with rust-glass off in Settings the window is a plain colour
+        visible: status === Image.Ready && theme.glass
     }
 
     // --- The entrance (rust-glass): every other part of the window rises into place ------------
@@ -97,6 +104,7 @@ Item {
         if (!backdrop.entrance || !backdrop.parent)
             return;
         fade.start();
-        Qt.callLater(backdrop.enter);
+        if (theme.glass)
+            Qt.callLater(backdrop.enter);
     }
 }

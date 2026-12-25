@@ -33,7 +33,7 @@ Item {
             scale: check.checked ? 1 : 0.5
             Behavior on opacity { NumberAnimation { duration: 140 } }
             // rust-glass checkbox spring (0.32 s, damping 0.62).
-            Behavior on scale { SpringAnimation { spring: 6; damping: 0.3; epsilon: 0.002 } }
+            Behavior on scale { SpringAnimation { spring: theme.glass ? 6 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.002 } }
             onPaint: {
                 var c = getContext("2d");
                 c.reset();

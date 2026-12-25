@@ -36,9 +36,9 @@ Item {
         color: "#FFFFFF"
         border.width: 1
         border.color: Qt.rgba(0, 0, 0, 0.08)
-        Behavior on width { SpringAnimation { spring: 5; damping: 0.3; epsilon: 0.1 } }
+        Behavior on width { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.1 } }
         // rust-glass toggle spring (0.32 s, damping 0.80), with a small overshoot.
-        Behavior on x { SpringAnimation { spring: 5; damping: 0.32; epsilon: 0.25 } }
+        Behavior on x { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.32 : 1; epsilon: 0.25 } }
         Rectangle {
             anchors.fill: parent
             radius: parent.radius

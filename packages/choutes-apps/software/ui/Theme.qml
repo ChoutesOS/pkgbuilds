@@ -49,29 +49,34 @@ QtObject {
     readonly property color accentText: _accent.text
     readonly property color accentDisabled: _accent.disabled
     readonly property color textOnAccent: _accent.onAccent
+    // Rust-glass on (see-through glass, light, motion) or off (solid and
+    // plain), as the "Rust-glass effect" switch of Settings sets it for
+    // every ChoutesOS app
+    readonly property bool glass: choutes ? choutes.glass : true
     // The far end of the accent gradient (nav pill, toggles, focus glow):
-    // the accent itself, so those read as one flat colour
-    readonly property color accentGlowEnd: accent
+    // the accent leaning toward ChoutesOS magenta, as in Settings; the
+    // accent itself with rust-glass off
+    readonly property color accentGlowEnd: glass ? mix(accent, brandMagenta, 0.55) : accent
     // the soft light around focused and primary things
     readonly property color glow: Qt.alpha(accent, night ? 0.22 : 0.14)
 
     // --- surfaces ------------------------------------------------------
     // The window: bg.base, see-through over the blurred wallpaper when
     // the window gets blur (90 % Night, 88 % Day), opaque otherwise.
-    readonly property color backdrop: night ? "#e6141318" : "#e0f5f4f7"
-    readonly property color backdropSolid: night ? "#141318" : "#f5f4f7"
+    readonly property color backdrop: night ? "#e6120f1a" : "#e0f6f3fb"
+    readonly property color backdropSolid: night ? "#120f1a" : "#f6f3fb"
     // nav pane and side areas
-    readonly property color paneSolid: night ? "#100f13" : "#eeedf1"
+    readonly property color paneSolid: night ? "#0e0c15" : "#efebf7"
     // the content area beside the nav pane (bg.layer)
     readonly property color layer: night ? "#08ffffff" : "#99ffffff"
     readonly property color layerSolid: night ? "#1b1a1f" : "#fbfbfc"
     // settings cards (bg.card, bg.card.hover; pressed one step back)
     readonly property color card: night ? "#0dffffff" : "#d9ffffff"
-    readonly property color cardSolid: night ? "#212026" : "#ffffff"
+    readonly property color cardSolid: night ? "#1f1b29" : "#ffffff"
     readonly property color cardHover: night ? "#14ffffff" : "#f7f7f9"
     readonly property color cardSolidHover: night ? "#28272d" : "#f7f7f9"
     readonly property color cardPressed: night ? "#09ffffff" : "#f2f1f4"
-    readonly property color cardBorder: night ? "#33000000" : "#1217151c"
+    readonly property color cardBorder: Qt.alpha(accent, night ? 0.16 : 0.14)
     // the 1 px lit top edge of a card, Night only (Day has its shadow)
     readonly property color cardTopEdge: night ? "#0fffffff" : "transparent"
     // popups, combo lists, dialogs: the highest solid layer
@@ -100,7 +105,7 @@ QtObject {
     readonly property color text: night ? "#f1f0f4" : "#17151c"
     readonly property color textSecondary: night ? "#b5b3bc" : "#54525b"
     readonly property color textTertiary: night ? "#97949f" : "#6c6975"
-    readonly property color textDisabled: night ? "#5d5b64" : "#aaa8b0"
+    readonly property color textDisabled: night ? "#7a7883" : "#8b8993"
 
     // --- focus (keyboard only) -----------------------------------------
     readonly property color focusOuter: night ? "#f1f0f4" : "#17151c"
@@ -116,6 +121,8 @@ QtObject {
     // --- brand, the same in both modes ----------------------------------
     readonly property color brandViolet: "#9660f8"
     readonly property color brandMagenta: "#c040ff"
+    // the tinted square behind a card's icon, as in Settings
+    readonly property color iconTile: Qt.alpha(accent, night ? 0.16 : 0.11)
 
     // --- type (Inter; the body is 10 pt, Segoe's 14 px optically) ----
     readonly property font caption: Qt.font({ family: "Inter", pointSize: 9, weight: Font.Normal })
@@ -145,21 +152,27 @@ QtObject {
     readonly property int s9: 40
     readonly property int s10: 48
 
-    readonly property real radiusControl: 6        // buttons, fields, chips' inner shapes
-    readonly property real radiusCard: 8           // cards, tiles, screenshots
-    readonly property real radiusHero: 12          // the hero and big artwork
-    readonly property real radiusSmall: 2          // progress, rating bars
+    // the radii of Settings
+    readonly property real radiusControl: 10       // buttons, fields, chips' inner shapes
+    readonly property real radiusCard: 10          // cards, tiles, screenshots
+    readonly property real radiusHero: 16          // the hero and big artwork
+    readonly property real radiusOverlay: 16       // the page layer, popups, dialogs
+    readonly property real radiusSmall: 3          // progress, rating bars
 
     readonly property int controlHeight: 32
     readonly property int controlMinWidth: 120     // Get, Open, Install
     readonly property int headerHeight: 52         // the bar with the search box
     readonly property int searchMaxWidth: 560
+    // the navigation pane, as in Settings: 300 wide, 56 with icons only
+    readonly property int paneWidth: 300
+    readonly property int paneCompactWidth: 56
+    readonly property int paneItemHeight: 40
     readonly property int railWidth: 88
     readonly property int railItemWidth: 78
     readonly property int railItemHeight: 58
     readonly property int railIcon: 22
     readonly property int pillWidth: 3
-    readonly property int pillHeight: 16
+    readonly property int pillHeight: 18
     readonly property int progressHeight: 4
     readonly property int contentPadding: 32       // page edges next to the rail
     readonly property int contentMaxWidth: 1600

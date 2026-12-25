@@ -27,7 +27,7 @@ Item {
     property bool settings: true          // the Settings sheet of the application (pack 283)
     property real contentMax: 1000
     property real footerHeight: 0         // room kept for a bar of actions at the bottom
-    readonly property real paneWidth: pane.width + 20
+    readonly property real paneWidth: pane.width + 12   // where a bar over the page starts
     default property alias content: column.data
     property alias footer: footerHost.data
     property alias page: flick
@@ -58,8 +58,7 @@ Item {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.margins: 10
-        width: frame.width < 900 ? 220 : 264
+        width: frame.width < 1008 ? 248 : 300
         appName: frame.appName
         appIcon: frame.appIcon
         appGlyph: frame.appGlyph
@@ -76,13 +75,12 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.leftMargin: 10
 
         Item {
             id: header
-            x: 28
+            x: 32
             y: 22
-            width: Math.min(pageArea.width - 56, frame.contentMax)
+            width: Math.min(pageArea.width - 64, frame.contentMax)
             height: titleColumn.height
             Column {
                 id: titleColumn
@@ -162,8 +160,8 @@ Item {
 
             Column {
                 id: column
-                x: 28
-                width: Math.min(flick.width - 56, frame.contentMax)
+                x: 32
+                width: Math.min(flick.width - 64, frame.contentMax)
                 spacing: 6
             }
         }
@@ -175,9 +173,8 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 10
-            anchors.leftMargin: 0
             height: frame.footerHeight
-            radius: 18
+            radius: 16
             color: theme.c.bar
             border.width: 1
             border.color: theme.c.border
