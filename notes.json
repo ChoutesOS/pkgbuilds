@@ -189,7 +189,8 @@
         "0.19.0-35": "Copying, moving or deleting files in Dolphin now shows its progress in a new ChoutesOS window that you can drag anywhere, like on Windows: how far it is, the speed, the time left, and buttons to pause or cancel. Applies after you sign in again. This replaces the 0.19.0-33 update, which stopped at the restart and changed nothing.",
         "0.19.0-36": "choutes list no longer shows KDE Plasma, the kernel, and the ChoutesOS packages as installed by you, and choutes remove says when a Flatpak app is not installed.",
         "0.19.0-37": "Mission Center is removed by itself once the new Task Manager of ChoutesOS is installed, and is no longer installed again. You can still install it yourself in Software.",
-        "0.19.0-38": "USB sticks, external disks and memory cards are mounted by themselves when you plug them in. NTFS drives belong to you, so you can add and delete files and folders on them without a command."
+        "0.19.0-38": "USB sticks, external disks and memory cards are mounted by themselves when you plug them in. NTFS drives belong to you, so you can add and delete files and folders on them without a command.",
+        "0.19.0-39": "Play as a Game opens Windows games in Choutes Play, and gaming mode also recognizes games started from Choutes Play."
     },
     "plasma-setup": {
         "6.8.2-4": "The first start wizard has no Restart or Shut Down buttons on its welcome screen.",
@@ -269,7 +270,8 @@
         "5.5.18-3": "Updated together with choutes-app-base 5.5.18-3; nothing changes in how Software looks or works.",
         "5.5.19-1": "Software shows the updates of your applications (Flatpak and AUR) and needs no restart. ChoutesOS, the kernel and the system packages are updated in Settings > Updates. Software stays ready in the background, so it opens at once, and tells you for 15 seconds when new updates are found.",
         "5.5.19-2": "An AppImage that you add gets its own icon, the one its developers put in it, in the menu and in Software. AppImages added before without an icon get theirs the next time Software opens.",
-        "5.5.19-3": "Updated together with choutes-app-base 5.5.19-3; nothing changes in how Software looks or works."
+        "5.5.19-3": "Updated together with choutes-app-base 5.5.19-3; nothing changes in how Software looks or works.",
+        "5.5.19-4": "Choutes Play takes the place of Faugus Launcher among the game launchers."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -396,7 +398,8 @@
         "5.5.18-3": "Cleaner, Welcome, Reset System, Restore Points, What's New and Windows App Support open again. Two window parts they need were missing from the package, and those windows stopped with \"ChoutesFrame is not a type\".",
         "5.5.19-1": "Settings and Software stay ready in the background for every user and show a notification for 15 seconds when new updates are found: system updates open Settings > Updates, application updates open Software.",
         "5.5.19-2": "Every ChoutesOS app opens again the way you closed it: maximized, full screen, or with the size you gave it.",
-        "5.5.19-3": "Settings > Updates finds every system update again, also a new package that replaces an installed one, such as ChoutesOS Files in place of Dolphin; before, Settings could say that ChoutesOS was up to date while updates were waiting."
+        "5.5.19-3": "Settings > Updates finds every system update again, also a new package that replaces an installed one, such as ChoutesOS Files in place of Dolphin; before, Settings could say that ChoutesOS was up to date while updates were waiting.",
+        "5.5.19-4": "Choutes Play takes the place of Faugus Launcher in Software, the Gaming profile, Windows App Support and ChoutesOS Setup. Computers that have Faugus Launcher get Choutes Play with the system update."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
@@ -530,5 +533,11 @@
     "choutes-files": {
         "25.12.3.r20261126-1": "ChoutesOS Files replaces Dolphin: purple folders and the ChoutesOS look, tabs in the title bar, Home and This PC with your drives, a short right-click menu with Show more options, Recycle Bin properties, and network drives that reconnect when you sign in. Your files and bookmarks stay as they are.",
         "25.12.3.r20261126-2": "ChoutesOS Files opens again: it is now built for the Qt that ChoutesOS uses."
+    },
+    "choutes-play": {
+        "1.0.0-1": "Choutes Play replaces Faugus Launcher: the ChoutesOS game launcher for Windows and Linux games, with its own icon. Its default runner is Choutes Proton. Your games, prefixes, covers and settings move over by themselves when you sign in, the Faugus folder in your home becomes ChoutesPlay, and your menu, desktop and Steam shortcuts open Choutes Play. Games and prefixes you keep in other folders stay where they are."
+    },
+    "choutes-proton": {
+        "11.19-1": "Choutes Proton, the Proton build that runs Windows games in Choutes Play by default. You can also pick it in Steam."
     }
 }

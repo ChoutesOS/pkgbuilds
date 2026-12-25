@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=38
+pkgrel=39
 pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
@@ -144,10 +144,10 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '3b7c52ac607904410cba99f6850bb9f3a3206750733dfecaaa20c196765cc996'
             'da6d0592c942609b6693aac583631d60a5f64b5a6562b1cc0c858cbb55aa869f'
             'ea95ffe09ea5ff6b51ddfe3c3feff2611aceb60d498ce054e3fd03249c381a52'
-            '0a4bb115ae99e11111017b4e9168d2f877619fd4cfcd0df88f7be1391726c082'
+            '32da9a0192ed5551da8b37883597a620319df42190ab39237ccb090676767913'
             '67394a37f302a525aba5df09392d5dd87ba6d484415856811717880895f1f2b3'
             '1914dbc101b68e7210cda101f4800ddb6c055d7e1836118feb0e0560fa0364dc'
-            'a66010fc089f4cbad9b3fcd5bb010646fd66a68618dc5a6d061f15966cd710ed'
+            '9e06404e8771ed04fc05ad4e8e3ff1bee6d36997d623e6bddd9ee8a1c36b5d56'
             '99fe40583bcf1591ae6279f63fa3b74b75a13773632bbcd04a0e5278ae920374'
             'bfc0a1dcb2cbbcaefa50a5fb4f0147d999d790632fdc0df58ccb6d93856db4e2'
             'f6dac112bb5f7f9bbae28ef58a347c77fd9428ed1e5585685aa5050a5677df84'
@@ -160,7 +160,7 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             'f564b92c549109f66550ba2d13a32a45bc1615a6e77514ccafa7c04c9261fb06'
             '822c56e4efafa0d07ece4dcf9766632d95c79aeec9130e82211a6c02f861252a'
             'e1c09c6dede7625934996355af16ceb4d97a72e515ca499c5ad8a2cda9cc58ca'
-            '4c2cf15afe55f117afd1f34d3371445a12f75455bca5e151d374e2020e38efa8'
+            '98e78ba4d5e5595ae2627dd1f52664eb5338bf2d933addf9faa56036d5f33e91'
             'e8113eeb263a26500301b144c29ef16de5a69cadbc4bf7559924430020d3ece7'
             '30681acdea8808209c12d1eafa27b472cdefe15db0f0330db18670aaa8e68793'
             '5d72201b43debb12a89cc2e4b6c6d3bd5fec889da10fa90c083b55d1a9a4961b'

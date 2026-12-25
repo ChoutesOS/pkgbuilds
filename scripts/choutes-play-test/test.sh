@@ -20,6 +20,11 @@ cp -r "${SRC}" /tmp/src && chown -R builder: /tmp/src
 runuser -u builder -- bash -c "cd /tmp/src/packages/choutes-play && makepkg --nodeps --force --noconfirm" >/tmp/build.log 2>&1 \
   || { tail -60 /tmp/build.log; exit 1; }
 pacman -Udd --noconfirm /tmp/src/packages/choutes-play/choutes-play-*.pkg.tar.zst >/dev/null
+# choutes-apps and choutes-settings with their Choutes Play changes still build.
+for pkg in choutes-apps choutes-settings; do
+  runuser -u builder -- bash -c "cd /tmp/src/packages/${pkg} && makepkg --nodeps --force --noconfirm" >"/tmp/build-${pkg}.log" 2>&1 \
+    && echo "ok    ${pkg} builds" || { tail -40 "/tmp/build-${pkg}.log"; echo "FAIL  ${pkg} does not build"; exit 1; }
+done
 mkdir -p /usr/share/steam/compatibilitytools.d/choutes-proton
 cp "${SRC}/packages/choutes-proton/compatibilitytool.vdf" /usr/share/steam/compatibilitytools.d/choutes-proton/
 pacman -Ql choutes-play | grep -E 'bin/|autostart|applications/|apps/com|licenses' | tee "${OUT}/files.txt"
@@ -115,4 +120,5 @@ tail -20 "${OUT}/choutes-play.log"
 for png in "${OUT}"/*.png; do
   echo "=== BEGIN PNG $(basename "${png}")"; base64 -w0 "${png}"; echo; echo "=== END PNG"
 done
+chmod -R a+rX "${OUT}"
 exit "${result}"
