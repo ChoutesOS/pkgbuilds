@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.choutes.settings.runner
+Exec=/usr/libexec/choutes-settings/choutes-settings-runner

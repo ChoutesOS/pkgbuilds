@@ -1,0 +1,6 @@
+Name: ChoutesOS: open Plasma on X11 when Plasma on Wayland cannot start
+Default: yes
+Priority: 0
+Session-Type: Additional
+Session:
+	optional	pam_exec.so quiet /usr/libexec/choutes-settings/session-guard pam

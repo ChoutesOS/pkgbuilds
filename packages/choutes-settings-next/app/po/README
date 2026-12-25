@@ -1,0 +1,8 @@
+Translations of ChoutesOS Settings.
+
+One folder per language, holding choutes-settings.po:
+
+    po/fr/choutes-settings.po
+
+The build installs every catalogue it finds here; nothing in
+CMakeLists.txt has to change when a language is added.

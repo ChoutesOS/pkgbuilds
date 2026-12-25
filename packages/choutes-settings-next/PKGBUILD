@@ -1,0 +1,33 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+# The next Settings of ChoutesOS, built here until it takes the place of
+# choutes-system-settings. The source is in app/ (see app/CREDITS).
+pkgname=choutes-settings-next
+pkgver=2026.12.25
+pkgrel=1
+pkgdesc='Settings of ChoutesOS (next version, in testing)'
+arch=('x86_64')
+url='https://choutes.com'
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-declarative' 'qt6-multimedia'
+         'kcoreaddons' 'ki18n' 'kcmutils' 'kirigami' 'kconfig' 'kdbusaddons' 'kio' 'solid'
+         'knotifications' 'kwindowsystem' 'networkmanager-qt' 'bluez-qt'
+         'libkscreen' 'pulseaudio-qt' 'packagekit-qt6' 'layer-shell-qt'
+         'flatpak' 'pam' 'libxcrypt' 'python')
+makedepends=('cmake' 'extra-cmake-modules' 'ninja')
+conflicts=('choutes-system-settings')
+source=()
+sha256sums=()
+
+build() {
+  cmake -S "${startdir}/app" -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+  install -Dm644 "${startdir}/app/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${startdir}/app/CREDITS" "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS"
+}

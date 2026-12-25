@@ -1,0 +1,8 @@
+# Started by choutes-device-portal-expire.timer.
+[Unit]
+Description=Turn Device Portal off when nobody uses it
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/choutes-settings/device-portal expire
+NoNewPrivileges=yes

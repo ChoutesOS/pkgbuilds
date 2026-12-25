@@ -1,0 +1,89 @@
+#!/bin/sh
+# Plasma's "Configure..." links, and the settings KRunner finds, start
+# KDE System Settings on a module. In ChoutesOS they open the ChoutesOS page for
+# that module, and KDE's window never shows: a module with no ChoutesOS page
+# opens on its own, the way kcmshell6 shows it, so the link still does
+# what it says.
+# CHOUTES_SETTINGS_SYSTEMSETTINGS_REAL and CHOUTES_SETTINGS_KCMSHELL_REAL let
+# the relay be tried before it is installed (tests/test_router.cpp).
+real=${CHOUTES_SETTINGS_SYSTEMSETTINGS_REAL:-/usr/bin/systemsettings.kde}
+single=${CHOUTES_SETTINGS_KCMSHELL_REAL:-/usr/bin/kcmshell6.kde}
+
+if [ "$CHOUTES_SETTINGS_KCMSHELL" = pass-through ]; then
+    [ -x "$real" ] && exec "$real" "$@"
+    exit 1
+fi
+
+# KDE Plasma (standard) is KDE's own: its settings window is KDE's too,
+# under the name it was called by (kinfocenter or systemsettings)
+if [ "${CHOUTES_PROFILE:-}" = standard ] && [ -x "$real" ]; then
+    CHOUTES_SETTINGS_KCMSHELL=pass-through exec python3 -c \
+        'import os, sys; os.execv(sys.argv[1], [sys.argv[2]] + sys.argv[3:])' "$real" "${0##*/}" "$@"
+fi
+
+# kinfocenter is a link to systemsettings, and KDE's program becomes Info
+# Center by that name. Info Center with no page is ChoutesOS's About page, and
+# its System Monitor is ChoutesOS's Task Manager: KDE's Info Center, with its
+# own monitor and look, only opens for a page ChoutesOS has no answer for.
+if [ "${0##*/}" = kinfocenter ] || [ "$CHOUTES_SETTINGS_AS" = kinfocenter ]; then
+    for arg in "$@"; do
+        case $arg in
+        -*) ;;
+        *)
+            case $arg in
+            *ksysguard*|*systemmonitor*|*sysmon*) exec choutes-taskmanager ;;
+            esac
+            if ! choutes-settings --knows "$arg"; then
+                if [ -x "$real" ]; then
+                    CHOUTES_SETTINGS_KCMSHELL=pass-through exec python3 -c \
+                        'import os, sys; os.execv(sys.argv[1], ["kinfocenter"] + sys.argv[2:])' "$real" "$@"
+                fi
+            fi
+            exec choutes-settings --page "$arg" ;;
+        esac
+    done
+    exec choutes-settings --page system/about
+fi
+
+payload=
+module=
+next=
+own=
+for arg in "$@"; do
+    case $next in
+    payload) payload=$arg; next=; continue ;;
+    skip) next=; continue ;;
+    esac
+    case $arg in
+    --args=*) payload=${arg#--args=} ;;
+    --args) next=payload ;;
+    -platform|--platform|-display|--display|-style|--style|-qwindowtitle|--qwindowtitle|-qwindowicon|--qwindowicon|-qwindowgeometry|--qwindowgeometry|-session|--session|-name|--name)
+        next=skip ;;
+    --list|--list=*|--help|--help-all|-h|--version|-v|--author|--license) own=1 ;;
+    -*) ;;
+    *) [ -z "$module" ] && module=$arg ;;
+    esac
+done
+
+# a listing or the help: only KDE's command can print them
+if [ -n "$own" ]; then
+    [ -x "$real" ] && exec "$real" "$@"
+    exit 1
+fi
+
+# no module at all: the window the user asked for is ours
+[ -z "$module" ] && exec choutes-settings
+
+if choutes-settings --knows "$module"; then
+    [ -n "$payload" ] && module="$module#$payload"
+    exec choutes-settings --page "$module"
+fi
+
+if [ -x "$single" ]; then
+    if [ -n "$payload" ]; then
+        CHOUTES_SETTINGS_KCMSHELL=pass-through exec "$single" --args "$payload" "$module"
+    fi
+    CHOUTES_SETTINGS_KCMSHELL=pass-through exec "$single" "$module"
+fi
+[ -x "$real" ] && exec "$real" "$@"
+exec choutes-settings
