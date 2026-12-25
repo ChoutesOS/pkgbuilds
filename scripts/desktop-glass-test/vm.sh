@@ -246,6 +246,8 @@ functions_test() {
     # The cause of the menus coming back: a new layout (as when the look of ChoutesOS changes).
     vs 'plasma-apply-lookandfeel --resetLayout --apply org.choutes.desktop' || true
     sleep 25
+    shot "${tag}-24-new-layout"
+    vs 'journalctl --user -b --no-pager -o cat | grep -E "ChoutesOS: (shell|tray|second|old menu|menu|clock|quick)" | tail -12' || true
     q move $((W / 2 + 100)) $((H / 2)); sleep 1; q click right; sleep 3
     shot "${tag}-24a-desktop-menu-after-new-layout"
     q keys esc; sleep 2
@@ -384,8 +386,8 @@ functions_test() {
   q move 26 $((H - 26)); sleep 1; q click; sleep 3
   shot "${tag}-33-menu-names"
   q keys esc; sleep 2
-  # The five taskbar styles, with a window open to show the decoration of each.
-  vs 'setsid -f konsole > /dev/null 2>&1'; sleep 6
+  # The five taskbar styles (no window open: a big window hides the bars).
+  vs 'pkill -x konsole' || true; sleep 2
   for style in classic seven dock side islands; do
     vs "/usr/lib/choutes/taskbar-style ${style}" || true
     sleep 18
