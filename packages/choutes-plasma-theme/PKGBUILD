@@ -17,7 +17,7 @@ replaces=('choutesos-plasma-theme')
 install=choutes-plasma-theme.install
 depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'konsole'
          'choutes-motion>=1.1.0' 'choutes-decoration>=1.1.0' 'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono'
-         'choutes-music-widgets' 'systemd' 'qt6-multimedia-ffmpeg')
+         'choutes-music-widgets' 'choutes-polkit-agent' 'systemd' 'qt6-multimedia-ffmpeg')
 makedepends=('git' 'gtk-update-icon-cache' 'qt6-declarative')
 backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
         'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'
@@ -629,6 +629,12 @@ EOT
   sed -i 's/^widgetStyle=Breeze$/widgetStyle=Klassy/' "${pkgdir}/etc/xdg/kdeglobals" "${dark}/contents/defaults" "${light}/contents/defaults"
   printf '\n[KDE Control Module Restrictions][$i]\nkcm_icons=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
   grep -qx 'widgetStyle=Klassy' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the application style is not set" >&2; return 1; }
+  # 2026.12.25: the file picker of every app (Open, Save, Upload) like the ChoutesOS Files app:
+  # a details list, the folder path as buttons, and the places on the left with small icons and
+  # their names in full. (File dialog settings adapted from techoraye's desktop defaults.)
+  printf '\n[KFileDialog Settings]\nView Style=Detail\nBreadcrumb Navigation=true\nShow Speedbar=true\nPlaces Icons Auto-resize=false\nPlaces Icons Static Size=16\nSpeedbar Width=200\nShow hidden files=false\nSort directories first=true\n' \
+    >> "${pkgdir}/etc/xdg/kdeglobals"
+  grep -qx 'Breadcrumb Navigation=true' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the file picker is not set" >&2; return 1; }
   # 0.21.1: no yearly request to donate from the desktop's own background service: ChoutesOS
   # is its own desktop (the service reads kded5rc, later versions kded6rc).
   for _kded in kded5rc kded6rc; do

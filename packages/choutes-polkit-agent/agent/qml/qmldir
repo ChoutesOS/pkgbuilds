@@ -1,0 +1,11 @@
+module org.choutes.polkitagent
+singleton ChoutesPalette 1.0 Palette.qml
+singleton Strings 1.0 Strings.qml
+singleton Motion 1.0 Motion.qml
+PasswordField 1.0 PasswordField.qml
+UserPicture 1.0 UserPicture.qml
+Spinner 1.0 Spinner.qml
+ShadowText 1.0 ShadowText.qml
+TextLink 1.0 TextLink.qml
+PromptButton 1.0 PromptButton.qml
+Prompt 1.0 Prompt.qml

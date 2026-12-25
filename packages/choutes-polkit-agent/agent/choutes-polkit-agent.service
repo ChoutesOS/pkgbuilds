@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=ChoutesOS administrator prompt
+PartOf=graphical-session.target
+After=plasma-core.target
+
+[Service]
+Type=dbus
+BusName=org.choutes.PolkitAgent
+ExecStart=/usr/lib/choutes/choutes-polkit-agent
+Slice=background.slice
+TimeoutStopSec=5sec
+Restart=on-failure
+RestartSec=2s
