@@ -173,7 +173,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'bbe5925c3f1d5a7f2ae6727f20fad441757a24a8ed2ef7b0ab7bf58a2e004eb8'
             '27ed0c00ec1ac0ee69beb00dd226ca96102eaf64277699174d36e323397609a5'
             '1cef176e9d2e504fec7024df0f0891a926a11e816ca51e41d41798b8838eef6a'
-            'eba74822c09c694b895aae1e77e2fc5da7778418edd9f3ff9a8145ef30d55fd4'
+            '0e68eb39ce87e2c53dba307974d5cb279e548cbbe8a859f655e5d10755bf5414'
             'b9f6dab6a03dcea2f597060b014ddebaf5352af4c91a0a7c64e12b033c86b0ce')
 
 package() {
@@ -290,7 +290,8 @@ PY
   install -Dm644 "${srcdir}/choutes-favorites.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-favorites.sh"
   # 0.21.0-2: once for every user, before Plasma starts, the sounds of the system (start,
   # sign out, restart, notifications) are switched on again with the ChoutesOS sound theme
-  # where the account had them off or named a sound theme that is not installed.
+  # where the account had them off, named a sound theme that is not installed, or kept its
+  # own copy of the events without sound.
   install -Dm755 "${srcdir}/choutes-sounds-fix" "${pkgdir}/usr/lib/choutes/sounds-fix"
   install -Dm644 "${srcdir}/choutes-sounds.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-sounds.sh"
   grep -q 'preferred://' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \

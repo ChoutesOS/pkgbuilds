@@ -1,41 +1,85 @@
-#!/bin/bash
+#!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# ChoutesOS: once for every account, before Plasma starts (plasma-workspace/env/choutes-sounds.sh).
-# The system sounds (start of the session, sign out, restart and shut down, notifications) are
-# switched on again with the ChoutesOS sound theme. Some accounts had them switched off or
-# pointing to a sound theme that no longer exists, so those sounds were silent while music and
-# videos played. Settings > Sound > System sounds and Settings > Notifications still change
-# them afterwards; this runs only once.
-state="${XDG_STATE_HOME:-$HOME/.local/state}/choutes"
-marker="${state}/system-sounds-2026.12.25"
-[ -e "${marker}" ] && exit 0
-config="${XDG_CONFIG_HOME:-$HOME/.config}"
-r() { kreadconfig6 --file "$1" --group "$2" --key "$3"; }
-d() { kwriteconfig6 --file "$1" --group "$2" --key "$3" --delete; }
+"""ChoutesOS: once for every account, before Plasma starts (plasma-workspace/env/choutes-sounds.sh).
 
-# Sounds switched off for the whole account.
-[ "$(r kdeglobals Sounds Enable)" = false ] && d kdeglobals Sounds Enable
+The system sounds (start of the session, sign out, restart and shut down, notifications) are
+switched on again with the ChoutesOS sound theme. Some accounts had them switched off, named a
+sound theme that is not installed, or kept their own copy of the events without sound, so
+those sounds were silent while music and videos played. A key that was reset in an account is
+kept there as "Key[$d]", which hides the system default as well, so such lines are removed
+too. Settings > Sound and Settings > Notifications still change the sounds afterwards; this
+runs only once.
+"""
+import os
+import re
 
-# A sound theme that is not installed: the sounds are looked up by its folder name, so nothing
-# plays. Back to the theme of the system (ChoutesOS).
-theme="$(r kdeglobals Sounds Theme)"
-if [ -n "${theme}" ]; then
-    found=0
-    IFS=: read -ra dirs <<< "${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-    for dir in "${dirs[@]}"; do
-        [ -f "${dir%/}/sounds/${theme}/index.theme" ] && { found=1; break; }
-    done
-    [ "${found}" = 1 ] || d kdeglobals Sounds Theme
-fi
+home = os.path.expanduser('~')
+state = os.path.join(os.environ.get('XDG_STATE_HOME') or os.path.join(home, '.local/state'), 'choutes')
+marker = os.path.join(state, 'system-sounds-2026.12.25')
+config = os.environ.get('XDG_CONFIG_HOME') or os.path.join(home, '.config')
+data = [os.environ.get('XDG_DATA_HOME') or os.path.join(home, '.local/share')] + \
+    (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+KEY = re.compile(r'^\s*([^=\[]+?)\s*(\[[^\]]*\])*\s*(=(.*))?$')
 
-# Start, sign out, restart and the system notifications follow the ChoutesOS defaults
-# (/etc/xdg/plasma_workspace.notifyrc) again instead of a copy kept in the account.
-file="${config}/plasma_workspace.notifyrc"
-if [ -f "${file}" ]; then
-    grep -o '^\[Event/[^]]*\]' "${file}" | tr -d '[]' | while read -r group; do
-        d plasma_workspace.notifyrc "${group}" Action
-        d plasma_workspace.notifyrc "${group}" Sound
-    done
-fi
 
-mkdir -p "${state}" && : > "${marker}"
+def theme_installed(name):
+    return any(os.path.isfile(os.path.join(d, 'sounds', name, 'index.theme')) for d in data if d)
+
+
+def drop(path, remove):
+    """Removes the lines for which remove(group, key, value) is true; value is None for
+    "Key[$d]". Groups left empty go too."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return
+    out, group, changed = [], '', False
+    for line in lines:
+        s = line.strip()
+        if s.startswith('['):
+            group = s[1:s.index(']')] if ']' in s else s[1:]
+        elif s and not s.startswith('#'):
+            m = KEY.match(line)
+            if m and remove(group, m.group(1), m.group(4) if m.group(3) else None):
+                changed = True
+                continue
+        out.append(line)
+    if not changed:
+        return
+    text, kept = [], []  # drop groups with no keys left
+    for line in out + ['[']:
+        if line.strip().startswith('['):
+            if not kept or any(k.strip() and not k.strip().startswith('#') for k in kept[1:]) \
+                    or not kept[0].strip().startswith('['):
+                text += kept
+            kept = [line]
+        else:
+            kept.append(line)
+    while text and not text[-1].strip():
+        text.pop()
+    tmp = path + '.choutes-new'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(text) + ('\n' if text else ''))
+    os.replace(tmp, path)
+
+
+def sounds(group, key, value):
+    if group != 'Sounds':
+        return False
+    if key == 'Enable':
+        return value is None or value.strip().lower() == 'false'
+    if key == 'Theme':
+        return value is None or not value.strip() or not theme_installed(value.strip())
+    return False
+
+
+def events(group, key, value):
+    return group.startswith('Event/') and key in ('Action', 'Sound')
+
+
+if not os.path.exists(marker):
+    drop(os.path.join(config, 'kdeglobals'), sounds)
+    drop(os.path.join(config, 'plasma_workspace.notifyrc'), events)
+    os.makedirs(state, exist_ok=True)
+    open(marker, 'w').close()

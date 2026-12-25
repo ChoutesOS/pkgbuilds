@@ -34,18 +34,22 @@ measure "paplay desktop-login" paplay /usr/share/sounds/choutes/stereo/desktop-l
 echo "== new account"; fresh; all sound
 bash "$fix"; echo "   after fix: kdeglobals $(cat $HOME/.config/kdeglobals 2>/dev/null | tr '\n' ' ')"; all sound
 
-for case in theme enable notifyrc; do
+for case in theme enable notifyrc reset; do
   fresh
   case $case in
     theme) echo "== account names a sound theme that is not installed (Choutes)"; w kdeglobals Sounds Theme Choutes ;;
     enable) echo "== account has system sounds switched off"; w kdeglobals Sounds Enable false ;;
     notifyrc) echo "== account keeps its own copy of the events with no sound"
       for e in startkde exitkde warning; do w plasma_workspace.notifyrc Event/$e Action ""; done ;;
+    reset) echo "== account has the sound keys reset, which hides the system defaults"
+      printf '[Sounds]\nTheme[$d]\nEnable[$d]\n' > "$HOME/.config/kdeglobals"
+      printf '[Event/startkde]\nAction[$d]\nSound[$d]\n\n[Event/exitkde]\nAction[$d]\nSound[$d]\n\n[Event/warning]\nAction[$d]\n' > "$HOME/.config/plasma_workspace.notifyrc" ;;
   esac
   [ -f "$HOME/.config/plasma_workspace.notifyrc" ] && { echo " account file:"; sed 's/^/   /' "$HOME/.config/plasma_workspace.notifyrc"; }
   echo " before fix:"; all silent
   bash "$fix"; [ -f "$HOME/.config/plasma_workspace.notifyrc" ] && { echo " account file after fix:"; sed 's/^/   /' "$HOME/.config/plasma_workspace.notifyrc"; }
   echo " after fix:"; all sound
+  v=$(kreadconfig6 --group Sounds --key Theme); echo "   sound theme: $v"; [ "$v" = choutes ] || fail=1
 done
 
 echo "== account chose another installed theme (ocean): kept"
