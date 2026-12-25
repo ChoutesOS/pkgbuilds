@@ -22,4 +22,10 @@ if [ "$(cat "${_choutes_state}/motion" 2>/dev/null)" = "1.0.0" ] && command -v k
   kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled --type bool true 2>/dev/null || true
   echo 1.1.0 > "${_choutes_state}/motion" 2>/dev/null
 fi
+# Once per account (1.2.0): maximising opens the window out to its new size, sharp all the way
+# (ChoutesOS Maximise), in place of the stock maximise animation, which stretches a blurred picture.
+if [ "$(cat "${_choutes_state}/motion" 2>/dev/null)" = "1.1.0" ] && command -v kwriteconfig6 >/dev/null 2>&1; then
+  kwriteconfig6 --file kwinrc --group Plugins --key maximizeEnabled --type bool false 2>/dev/null || true
+  echo 1.2.0 > "${_choutes_state}/motion" 2>/dev/null
+fi
 unset _choutes_state _choutes_effect

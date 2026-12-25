@@ -1,8 +1,8 @@
 /*
-    ChoutesOS window motion: windows open and close on a spring, in the manner of rust-glass
-    (github.com/MasterKPG/rust-glass, MIT or Apache-2.0): a window grows from 78 % of its size
-    with a small bounce and fades in; it closes quickly, without a bounce. Dialogs settle from a
-    little larger than their size, like the dialogs of rust-glass.
+    ChoutesOS window motion, as on a Mac: a window that opens grows out of its app's icon in the
+    taskbar (or, with no icon, from 90 % of its size in place) and fades in, smoothly and without a
+    bounce; a window that closes shrinks a little and fades out. Dialogs drop in from just above
+    their place, like the sheets of a Mac.
 
     Based on the Scale effect of KWin:
     SPDX-FileCopyrightText: 2018, 2021 Vlad Zahorodnii <vlad.zahorodnii@kde.org>
@@ -12,9 +12,8 @@
 
 "use strict";
 
-// rust-glass opens a window with a spring of 0.44 s and damping 0.70, and closes it with a
-// critically damped spring of 0.26 s. OutBack is the KWin curve closest to the first (it passes
-// the target by a few percent and settles), OutCubic to the second (fast at first, no bounce).
+// The timing of a Mac: opening takes about a third of a second on a smooth ease out (no
+// overshoot), closing about a fifth.
 class ChoutesWindowsEffect {
     constructor() {
         effect.configChanged.connect(this.loadConfig.bind(this));
@@ -26,9 +25,9 @@ class ChoutesWindowsEffect {
     }
 
     loadConfig() {
-        this.openDuration = animationTime(380);
-        this.fadeInDuration = animationTime(200);
-        this.closeDuration = animationTime(220);
+        this.openDuration = animationTime(320);
+        this.fadeInDuration = animationTime(180);
+        this.closeDuration = animationTime(200);
     }
 
     setupForcedRoles(window) {
@@ -54,24 +53,35 @@ class ChoutesWindowsEffect {
         }
         this.setupForcedRoles(window);
         const dialog = window.modal;
+        const animations = [{
+            type: Effect.Opacity,
+            curve: QEasingCurve.OutCubic,
+            duration: this.fadeInDuration,
+            from: 0.0,
+            to: 1.0
+        }];
+        const icon = window.iconGeometry;
+        const frame = window.geometry;
+        if (dialog) {
+            // a sheet: it drops in from a little above its place
+            animations.push({ type: Effect.Translation, from: { value1: 0, value2: -Math.min(48, frame.height / 6) },
+                              to: { value1: 0, value2: 0 } });
+        } else if (icon && icon.width > 0 && icon.height > 0 && frame.width > 0 && frame.height > 0) {
+            // out of its icon in the taskbar: from the icon's size and place to the window's
+            const iconScale = Math.max(icon.width / frame.width, icon.height / frame.height, 0.05);
+            animations.push({ type: Effect.Scale, from: iconScale, to: 1.0 });
+            animations.push({ type: Effect.Translation,
+                              from: { value1: (icon.x + icon.width / 2) - (frame.x + frame.width / 2),
+                                      value2: (icon.y + icon.height / 2) - (frame.y + frame.height / 2) },
+                              to: { value1: 0, value2: 0 } });
+        } else {
+            animations.push({ type: Effect.Scale, from: 0.9, to: 1.0 });
+        }
         window.choutesOpen = animate({
             window: window,
-            curve: QEasingCurve.OutBack,
+            curve: QEasingCurve.OutCubic,
             duration: this.openDuration,
-            animations: [
-                {
-                    type: Effect.Scale,
-                    from: dialog ? 1.08 : 0.78,
-                    to: 1.0
-                },
-                {
-                    type: Effect.Opacity,
-                    curve: QEasingCurve.OutCubic,
-                    duration: this.fadeInDuration,
-                    from: 0.0,
-                    to: 1.0
-                }
-            ]
+            animations: animations
         });
     }
 
@@ -88,13 +98,13 @@ class ChoutesWindowsEffect {
         const dialog = window.modal;
         window.choutesClose = animate({
             window: window,
-            curve: QEasingCurve.OutCubic,
+            curve: QEasingCurve.InOutQuad,
             duration: this.closeDuration,
             animations: [
                 {
                     type: Effect.Scale,
                     from: 1.0,
-                    to: dialog ? 1.04 : 0.84
+                    to: dialog ? 0.96 : 0.92
                 },
                 {
                     type: Effect.Opacity,

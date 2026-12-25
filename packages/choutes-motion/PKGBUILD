@@ -1,8 +1,8 @@
 # Maintainer: ChoutesOS <admin@choutes.com>
 # The motion of the ChoutesOS desktop, after rust-glass (github.com/MasterKPG/rust-glass): three KWin
 # effects written in JavaScript, which KWin keeps working across its versions.
-# - ChoutesOS Windows: windows grow in with a small spring and shrink away when they close
-#   (based on the KWin effect Scale by Vlad Zahorodnii, GPL-2.0-or-later).
+# - ChoutesOS Windows: windows open and close as on a Mac (based on the KWin effect Scale by
+#   Vlad Zahorodnii, GPL-2.0-or-later).
 # - ChoutesOS Pop-ups: menus grow from the pointer, applet pop-ups from their panel, notifications
 #   slide in from their side, on-screen displays and tooltips spring in, a panel that hides itself
 #   springs back in.
@@ -11,29 +11,37 @@
 # choutes-motion.sh turns the older animations off once in every account.
 # 1.1.0: windows open from further away, and minimising flows into the taskbar like a genie
 # (the Magic Lamp effect of KWin, turned on once in every account), as on a Mac.
+# 1.2.0: opening and closing as on a Mac too: a window grows out of its app's icon in the taskbar
+# (or from a little smaller in place) and fades in, smoothly, with no bounce; closing, it shrinks a
+# little and fades out; dialogs drop in from just above their place. Maximising opens the window
+# out to its new size, sharp all the way (ChoutesOS Maximise, adapted from open-source work by
+# techoraye, GPL-3.0-or-later), in place of the stock animation.
 pkgname=choutes-motion
-pkgver=1.1.0
+pkgver=1.2.0
 pkgrel=1
 pkgdesc='Motion of the ChoutesOS desktop after rust-glass: windows, menus, pop-ups, notifications, panels and minimising'
 arch=('any')
 url='https://choutes.com'
-license=('GPL-2.0-or-later')
+license=('GPL-2.0-or-later' 'GPL-3.0-or-later')
 depends=('kwin' 'kconfig' 'plasma-workspace')
 source=('choutes_windows.js' 'choutes_windows.json'
         'choutes_popups.js' 'choutes_popups.json'
         'choutes_minimize.js' 'choutes_minimize.json'
+        'choutes_maximize.js' 'choutes_maximize.json'
         'choutes-motion.sh')
-sha256sums=('522a7db3e540a3a1247a930372ba7a6f1105461dac7bd95f24bacb1345a4e2f5'
-            'c4725da2bd66c335fa7fc34b2f3ab1003b894f901ee5d7bcfef744f9ec709856'
+sha256sums=('eaa064015df507f1bf4ed26ab0ab3ac9e8383809220bda89e6b96284fe6572b2'
+            '6a846a92fd2bbbd6046cbbc7d8af19c3d559c73ffc5ab50f48dd0f57d17c5ed7'
             'a81e9d9c76b75671f2ad994fa86d0208a48471233cf30cd56d31ad2036f9d982'
             'aef2601b9cce8321e2467d4d7e04653ff68d28813781303bf2651a0a06a4e0d3'
             'f3014216c267cb39d45e26b09a69b7c16a605fd6816b472353d9992e21aebf07'
             'a3561a1a36d924d7cab030edcc9b77f8ac9f04ce23ec004fb673366590ee4880'
-            '88542ee81c71b1f894e9d2cfd9ff0eb6064cef9747a3fe8d4b5073fb13d6f1c0')
+            '01fe78d7c790dad6c628d80c91ddbd38cc27905f4462eb55be1f326ddaf4179c'
+            'd1aadb94dbdd8c6c0b9ec256ff8ccf6bd6ee3b7517c358b868da6a09c2814e5b'
+            'd19701a7b9202015e0f6cf5cd7b6a06520e2547958c47872e5e31b75c37746d2')
 
 package() {
   local _id
-  for _id in choutes_windows choutes_popups choutes_minimize; do
+  for _id in choutes_windows choutes_popups choutes_minimize choutes_maximize; do
     install -Dm644 "${srcdir}/${_id}.json" "${pkgdir}/usr/share/kwin/effects/${_id}/metadata.json"
     install -Dm644 "${srcdir}/${_id}.js" "${pkgdir}/usr/share/kwin/effects/${_id}/contents/code/main.js"
   done

@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "admin@choutes.com",
+                "Name": "ChoutesOS"
+            }
+        ],
+        "Category": "Window Management",
+        "Description": "A window being maximised opens out to its new size, always sharp, as on a Mac",
+        "EnabledByDefault": true,
+        "Id": "choutes_maximize",
+        "License": "GPL",
+        "Name": "ChoutesOS Maximise"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript"
+}

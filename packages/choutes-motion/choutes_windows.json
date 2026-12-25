@@ -8,7 +8,7 @@
             }
         ],
         "Category": "Window Open/Close Animation",
-        "Description": "Windows of ChoutesOS grow in with a small spring and shrink away when they close (rust-glass motion)",
+        "Description": "Windows of ChoutesOS open and close as on a Mac",
         "EnabledByDefault": true,
         "Icon": "preferences-system-windows-effect-scale",
         "Id": "choutes_windows",
