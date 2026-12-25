@@ -65,6 +65,9 @@ source=('choutes-apps'
         'choutes-update-result-autostart.desktop'
         'choutes-aur-keys'
         'choutes-system-packages'
+        'choutes-blocked-packages'
+        'choutes-blocked-guard'
+        'choutes-blocked.hook'
         '48-choutes-apps.rules'
         'Setup.qml'
         'choutes-profile'
@@ -127,7 +130,7 @@ source=('choutes-apps'
         'SoftwareSwitch.qml'
         'ChoutesFrame.qml'
         'ChoutesNavPane.qml')
-sha256sums=('99b0fbde27cfc6e8706a5f98241af43da070e45ec240ba8068056dd9b251894a'
+sha256sums=('10ca9913764c7a656df7fe5f3007453c221e7157fc46fb18c9c55d69f804dfe6'
             '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
             '9abfbe989d06efae3c9f9631d2cdbfce2883110be867670bd2d6fce9ab862467'
             'f62843b42f21f260b8835f10ed4f81ab70e8b56dc4de838fd3dbc16c8baa6fbc'
@@ -152,7 +155,7 @@ sha256sums=('99b0fbde27cfc6e8706a5f98241af43da070e45ec240ba8068056dd9b251894a'
             '5090249804d20723f48005b9cdce55b348857a18e4903ee6754098e939e42daa'
             '18ce9d8a275bff3362c41cd68158472228ed4eec9f84edebe476328c4af93f57'
             '87119c1dbb7ad77c444f398a1802303d45f3a3d17790b4741e487ab0c47ae38d'
-            'fa93e618a72d2c8c0156957472f51e63f7c2bba37bd3e76bab9072faa1cd1757'
+            'a585fec1836b87d1d883e5a263b965078dd31a00b8b9ef08791c54c13a3972db'
             '6d8e0ebbfa850894e6bc12c61f220e838916372f6326babd9406974d6399a2f7'
             '22f9f8f66dda26127f18465a2eff147158464d35e7bd8e5e260d0642d3e88624'
             'f9d5b7b2ffd673a5655a9f7de7d8e0efa77b5048bd5c5653498fb6e3bb97e6e1'
@@ -179,7 +182,10 @@ sha256sums=('99b0fbde27cfc6e8706a5f98241af43da070e45ec240ba8068056dd9b251894a'
             'be32e3bfdcf66012a358d69e53dc2e2cc46afc2ee90e7d95934700216dac5a41'
             '41273f9e2e3d52f3a0ce66dc1e53fba5f651a0f07b8b0ab730180eba181b4dd7'
             '3ebd36e6e2eb1fb574b8f262f945dfb35d4216e9d8f8c61154d98ca3857303d0'
-            '06b4122db53e9c710662a2a4b362d4f67341f7cb7f5a371c8b9847d60658d7ce'
+            '0217e5ec40ae13c05240664650b02a11a828435b67ac1624f2fa6ca66baedc82'
+            '5f27412a6d675e86df159077e217e38e5223c128cbc0a3c0508cb5aaf13c582e'
+            '6f679a89d7aa2517477f83cbc35b9a77aacb72d06ec98dbe19b00999a22a78bb'
+            'f5447e37935f29597d7e098d71d8415a11fb22d9b9ea832d9212c7691d4ac5e8'
             'b23498956b29c0863a48beb6ffc18ac2d95ce968319e824164c3061814374cc9'
             '2d49d9569695ca0f4d3a77e1933f21c87e7e20b93dc2f4145b6dbbd3102655d3'
             '894d608af8a00fb41e82d6aa246a57f36de6f29edc8e1f8e387ddda5355f498d'
@@ -348,6 +354,10 @@ package_choutes-app-base() {
   install -Dm755 choutes-aur-keys "${pkgdir}/usr/lib/choutes/aur-keys"
   # The packages of the image: Software shows them, never removes them.
   install -Dm644 choutes-system-packages "${pkgdir}/usr/share/choutes/system-packages"
+  # No other file manager, app store, or AUR helper: ChoutesOS has its own (choutes-blocked-packages).
+  install -Dm644 choutes-blocked-packages "${pkgdir}/usr/share/choutes/blocked-packages"
+  install -Dm755 choutes-blocked-guard "${pkgdir}/usr/lib/choutes/blocked-guard"
+  install -Dm644 choutes-blocked.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-blocked.hook"
   install -Dm644 org.choutes.tools.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.tools.policy"
   # Reset System: back to a fresh, up-to-date ChoutesOS (the factory copy @factory that
   # the installer keeps). The reset itself runs at the start (choutes-offline-update.service

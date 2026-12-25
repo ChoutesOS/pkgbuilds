@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=38
+pkgrel=39
 pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
@@ -43,6 +43,7 @@ source=('60-choutes-xdg.conf'
         'choutes-guard-update.hook'
         'choutes-guard-desktop.hook'
         'choutes-pacman-command'
+        'choutes-aur-command'
         'fastfetch-config.jsonc'
         'fastfetch-logo.txt'
         'flatpak-overrides-global'
@@ -118,12 +119,13 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '3a7ddbf7e979b3b3250fe6e4a5d825814cd530505df9b7a56da631881cf7f2a3'
             '34e61acda74a581aa3160218fffa91b7526ffb724d5efe9a7fa006c176875442'
             'aed96e8728ab0eda3a913c411f17db72ddfcdf0f85391fc605d985b4f01950ee'
-            'b91efe0300b2b4e8a30dd4a6120805fea35d014ea72ef8c991dfd5f928ec602c'
+            'bd90100a880acaa7e092b0a137b4d52c2063aaae60d1152c49e77fcd68d8c4d3'
             'ba6e119f96d7a389480868ba2e1ada9be246643a122f18cd5c239f83b0b8ebb2'
             '1af3a3bcb6861f921379f1ce09d9debd071ac4bfc18f31ca686c1400d40cb259'
             '4b94ecc2617bdaf60efd8224d59b5672f655931d4f91c67ae9ac424ccac0bff4'
             'a902561dc652ca48a271c6e4b6342b6b7bc84d057990871af77ce305dd51fbc2'
             'a9a383394c2520c8ef6c10465a3c7b479ecbf7f239eabe7094f2cb8a9bcf6932'
+            'ed55225490c20cd83a736edd30c6a8d593228621cb6700dd487eebe7a092fe05'
             '4b6dfc35d2c70276ba3f0facb90dbc44ff53331c2df8f515eff4bfcfe57acacc'
             'baa0a97fec247509a508ee907107c048eb9895fd5ed4819a464dc73bb5b41bba'
             'd38025a0ec814c40cd74aff886b424ed34f71ea29752a8611cc109c126a3e16a'
@@ -166,7 +168,7 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '5d72201b43debb12a89cc2e4b6c6d3bd5fec889da10fa90c083b55d1a9a4961b'
             '190f82366d69bafd9f778643fa61cbf6b7e431b7c4f68951ae5a6a815bdb1159'
             '51371fbca2494a9e890ea6f8d84060b9c49854a7cf06ff6fb6a1066fb783eb6c'
-            '71c021899dfaf5ab0e8697d66d654b839cc5c39f5623dfd59180d32091488258'
+            '55faf4600ba3c93c093a807561682b832bd8ec84a7db449d6e27632ecb2a2edb'
             'aeafe7647e6a46b64b89db7c47c41d47d551007e93445e8aa573ec58d96c25dd'
             'ec367b42194e22a6659f6bf2ec52981440316e346b28072bdbf9872c06bafd12'
             '78ab5b389fa22f89a53cad19efaef15aa453ec6a03b33f59be878be3c782e37c'
@@ -243,6 +245,13 @@ package() {
   # "pacman" in a terminal (also with sudo, paru, and yay): system updates and fresh package
   # lists are stopped before anything is downloaded; everything else goes to /usr/bin/pacman.
   install -Dm755 choutes-pacman-command "${pkgdir}/usr/local/bin/pacman"
+  # paru, yay, and the other AUR helpers in a terminal: apps are installed with choutes (or
+  # Software); questions about packages still work, and Software runs paru itself.
+  install -Dm755 choutes-aur-command "${pkgdir}/usr/lib/choutes/aur-command"
+  local helper
+  for helper in paru yay pikaur trizen aura pakku pacaur aurman yaourt; do
+    ln -s ../../lib/choutes/aur-command "${pkgdir}/usr/local/bin/${helper}"
+  done
   # ChoutesOS packages come before the Arch packages in /etc/pacman.conf, so that a ChoutesOS
   # package (plasma-setup) is never replaced by an Arch package with the same name.
   install -Dm755 choutes-repo-priority "${pkgdir}/usr/lib/choutes/repo-priority"

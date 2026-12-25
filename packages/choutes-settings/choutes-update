@@ -1,8 +1,9 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# choutes-update: the ChoutesOS update in a terminal, the same as Software > Update All
-# (the system, the ChoutesOS kernel for this processor, and the Flatpak applications).
-# pacman -Syu stays locked: this is the supported way in a terminal. Asks for the password once.
+# choutes-update: the ChoutesOS update in a terminal, the same as Settings > Updates: the system
+# (with the ChoutesOS kernel) is downloaded now and installed at the next restart, with
+# "Updating ChoutesOS" on the boot screen; the Flatpak apps are updated at once.
+# pacman -Syu stays locked: this is the supported way in a terminal. No password is asked.
 # From the application menu (no terminal) it opens the Updates page of Software.
 set -u
 # Started from the application menu (no terminal): the Updates page of Software, as before.
@@ -10,13 +11,13 @@ if [[ ! -t 0 || ! -t 1 ]] && [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && comm
   exec choutes-welcome --app update
 fi
 if [[ "$(id -u)" == 0 ]]; then
-  echo "Run choutes-update as yourself (without sudo); it asks for the password."
+  echo "Run choutes-update as yourself (without sudo)."
   exit 1
 fi
 case "${1:-}" in
   -h|--help)
     echo "Usage: choutes-update"
-    echo "Updates ChoutesOS: the system packages, the kernel, and the Flatpak applications."
+    echo "Updates ChoutesOS: the system and the kernel are installed at the next restart, the Flatpak apps at once."
     echo "AUR packages are updated in Software (Updates)."
     exit 0 ;;
 esac
@@ -24,17 +25,48 @@ bold=$'\e[1m'; purple=$'\e[38;2;150;96;248m'; green=$'\e[32m'; red=$'\e[31m'; pl
 [[ -t 1 ]] || { bold=""; purple=""; green=""; red=""; plain=""; }
 echo "${purple}${bold}ChoutesOS update${plain}"
 echo
-echo "${bold}1/2 System and kernel${plain}"
-if ! pkexec /usr/lib/choutes/system-update cli; then
-  echo
-  echo "${red}The system update did not finish.${plain} Nothing is half done: run choutes-update again,"
-  echo "or send the lines above on the ChoutesOS Discord server: https://discord.gg/nYdsKv7Fra"
-  exit 1
-fi
+# The system update is installed at the next restart, with "Updating ChoutesOS" on the boot
+# screen, as from Settings > Updates: here it is only downloaded. Flatpak apps update at once.
+echo "${bold}1/2 System${plain}"
+pkexec /usr/lib/choutes/system-update offline-prepare system --only-if-new
+case $? in
+  0)
+    if pkexec /usr/lib/choutes/system-update offline-arm; then
+      ready=1
+    else
+      echo "${red}The update could not be prepared for the restart.${plain} Run choutes update again."
+      exit 1
+    fi ;;
+  3) ready=0 ;;
+  *)
+    echo
+    echo "${red}The system update did not finish.${plain} Nothing was changed: run choutes update again,"
+    echo "or send the lines above on the ChoutesOS Discord server: https://discord.gg/nYdsKv7Fra"
+    exit 1 ;;
+esac
 echo
-echo "${bold}2/2 Flatpak applications${plain}"
+echo "${bold}2/2 Flatpak apps${plain}"
+apps=0
 if command -v flatpak >/dev/null 2>&1; then
-  flatpak update -y --noninteractive || echo "Some Flatpak applications were not updated; Software tries again."
+  if [[ -n "$(flatpak remote-ls --updates --columns=application 2>/dev/null | sed '/^$/d')" ]]; then
+    apps=1
+    flatpak update -y --noninteractive || echo "Some Flatpak apps were not updated; Software tries again."
+  else
+    echo "Flatpak apps: up to date"
+  fi
 fi
 echo
-echo "${green}${bold}Done.${plain} Restart the computer to use everything that is new."
+if (( ready )); then
+  echo "${green}${bold}The update is ready.${plain} ChoutesOS installs it when the computer restarts."
+  if [[ -t 0 ]]; then
+    read -r -p "Restart now? [y/N] " answer
+    if [[ "${answer,,}" == y || "${answer,,}" == yes ]]; then
+      exec pkexec /usr/lib/choutes/system-update offline-now
+    fi
+    echo "It is installed at the next restart or start."
+  fi
+elif (( apps )); then
+  echo "${green}${bold}Done.${plain} Your apps are up to date, and ChoutesOS is up to date."
+else
+  echo "${green}${bold}ChoutesOS is up to date.${plain}"
+fi

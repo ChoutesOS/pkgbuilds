@@ -1,0 +1,31 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS: paru, yay, and the other AUR helpers typed in a terminal (/usr/local/bin comes before
+# /usr/bin). Apps are installed, updated, and removed with choutes (or Software), never with an AUR
+# helper. Questions about packages (-Q, -Ss, -Si) still work. Software runs paru itself for the
+# AUR packages it builds (CHOUTES_SOFTWARE=1).
+set -u
+name=${0##*/}
+real=/usr/bin/${name}
+if [[ "${CHOUTES_SOFTWARE:-}" == 1 && -x "${real}" ]]; then
+  exec "${real}" "$@"
+fi
+query=1
+(( $# )) || query=0
+for a in "$@"; do
+  case "${a}" in
+    -Q*|--query|-Ss*|-Si*|-Sl*|--version|-V|-h|--help) ;;
+    -*) query=0 ;;
+  esac
+done
+if (( query )) && [[ -x "${real}" ]]; then
+  exec "${real}" "$@"
+fi
+cat >&2 <<TEXT
+${name} is not used on ChoutesOS. Apps are installed and updated with choutes:
+  choutes install NAME     install an app (repositories, Flathub, or the AUR)
+  choutes remove NAME      remove an app
+  choutes update           get every update
+  choutes search WORD      find an app
+TEXT
+exit 1
