@@ -30,7 +30,7 @@ jobs:
             noto-fonts sddm ocean-sound-theme kirigami-addons qt6-tools imagemagick kconfig \
             cmake extra-cmake-modules gettext libplasma plasma5support qt6-websockets qt6-5compat kirigami \
             kdecoration kcmutils kcolorscheme kguiaddons kiconthemes kwindowsystem qt6-svg polkit layer-shell-qt qt6-declarative \
-            ninja git kio kglobalaccel kservice kjobwidgets kcoreaddons plasma-activities plasma-activities-stats
+            ninja git kio kglobalaccel kservice kjobwidgets kcoreaddons plasma-activities plasma-activities-stats kpackage
       - uses: actions/checkout@v4
       - name: Build the packages
         run: |

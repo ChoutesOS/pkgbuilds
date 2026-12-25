@@ -196,11 +196,16 @@ popups() {
   q move $((W - 100)) $((H - 26)); sleep 1; q click; sleep 4
   shot "${tag}-03-calendar"
   q keys esc; sleep 2
-  vs 'notify-send -a "ChoutesOS" -i choutes-store "Kemas kini sedia" "Contoh pemberitahuan kaca rust-glass."'
+  vs 'for i in 1 2 3; do notify-send -a "ChoutesOS" -i choutes-store "Kemas kini sedia $i" "Contoh pemberitahuan kaca rust-glass."; done'
   sleep 0.4
   shot "${tag}-04-notification-opening"
   sleep 3
   shot "${tag}-04-notification"
+  sleep 8
+  # The clock: the calendar and the list of notifications.
+  q move $((W - 100)) $((H - 26)); sleep 1; q click; sleep 4
+  shot "${tag}-04b-notification-list"
+  q keys esc; sleep 2
   # The volume of the tray: a pop-up with sliders. Then the OSD of the volume.
   vs 'qdbus6 org.kde.kglobalaccel /component/kmix org.kde.kglobalaccel.Component.invokeShortcut increase_volume' > /dev/null 2>&1
   sleep 1
@@ -443,6 +448,7 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   printf "[KDE]\nLookAndFeelPackage=org.choutes.desktop\n" > ~/.config/kdeglobals
   printf "[Daemon]\nAutolock=false\nLockOnResume=false\n" > ~/.config/kscreenlockerrc
   sudo systemctl enable sddm NetworkManager 2> /dev/null; sudo systemctl set-default graphical.target 2> /dev/null
+  pacman -Qi kuserfeedback drkonqi 2>/dev/null | grep -E "^(Name|Required By|Optional For|Install Reason)"; pacman -Qq | grep -i -E "feedback|telemetry|drkonqi|plasma-welcome" || true
   pacman -Q plasma-desktop plasma-workspace; grep -E "\"(Id|Version|X-Choutes-Plasma|X-Plasma-RootPath)\"" /usr/share/plasma/plasmoids/org.choutes.menu/metadata.json; ls /usr/share/plasma/plasmoids/org.choutes.menu/contents/ui | wc -l
   ls /usr/share/plasma/plasmoids | grep -E "choutes|visualizer|lyrics|musicplayer"; ls /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/ | grep choutes; ls /usr/share/kwin/effects | grep choutes
   find /usr/share/plasma/desktoptheme/choutes -type f | sort'
