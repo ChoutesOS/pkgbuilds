@@ -125,3 +125,25 @@ index 53bbef1..3e6bf8c 100644
      if (tabPage->splitViewEnabled()) {
          if (GeneralSettings::closeActiveSplitView() ? tabPage->primaryViewActive() : !tabPage->primaryViewActive()) {
              m_splitViewAction->setText(i18nc("@action:intoolbar Close left view", "Close"));
+diff --git a/src/dolphintabwidget.cpp b/src/dolphintabwidget.cpp
+index cdd6415..54a5d8c 100644
+--- a/src/dolphintabwidget.cpp
++++ b/src/dolphintabwidget.cpp
+@@ -548,15 +548,8 @@ QString DolphinTabWidget::tabName(DolphinTabPage *tabPage) const
+     // clang-format off
+     QString name;
+     if (tabPage->splitViewEnabled()) {
+-        if (tabPage->primaryViewActive()) {
+-            // i18n: %1 is the primary view and %2 the secondary view. For left to right languages the primary view is on the left so we also want it to be on the
+-            // left in the tab name. In right to left languages the primary view would be on the right so the tab name should match.
+-            name = i18nc("@title:tab Active primary view | (Inactive secondary view)", "%1 | (%2)", tabPage->primaryViewContainer()->caption(), tabPage->secondaryViewContainer()->caption());
+-        } else {
+-            // i18n: %1 is the primary view and %2 the secondary view. For left to right languages the primary view is on the left so we also want it to be on the
+-            // left in the tab name. In right to left languages the primary view would be on the right so the tab name should match.
+-            name = i18nc("@title:tab (Inactive primary view) | Active secondary view", "(%1) | %2", tabPage->primaryViewContainer()->caption(), tabPage->secondaryViewContainer()->caption());
+-        }
++        // ChoutesOS: both folders, left and right, without Dolphin's brackets.
++        name = i18nc("@title:tab two folders side by side: left · right", "%1 · %2", tabPage->primaryViewContainer()->caption(), tabPage->secondaryViewContainer()->caption());
+     } else {
+         name = tabPage->activeViewContainer()->caption();
+     }

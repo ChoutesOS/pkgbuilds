@@ -186,7 +186,7 @@ shot ChoutesLight-decoration ChoutesLight Choutes-Light "/home/wafiq/Documents" 
 # Without a window manager, Files draws its own window buttons when told to (as under Breeze).
 kwriteconfig6 --file /etc/xdg/dolphinrc --group Choutes --key OwnTitleBar true
 # Folder colours for three pinned folders (chosen in the pane's menu on a user's PC).
-for kv in Documents=blue Downloads=green Pictures=pink Music=orange Videos=teal; do
+for kv in Desktop=blue Documents=red Downloads=yellow Pictures=green; do
   kwriteconfig6 --file /etc/xdg/dolphinrc --group PinColors --key "file:///home/wafiq/${kv%%=*}" "${kv#*=}"
 done
 for scheme in ChoutesDark ChoutesLight; do
