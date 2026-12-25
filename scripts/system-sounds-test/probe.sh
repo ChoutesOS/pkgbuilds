@@ -40,36 +40,25 @@ pactl move-sink-input "$(pactl list sink-inputs short | awk 'NR==1{print $1}')" 
 all
 echo "== after a restart of the computer"; reboot; state; all
 
-echo "== V1: pipewire-pulse rule state.restore-target=false for media.role=event"
-mkdir -p /usr/share/pipewire/pipewire-pulse.conf.d
-cat > /usr/share/pipewire/pipewire-pulse.conf.d/50-choutes-system-sounds.conf <<'C'
-pulse.rules = [
-  { matches = [ { media.role = "event" } ]
-    actions = { update-props = { state.restore-target = false } } }
-]
-C
-reboot; all
-echo "   still remembers volume? (set event stream 40% then restart)"
-rm /usr/share/pipewire/pipewire-pulse.conf.d/50-choutes-system-sounds.conf
-
-echo "== V2: wireplumber stream rule state.restore-target=false for media.role=event"
+echo "== V5: wireplumber stream rule state.restore-target=false for media.role=Notification (pin still saved)"
 mkdir -p /usr/share/wireplumber/wireplumber.conf.d
 cat > /usr/share/wireplumber/wireplumber.conf.d/50-choutes-system-sounds.conf <<'C'
 stream.rules = [
-  { matches = [ { media.role = "event" } ]
+  { matches = [ { media.role = "Notification" } ]
     actions = { update-props = { state.restore-target = false } } }
 ]
 C
-reboot; all
+reboot; state; all
+echo "== V5: user picks HDMI for system sounds during the session (should still work until restart)"
+paplay --property=media.role=event $snd & pp=$!; sleep 0.3
+pactl move-sink-input "$(pactl list sink-inputs short | awk 'NR==1{print $1}')" hdmi; wait $pp; sleep 2
+all
+echo "== V5: after restart"; reboot; state; all
+echo "== V5: event volume 30% kept across restart?"
+paplay --property=media.role=event $snd & pp=$!; sleep 0.3
+pactl set-sink-input-volume "$(pactl list sink-inputs short | awk 'NR==1{print $1}')" 30%; wait $pp; sleep 2
+reboot; state; grep -i notification "$HOME/.local/state/wireplumber/stream-properties" | sed 's/^/      /'
 rm /usr/share/wireplumber/wireplumber.conf.d/50-choutes-system-sounds.conf
-
-echo "== V3: wireplumber setting node.stream.restore-target = false (all streams)"
-cat > /usr/share/wireplumber/wireplumber.conf.d/50-choutes-system-sounds.conf <<'C'
-wireplumber.settings = { node.stream.restore-target = false }
-C
-reboot; all
-rm /usr/share/wireplumber/wireplumber.conf.d/50-choutes-system-sounds.conf
-
 echo "== no rule again (pin still saved?)"; reboot; state; all
 echo "== V4: clear the saved target in the state file while services are stopped"
 stop
