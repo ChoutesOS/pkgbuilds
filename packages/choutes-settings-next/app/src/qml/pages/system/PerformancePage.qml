@@ -67,8 +67,8 @@ PageScaffold {
               title: i18nc("@label", "Slide when switching desktops"),
               description: "" },
             { id: "transparency", prop: "transparency", child: false,
-              title: i18nc("@label", "Transparency effects"),
-              description: i18nc("@info", "Blur and see-through surfaces on the taskbar, Start, menus and windows") },
+              title: i18nc("@label", "Rust-glass effect"),
+              description: i18nc("@info", "Glass and blur in every ChoutesOS app, the taskbar, Start and menus. Off makes them solid.") },
             { id: "shadows", prop: "shadows", child: false,
               title: i18nc("@label", "Show shadows under windows"),
               description: i18nc("@info", "Also the shadows under menus") }

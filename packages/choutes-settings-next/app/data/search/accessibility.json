@@ -28,7 +28,7 @@
         },
         {
             "id": "accessibility/visual-effects#transparency-effects",
-            "label": "Transparency effects",
+            "label": "Rust-glass effect",
             "label_fr": "Effets de transparence",
             "label_es": "Efectos de transparencia",
             "label_de": "Transparenzeffekte",
@@ -36,6 +36,12 @@
             "label_it": "Effetti di trasparenza",
             "label_uk": "Ефекти прозорості",
             "keywords": [
+                "rust-glass",
+                "rust glass",
+                "kesan kaca",
+                "kaca",
+                "lutsinar",
+                "transparency effects",
                 "transparent",
                 "blur",
                 "see-through",

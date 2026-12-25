@@ -16,8 +16,8 @@ PageScaffold {
     ToggleCard {
         iconName: "org.choutes.settings-visual-effects"
         iconFallback: "preferences-desktop-effects"
-        title: i18n("Transparency effects")
-        description: i18n("Make some windows and surfaces slightly see-through")
+        title: i18nc("@label", "Rust-glass effect")
+        description: i18nc("@info", "Glass and blur in every ChoutesOS app, the taskbar, Start and menus. Off makes them solid.")
         searchId: "transparency-effects"
         checked: effects.transparency
         onToggled: effects.transparency = checked

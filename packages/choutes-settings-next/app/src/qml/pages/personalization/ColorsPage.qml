@@ -51,8 +51,8 @@ PageScaffold {
         Layout.fillWidth: true
         iconName: "org.choutes.settings-transparency"
         iconFallback: "preferences-desktop-effects"
-        title: i18nc("@label", "Transparency effects")
-        description: i18nc("@info", "Windows and surfaces appear translucent")
+        title: i18nc("@label", "Rust-glass effect")
+        description: i18nc("@info", "Glass and blur in every ChoutesOS app, the taskbar, Start and menus. Off makes them solid.")
         searchId: "transparency"
         checked: appearance.transparency
         onToggled: appearance.transparency = checked
