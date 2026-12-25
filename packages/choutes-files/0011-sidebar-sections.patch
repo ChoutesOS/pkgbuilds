@@ -1,0 +1,238 @@
+diff --git a/src/choutes/navpane/navigationmodel.cpp b/src/choutes/navpane/navigationmodel.cpp
+index 973ddb1..063733d 100644
+--- a/src/choutes/navpane/navigationmodel.cpp
++++ b/src/choutes/navpane/navigationmodel.cpp
+@@ -219,8 +219,9 @@ void NavigationModel::rebuild()
+     };
+     add(makeNode(Fixed, homeUrl(), i18nc("@item navigation pane", "Home"), QStringLiteral("user-home")));
+     add(makeNode(Fixed, galleryUrl(), i18nc("@item navigation pane", "Gallery"), QStringLiteral("folder-pictures")));
+-    add(makeNode(Separator, QUrl(), QString(), QString()));
+-    add(makeNode(Separator, QUrl(), QString(), QString()));
++    // ChoutesOS: the two dividers are section headings.
++    add(makeNode(Separator, QUrl(), i18nc("@title navigation pane section", "Pinned"), QString()));
++    add(makeNode(Separator, QUrl(), i18nc("@title navigation pane section", "Devices"), QString()));
+     auto thisPc = makeNode(Fixed, thisPcUrl(), i18nc("@item navigation pane", "This PC"), QStringLiteral("computer-symbolic"));
+     thisPc->expandable = true;
+     thisPc->fetched = true;
+diff --git a/src/choutes/navpane/navigationpane.cpp b/src/choutes/navpane/navigationpane.cpp
+index 58c6767..9185655 100644
+--- a/src/choutes/navpane/navigationpane.cpp
++++ b/src/choutes/navpane/navigationpane.cpp
+@@ -36,6 +36,8 @@
+ #include <QApplication>
+ #include <QContextMenuEvent>
+ #include <QDragMoveEvent>
++#include <QFontMetrics>
++#include <QImage>
+ #include <QMenu>
+ #include <QMimeData>
+ #include <QPainter>
+@@ -51,6 +53,78 @@ namespace
+ constexpr int rowNormal = 32;
+ constexpr int rowCompact = 24;
+ constexpr int separatorHeight = 9;
++constexpr int headingNormal = 30; // ChoutesOS: section headings ("Pinned", "Devices")
++constexpr int headingCompact = 24;
++
++// ChoutesOS: the colours a pinned folder can take (pane context menu).
++struct PinColor {
++    const char *key;
++    QColor color;
++};
++const QList<PinColor> &pinColors()
++{
++    static const QList<PinColor> colors = {
++        {"red", QColor(0xe5, 0x48, 0x4d)},
++        {"orange", QColor(0xf7, 0x6b, 0x15)},
++        {"yellow", QColor(0xe8, 0xb5, 0x00)},
++        {"green", QColor(0x30, 0xa4, 0x6c)},
++        {"teal", QColor(0x12, 0xa5, 0x94)},
++        {"blue", QColor(0x00, 0x90, 0xff)},
++        {"pink", QColor(0xd6, 0x40, 0x9f)},
++        {"grey", QColor(0x8b, 0x8d, 0x98)},
++    };
++    return colors;
++}
++
++KConfigGroup pinColorGroup()
++{
++    return KSharedConfig::openConfig(QStringLiteral("dolphinrc"))->group(QStringLiteral("PinColors"));
++}
++
++QColor pinColor(const QUrl &url)
++{
++    const QString key = pinColorGroup().readEntry(url.toString(QUrl::StripTrailingSlash), QString());
++    for (const PinColor &c : pinColors()) {
++        if (key == QLatin1String(c.key)) {
++            return c.color;
++        }
++    }
++    return QColor();
++}
++
++// The folder icon in the pin's colour: its shading kept, its hue replaced.
++QPixmap tinted(const QPixmap &pixmap, const QColor &color)
++{
++    QImage image = pixmap.toImage().convertToFormat(QImage::Format_ARGB32);
++    for (int y = 0; y < image.height(); ++y) {
++        auto *line = reinterpret_cast<QRgb *>(image.scanLine(y));
++        for (int x = 0; x < image.width(); ++x) {
++            const QRgb px = line[x];
++            const int a = qAlpha(px);
++            if (a == 0) {
++                continue;
++            }
++            const qreal l = qGray(px) / 255.0;
++            const qreal f = 0.55 + 0.7 * l;
++            line[x] = qRgba(qMin(255, int(color.red() * f)), qMin(255, int(color.green() * f)), qMin(255, int(color.blue() * f)), a);
++        }
++    }
++    QPixmap out = QPixmap::fromImage(image);
++    out.setDevicePixelRatio(pixmap.devicePixelRatio());
++    return out;
++}
++
++QIcon colorDot(const QColor &color)
++{
++    QPixmap dot(32, 32);
++    dot.fill(Qt::transparent);
++    QPainter p(&dot);
++    p.setRenderHint(QPainter::Antialiasing);
++    p.setPen(Qt::NoPen);
++    p.setBrush(color);
++    p.drawEllipse(QRectF(6, 6, 20, 20));
++    return QIcon(dot);
++}
+ constexpr int indentStep = 16;
+ constexpr int sideMargin = 4; // the row's fill stops this far from the pane edges
+ constexpr int contentLeft = 8;
+@@ -71,6 +145,9 @@ public:
+     QSize sizeHint(const QStyleOptionViewItem &, const QModelIndex &index) const override
+     {
+         const bool separator = index.data(NavigationModel::KindRole).toInt() == NavigationModel::Separator;
++        if (separator && !index.data(Qt::DisplayRole).toString().isEmpty()) {
++            return QSize(0, m_pane->isCompact() ? headingCompact : headingNormal);
++        }
+         return QSize(0, separator ? separatorHeight : m_pane->rowHeight());
+     }
+ 
+@@ -367,9 +444,32 @@ void NavigationPane::drawRow(QPainter *painter, const QStyleOptionViewItem &opti
+     painter->setRenderHint(QPainter::Antialiasing);
+ 
+     if (kind == NavigationModel::Separator) {
+-        const int y = row.center().y();
+-        painter->setPen(QPen(t.color(Choutes::Ui::TokenSet::strokeDivider), 1));
+-        painter->drawLine(QPointF(12, y + 0.5), QPointF(row.width() - 12, y + 0.5));
++        const QString heading = index.data(Qt::DisplayRole).toString();
++        if (heading.isEmpty()) {
++            const int y = row.center().y();
++            painter->setPen(QPen(t.color(Choutes::Ui::TokenSet::strokeDivider), 1));
++            painter->drawLine(QPointF(12, y + 0.5), QPointF(row.width() - 12, y + 0.5));
++            painter->restore();
++            return;
++        }
++        // ChoutesOS: a small heading in the accent colour, then a hairline to the edge.
++        QFont f = font();
++        f.setPointSizeF(f.pointSizeF() * 0.82);
++        f.setWeight(QFont::DemiBold);
++        f.setCapitalization(QFont::AllUppercase);
++        f.setLetterSpacing(QFont::PercentageSpacing, 108);
++        painter->setFont(f);
++        const QFontMetrics fm(f);
++        const int textLeft = contentLeft + 6;
++        const int baseline = row.bottom() - 7;
++        painter->setPen(t.color(Choutes::Ui::TokenSet::accent));
++        painter->drawText(QPoint(textLeft, baseline), heading.toUpper());
++        const int lineLeft = textLeft + fm.horizontalAdvance(heading.toUpper()) + 8;
++        const qreal lineY = baseline - fm.ascent() / 2.0 + 0.5;
++        if (lineLeft < row.width() - 12) {
++            painter->setPen(QPen(t.color(Choutes::Ui::TokenSet::strokeDivider), 1));
++            painter->drawLine(QPointF(lineLeft, lineY), QPointF(row.width() - 12, lineY));
++        }
+         painter->restore();
+         return;
+     }
+@@ -424,7 +524,13 @@ void NavigationPane::drawRow(QPainter *painter, const QStyleOptionViewItem &opti
+         // ChoutesOS: drawn from the 32 px icon, so the folders keep their colour
+         // (the small sizes of the ChoutesOS icons are plain outlines).
+         const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : 1.0;
+-        const QPixmap pixmap = icon.pixmap(QSize(32, 32), dpr);
++        QPixmap pixmap = icon.pixmap(QSize(32, 32), dpr);
++        if (kind == NavigationModel::Pin) {
++            const QColor color = pinColor(index.data(NavigationModel::UrlRole).toUrl());
++            if (color.isValid()) {
++                pixmap = tinted(pixmap, color);
++            }
++        }
+         painter->save();
+         painter->setRenderHint(QPainter::SmoothPixmapTransform);
+         painter->drawPixmap(iconRect, pixmap);
+@@ -446,18 +552,20 @@ void NavigationPane::drawRow(QPainter *painter, const QStyleOptionViewItem &opti
+     const QString elided = painter->fontMetrics().elidedText(text, Qt::ElideRight, textRect.width());
+     painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, elided);
+ 
+-    // Drives: a 2 px usage line under the name while hovered.
++    // Drives: a usage bar under the name. ChoutesOS shows it all the time
++    // (3 px) in normal rows; compact rows keep it to hover (2 px).
+     const qreal usage = index.data(NavigationModel::UsageRole).toReal();
+-    if (kind == NavigationModel::Drive && hovered && usage >= 0) {
+-        const QRectF track(textRect.left(), row.bottom() - 5, qMin(120, textRect.width()), 2);
++    if (kind == NavigationModel::Drive && (hovered || !m_compact) && usage >= 0) {
++        const qreal h = m_compact ? 2 : 3;
++        const QRectF track(textRect.left(), row.bottom() - (m_compact ? 5 : 6), qMin(120, textRect.width()), h);
+         painter->setPen(Qt::NoPen);
+         painter->setBrush(t.color(Choutes::Ui::TokenSet::strokeDivider));
+-        painter->drawRoundedRect(track, 1, 1);
++        painter->drawRoundedRect(track, h / 2, h / 2);
+         QRectF used = track;
+         used.setWidth(track.width() * qBound(0.0, usage, 1.0));
+         const bool full = usage > Choutes::Ui::Metrics::usageCautionAbove;
+         painter->setBrush(full ? t.color(Choutes::Ui::TokenSet::statusCaution) : t.color(Choutes::Ui::TokenSet::accent));
+-        painter->drawRoundedRect(used, 1, 1);
++        painter->drawRoundedRect(used, h / 2, h / 2);
+     }
+     painter->restore();
+ }
+@@ -562,6 +670,42 @@ void NavigationPane::contextMenuEvent(QContextMenuEvent *event)
+             menu.addAction(QIcon::fromTheme(QStringLiteral("window-unpin")), i18nc("@action:inmenu", "Unpin from Quick access"), this, [this, url] {
+                 m_model->unpin(url);
+             });
++            if (kind == NavigationModel::Pin) {
++                // ChoutesOS: a colour for the pinned folder, kept by Files.
++                QMenu *colors = menu.addMenu(QIcon::fromTheme(QStringLiteral("color-management")), i18nc("@action:inmenu", "Folder colour"));
++                const QString key = url.toString(QUrl::StripTrailingSlash);
++                const QString current = pinColorGroup().readEntry(key, QString());
++                const QStringList names = {
++                    i18nc("@item:inmenu folder colour", "Red"),
++                    i18nc("@item:inmenu folder colour", "Orange"),
++                    i18nc("@item:inmenu folder colour", "Yellow"),
++                    i18nc("@item:inmenu folder colour", "Green"),
++                    i18nc("@item:inmenu folder colour", "Teal"),
++                    i18nc("@item:inmenu folder colour", "Blue"),
++                    i18nc("@item:inmenu folder colour", "Pink"),
++                    i18nc("@item:inmenu folder colour", "Grey"),
++                };
++                for (int i = 0; i < pinColors().size(); ++i) {
++                    const QString id = QString::fromLatin1(pinColors().at(i).key);
++                    QAction *a = colors->addAction(colorDot(pinColors().at(i).color), names.at(i), this, [this, key, id] {
++                        KConfigGroup group = pinColorGroup();
++                        group.writeEntry(key, id);
++                        group.sync();
++                        viewport()->update();
++                    });
++                    a->setCheckable(true);
++                    a->setChecked(current == id);
++                }
++                colors->addSeparator();
++                QAction *none = colors->addAction(i18nc("@item:inmenu folder colour", "Default"), this, [this, key] {
++                    KConfigGroup group = pinColorGroup();
++                    group.deleteEntry(key);
++                    group.sync();
++                    viewport()->update();
++                });
++                none->setCheckable(true);
++                none->setChecked(current.isEmpty());
++            }
+         } else if (url.isLocalFile()) {
+             menu.addAction(QIcon::fromTheme(QStringLiteral("pin")), i18nc("@action:inmenu", "Pin to Quick access"), this, [this, url, index] {
+                 m_model->pin(url, index.data(Qt::DisplayRole).toString());

@@ -185,9 +185,19 @@ shot ChoutesDark-decoration ChoutesDark Choutes "" "" klassy || status=1
 shot ChoutesLight-decoration ChoutesLight Choutes-Light "/home/wafiq/Documents" "" klassy || status=1
 # Without a window manager, Files draws its own window buttons when told to (as under Breeze).
 kwriteconfig6 --file /etc/xdg/dolphinrc --group Choutes --key OwnTitleBar true
+# Folder colours for three pinned folders (chosen in the pane's menu on a user's PC).
+for kv in Documents=blue Downloads=green Pictures=pink Music=orange Videos=teal; do
+  kwriteconfig6 --file /etc/xdg/dolphinrc --group PinColors --key "file:///home/wafiq/${kv%%=*}" "${kv#*=}"
+done
 for scheme in ChoutesDark ChoutesLight; do
   [[ ${scheme} == ChoutesDark ]] && icons=Choutes || icons=Choutes-Light
   shot "${scheme}-home" "${scheme}" "${icons}" "" || status=1
+  # The pane: section headings, coloured pins, disk use under each drive.
+  shot "${scheme}-sidebar" "${scheme}" "${icons}" "" "mousemove 134 487 click 1 ; sleep 1 ; mousemove 700 600" || status=1
+  # Right-click a pin, open Folder colour.
+  shot "${scheme}-pincolour" "${scheme}" "${icons}" "" "mousemove 134 307 click 3 ; sleep 1 ; key Down Down Down Down ; key Right" || status=1
+  # Two panes: the command bar button left of Details.
+  shot "${scheme}-twopanes" "${scheme}" "${icons}" "/home/wafiq/Documents" "mousemove 900 172 click 1 ; sleep 2 ; mousemove 700 600" || status=1
   # + opens a second tab; the cross of the first one (shown on hover) closes it again.
   shot "${scheme}-twotabs" "${scheme}" "${icons}" "" "mousemove 209 82 click 1 ; sleep 1 ; mousemove 700 600" || status=1
   shot "${scheme}-closetab" "${scheme}" "${icons}" "" "mousemove 209 82 click 1 ; sleep 1 ; mousemove 128 83 ; sleep 1 ; mousemove 167 83 click 1 ; sleep 1 ; mousemove 700 600" || status=1

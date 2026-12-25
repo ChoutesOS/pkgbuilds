@@ -1,0 +1,127 @@
+diff --git a/src/choutes/commandbar/commandbar.cpp b/src/choutes/commandbar/commandbar.cpp
+index a59faa6..c808b9e 100644
+--- a/src/choutes/commandbar/commandbar.cpp
++++ b/src/choutes/commandbar/commandbar.cpp
+@@ -58,6 +58,8 @@ const QString idSort = QStringLiteral("sort");
+ const QString idView = QStringLiteral("view");
+ const QString idSeeMore = QStringLiteral("seemore");
+ const QString idDetails = QStringLiteral("details");
++const QString idSplit = QStringLiteral("split"); // ChoutesOS: two folders side by side
++const char splitViewAction[] = "split_view_menu";
+ 
+ QString name(const char *id)
+ {
+@@ -248,6 +250,25 @@ void CommandBar::createButtons()
+         }
+     });
+     m_entries.append(details);
++
++    Entry split;
++    split.id = idSplit;
++    split.button = makeButton(idSplit, i18nc("@action:button show two folders side by side", "Two panes"), "view-split-left-right", false);
++    split.button->setCheckable(true);
++    split.button->setToolTip(i18nc("@info:tooltip", "Show two folders side by side, to move files between them"));
++    split.fixed = true;
++    connect(split.button, &QAbstractButton::clicked, this, [this]() {
++        triggerSource(QString::fromLatin1(splitViewAction));
++    });
++    m_entries.append(split);
++}
++
++void CommandBar::setSplitActive(bool active)
++{
++    if (auto *b = qobject_cast<QAbstractButton *>(button(idSplit))) {
++        const QSignalBlocker blocker(b);
++        b->setChecked(active);
++    }
+ }
+ 
+ void CommandBar::setActionLookup(const ActionLookup &lookup)
+@@ -552,6 +573,9 @@ void CommandBar::relayout()
+         if (e.id == idDetails) {
+             return sourceAction(name(Ids::detailsPane)) != nullptr;
+         }
++        if (e.id == idSplit) {
++            return sourceAction(QString::fromLatin1(splitViewAction)) != nullptr;
++        }
+         return true; // share, see more
+     };
+ 
+@@ -566,11 +590,14 @@ void CommandBar::relayout()
+     }
+     Entry *more = nullptr;
+     Entry *details = nullptr;
++    Entry *split = nullptr;
+     for (Entry &e : m_entries) {
+         if (e.id == idSeeMore) {
+             more = &e;
+         } else if (e.id == idDetails) {
+             details = &e;
++        } else if (e.id == idSplit) {
++            split = &e;
+         }
+     }
+ 
+@@ -589,7 +616,9 @@ void CommandBar::relayout()
+     const bool hasDetails = details && available(*details);
+     const int moreWidth = more->button->sizeHint().width();
+     const int detailsWidth = hasDetails ? details->button->sizeHint().width() : 0;
+-    const int room = width() - 2 * margin - moreWidth - (hasDetails ? detailsWidth + detailsGap : 0);
++    const bool hasSplit = split && available(*split);
++    const int splitWidth = hasSplit ? split->button->sizeHint().width() : 0;
++    const int room = width() - 2 * margin - moreWidth - (hasDetails ? detailsWidth + detailsGap : 0) - (hasSplit ? splitWidth + buttonGap : 0);
+     const QList<bool> visible = fold(slotList, room, separatorWidth);
+ 
+     const int y = (rowHeight - buttonHeight) / 2;
+@@ -640,6 +669,15 @@ void CommandBar::relayout()
+         details->button->hide();
+     }
+ 
++    if (hasSplit) {
++        const int right = hasDetails ? width() - margin - detailsWidth - buttonGap : width() - margin;
++        split->button->setGeometry(right - splitWidth, y, splitWidth, buttonHeight);
++        split->button->show();
++        m_visible.insert(idSplit, true);
++    } else if (split) {
++        split->button->hide();
++    }
++
+     if (QWidget *paste = button(idPaste)) {
+         m_pasteGlow->setGeometry(paste->geometry());
+     }
+diff --git a/src/choutes/commandbar/commandbar.h b/src/choutes/commandbar/commandbar.h
+index f055f30..2762a7a 100644
+--- a/src/choutes/commandbar/commandbar.h
++++ b/src/choutes/commandbar/commandbar.h
+@@ -61,6 +61,8 @@ public:
+     QAction *sourceAction(const QString &name) const;
+ 
+     void setContext(const CommandContext &context);
++    // ChoutesOS: whether the window shows two folders side by side.
++    void setSplitActive(bool active);
+     const CommandContext &context() const
+     {
+         return m_context;
+diff --git a/src/dolphinmainwindow.cpp b/src/dolphinmainwindow.cpp
+index 53bbef1..3e6bf8c 100644
+--- a/src/dolphinmainwindow.cpp
++++ b/src/dolphinmainwindow.cpp
+@@ -25,6 +25,8 @@
+ #include "dolphinviewcontainer.h"
+ #include "choutes/jobs/adminaccess.h"
+ #include "choutes/ui/shadow.h"
++#include "choutes/commandbar/commandbar.h"
++#include "choutes/window/shell.h"
+ #include "global.h"
+ #include "middleclickactioneventfilter.h"
+ #include "panels/folders/folderspanel.h"
+@@ -2868,6 +2870,9 @@ void DolphinMainWindow::updateSplitActions()
+     };
+ 
+     const DolphinTabPage *tabPage = m_tabWidget->currentTabPage();
++    if (m_choutesShell) {
++        m_choutesShell->commandBar()->setSplitActive(tabPage->splitViewEnabled());
++    }
+     if (tabPage->splitViewEnabled()) {
+         if (GeneralSettings::closeActiveSplitView() ? tabPage->primaryViewActive() : !tabPage->primaryViewActive()) {
+             m_splitViewAction->setText(i18nc("@action:intoolbar Close left view", "Close"));
