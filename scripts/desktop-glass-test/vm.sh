@@ -240,7 +240,7 @@ functions_test() {
   echo "--- right bar, clock look, search shortcut, top search, lively wallpaper:"
   vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var b = panels(); for (var i = 0; i < b.length; i++) { var w = b[i].widgets(); var n = []; for (var j = 0; j < w.length; j++) n.push(w[j].type); print(b[i].location + \" \" + b[i].hiding + \": \" + n.join(\", \")); }'" || true
   vs "grep -E '^(fontSize|dateFormat|dateDisplayFormat|showDate|autoFontAndSize)=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc; grep -E '^(extraItems)=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc" || true
-  vs "grep -A2 'org.kde.krunner.desktop' ~/.config/kglobalshortcutsrc; grep -i 'shortcut' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | head -4" || true
+  vs "grep -A2 'org.kde.krunner.desktop' ~/.config/kglobalshortcutsrc; grep -i 'shortcut' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | head -4; grep -H X-KDE-Shortcuts /var/lib/choutes/xdg/applications/org.kde.krunner.desktop /usr/share/applications/org.kde.krunner.desktop" || true
   vs 'ls /usr/share/plasma/wallpapers/org.choutes.animated /usr/share/plasma/wallpapers/org.choutes.animated/contents/ui' || true
   echo "--- QML errors of the desktop since login (nothing is good):"
   vs 'journalctl --user -b --no-pager | grep -iE "qml.*(error|expected token)|file:///usr/share/plasma/plasmoids/org.choutes" | grep -viE "warning: .*binding loop" | tail -15' || true
@@ -257,7 +257,7 @@ functions_test() {
   q keys esc; sleep 2
   # A full window: the taskbar goes; the cursor at the bottom brings it back.
   vs 'setsid -f konsole > /dev/null 2>&1'; sleep 6
-  q keys meta_l+up; sleep 4
+  q keys meta_l+pgup; sleep 4   # maximise (Meta+Up only tiles to the top half)
   q move $((W / 2)) $((H / 3)); sleep 3
   shot "${tag}-25d-full-window"
   q move $((W / 2)) $((H - 1)); sleep 3
