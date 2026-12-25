@@ -471,14 +471,83 @@ PageScaffold {
         description: i18nc("@info", "The firewall isn't installed. Ask the person who manages this PC to install it again.")
         SecurityStatus { state: "caution"; text: i18nc("@label", "Not installed") }
     }
-    LinkCard {
+    Expander {
         Layout.fillWidth: true
-        visible: firewall.installed && firewall.canOpenRules()
+        visible: firewall.installed
         searchId: "firewall-rules"
         iconName: "configure"
         title: i18nc("@label", "Allow an app through the firewall")
-        description: i18nc("@info", "Rules for the connections other computers may start")
-        onClicked: firewall.openRules()
+        description: firewall.rulesLoaded
+                     ? i18ncp("@info", "%1 rule lets other computers connect", "%1 rules let other computers connect",
+                              firewall.rules.length)
+                     : i18nc("@info", "The connections other computers may start to this PC")
+        headerContent: [
+            Button {
+                id: allowButton
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                text: i18nc("@action:button", "Allow…")
+                enabled: !firewall.busy
+                onClicked: allowDialog.open()
+            }
+        ]
+        onExpandedChanged: if (expanded && !firewall.rulesLoaded) firewall.loadRules()
+
+        ExpanderRow {
+            visible: !firewall.rulesLoaded
+            title: i18nc("@info", "Seeing the rules needs your password.")
+            Button {
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                text: i18nc("@action:button", "Show rules")
+                enabled: !firewall.busy
+                onClicked: firewall.loadRules()
+            }
+        }
+        ExpanderRow {
+            visible: firewall.rulesLoaded && firewall.rules.length === 0
+            title: i18nc("@info", "No rules. Other computers can't start a connection to this PC.")
+        }
+        Repeater {
+            model: firewall.rules
+            ExpanderRow {
+                required property var modelData
+                title: modelData.to
+                description: (modelData.action === "ALLOW" ? i18nc("@info firewall rule", "Allowed")
+                              : modelData.action === "LIMIT" ? i18nc("@info firewall rule", "Allowed, a few tries a minute")
+                              : i18nc("@info firewall rule", "Blocked"))
+                             + " · " + i18nc("@info firewall rule, %1 is where from", "from %1",
+                                             modelData.from === "Anywhere" || modelData.from === "Anywhere (v6)"
+                                             ? i18nc("@info", "anywhere") : modelData.from)
+                Button {
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                    text: i18nc("@action:button", "Remove")
+                    enabled: !firewall.busy
+                    onClicked: firewall.removeRule(modelData.number)
+                }
+            }
+        }
+    }
+
+    // the helper takes one rule at a time; an app with two waits its turn
+    property var pendingPorts: []
+    function allowNext() {
+        if (pendingPorts.length === 0 || firewall.busy)
+            return
+        const next = pendingPorts[0]
+        pendingPorts = pendingPorts.slice(1)
+        firewall.allowPort(next[0], next[1])
+    }
+    Connections {
+        target: firewall
+        function onFinished(ok) {
+            if (ok)
+                Qt.callLater(page.allowNext)
+            else
+                page.pendingPorts = []
+        }
+    }
+    FirewallAllowDialog {
+        id: allowDialog
+        onAllowRequested: (ports) => { page.pendingPorts = ports; page.allowNext() }
     }
 
     SectionHeader {

@@ -134,6 +134,9 @@ class KeyboardLayouts : public QObject
     Q_PROPERTY(int repeatRate READ repeatRate WRITE setRepeatRate NOTIFY changed)
     // kxkbrc [Layout] SwitchMode: each window keeps its own layout
     Q_PROPERTY(bool layoutPerWindow READ layoutPerWindow WRITE setLayoutPerWindow NOTIFY changed)
+    // the key that switches layouts: "" (Meta+Space only), or an XKB
+    // group option ("grp:alt_shift_toggle", "grp:ctrl_shift_toggle", ...)
+    Q_PROPERTY(QString switchKey READ switchKey WRITE setSwitchKey NOTIFY changed)
 
 public:
     static constexpr int minDelay = 100;
@@ -151,10 +154,17 @@ public:
     bool layoutPerWindow() const;
     void setLayoutPerWindow(bool on);
 
+    QString switchKey() const;
+    void setSwitchKey(const QString &option);
+
     Q_INVOKABLE void reload();
-    // add, remove and order layouts, the switch shortcut: the keyboard
-    // module's own window
-    Q_INVOKABLE void openLayouts();
+    // every layout and variant of the XKB rules list, by name:
+    // [{ layout, variant, name }]
+    Q_INVOKABLE QVariantList availableLayouts() const;
+    Q_INVOKABLE void addLayout(const QString &layout, const QString &variant);
+    Q_INVOKABLE void removeLayout(int index);
+    // one place up (-1) or down (1); the first one is the default
+    Q_INVOKABLE void moveLayout(int index, int delta);
 
     // the layouts of the files: the user's choice, else the system's
     // (XKBLAYOUT of /etc/default/keyboard), else "us"
@@ -168,6 +178,8 @@ Q_SIGNALS:
 
 private:
     void writeInput(const QString &key, int value);
+    void writeLayouts(const QList<QPair<QString, QString>> &list);
+    void notifyLayouts();
 
     KSharedConfigPtr m_kxkb;
     KSharedConfigPtr m_input;

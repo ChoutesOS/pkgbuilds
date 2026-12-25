@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "firewall.h"
 
-#include <KPluginMetaData>
-
 #include <QFile>
+#include <QTimer>
 #include <QProcess>
+#include <QRegularExpression>
 
 namespace {
 // pkexec: the password prompt was closed
 constexpr int pkexecDismissed = 126;
-const QString rulesModule = QStringLiteral("kcm_firewall");
 } // namespace
 
 Firewall::Firewall(QObject *parent)
@@ -48,7 +47,7 @@ void Firewall::refresh()
     Q_EMIT changed();
 }
 
-bool Firewall::setEnabled(bool on)
+bool Firewall::run(const QStringList &args, std::function<void(bool, bool, const QString &)> done)
 {
     if (m_busy || !m_installed || m_helper.isEmpty())
         return false;
@@ -57,35 +56,79 @@ bool Firewall::setEnabled(bool on)
     Q_EMIT changed();
     auto *process = new QProcess(this);
     process->setStandardInputFile(QProcess::nullDevice());
-    process->setStandardOutputFile(QProcess::nullDevice());
     process->setStandardErrorFile(QProcess::nullDevice());
-    auto done = [this, process](bool ok, bool dismissed) {
+    auto finish = [this, process, done](bool ok, bool dismissed) {
+        const QString output = QString::fromUtf8(process->readAllStandardOutput());
         process->deleteLater();
         m_busy = false;
         m_failed = !ok && !dismissed;
+        done(ok, dismissed, output);
         refresh();
         Q_EMIT finished(ok);
     };
-    connect(process, &QProcess::finished, this, [done](int code, QProcess::ExitStatus status) {
+    connect(process, &QProcess::finished, this, [finish](int code, QProcess::ExitStatus status) {
         const bool normal = status == QProcess::NormalExit;
-        done(normal && code == 0, normal && code == pkexecDismissed);
+        finish(normal && code == 0, normal && code == pkexecDismissed);
     });
-    connect(process, &QProcess::errorOccurred, this, [done](QProcess::ProcessError error) {
+    connect(process, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart)
-            done(false, false);
+            finish(false, false);
     });
-    process->start(m_helper.first(), m_helper.mid(1) << (on ? QStringLiteral("on") : QStringLiteral("off")));
+    process->start(m_helper.first(), m_helper.mid(1) + args);
     return true;
 }
 
-bool Firewall::canOpenRules() const
+bool Firewall::setEnabled(bool on)
 {
-    return KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings"), rulesModule).isValid();
+    return run({on ? QStringLiteral("on") : QStringLiteral("off")}, [](bool, bool, const QString &) {});
 }
 
-void Firewall::openRules() const
+QVariantList Firewall::parseStatus(const QString &text)
 {
-    // ChoutesOS Settings sends this one past the kcmshell6 relay, which would
-    // otherwise open Device security again
-    QProcess::startDetached(QStringLiteral("kcmshell6"), {rulesModule});
+    QVariantList rules;
+    // "[ 1] 22/tcp                     ALLOW IN    Anywhere"
+    static const QRegularExpression line(QStringLiteral("^\\[\\s*(\\d+)\\]\\s+(.+?)\\s{2,}(ALLOW|DENY|REJECT|LIMIT)(?:\\s+(IN|OUT|FWD))?\\s+(.+?)\\s*$"));
+    for (const QString &raw : text.split(QLatin1Char('\n'))) {
+        const auto m = line.match(raw.trimmed());
+        if (!m.hasMatch())
+            continue;
+        rules << QVariantMap{{QStringLiteral("number"), m.captured(1).toInt()},
+                             {QStringLiteral("to"), m.captured(2).trimmed()},
+                             {QStringLiteral("action"), m.captured(3)},
+                             {QStringLiteral("direction"), m.captured(4)},
+                             {QStringLiteral("from"), m.captured(5).trimmed()}};
+    }
+    return rules;
+}
+
+bool Firewall::loadRules()
+{
+    return run({QStringLiteral("list")}, [this](bool ok, bool, const QString &output) {
+        if (!ok)
+            return;
+        m_rules = parseStatus(output);
+        m_rulesLoaded = true;
+    });
+}
+
+bool Firewall::allowPort(const QString &port, const QString &protocol)
+{
+    static const QRegularExpression valid(QStringLiteral("^\\d{1,5}(:\\d{1,5})?$"));
+    if (!valid.match(port).hasMatch()
+        || !QStringList{QStringLiteral("tcp"), QStringLiteral("udp"), QStringLiteral("both")}.contains(protocol))
+        return false;
+    return run({QStringLiteral("allow"), port, protocol}, [this](bool ok, bool, const QString &) {
+        if (ok)
+            QTimer::singleShot(0, this, [this]() { loadRules(); });
+    });
+}
+
+bool Firewall::removeRule(int number)
+{
+    if (number < 1)
+        return false;
+    return run({QStringLiteral("delete"), QString::number(number)}, [this](bool ok, bool, const QString &) {
+        if (ok)
+            QTimer::singleShot(0, this, [this]() { loadRules(); });
+    });
 }

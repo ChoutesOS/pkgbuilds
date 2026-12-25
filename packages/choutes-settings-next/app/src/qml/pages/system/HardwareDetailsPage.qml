@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// System › About › Hardware details: everything the system information
-// tool knows, one card per part of the PC. Each opens the tool's own
-// view of that part; a part whose view is not installed is not listed.
+// System › About › Hardware details: one card per part of the PC. Each
+// shows what that part's tool reads, in a box here with a Copy button;
+// a part whose tool is not installed is not listed.
 import QtQuick
 import QtQuick.Layouts
 import org.choutes.settings
@@ -33,7 +33,7 @@ PageScaffold {
         font: Theme.body
         color: Theme.textSecondary
         wrapMode: Text.Wrap
-        text: i18nc("@info", "Every detail about the parts of your PC, for when you need to look closer. Each one opens in a window of its own.")
+        text: i18nc("@info", "Every detail about the parts of your PC, for when you need to look closer, or to send to someone who helps you.")
     }
 
     SectionHeader {
@@ -49,8 +49,8 @@ PageScaffold {
         description: device.processor !== "" ? device.processor : i18nc("@info", "Model, cores, speed and features")
         searchId: "hardware-processor"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_cpu")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_cpu", title)
     }
 
     Card {
@@ -61,8 +61,8 @@ PageScaffold {
         description: device.memory !== "" ? device.memory : i18nc("@info", "How the memory is used")
         searchId: "hardware-memory"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_memory")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_memory", title)
     }
 
     SectionHeader {
@@ -78,8 +78,8 @@ PageScaffold {
         description: device.graphics.length > 0 ? device.graphics.join(", ") : i18nc("@info", "What the graphics card can do for games")
         searchId: "hardware-vulkan"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_vulkan")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_vulkan", title)
     }
 
     Card {
@@ -90,8 +90,8 @@ PageScaffold {
         description: i18nc("@info", "The drivers and versions apps draw with")
         searchId: "hardware-opengl"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_egl")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_egl", title)
     }
 
     Card {
@@ -102,8 +102,8 @@ PageScaffold {
         description: i18nc("@info", "What each monitor says about itself")
         searchId: "hardware-monitors"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_edid")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_edid", title)
     }
 
     SectionHeader {
@@ -119,8 +119,8 @@ PageScaffold {
         description: i18nc("@info", "Warnings from your drives before they fail")
         searchId: "hardware-drive-health"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_disks")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_disks", title)
     }
 
     Card {
@@ -131,8 +131,8 @@ PageScaffold {
         description: device.disks.length > 0 ? device.disks.join(", ") : i18nc("@info", "Every drive and how it is divided")
         searchId: "hardware-drives"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_block_devices")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_block_devices", title)
     }
 
     SectionHeader {
@@ -148,8 +148,8 @@ PageScaffold {
         description: i18nc("@info", "Everything plugged into a USB port")
         searchId: "hardware-usb"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_usb")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_usb", title)
     }
 
     Card {
@@ -160,8 +160,8 @@ PageScaffold {
         description: i18nc("@info", "Cards and chips inside the PC")
         searchId: "hardware-pci"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_pci")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_pci", title)
     }
 
     Card {
@@ -172,8 +172,8 @@ PageScaffold {
         description: i18nc("@info", "Sound cards, outputs and inputs")
         searchId: "hardware-sound"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_audio_information")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_audio_information", title)
     }
 
     Card {
@@ -184,8 +184,8 @@ PageScaffold {
         description: i18nc("@info", "Charge, health and use of the battery")
         searchId: "hardware-battery"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_energyinfo")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_energyinfo", title)
     }
 
     SectionHeader {
@@ -201,8 +201,8 @@ PageScaffold {
         description: i18nc("@info", "How well the firmware of this PC protects it")
         searchId: "hardware-firmware"
         clickable: true
-        actionGlyph: "open-external"
-        onClicked: device.openDetails("kcm_firmware_security")
+        actionGlyph: "chevron-right"
+        onClicked: details.show("kcm_firmware_security", title)
     }
 
     EmptyState {
@@ -210,5 +210,10 @@ PageScaffold {
         visible: !page.anyShown(page.allModules)
         title: i18nc("@info", "No hardware details here")
         message: i18nc("@info", "The details of the parts of this PC can't be shown right now.")
+    }
+
+    HardwareDetailsDialog {
+        id: details
+        device: device
     }
 }

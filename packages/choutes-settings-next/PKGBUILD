@@ -13,6 +13,13 @@ depends=('qt6-base' 'qt6-declarative' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' '
          'knotifications' 'kwindowsystem' 'networkmanager-qt' 'bluez-qt'
          'libkscreen' 'pulseaudio-qt' 'packagekit-qt6' 'layer-shell-qt'
          'flatpak' 'pam' 'libxcrypt' 'python' 'qt6-svg')
+optdepends=('usbutils: USB devices in Hardware details'
+            'pciutils: PCI devices in Hardware details'
+            'vulkan-tools: Vulkan in Hardware details'
+            'mesa-utils: OpenGL (EGL) in Hardware details'
+            'libdisplay-info: screens in Hardware details'
+            'upower: battery in Hardware details'
+            'fwupd: firmware security in Hardware details')
 makedepends=('cmake' 'extra-cmake-modules' 'ninja')
 # /usr/bin/systemsettings is this package's: it takes the place of KDE's
 provides=('systemsettings=99')

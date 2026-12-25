@@ -8,6 +8,9 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QVariantList>
+
+#include <functional>
 #include <QtQml/qqmlregistration.h>
 
 class Firewall : public QObject
@@ -19,6 +22,9 @@ class Firewall : public QObject
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     // the last change did not go through (not the password prompt closed)
     Q_PROPERTY(bool failed READ failed NOTIFY changed)
+    // [{ number, to, action, from }] from "ufw status numbered", after loadRules()
+    Q_PROPERTY(QVariantList rules READ rules NOTIFY changed)
+    Q_PROPERTY(bool rulesLoaded READ rulesLoaded NOTIFY changed)
 
 public:
     explicit Firewall(QObject *parent = nullptr);
@@ -31,12 +37,20 @@ public:
     Q_INVOKABLE void refresh();
     // false when a change is already running
     Q_INVOKABLE bool setEnabled(bool on);
-    // the rules, in the firewall module's own window
-    Q_INVOKABLE bool canOpenRules() const;
-    Q_INVOKABLE void openRules() const;
+    QVariantList rules() const { return m_rules; }
+    bool rulesLoaded() const { return m_rulesLoaded; }
+
+    // The rules, read and changed in Settings (each asks for the
+    // password, kept for a few minutes). false when a change is running.
+    Q_INVOKABLE bool loadRules();
+    // port "22" or a range "1714:1764", protocol "tcp", "udp" or "both"
+    Q_INVOKABLE bool allowPort(const QString &port, const QString &protocol);
+    Q_INVOKABLE bool removeRule(int number);
 
     // ufw.conf: 1 for ENABLED=yes, 0 otherwise
     static int parseConf(const QString &text);
+    // "[ 2] 22/tcp   ALLOW IN   Anywhere" lines to rules
+    static QVariantList parseStatus(const QString &text);
 
     // For the tests.
     void setConfPath(const QString &path) { m_confPath = path; }
@@ -47,10 +61,15 @@ Q_SIGNALS:
     void finished(bool ok);
 
 private:
+    // runs the helper with these arguments; done gets ok, dismissed, output
+    bool run(const QStringList &args, std::function<void(bool, bool, const QString &)> done);
+
     QString m_confPath;
     QStringList m_helper;
     bool m_installed = false;
     bool m_enabled = false;
     bool m_busy = false;
     bool m_failed = false;
+    QVariantList m_rules;
+    bool m_rulesLoaded = false;
 };

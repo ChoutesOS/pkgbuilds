@@ -17,7 +17,10 @@
 #include <QStorageInfo>
 #include <QSysInfo>
 #include <QThread>
+#include <QTimer>
+#include <QProcessEnvironment>
 
+#include <algorithm>
 #include <cmath>
 
 namespace {
@@ -565,6 +568,32 @@ bool DeviceInfo::isDetailsModule(const QString &module)
     return modules.contains(module);
 }
 
+QStringList DeviceInfo::detailsCommand(const QString &module)
+{
+    const QString sh = QStringLiteral("/bin/sh");
+    const QString c = QStringLiteral("-c");
+    static const QHash<QString, QStringList> commands = {
+        {QStringLiteral("kcm_cpu"), {QStringLiteral("lscpu")}},
+        {QStringLiteral("kcm_memory"), {sh, c, QStringLiteral("free -h; echo; cat /proc/meminfo")}},
+        {QStringLiteral("kcm_vulkan"), {QStringLiteral("vulkaninfo"), QStringLiteral("--summary")}},
+        {QStringLiteral("kcm_egl"), {QStringLiteral("eglinfo"), QStringLiteral("-B")}},
+        {QStringLiteral("kcm_edid"), {sh, c, QStringLiteral(
+             "for e in /sys/class/drm/*/edid; do [ -s \"$e\" ] || continue; "
+             "n=${e%/edid}; echo \"== ${n##*/card?-}\"; di-edid-decode \"$e\" 2>/dev/null || edid-decode \"$e\"; echo; done")}},
+        {QStringLiteral("kcm_disks"), {QStringLiteral("lsblk"), QStringLiteral("-d"), QStringLiteral("-o"),
+                                       QStringLiteral("NAME,SIZE,ROTA,TRAN,MODEL,SERIAL,REV")}},
+        {QStringLiteral("kcm_block_devices"), {QStringLiteral("lsblk"), QStringLiteral("-o"),
+                                               QStringLiteral("NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS")}},
+        {QStringLiteral("kcm_usb"), {sh, c, QStringLiteral("lsusb; echo; lsusb -t")}},
+        {QStringLiteral("kcm_pci"), {QStringLiteral("lspci"), QStringLiteral("-nn")}},
+        {QStringLiteral("kcm_audio_information"), {sh, c, QStringLiteral(
+             "pactl info; echo; echo Outputs; pactl list short sinks; echo; echo Inputs; pactl list short sources")}},
+        {QStringLiteral("kcm_energyinfo"), {QStringLiteral("upower"), QStringLiteral("-d")}},
+        {QStringLiteral("kcm_firmware_security"), {QStringLiteral("fwupdmgr"), QStringLiteral("security")}},
+    };
+    return commands.value(module);
+}
+
 bool DeviceInfo::hasDetails(const QString &module)
 {
     if (!isDetailsModule(module))
@@ -572,24 +601,51 @@ bool DeviceInfo::hasDetails(const QString &module)
     // CHOUTES_HARDWARE_PREVIEW=all lists every part, for a look at the page
     if (qEnvironmentVariable("CHOUTES_HARDWARE_PREVIEW") == QLatin1String("all"))
         return true;
-    for (const QString &dir : QCoreApplication::libraryPaths()) {
-        for (const QString &sub : {QStringLiteral("/plasma/kcms/kinfocenter/"), QStringLiteral("/plasma/kcms/systemsettings/"),
-                                   QStringLiteral("/plasma/kcms/")}) {
-            if (QFile::exists(dir + sub + module + QStringLiteral(".so")))
-                return true;
-        }
-    }
-    return false;
+    const QStringList command = detailsCommand(module);
+    if (command.isEmpty())
+        return false;
+    // the shell ones need the tool they run
+    static const QHash<QString, QStringList> needs = {
+        {QStringLiteral("kcm_edid"), {QStringLiteral("di-edid-decode"), QStringLiteral("edid-decode")}},
+        {QStringLiteral("kcm_usb"), {QStringLiteral("lsusb")}},
+        {QStringLiteral("kcm_audio_information"), {QStringLiteral("pactl")}},
+        {QStringLiteral("kcm_memory"), {QStringLiteral("free")}},
+    };
+    const QStringList tools = needs.value(module, {command.first()});
+    return std::any_of(tools.begin(), tools.end(),
+                       [](const QString &t) { return !QStandardPaths::findExecutable(t).isEmpty() || QFile::exists(t); });
 }
 
-bool DeviceInfo::openDetails(const QString &module)
+void DeviceInfo::loadDetails(const QString &module)
 {
-    if (!isDetailsModule(module))
-        return false;
-    // KDE's own program, never our relay, which would send the module
-    // back here: the one the package moved aside, else the one on PATH
-    QString program = QStandardPaths::findExecutable(QStringLiteral("kcmshell6.kde"));
-    if (program.isEmpty())
-        program = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));
-    return !program.isEmpty() && QProcess::startDetached(program, {module});
+    const QStringList command = detailsCommand(module);
+    if (!isDetailsModule(module) || command.isEmpty()) {
+        Q_EMIT detailsLoaded(module, QString());
+        return;
+    }
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("NO_COLOR"), QStringLiteral("1"));
+    env.insert(QStringLiteral("TERM"), QStringLiteral("dumb"));
+    process->setProcessEnvironment(env);
+    process->setStandardInputFile(QProcess::nullDevice());
+    // a tool that hangs (a sleeping GPU, a missing daemon) is stopped
+    auto *timer = new QTimer(process);
+    timer->setSingleShot(true);
+    connect(timer, &QTimer::timeout, process, &QProcess::kill);
+    connect(process, &QProcess::finished, this, [this, process, module]() {
+        static const QRegularExpression ansi(QStringLiteral("\x1b\\[[0-9;?]*[A-Za-z]"));
+        QString text = QString::fromUtf8(process->readAll()).remove(ansi).trimmed();
+        process->deleteLater();
+        Q_EMIT detailsLoaded(module, text);
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process, module](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            process->deleteLater();
+            Q_EMIT detailsLoaded(module, QString());
+        }
+    });
+    timer->start(15000);
+    process->start(command.first(), command.mid(1));
 }

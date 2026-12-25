@@ -5,6 +5,11 @@
 #   firewall on     block the connections other computers start, let
 #                   this PC's own go out
 #   firewall off
+#   firewall list            the rules, as ufw numbers them
+#   firewall allow PORT PROTO
+#                            let other computers reach PORT (22, or a
+#                            range 1714:1764) over tcp, udp or both
+#   firewall delete NUMBER   remove the rule of that number
 #
 # Turning it off leaves a mark, so that an update that turns the
 # firewall on for everyone leaves this PC alone.
@@ -29,8 +34,40 @@ off)
     : > "$mark"
     exec ufw disable
     ;;
+list)
+    exec ufw status numbered
+    ;;
+allow)
+    port=${2:-}
+    proto=${3:-}
+    # only digits and one colon reach ufw: this runs as root
+    case "$port" in
+    ''|*[!0-9:]*|*:*:*|:*|*:) echo "firewall: bad port" >&2; exit 2 ;;
+    esac
+    for p in ${port%:*} ${port#*:}; do
+        if [ "${#p}" -gt 5 ] || [ "$p" -lt 1 ] || [ "$p" -gt 65535 ]; then
+            echo "firewall: bad port" >&2; exit 2
+        fi
+    done
+    case "$proto" in
+    tcp|udp) exec ufw allow "$port/$proto" ;;
+    both)
+        # a range needs its protocol named, for each one
+        ufw allow "$port/tcp"
+        exec ufw allow "$port/udp"
+        ;;
+    *) echo "firewall: bad protocol" >&2; exit 2 ;;
+    esac
+    ;;
+delete)
+    number=${2:-}
+    case "$number" in
+    ''|*[!0-9]*) echo "firewall: bad rule number" >&2; exit 2 ;;
+    esac
+    exec ufw --force delete "$number"
+    ;;
 *)
-    echo "usage: firewall on|off" >&2
+    echo "usage: firewall on|off|list|allow PORT PROTO|delete NUMBER" >&2
     exit 2
     ;;
 esac

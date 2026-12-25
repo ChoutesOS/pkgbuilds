@@ -110,12 +110,14 @@ public:
     Q_INVOKABLE QString specificationsText(const QString &deviceName) const;
     Q_INVOKABLE QString choutesSpecificationsText() const;
     Q_INVOKABLE void copyToClipboard(const QString &text) const;
-    // Hardware details: is this module of the system information tool
-    // installed, and open it in a window of its own. Only the modules of
-    // that tool are accepted.
+    // Hardware details, shown in Settings itself: is the tool that reads
+    // this part installed, and read it; detailsLoaded() brings the text.
+    // The keys are the old system information module names ("kcm_cpu").
     Q_INVOKABLE static bool hasDetails(const QString &module);
-    Q_INVOKABLE static bool openDetails(const QString &module);
+    Q_INVOKABLE void loadDetails(const QString &module);
     static bool isDetailsModule(const QString &module);
+    // the command that prints a part's details: { program, arguments }
+    static QStringList detailsCommand(const QString &module);
     // "477 GB", "1.82 TB", in the words of the language in use
     Q_INVOKABLE static QString formatSize(qint64 bytes);
 
@@ -143,6 +145,7 @@ public:
 
 Q_SIGNALS:
     void changed();
+    void detailsLoaded(const QString &module, const QString &text);
 
 private:
     void setFacts(const Facts &facts);

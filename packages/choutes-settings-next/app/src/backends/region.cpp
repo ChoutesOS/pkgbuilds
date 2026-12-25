@@ -673,10 +673,125 @@ void KeyboardLayouts::setLayoutPerWindow(bool on)
     KConfigGroup g = m_kxkb->group(QStringLiteral("Layout"));
     g.writeEntry("SwitchMode", on ? QStringLiteral("Window") : QStringLiteral("Global"), KConfig::Notify);
     m_kxkb->sync();
+    notifyLayouts();
+}
+
+void KeyboardLayouts::notifyLayouts()
+{
     // what the keyboard module sends: the window manager reads kxkbrc again
     QDBusConnection::sessionBus().send(
         QDBusMessage::createSignal(QStringLiteral("/Layouts"), QStringLiteral("org.kde.keyboard"), QStringLiteral("reloadConfig")));
     Q_EMIT changed();
+}
+
+QVariantList KeyboardLayouts::availableLayouts() const
+{
+    QVariantList list;
+    QFile file(QStringLiteral("/usr/share/X11/xkb/rules/evdev.lst"));
+    if (!file.open(QIODevice::ReadOnly))
+        return list;
+    // "! layout" then "  fr   French"; "! variant" then "  bepo  fr: French (BEPO)"
+    QString section;
+    while (!file.atEnd()) {
+        const QString line = QString::fromUtf8(file.readLine()).trimmed();
+        if (line.isEmpty())
+            continue;
+        if (line.startsWith(QLatin1Char('!'))) {
+            section = line.mid(1).trimmed();
+            continue;
+        }
+        const QString key = line.section(QLatin1Char(' '), 0, 0);
+        const QString rest = line.section(QLatin1Char(' '), 1).trimmed();
+        if (section == QLatin1String("layout")) {
+            list << QVariantMap{{QStringLiteral("layout"), key}, {QStringLiteral("variant"), QString()},
+                                {QStringLiteral("name"), i18nd("xkeyboard-config", rest.toUtf8().constData())}};
+        } else if (section == QLatin1String("variant")) {
+            const QString layout = rest.section(QLatin1Char(':'), 0, 0);
+            const QString name = rest.section(QLatin1Char(':'), 1).trimmed();
+            list << QVariantMap{{QStringLiteral("layout"), layout}, {QStringLiteral("variant"), key},
+                                {QStringLiteral("name"), i18nd("xkeyboard-config", name.toUtf8().constData())}};
+        }
+    }
+    std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
+        return QString::localeAwareCompare(a.toMap().value(QStringLiteral("name")).toString(),
+                                           b.toMap().value(QStringLiteral("name")).toString()) < 0;
+    });
+    return list;
+}
+
+void KeyboardLayouts::writeLayouts(const QList<QPair<QString, QString>> &list)
+{
+    QStringList layouts, variants;
+    for (const auto &[layout, variant] : list) {
+        layouts << layout;
+        variants << variant;
+    }
+    KConfigGroup g = m_kxkb->group(QStringLiteral("Layout"));
+    g.writeEntry("Use", true, KConfig::Notify);
+    g.writeEntry("LayoutList", layouts.join(QLatin1Char(',')), KConfig::Notify);
+    g.writeEntry("VariantList", variants.join(QLatin1Char(',')), KConfig::Notify);
+    // the short labels belong to the old order
+    g.deleteEntry("DisplayNames", KConfig::Notify);
+    m_kxkb->sync();
+    notifyLayouts();
+}
+
+void KeyboardLayouts::addLayout(const QString &layout, const QString &variant)
+{
+    auto list = layoutsFrom(m_kxkb, QStringLiteral("/etc/default/keyboard"));
+    const auto entry = qMakePair(layout, variant);
+    if (layout.isEmpty() || list.contains(entry))
+        return;
+    list << entry;
+    writeLayouts(list);
+}
+
+void KeyboardLayouts::removeLayout(int index)
+{
+    auto list = layoutsFrom(m_kxkb, QStringLiteral("/etc/default/keyboard"));
+    // the last one stays: a PC needs a layout
+    if (index < 0 || index >= list.size() || list.size() < 2)
+        return;
+    list.removeAt(index);
+    writeLayouts(list);
+}
+
+void KeyboardLayouts::moveLayout(int index, int delta)
+{
+    auto list = layoutsFrom(m_kxkb, QStringLiteral("/etc/default/keyboard"));
+    const int to = index + delta;
+    if (index < 0 || index >= list.size() || to < 0 || to >= list.size())
+        return;
+    list.move(index, to);
+    writeLayouts(list);
+}
+
+QString KeyboardLayouts::switchKey() const
+{
+    const QStringList options = m_kxkb->group(QStringLiteral("Layout")).readEntry("Options", QString()).split(QLatin1Char(','));
+    for (const QString &o : options) {
+        if (o.trimmed().startsWith(QLatin1String("grp:")))
+            return o.trimmed();
+    }
+    return QString();
+}
+
+void KeyboardLayouts::setSwitchKey(const QString &option)
+{
+    if (option == switchKey())
+        return;
+    KConfigGroup g = m_kxkb->group(QStringLiteral("Layout"));
+    QStringList options;
+    for (const QString &o : g.readEntry("Options", QString()).split(QLatin1Char(','))) {
+        if (!o.trimmed().isEmpty() && !o.trimmed().startsWith(QLatin1String("grp:")))
+            options << o.trimmed();
+    }
+    if (option.startsWith(QLatin1String("grp:")))
+        options << option;
+    g.writeEntry("Options", options.join(QLatin1Char(',')), KConfig::Notify);
+    g.writeEntry("ResetOldOptions", true, KConfig::Notify);
+    m_kxkb->sync();
+    notifyLayouts();
 }
 
 void KeyboardLayouts::writeInput(const QString &key, int value)
@@ -688,7 +803,3 @@ void KeyboardLayouts::writeInput(const QString &key, int value)
     Q_EMIT changed();
 }
 
-void KeyboardLayouts::openLayouts()
-{
-    QProcess::startDetached(QStringLiteral("kcmshell6"), {QStringLiteral("kcm_keyboard")});
-}

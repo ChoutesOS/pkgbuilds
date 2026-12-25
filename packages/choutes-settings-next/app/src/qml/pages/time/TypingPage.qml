@@ -3,6 +3,7 @@
 // key repeats, and where to add a layout.
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 import org.choutes.settings
 
 PageScaffold {
@@ -43,22 +44,70 @@ PageScaffold {
 
         headerContent: [
             Button {
+                id: addLayoutButton
                 anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                 text: i18nc("@action:button add a keyboard layout", "Add a keyboard")
-                onClicked: keyboard.openLayouts()
+                onClicked: {
+                    if (layoutPicker.all.length === 0)
+                        layoutPicker.all = keyboard.availableLayouts()
+                    layoutPicker.open()
+                }
             }
         ]
 
         Repeater {
             model: keyboard.layouts
             ExpanderRow {
+                id: layoutRow
                 required property var modelData
+                required property int index
                 title: modelData.name
+                description: index === 0 ? i18n("Used first") : ""
                 Text {
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                    text: modelData.layout.toUpperCase()
+                    text: (layoutRow.modelData.variant !== "" ? layoutRow.modelData.variant : layoutRow.modelData.layout).toUpperCase()
                     font: Theme.captionStrong
                     color: Theme.textSecondary
+                }
+                T.AbstractButton {
+                    id: layoutMore
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                    implicitWidth: 36
+                    implicitHeight: 32
+                    hoverEnabled: true
+                    focusPolicy: Qt.StrongFocus
+                    Accessible.role: Accessible.Button
+                    Accessible.name: i18nc("@action:button %1 is a keyboard layout", "More options for %1", layoutRow.modelData.name)
+                    onClicked: layoutMenu.open()
+                    background: Item {
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusControl
+                            color: layoutMore.down ? Theme.subtlePressed : layoutMore.hovered ? Theme.subtleHover : "transparent"
+                        }
+                        FocusRing { shown: layoutMore.visualFocus }
+                    }
+                    contentItem: Item {
+                        Glyph { anchors.centerIn: parent; name: "more"; size: 16; color: Theme.text }
+                    }
+                    ActionMenu {
+                        id: layoutMenu
+                        y: layoutMore.height + 2
+                        x: layoutMore.width - width
+                        actions: [{ id: "up", text: i18nc("@action:inmenu", "Move up"), enabled: layoutRow.index > 0 },
+                                  { id: "down", text: i18nc("@action:inmenu", "Move down"),
+                                    enabled: layoutRow.index < keyboard.layouts.length - 1 },
+                                  { id: "remove", text: i18nc("@action:inmenu", "Remove"),
+                                    enabled: keyboard.layouts.length > 1 }]
+                        onTriggered: (id) => {
+                            if (id === "up")
+                                keyboard.moveLayout(layoutRow.index, -1)
+                            else if (id === "down")
+                                keyboard.moveLayout(layoutRow.index, 1)
+                            else if (id === "remove")
+                                keyboard.removeLayout(layoutRow.index)
+                        }
+                    }
                 }
             }
         }
@@ -72,12 +121,27 @@ PageScaffold {
             }
         }
         ExpanderRow {
-            title: i18n("Change the shortcut to switch layouts, and more keyboard options")
+            title: i18n("Also switch layouts with")
+            description: i18n("Meta+Space always switches")
             searchId: "layout-options"
-            clickable: true
-            actionGlyph: "open-external"
-            onClicked: keyboard.openLayouts()
+            ComboBox {
+                id: switchCombo
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                readonly property var options: ["", "grp:alt_shift_toggle", "grp:ctrl_shift_toggle", "grp:caps_toggle", "grp:alt_space_toggle"]
+                model: [i18nc("@item:inlistbox no extra switch key", "Nothing else"), i18n("Alt+Shift"), i18n("Ctrl+Shift"),
+                        i18n("Caps Lock"), i18n("Alt+Space")]
+                currentIndex: Math.max(0, options.indexOf(keyboard.switchKey))
+                Accessible.name: i18n("Also switch layouts with") + ", " + displayText
+                onActivated: (index) => keyboard.switchKey = options[index]
+            }
         }
+    }
+
+    KeyboardLayoutPicker {
+        id: layoutPicker
+        anchorItem: addLayoutButton
+        used: keyboard.layouts
+        onPicked: (layout, variant) => keyboard.addLayout(layout, variant)
     }
 
     SectionHeader { text: i18n("Key repeat") }
