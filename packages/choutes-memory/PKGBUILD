@@ -1,7 +1,7 @@
 # Maintainer: ChoutesOS <admin@choutes.com>
-# Keeps the ChoutesOS desktop light enough for PCs with 2 GB of RAM: the desktop shell and the window
-# manager give the memory that they have freed back to the system every minute, where they would
-# otherwise keep it.
+# Keeps the ChoutesOS desktop light enough for PCs with 2 GB of RAM: the desktop shell gives the
+# memory that it has freed back to the system every minute, where it would otherwise keep it.
+# (The window manager runs with raised rights, which do not load such a helper.)
 pkgname=choutes-memory
 pkgver=1.0.0
 pkgrel=1
@@ -9,7 +9,7 @@ pkgdesc='Gives unused memory of the ChoutesOS desktop back to the system'
 arch=('x86_64')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
-depends=('glibc' 'plasma-workspace' 'kwin')
+depends=('glibc' 'plasma-workspace')
 source=('choutes-trim.c' 'choutes-memory.conf' 'test.sh')
 sha256sums=('65f04cd1a28b330d8503dfa651e74d1a8f28c90c7dbe1de23374ca73dc971d0b'
             'ecf0286cfd159a224f96f466a6c8f355c9aed20f12e5ba4d9d97a05b0e9f0945'
@@ -27,7 +27,7 @@ check() {
 package() {
   install -Dm755 libchoutes-trim.so "${pkgdir}/usr/lib/choutes/libchoutes-trim.so"
   local _unit
-  for _unit in plasma-plasmashell plasma-kwin_wayland plasma-kwin_x11; do
+  for _unit in plasma-plasmashell; do
     install -Dm644 "${srcdir}/choutes-memory.conf" \
       "${pkgdir}/usr/lib/systemd/user/${_unit}.service.d/choutes-memory.conf"
   done

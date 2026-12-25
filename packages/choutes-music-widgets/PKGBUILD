@@ -15,8 +15,10 @@
 # follow the music that plays (the Spotify app, any music player, or a music site such as
 # Spotify or YouTube Music in a web browser), not only the Spotify app
 # (choutes-music-widgets-1.2.0.js).
+# 1.3.0: the lyrics line sits exactly in the middle of the screen, as wide as the screen allows,
+# and the size of its words follows the screen size (choutes-music-widgets-1.3.0.js).
 pkgname=choutes-music-widgets
-pkgver=1.2.0
+pkgver=1.3.0
 pkgrel=1
 _visualizer=5eee7d885eb1566f4178d00b36815ef5e28de0f7
 _lyrics=3b8a9cc9db71346e8b6a8e47ce82d34247975991
@@ -38,15 +40,17 @@ source=("plasma-audio-visualizer::git+https://github.com/luisbocanegra/plasma-au
         'choutes-patch-widgets.py'
         'choutes-music-widgets.js'
         'choutes-music-widgets-1.1.0.js'
-        'choutes-music-widgets-1.2.0.js')
+        'choutes-music-widgets-1.2.0.js'
+        'choutes-music-widgets-1.3.0.js')
 sha256sums=('SKIP'
             'SKIP'
             'SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP')
+            'f872a1439123559d5c727ff366421f29cc55cecec540b0edf29903217eb92e33'
+            'a306a69a9252b1a84568fe8fe8286cdba828a5575fa20cfb8bfc00e439ff66ef'
+            'dae58ec3cf08d28a2e6d7c93911ba8a21ddf28657f802b9b237315e5fcd6eea7'
+            'bf156d4ec8285b5320f67e7b638bc6f99f27ec404f465cb067d65b8044deab13'
+            'ad31fd99ec16cb87d674572fdbc105e9f89ba63549e2c59d5d16e9b677507e0a'
+            '435ba4a5a605e17bbd363eb553ff2f829ce0233cf884788d1b8bac659a995074')
 
 prepare() {
   python3 "${srcdir}/choutes-patch-widgets.py" "${srcdir}/ChoutesMusicGate.qml" "${srcdir}"
@@ -96,4 +100,6 @@ package() {
     "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-music-widgets-1.1.0.js"
   install -Dm644 "${srcdir}/choutes-music-widgets-1.2.0.js" \
     "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-music-widgets-1.2.0.js"
+  install -Dm644 "${srcdir}/choutes-music-widgets-1.3.0.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-music-widgets-1.3.0.js"
 }

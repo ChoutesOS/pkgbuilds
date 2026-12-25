@@ -55,6 +55,14 @@ edit(ui / "main.qml",
      "    Plasmoid.backgroundHints: cfg.transparentBackground\n",
      "    Plasmoid.backgroundHints: cfg.transparentBackground || !(choutesShown || inPanel)\n")
 
+# 1.3.0: on the desktop the words of the lyrics line follow the screen: the chosen size is for a
+# 1080p screen, smaller on smaller screens and bigger on bigger ones.
+edit(ui / "main.qml", "import QtQuick.Layouts\n", "import QtQuick.Layouts\nimport QtQuick.Window\n")
+edit(ui / "main.qml",
+     "        font.pixelSize: cfg.lyricsFontSize\n",
+     "        font.pixelSize: widget.inPanel ? cfg.lyricsFontSize\n"
+     "            : Math.round(cfg.lyricsFontSize * Math.min(1.5, Math.max(0.6, (Screen.height || 1080) / 1080)))\n")
+
 # Plasma Audio Visualizer
 ui = srcdir / "plasma-audio-visualizer/package/contents/ui"
 shutil.copy(gate, ui / "ChoutesMusicGate.qml")
