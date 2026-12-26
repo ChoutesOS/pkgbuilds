@@ -3,8 +3,8 @@
 set -uo pipefail
 OUT="$1"
 result=0
-magick -size 1600x1000 gradient:'#2a1650-#8a5cf0' -swirl 60 /tmp/wall.png
-display -geometry 1600x1000+0+0 -backdrop -window root /tmp/wall.png 2>/dev/null &
+magick -size 1280x1024 gradient:'#2a1650-#8a5cf0' -swirl 60 /tmp/wall.png
+display -geometry 1280x1024+0+0 -backdrop -window root /tmp/wall.png 2>/dev/null &
 display -geometry +0+0 /tmp/wall.png 2>/dev/null &
 sleep 2
 
@@ -17,12 +17,12 @@ term() {   # window size, then the command for Terminal
     wid="$(xdotool search --onlyvisible --pid "${pid}" 2>/dev/null | tail -1)"; [[ -n "${wid}" ]] && break; sleep 0.5
   done
   [[ -n "${wid}" ]] || { echo "no Terminal window"; return 1; }
-  xdotool windowsize "${wid}" ${geo%x*} ${geo#*x} windowmove "${wid}" 150 110 windowactivate "${wid}" 2>/dev/null
+  xdotool windowsize "${wid}" ${geo%x*} ${geo#*x} windowmove "${wid}" 40 60 windowactivate "${wid}" 2>/dev/null
   echo "${pid} ${wid}"
 }
 
 kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects true
-read -r pid wid < <(term 1300x760 -e /usr/lib/choutes/fastfetch-greeting) || result=1
+read -r pid wid < <(term 1200x740 -e /usr/lib/choutes/fastfetch-greeting) || result=1
 shot terminal-fastfetch 7
 # Rust-glass: with the switch on, the window asks the desktop for a blurred see-through
 # background; switched off in Settings, the open window turns solid at once.
@@ -58,7 +58,7 @@ xdotool search --name 'About' 2>/dev/null | while read -r w; do xdotool windowcl
 kill "${pid}" 2>/dev/null; sleep 1
 
 # A text console shows the text logo: the same greeting with the console's TERM.
-read -r pid wid < <(term 1300x760 -e env TERM=linux /usr/lib/choutes/fastfetch-greeting) || result=1
+read -r pid wid < <(term 1200x740 -e env TERM=linux /usr/lib/choutes/fastfetch-greeting) || result=1
 shot tty-ascii 5
 kill "${pid}" 2>/dev/null
 pkill -u "$(id -u)" display 2>/dev/null

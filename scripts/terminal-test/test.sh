@@ -93,7 +93,7 @@ grep -q -- '--logo-type kitty' /usr/lib/choutes/fastfetch-greeting && ok "Termin
 pacman -S --noconfirm --needed xorg-xprop xorg-xwininfo >/dev/null
 # The computer's name as ChoutesOS has it.
 install -m644 "${SRC}/packages/choutes-release/os-release" /etc/os-release
-Xvfb :99 -screen 0 1600x1000x24 +extension GLX >/dev/null 2>&1 &
+Xvfb :99 -screen 0 1280x1024x24 +extension GLX >/dev/null 2>&1 &
 sleep 2
 mkdir -p /tmp/xdg-wafiq && chown wafiq: /tmp/xdg-wafiq && chmod 700 /tmp/xdg-wafiq
 runuser -u wafiq -- env HOME=/home/wafiq DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/xdg-wafiq LANG=C.UTF-8 \
