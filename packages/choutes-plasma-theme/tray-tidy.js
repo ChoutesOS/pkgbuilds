@@ -1,5 +1,5 @@
 
-// ChoutesOS tray tidy (choutes-plasma-theme 0.22.0), sent to the running desktop by
+// ChoutesOS tray tidy and lock (choutes-plasma-theme 0.22.0), sent to the running desktop by
 // /usr/lib/choutes/tray-tidy after Plasma starts and after a new look: where the taskbar has the
 // ChoutesOS quick settings, the system tray has no network, volume, battery, Bluetooth or
 // brightness icons of its own. A tray made while Plasma starts is not ready when the layout is
@@ -26,3 +26,8 @@ if (choutesTidyQuick && choutesTidyTrays.length > 0) {
     }
     choutesLock();
 }
+// Every login: the desktop, the taskbar and every widget are locked again, so no Edit Mode, Add
+// Widgets or panel settings can come back, whatever changed the desktop since (a new look, an old
+// account, a widget added by a script).
+choutesLock();
+print("ChoutesOS: desktop locked");
