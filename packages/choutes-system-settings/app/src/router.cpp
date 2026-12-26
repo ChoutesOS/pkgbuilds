@@ -383,7 +383,7 @@ QString Router::resolve(const QString &target) const
         return page->id;
     // the first ChoutesOS pages were opened as choutes:<page>
     if (id.startsWith(QLatin1String("choutes:"))) {
-        const QString rest = id.mid(5);
+        const QString rest = id.mid(8);
         if (m_layout.page(rest) || m_layout.category(rest))
             return rest;
     }

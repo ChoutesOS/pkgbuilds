@@ -94,6 +94,7 @@ PageScaffold {
                                       : state_ === "installing" || state_ === "restarting" ? i18nc("@info", "Installing")
                                       : ["restart", "armed", "install"].indexOf(state_) >= 0 ? i18nc("@info", "Ready to install")
                                       : state_ === "waiting" ? i18nc("@info", "Waiting to download")
+                                      : state_ === "available" ? i18nc("@info", "Not downloaded yet")
                                       : i18nc("@info", "Downloads on its own")
 
     function lastChecked() {
@@ -374,6 +375,15 @@ PageScaffold {
                     onClicked: restartDialog.open()
                 }
                 Button {
+                    // found, not downloaded yet: download and set up for the next start
+                    objectName: "downloadButton"
+                    visible: page.state_ === "available"
+                    accent: true
+                    enabled: page.status !== null
+                    text: i18nc("@action:button", "Download and install")
+                    onClicked: page.status.installNow()
+                }
+                Button {
                     objectName: "installNowButton"
                     visible: page.state_ === "install"
                     accent: true
@@ -562,7 +572,8 @@ PageScaffold {
         description: modelData.from !== ""
                      ? i18nc("@info %1 kind of update, %2 and %3 versions", "%1 · %2 → %3", page.kindText(modelData.kind), modelData.from, modelData.to)
                      : i18nc("@info %1 kind of update, %2 version", "%1 · new, %2", page.kindText(modelData.kind), modelData.to)
-        RestartTag { id: tag; visible: updateRow.phase === "" && U.needsRestart(modelData) }
+        // only once it is downloaded and waits for the restart
+        RestartTag { id: tag; visible: updateRow.phase === "" && U.needsRestart(modelData) && (page.state_ === "restart" || page.state_ === "armed") }
         Item {
             implicitWidth: 16
             implicitHeight: 16

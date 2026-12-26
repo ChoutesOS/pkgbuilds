@@ -127,6 +127,51 @@ for p in "${pages[@]}"; do
 done
 echo "pages without a picture: ${bad}"
 
+echo "== Settings > Updates: each state of a system update"
+cp "${state}" /tmp/state.real
+for st in available downloading ready; do
+  python3 - "${state}" "${st}" <<'PY'
+import json, sys, time
+path, st = sys.argv[1], sys.argv[2]
+rows = [{"name": n, "from": a, "to": b, "origin": "ChoutesOS", "kind": "system", "size": z, "restart": True}
+        for n, a, b, z in (("choutes-plasma-theme", "0.21.1-3", "0.21.1-4", 4200000),
+                           ("choutes-settings", "0.19.0-40", "0.19.0-41", 9100000),
+                           ("choutes-terminal", "", "1.0.0-1", 3500000))]
+total = sum(r["size"] for r in rows)
+s = {"version": 2, "phase": "idle", "pending": rows, "count": 3, "lastCheck": int(time.time()),
+     "needsRestart": False, "totalBytes": total, "checkedEverything": True, "error": {}}
+if st == "downloading":
+    s.update(phase="downloading", downloadedBytes=total // 2)
+if st == "ready":
+    s.update(phase="ready", needsRestart=True, downloadedBytes=total)
+json.dump(s, open(path, "w"))
+PY
+  chown builder: "${state}"
+  rm -f /tmp/shot.png
+  run env CHOUTES_SETTINGS_SHOT=/tmp/shot.png CHOUTES_SETTINGS_SHOT_DELAY=3500 dbus-run-session -- \
+    timeout 25 choutes-settings --page update >/dev/null 2>&1 || true
+  [[ -f /tmp/shot.png ]] && cp /tmp/shot.png "${OUT}/pages/update-state-${st}.png" && echo "update state ${st}: ok"
+done
+cp /tmp/state.real "${state}"; chown builder: "${state}"
+
+echo "== Beta: the ChoutesOS packages come from beta/x86_64 and its own database"
+mkdir -p /tmp/betadb/sync
+cat > /tmp/beta-pacman.conf <<'CONF'
+[options]
+DBPath = /tmp/betadb
+Architecture = x86_64
+SigLevel = Never
+[choutes]
+Server = https://packages.choutes.com/beta/$arch
+Server = https://packages.choutes.com/$arch
+CONF
+if pacman --config /tmp/beta-pacman.conf -Sy >/dev/null 2>&1; then
+  pacman --config /tmp/beta-pacman.conf -Sp --print-format '%n %v %l' \
+    choutes-settings choutes-terminal choutes-plasma-theme 2>&1 | sed 's/^/beta: /'
+else
+  echo "beta database not reachable"
+fi
+
 echo "== update channel: Beta and back to Stable"
 list=/etc/pacman.d/choutes-mirrorlist
 [[ -f "${list}" ]] || install -Dm644 "${SRC}/packages/choutes-release/choutes-mirrorlist" "${list}"

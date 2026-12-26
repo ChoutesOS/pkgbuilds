@@ -2406,7 +2406,11 @@
                     "summary_uk": "Перевірка та інсталяція оновлень",
                     "type": "qml",
                     "component": "pages/update/UpdatePage.qml",
-                    "kcm": "choutes:update"
+                    "kcm": "choutes:update",
+                    "aliases": [
+                        "updates",
+                        "kcm_updates"
+                    ]
                 },
                 {
                     "id": "update/history",

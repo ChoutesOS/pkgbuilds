@@ -89,6 +89,13 @@ HeroCard {
         }
     }
 
+    Button {
+        visible: card.state_ === "available"
+        accent: true
+        text: i18nc("@action:button", "Download and install")
+        onClicked: card.status.installNow()
+    }
+
     // no restart for these: they install while you work
     Button {
         visible: card.state_ === "install"

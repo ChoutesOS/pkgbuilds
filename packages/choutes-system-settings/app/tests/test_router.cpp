@@ -704,6 +704,11 @@ private Q_SLOTS:
         QCOMPARE(relays.run(settings, {QStringLiteral("--args"), QStringLiteral("x"), QStringLiteral("kcm_kwinrules")}),
                  QStringLiteral("kcmshell|--args|x|kcm_kwinrules|"));
         QCOMPARE(relays.run(settings, {QStringLiteral("--list")}), QStringLiteral("systemsettings|--list|"));
+        // the update notification: Settings > Updates, never KDE's window
+        QCOMPARE(relays.run(settings, {QStringLiteral("--page"), QStringLiteral("updates"), QStringLiteral("--install")}),
+                 QStringLiteral("choutes|--page|updates|--install|"));
+        QCOMPARE(relays.run(settings, {QStringLiteral("--page"), QStringLiteral("updates")}),
+                 QStringLiteral("choutes|--page|updates|"));
         // kinfocenter is a link to systemsettings: Info Center is ChoutesOS's
         // About page, and its System Monitor is ChoutesOS's Task Manager
         const QString about = QStringLiteral("choutes|--page|system/about|");

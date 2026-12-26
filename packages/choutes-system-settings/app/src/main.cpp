@@ -255,6 +255,7 @@ int main(int argc, char *argv[])
     parser.addOption({QStringLiteral("import-vpn"), i18n("Add the VPN from this configuration file"), i18n("file")});
     parser.addOption({QStringLiteral("background"),
                       i18n("Start without a window and look for system updates now and then")});
+    parser.addOption({QStringLiteral("install"), i18n("Download the system updates and set them up for the next start")});
     parser.addPositionalArgument(QStringLiteral("page"),
                                  i18n("Settings page to open, as a page name or a settings: address"));
     // for the people building pages: one page alone in a window, as it
@@ -329,6 +330,16 @@ int main(int argc, char *argv[])
     } else if (!ensureWindow()) {
         return 1;
     }
+    // --install (the "Update Now" of an update notification): the page is
+    // open, now download and set up what it lists
+    const auto installAsked = [&updates] {
+        const QString phase = updates.phase();
+        if (!updates.restartNeeded() && phase != QLatin1String("downloading") && phase != QLatin1String("installing")
+            && phase != QLatin1String("checking") && updates.count() > 0)
+            updates.installNow();
+    };
+    if (!background && parser.isSet(QStringLiteral("install")))
+        installAsked();
 
     // The background checks: the first one a little after sign-in, then
     // every CheckIntervalHours (6 unless changed in Updates > Advanced
@@ -354,18 +365,46 @@ int main(int argc, char *argv[])
         if (background)
             nextCheck();
     });
+    // A check of our own that finds system updates downloads them and sets
+    // them up for the next start; the notification comes once that is done,
+    // so "Restart now" in it really installs them (Plymouth screen).
+    // shortcut: no wait for a metered network or a low battery, add one if users ask
+    bool ownDownload = false;
+    bool sawDownload = false;
     QObject::connect(&updates, &UpdateStatus::changed, &app, [&] {
-        if (!ownCheck || updates.checkRequested())
+        if (ownCheck && !updates.checkRequested() && updates.phase() != QLatin1String("checking")) {
+            ownCheck = false;
+            if (updates.count() > 0 && updates.packages() != announced && !updates.restartNeeded()
+                && updates.phase() == QLatin1String("idle")) {
+                ownDownload = true;
+                sawDownload = false;
+                updates.installNow();
+                return;
+            }
+        }
+        if (!ownDownload)
             return;
-        ownCheck = false;
+        if (updates.phase() == QLatin1String("downloading")) {
+            sawDownload = true;
+            return;
+        }
+        // the helper has not started yet: the file still says what the check found
+        if (!sawDownload || (!updates.restartNeeded() && updates.phase() != QLatin1String("error")
+                             && updates.phase() != QLatin1String("idle")))
+            return;
+        ownDownload = false;
         if (updates.count() <= 0 || updates.packages() == announced)
             return;
         announced = updates.packages();
+        const bool staged = updates.restartNeeded();
         auto *note = new KNotification(QStringLiteral("updatesAvailable"));
         note->setComponentName(QStringLiteral("choutes-settings"));
-        note->setTitle(i18nc("@title notification", "Updates are ready"));
-        note->setText(i18ncp("@info notification", "1 system update is ready to install.",
-                             "%1 system updates are ready to install.", updates.count()));
+        note->setTitle(staged ? i18nc("@title notification", "Restart to finish updating")
+                              : i18nc("@title notification", "Updates are available"));
+        note->setText(staged ? i18ncp("@info notification", "1 system update is downloaded. It installs when you restart.",
+                                      "%1 system updates are downloaded. They install when you restart.", updates.count())
+                             : i18ncp("@info notification", "1 system update is available.",
+                                      "%1 system updates are available.", updates.count()));
         note->setIconName(QStringLiteral("org.choutes.settings-update"));
         KNotificationAction *show = note->addDefaultAction(i18nc("@action:button", "Open Updates"));
         QObject::connect(show, &KNotificationAction::activated, &app, [&] {
@@ -417,6 +456,7 @@ int main(int argc, char *argv[])
                          again.addOption({QStringLiteral("import-vpn"), i18n("Add the VPN from this configuration file"),
                                           i18n("file")});
                          again.addOption({QStringLiteral("background"), QString()});
+                         again.addOption({QStringLiteral("install"), QString()});
                          again.addPositionalArgument(QStringLiteral("page"), i18n("Settings page to open"));
                          again.parse(arguments);
                          // a second start at sign-in: this one already runs in the background
@@ -428,6 +468,8 @@ int main(int argc, char *argv[])
                          if (!page.isEmpty())
                              open(engine, router.handOff(page));
                          raise(engine);
+                         if (again.isSet(QStringLiteral("install")))
+                             installAsked();
                      });
 
     return app.exec();

@@ -48,16 +48,23 @@ fi
 payload=
 module=
 background=
+install=
 next=
 own=
 for arg in "$@"; do
     case $next in
     payload) payload=$arg; next=; continue ;;
+    module) [ -z "$module" ] && module=$arg; next=; continue ;;
     skip) next=; continue ;;
     esac
     case $arg in
     --args=*) payload=${arg#--args=} ;;
     --args) next=payload ;;
+    # ChoutesOS's own callers (the update notification) name the page the
+    # way choutes-settings does, and may ask for the updates to be installed
+    --page=*) [ -z "$module" ] && module=${arg#--page=} ;;
+    --page) next=module ;;
+    --install) install=--install ;;
     -platform|--platform|-display|--display|-style|--style|-qwindowtitle|--qwindowtitle|-qwindowicon|--qwindowicon|-qwindowgeometry|--qwindowgeometry|-session|--session|-name|--name)
         next=skip ;;
     --background) background=1 ;;
@@ -81,7 +88,7 @@ fi
 
 if choutes-settings --knows "$module"; then
     [ -n "$payload" ] && module="$module#$payload"
-    exec choutes-settings --page "$module"
+    exec choutes-settings --page "$module" $install
 fi
 
 if [ -x "$single" ]; then
