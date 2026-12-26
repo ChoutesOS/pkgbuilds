@@ -1,0 +1,111 @@
+diff --git a/src/choutes/locations/locationnames.cpp b/src/choutes/locations/locationnames.cpp
+index a38bf9d..f18c262 100644
+--- a/src/choutes/locations/locationnames.cpp
++++ b/src/choutes/locations/locationnames.cpp
+@@ -10,6 +10,8 @@
+ 
+ #include "netdrive/networkdrives.h"
+ 
++#include <KConfig>
++#include <KConfigGroup>
+ #include <KLocalizedString>
+ #include <KUser>
+ 
+@@ -110,6 +112,12 @@ QString recycleBinName()
+ {
+     return i18nc("@label the trash", "Bin");
+ }
++QString recycleBinIconName()
++{
++    // The trash worker keeps this up to date for every program, Files' own deletes included.
++    const bool empty = KConfig(QStringLiteral("trashrc"), KConfig::SimpleConfig).group(QStringLiteral("Status")).readEntry("Empty", true);
++    return empty ? QStringLiteral("user-trash") : QStringLiteral("user-trash-full");
++}
+ QString networkName()
+ {
+     return i18nc("@label computers and shared folders on the network", "Network");
+@@ -407,7 +415,7 @@ QList<Crumb> LocationNames::archiveCrumbs(const QUrl &url) const
+ 
+ QList<Crumb> LocationNames::trashCrumbs(const QUrl &url) const
+ {
+-    QList<Crumb> out{{recycleBinUrl(), recycleBinName(), QStringLiteral("user-trash"), Kind::RecycleBin, true}};
++    QList<Crumb> out{{recycleBinUrl(), recycleBinName(), recycleBinIconName(), Kind::RecycleBin, true}};
+     const QStringList parts = QDir::cleanPath(url.path()).split(QLatin1Char('/'), Qt::SkipEmptyParts);
+     // The first part is "<trash id>-<name>": the user knows only the name.
+     static const QRegularExpression trashId(QStringLiteral("^\\d+-"));
+diff --git a/src/choutes/locations/locationnames.h b/src/choutes/locations/locationnames.h
+index 150789e..df4f105 100644
+--- a/src/choutes/locations/locationnames.h
++++ b/src/choutes/locations/locationnames.h
+@@ -33,6 +33,8 @@ DOLPHIN_EXPORT QUrl homePageUrl();
+ DOLPHIN_EXPORT QUrl galleryUrl();
+ DOLPHIN_EXPORT QUrl thisPcUrl();
+ DOLPHIN_EXPORT QUrl recycleBinUrl();
++// "user-trash-full" while the Bin holds anything, "user-trash" when it is empty.
++DOLPHIN_EXPORT QString recycleBinIconName();
+ DOLPHIN_EXPORT QUrl networkUrl();
+ 
+ // ChoutesOS: the icon Files shows for a drive, from the one Solid gives:
+diff --git a/src/choutes/navpane/navigationmodel.cpp b/src/choutes/navpane/navigationmodel.cpp
+index 34a1e6e..ab2ce4c 100644
+--- a/src/choutes/navpane/navigationmodel.cpp
++++ b/src/choutes/navpane/navigationmodel.cpp
+@@ -11,6 +11,7 @@
+ #include "locations/locationnames.h"
+ 
+ #include <KCoreDirLister>
++#include <KDirWatch>
+ #include <KFileItem>
+ #include <KFilePlacesModel>
+ #include <KIconEngine>
+@@ -22,6 +23,7 @@
+ #include <QDirIterator>
+ #include <QLocale>
+ #include <QMimeData>
++#include <QStandardPaths>
+ 
+ #include <algorithm>
+ #include <functional>
+@@ -140,6 +142,24 @@ NavigationModel::NavigationModel(KFilePlacesModel *places, DriveSource *drives,
+     , m_root(std::make_unique<Node>())
+ {
+     rebuild();
++    // The Bin's icon follows whether it holds anything.
++    const QString trashrc = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/trashrc");
++    auto *watch = new KDirWatch(this);
++    watch->addFile(trashrc);
++    auto binChanged = [this] {
++        if (!m_showAllFolders || m_root->children.empty()) {
++            return;
++        }
++        Node *bin = m_root->children.back().get();
++        const QString icon = Choutes::Locations::recycleBinIconName();
++        if (bin->url == recycleBinUrl() && bin->iconName != icon) {
++            bin->iconName = icon;
++            const QModelIndex i = index(int(m_root->children.size()) - 1, 0);
++            Q_EMIT dataChanged(i, i);
++        }
++    };
++    connect(watch, &KDirWatch::dirty, this, binChanged);
++    connect(watch, &KDirWatch::created, this, binChanged);
+     if (m_places) {
+         auto reload = [this] {
+             reloadPins();
+@@ -228,7 +248,7 @@ void NavigationModel::rebuild()
+     add(std::move(thisPc));
+     add(makeNode(Fixed, networkUrl(), i18nc("@item navigation pane", "Network"), QStringLiteral("folder-network")));
+     if (m_showAllFolders) {
+-        add(makeNode(Fixed, recycleBinUrl(), i18nc("@item navigation pane", "Bin"), QStringLiteral("user-trash")));
++        add(makeNode(Fixed, recycleBinUrl(), i18nc("@item navigation pane", "Bin"), Choutes::Locations::recycleBinIconName()));
+     }
+     endResetModel();
+     reloadPins();
+@@ -244,7 +264,7 @@ void NavigationModel::setShowAllFolders(bool show)
+     const int last = int(m_root->children.size());
+     if (show) {
+         beginInsertRows(QModelIndex(), last, last);
+-        auto bin = makeNode(Fixed, recycleBinUrl(), i18nc("@item navigation pane", "Bin"), QStringLiteral("user-trash"));
++        auto bin = makeNode(Fixed, recycleBinUrl(), i18nc("@item navigation pane", "Bin"), Choutes::Locations::recycleBinIconName());
+         bin->parent = m_root.get();
+         m_root->children.push_back(std::move(bin));
+         endInsertRows();
