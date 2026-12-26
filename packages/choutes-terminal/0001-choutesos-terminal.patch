@@ -784,7 +784,7 @@ index b3bdc96..d78a55e 100644
  target_link_libraries(konsole
      konsoleprivate
 diff --git a/src/MainWindow.cpp b/src/MainWindow.cpp
-index 76a3b61..95ac79f 100644
+index 76a3b61..3d3b25b 100644
 --- a/src/MainWindow.cpp
 +++ b/src/MainWindow.cpp
 @@ -25,6 +25,8 @@
@@ -825,22 +825,6 @@ index 76a3b61..95ac79f 100644
      // Hamburger menu for when the menubar is hidden
      _hamburgerMenu = KStandardAction::hamburgerMenu(nullptr, nullptr, actionCollection());
      _hamburgerMenu->setShowMenuBarAction(_toggleMenuBarAction);
-@@ -601,6 +625,15 @@ void MainWindow::updateHamburgerMenu()
-         _hamburgerMenu->hideActionsOf(configureMenu);
-     }
- 
-+    // ChoutesOS: About Terminal straight in the menu, in place of the Help submenu.
-+    menu->addSeparator();
-+    if (QAction *about = collection->action(QStringLiteral("help_about_app"))) {
-+        menu->addAction(about);
-+        if (auto helpMenu = static_cast<QMenu *>(factory()->container(QStringLiteral("help"), this))) {
-+            _hamburgerMenu->hideActionsOf(helpMenu);
-+        }
-+    }
-+
-     _hamburgerMenu->hideActionsOf(toolBar());
- }
- 
 diff --git a/src/ViewManager.cpp b/src/ViewManager.cpp
 index 563e5a0..de573ea 100644
 --- a/src/ViewManager.cpp

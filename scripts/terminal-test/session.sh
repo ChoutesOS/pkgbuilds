@@ -51,7 +51,8 @@ else
   xdotool mousedown 1; sleep 0.2; xdotool mouseup 1; sleep 2
   xdotool getmouselocation
   shot terminal-menu 1
-  xdotool key Up Return
+  # Help is the line above More; its only line is About Terminal.
+  xdotool key Up Up Right; sleep 1; xdotool key Return
 fi
 shot terminal-about 4
 xdotool search --name 'About' 2>/dev/null | while read -r w; do xdotool windowclose "$w" 2>/dev/null; done
