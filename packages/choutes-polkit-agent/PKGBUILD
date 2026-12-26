@@ -8,7 +8,7 @@
 # from pacman. The sources are in agent/.
 pkgname=choutes-polkit-agent
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Administrator password prompt of ChoutesOS'
 arch=('x86_64')
 url='https://choutes.com'
