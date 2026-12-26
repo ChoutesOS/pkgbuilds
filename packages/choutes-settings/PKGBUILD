@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=40
+pkgrel=41
 pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
@@ -10,7 +10,8 @@ license=('GPL-3.0-or-later')
 conflicts=('choutesos-settings')
 replaces=('choutesos-settings')
 backup=('var/lib/flatpak/overrides/global')
-depends=('flatpak' 'zram-generator' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2')
+# imagemagick and chafa: the picture of the ChoutesOS logo in fastfetch.
+depends=('flatpak' 'zram-generator' 'imagemagick' 'chafa' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2')
 install=choutes-settings.install
 source=('60-choutes-xdg.conf'
         '69-choutes-ioscheduler.rules'
@@ -45,6 +46,8 @@ source=('60-choutes-xdg.conf'
         'choutes-pacman-command'
         'choutes-aur-command'
         'fastfetch-config.jsonc'
+        'fastfetch-tty.jsonc'
+        'fastfetch-logo.png'
         'fastfetch-logo.txt'
         'flatpak-overrides-global'
         'gtk4-user.css'
@@ -126,7 +129,9 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             'a902561dc652ca48a271c6e4b6342b6b7bc84d057990871af77ce305dd51fbc2'
             'a9a383394c2520c8ef6c10465a3c7b479ecbf7f239eabe7094f2cb8a9bcf6932'
             'ed55225490c20cd83a736edd30c6a8d593228621cb6700dd487eebe7a092fe05'
-            '4b6dfc35d2c70276ba3f0facb90dbc44ff53331c2df8f515eff4bfcfe57acacc'
+            'b40926c01c561a92dd703c562cabda768fe22ba8a1cf35c82a8135ad54d5ab7b'
+            'eabdc55aabd7d8a7e7d457c7acfd9c456507393095af26b7b453163912fcf44b'
+            '7f835d0dc4abe19de1f8e0ca1bbc01f6e5f3bfa902fba00a7c4cd7d0e0189381'
             'baa0a97fec247509a508ee907107c048eb9895fd5ed4819a464dc73bb5b41bba'
             'd38025a0ec814c40cd74aff886b424ed34f71ea29752a8611cc109c126a3e16a'
             '52f7ba098a79f8d93c53f5a90249fd4a2b09667368ce62aee011aa341bb81db1'
@@ -169,9 +174,9 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '190f82366d69bafd9f778643fa61cbf6b7e431b7c4f68951ae5a6a815bdb1159'
             '51371fbca2494a9e890ea6f8d84060b9c49854a7cf06ff6fb6a1066fb783eb6c'
             'aaa1793f8c810bf9a7f2512a637630ea92d39ac9fd18eaecf292df6bbaebf59a'
-            'aeafe7647e6a46b64b89db7c47c41d47d551007e93445e8aa573ec58d96c25dd'
-            'ec367b42194e22a6659f6bf2ec52981440316e346b28072bdbf9872c06bafd12'
-            '78ab5b389fa22f89a53cad19efaef15aa453ec6a03b33f59be878be3c782e37c'
+            'ae1ffba174ad556b105f999ceefeb8a22ec5464fe25a7de324e788e40f1c3db5'
+            '57bfe386d1ff46c5119da89af79c80817b6cd4cd53b1f566535215af3fbc26d5'
+            '87f46486109a9855dc154f02e3c5762c8c8e3d376778e889c60702c6f8122b50'
             'd4957512f66af951c35312aae412a9e6564ee2310f398a8f42182f9836d0bfc3'
             '41d287ac264a6fdf75b4e64cff19e7a0e3252e72bd666a2390697f24042fef31'
             '1e179a1e8897d99fde501df11ea7200b4f353d591320fa832f698f62b5e8581c'
@@ -191,6 +196,8 @@ package() {
   install -Dm644 kwalletrc "${pkgdir}/etc/xdg/kwalletrc"
   install -Dm644 mimeapps.list "${pkgdir}/etc/xdg/mimeapps.list"
   install -Dm644 fastfetch-config.jsonc "${pkgdir}/etc/xdg/fastfetch/config.jsonc"
+  install -Dm644 fastfetch-tty.jsonc "${pkgdir}/usr/share/choutes/fastfetch/tty.jsonc"
+  install -Dm644 fastfetch-logo.png "${pkgdir}/usr/share/choutes/fastfetch/logo.png"
   install -Dm644 fastfetch-logo.txt "${pkgdir}/usr/share/choutes/fastfetch/logo.txt"
   install -Dm644 baloofilerc "${pkgdir}/etc/xdg/baloofilerc"
   # File transfers in a window of their own (like Windows): a widget in the system tray, without an
