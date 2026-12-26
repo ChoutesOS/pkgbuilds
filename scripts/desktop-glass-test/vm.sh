@@ -135,6 +135,36 @@ music() {
   shot "${tag}-08-music-paused"
   vs 'pkill -x elisa'; sleep 3
 }
+# What Settings turns on and off: auto-hide, the rust-glass of the taskbar, the music widgets
+# (also after a desktop reset, as a change of look does), the weather widget and its city.
+settings_switches() {
+  local tag="$1"
+  vs '/usr/lib/choutes/taskbar-autohide off; /usr/lib/choutes/taskbar-autohide status; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var p = panels(); for (var i = 0; i < p.length; i++) print(p[i].id + \" \" + p[i].hiding + \" \" + p[i].opacity);"' || true
+  vs 'kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects --type bool false; /usr/lib/choutes/taskbar-autohide apply' || true
+  q move $((W / 2)) $((H / 3)); sleep 6
+  shot "${tag}-50-glass-off"
+  vs 'kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects --type bool true; /usr/lib/choutes/taskbar-autohide on' || true
+  sleep 6
+  shot "${tag}-51-glass-on"
+  vs '/usr/lib/choutes/weather-settings place Tokyo 35.6895 139.6917; /usr/lib/choutes/weather-settings unit c; /usr/lib/choutes/weather-settings status' || true
+  sleep 15
+  shot "${tag}-52-weather-tokyo"
+  vs '/usr/lib/choutes/weather-settings off' || true; sleep 6
+  shot "${tag}-53-weather-off"
+  vs '/usr/lib/choutes/weather-settings on; /usr/lib/choutes/weather-settings place "" ; /usr/lib/choutes/weather-settings status' || true
+  vs '/usr/lib/choutes/music-widgets off; /usr/lib/choutes/music-widgets status' || true; sleep 6
+  shot "${tag}-54-music-off"
+  vs '/usr/lib/choutes/music-widgets on; /usr/lib/choutes/music-widgets status' || true
+  # A desktop reset drops the desktop widgets; the service at login brings them back.
+  vs 'plasma-apply-lookandfeel -a org.choutes.desktop --resetLayout > /dev/null 2>&1; sleep 12; /usr/lib/choutes/music-widgets apply; grep -cE "plugin=(luisbocanegra.audio.visualizer|com.github.ocelotshark.spotifylyrics|com.mcc45tr.musicplayer)$" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; systemctl --user is-enabled choutes-music-widgets.service' || true
+  q move $((W / 2)) $((H / 3)); sleep 6
+  shot "${tag}-55-after-reset"
+  echo "--- system sounds (mean and peak, dB) and the bin icon:"
+  vs 'for f in /usr/share/sounds/choutes/stereo/desktop-login.oga /usr/share/sounds/choutes/stereo/message-new-instant.oga; do [ -e "$f" ] && ffmpeg -hide_banner -i "$f" -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" | sed "s|^|$(basename $f) |"; done; ls -l /usr/share/icons/Choutes/scalable/places/; grep -A4 "scalable/places" /usr/share/icons/Choutes/index.theme' || true
+  vs 'setsid -f dolphin trash:/ > /dev/null 2>&1'; sleep 8
+  shot "${tag}-56-bin"
+  vs 'pkill -x dolphin' || true; sleep 2
+}
 # The settings of the clock and weather widget: the button under the pointer, the settings,
 # a search for Tokyo, the first result picked. Then the widget with Tokyo (set by a script, as
 # the settings window is closed without applying), then back to the time zone.
@@ -399,14 +429,21 @@ functions_test() {
   q move 26 $((H - 26)); sleep 1; q click; sleep 3
   shot "${tag}-33-menu-names"
   q keys esc; sleep 2
-  # The five taskbar styles (no window open: a big window hides the bars).
+  # The four taskbar styles (no window open: a big window hides the bars), each with its Start.
   vs 'pkill -x konsole' || true; sleep 2
-  for style in classic seven dock side islands; do
+  vs '/usr/lib/choutes/taskbar-style --list'
+  for style in bar dock side islands; do
     vs "/usr/lib/choutes/taskbar-style ${style}" || true
     sleep 18
+    vs 'kreadconfig6 --file choutesshellrc --group Appearance --key Look; ls ~/.config/klassy 2>/dev/null' || true
     q move $((W / 2)) $((H / 2)); sleep 1
     shot "${tag}-4x-style-${style}"
+    q keys meta_l; sleep 4
+    shot "${tag}-4x-style-${style}-start"
+    q keys esc; sleep 2
   done
+  # An account that had the old Classic style: the Full Bar and the ChoutesOS decoration at login.
+  vs 'kwriteconfig6 --file choutesrc --group Taskbar --key Style seven; mkdir -p ~/.config/klassy; printf "# ChoutesOS taskbar style \"seven\": old\n" > ~/.config/klassy/klassyrc; /usr/lib/choutes/tray-tidy; /usr/lib/choutes/taskbar-style --current; ls ~/.config/klassy' || true
   # Right-click on the taskbar after the styles: still no panel settings.
   q move $((W / 2 - 200)) $((H - 26)); sleep 1; q click right; sleep 3
   shot "${tag}-4y-taskbar-menu-after-styles"
@@ -486,7 +523,7 @@ vs 'kreadconfig6 --file kdeglobals --group General --key ColorScheme; journalctl
 popups dark
 functions_test dark
 music dark
-weather_settings dark
+settings_switches dark
 vs 'journalctl --user -b --no-pager -o cat | grep -iE "music widgets 1.[12].0|lyric|lrclib|org.choutes.menu|kickoff" | tail -12'
 vs "grep -B2 -A12 spotifylyrics ~/.config/plasma-org.kde.plasma.desktop-appletsrc | grep -E '^\\[|transparentBackground'" || true
 window_frames dark
