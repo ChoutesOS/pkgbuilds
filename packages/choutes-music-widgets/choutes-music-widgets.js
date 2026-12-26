@@ -134,11 +134,17 @@ try {
 
 // Settings > Personalization > Desktop turns the music widgets on or off (kdeglobals [ChoutesOS]
 // MusicWidgets, on when not set; /usr/lib/choutes/music-widgets).
+// /usr/lib/choutes/music-widgets passes the setting as it is now (musicOnNow); Plasma's own copy
+// of kdeglobals is the one from when it started.
 var musicOn = true;
-try {
-    musicOn = String(ConfigFile("kdeglobals", "ChoutesOS").readEntry("MusicWidgets", "true")).toLowerCase() !== "false";
-} catch (error) {
-    print("ChoutesOS: " + error);
+if (typeof musicOnNow !== "undefined") {
+    musicOn = musicOnNow !== "off";
+} else {
+    try {
+        musicOn = String(ConfigFile("kdeglobals", "ChoutesOS").readEntry("MusicWidgets", "true")).toLowerCase() !== "false";
+    } catch (error) {
+        print("ChoutesOS: " + error);
+    }
 }
 
 if (musicOn && desktop !== null && !hasMusicWidget(desktop)) {

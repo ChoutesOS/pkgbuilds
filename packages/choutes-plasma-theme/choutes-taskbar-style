@@ -50,7 +50,7 @@ style="" ; for s in "${styles[@]}"; do [[ "$(field "$s" 0)" == "${want}" ]] && s
 id="$(field "$style" 0)"
 
 # The taskbar, made by Plasma itself.
-script="$(cat "${data}/styles.js")"$'\n'"choutesStyle(\"${id}\");"
+script="$(/usr/lib/choutes/settings-now 2>/dev/null)$(cat "${data}/styles.js")"$'\n'"choutesStyle(\"${id}\");"
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "${script}"
 
 # The Start menu of the style.

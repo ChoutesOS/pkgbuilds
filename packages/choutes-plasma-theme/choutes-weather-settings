@@ -27,4 +27,4 @@ case "$1" in
   *) echo "usage: weather-settings on|off|place|unit|status" >&2; exit 2 ;;
 esac
 exec dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell \
-  org.kde.PlasmaShell.evaluateScript "string:$(cat /usr/share/choutes/weather-apply.js)"
+  org.kde.PlasmaShell.evaluateScript "string:$(/usr/lib/choutes/settings-now)$(cat /usr/share/choutes/weather-apply.js)"

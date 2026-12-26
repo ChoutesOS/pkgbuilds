@@ -100,6 +100,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-taskbar-autohide'
         'weather-apply.js'
         'choutes-weather-settings'
+        'choutes-settings-now'
         'choutes-lockscreen.hook'
         'choutes-lockscreen-remove.hook'
         'choutes-favorites-fix'
@@ -174,9 +175,9 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            '5cd21c7f2c1fe9d8a529c61f4097da8f9f6505c985b293a26835ff04f1cd8f8d'
+            '80d51156eb9ae4e29937ff95f1cf30a7214db598ab69f01b3750c6b725e0c1f7'
             'fd79f960f0fb5d556768daab674ccb857b7be7fc8ed0f888b3d8966bafa33dea'
-            '762d795408a4f9c29c81f9a8601d685f8af79b7d8764f374579611fd4932f74d'
+            '2d0d143517e0a5a5a00016c334c1a12c69f04bc3a8c6f55a37db313e794045fc'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
             '6fd3d8db61877944082bc312dd0fa814b64dd74d761bded3f202629a339bcb29'
             '744dc2e6a21291a3211775ebeae02eb0e276e61d749f06eb39795867aa0e911a'
@@ -187,7 +188,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
             '869f255eaf9fcd7ca1de315493c294f207fdabc650ab4915831576069d9d5390'
             'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
-            'c3ad26bc28572bb82aef90366160e253fadd57ce91efe6c1f6be9cac99d551db'
+            '620ec87f890ccd8a7964616173b41e481a665336cb8a823a9d61c8fa9a2766af'
             '0ac44b1888e8047a21a4afafef52a61defb0c67f0f76734d1a9ca06c18b70beb'
             'a6f8d3364af1e751a18045b1a273d4d3c44bef211e4a034dcd062b3280855c7a'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
@@ -379,6 +380,8 @@ PY
   cat "${srcdir}/choutes-taskbar.js" "${srcdir}/taskbar-autohide.js" > "${pkgdir}/usr/share/choutes/taskbar-autohide.js"
   chmod 644 "${pkgdir}/usr/share/choutes/taskbar-autohide.js"
   install -Dm755 "${srcdir}/choutes-taskbar-autohide" "${pkgdir}/usr/lib/choutes/taskbar-autohide"
+  # The settings of Settings as they are now, for the helpers above (Plasma keeps an old copy).
+  install -Dm755 "${srcdir}/choutes-settings-now" "${pkgdir}/usr/lib/choutes/settings-now"
   install -Dm644 "${srcdir}/choutes-tray-tidy.service" "${pkgdir}/usr/lib/systemd/user/choutes-tray-tidy.service"
   install -d "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants"
   ln -sf ../choutes-tray-tidy.service "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants/choutes-tray-tidy.service"

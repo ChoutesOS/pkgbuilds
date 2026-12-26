@@ -20,4 +20,4 @@ if [ -n "$value" ]; then
   kwriteconfig6 --file kdeglobals --group ChoutesOS --key TaskbarAutoHide --type bool "$value" || exit 1
 fi
 exec dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell \
-  org.kde.PlasmaShell.evaluateScript "string:$(cat /usr/share/choutes/taskbar-autohide.js)"
+  org.kde.PlasmaShell.evaluateScript "string:$(/usr/lib/choutes/settings-now)$(cat /usr/share/choutes/taskbar-autohide.js)"

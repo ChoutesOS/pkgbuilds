@@ -21,6 +21,32 @@ PlasmoidItem {
 
     Plasmoid.hasConfigurationInterface: false
 
+    // ChoutesOS has no Edit Mode: the desktop and the taskbar change only in ChoutesOS Settings.
+    // Start is on the taskbar in every look, so it hides the "Enter Edit Mode" entry that Plasma
+    // puts on the menu of each desktop widget, and turns Edit Mode off again at once if anything
+    // (a shortcut, an old menu, a script) turns it on.
+    readonly property var corona: Plasmoid.containment ? Plasmoid.containment.corona : null
+    readonly property var editAction: corona ? corona.action("edit mode") : null
+    function noEditMode() {
+        if (editAction && (editAction.visible || editAction.enabled)) {
+            editAction.visible = false
+            editAction.enabled = false
+        }
+        if (corona && corona.editMode)
+            corona.editMode = false
+    }
+    onEditActionChanged: noEditMode()
+    Connections {
+        target: root.corona
+        function onEditModeChanged() { root.noEditMode() }
+        function onImmutabilityChanged() { root.noEditMode() }
+    }
+    Connections {
+        target: root.editAction
+        function onVisibleChanged() { root.noEditMode() }
+        function onEnabledChanged() { root.noEditMode() }
+    }
+
     preferredRepresentation: compactRepresentation
     // the popup is this applet's own window, placed in the middle of the screen
     activationTogglesExpanded: false
@@ -153,6 +179,7 @@ PlasmoidItem {
 
     Component.onCompleted: {
         Plasmoid.removeInternalAction("alternatives")
+        noEditMode()
         Registry.add(root)
         warmTimer.start()
     }
