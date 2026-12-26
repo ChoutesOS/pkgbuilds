@@ -10,6 +10,7 @@
 //   dock     a thin bar along the top and a floating dock of apps at the bottom
 //   side     one bar along the left side of the screen
 
+choutesMenusOff();   // before the bars are made: Plasma reads their menus then
 choutesUnlock();     // the bars are made again: the desktop may be locked
 
 var choutesStyleWidgets = ["org.choutes.menu", "org.kde.plasma.kickoff", "org.choutes.search",
@@ -103,12 +104,38 @@ function choutesStyleApps(bar, saved, fill) {
     return tasks;
 }
 
+// With choutes-shell the ChoutesOS widgets go on the bars straight away, in their order (the tray,
+// the quick settings, then the clock with the notifications), as in layout.js: swapped in later,
+// the clock landed before the tray.
+function choutesStyleShell() {
+    var known = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];
+    return known.indexOf("org.choutes.start") >= 0 && known.indexOf("org.choutes.quicksettings") >= 0
+        && known.indexOf("org.choutes.clock") >= 0;
+}
+
 // The tray, without its own bell: the bell of the taskbar sits after the clock.
 function choutesStyleTray(bar) {
-    choutesTrayNoBell(bar.addWidget("org.kde.plasma.systemtray"));
+    var tray = bar.addWidget("org.kde.plasma.systemtray");
+    choutesTrayNoBell(tray);
+    if (choutesStyleShell()) {
+        bar.addWidget("org.choutes.quicksettings");
+        try {
+            choutesTrayDrop(tray, choutesTrayShellItems);
+        } catch (error) {
+            print("ChoutesOS: tray " + error);
+        }
+    }
+}
+
+// The notifications (the bell), when the clock does not have them.
+function choutesStyleBell(bar) {
+    if (!choutesStyleShell())
+        bar.addWidget("org.kde.plasma.notifications");
 }
 
 function choutesStyleClock(bar, saved) {
+    if (choutesStyleShell())
+        return bar.addWidget("org.choutes.clock");
     var clock = bar.addWidget("org.kde.plasma.digitalclock");
     clock.currentConfigGroup = ["Appearance"];
     if (saved.clock !== null) {
@@ -149,7 +176,7 @@ function choutesStyleBuild(style, saved, screen) {
         choutesStyleApps(bar, saved, true);
         choutesStyleTray(bar);
         choutesStyleClock(bar, saved);
-        bar.addWidget("org.kde.plasma.notifications");
+        choutesStyleBell(bar);
     } else if (style === "dock") {
         var top = choutesStyleLongBar("top", screen, 30, false);
         choutesStyleMenu(top, saved, false);
@@ -159,7 +186,7 @@ function choutesStyleBuild(style, saved, screen) {
         var clock = choutesStyleClock(top, saved);
         clock.currentConfigGroup = ["Appearance"];
         clock.writeConfig("dateDisplayFormat", "BesideTime");
-        top.addWidget("org.kde.plasma.notifications");
+        choutesStyleBell(top);
         var dock = choutesBar("center", "bottom", screen, 56);
         choutesStyleApps(dock, saved, false);
         dock.hiding = choutesHiding();
@@ -172,7 +199,7 @@ function choutesStyleBuild(style, saved, screen) {
         side.addWidget("org.kde.plasma.panelspacer");
         choutesStyleTray(side);
         choutesStyleClock(side, saved);
-        side.addWidget("org.kde.plasma.notifications");
+        choutesStyleBell(side);
     } else {
         var left = choutesBar("left", "bottom", screen);
         choutesStyleMenu(left, saved, false);
@@ -182,7 +209,7 @@ function choutesStyleBuild(style, saved, screen) {
         var right = choutesBar("right", "bottom", left.screen, left.height);
         choutesStyleTray(right);
         choutesStyleClock(right, saved);
-        right.addWidget("org.kde.plasma.notifications");
+        choutesStyleBell(right);
     }
 }
 

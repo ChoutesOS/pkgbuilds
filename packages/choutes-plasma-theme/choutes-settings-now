@@ -1,0 +1,13 @@
+#!/bin/sh
+# ChoutesOS: the desktop settings of Settings (kdeglobals [ChoutesOS]) as they are on disk now, as
+# a line of script for the running desktop. Plasma keeps its own copy of kdeglobals from when it
+# started, so a setting changed in Settings would only reach the taskbar or the weather widget
+# after the next login; the helpers that apply a setting at once put this line before their script.
+printf 'var choutesSettingsNow = {'
+for key in TaskbarAutoHide TransparencyEffects WeatherWidget WeatherCity WeatherLatitude WeatherLongitude WeatherUnit; do
+  value=$(kreadconfig6 --file kdeglobals --group ChoutesOS --key "$key" --default "@unset@") || continue
+  [ "$value" = "@unset@" ] && continue
+  value=$(printf '%s' "$value" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\000-\037')
+  printf '"%s": "%s", ' "$key" "$value"
+done
+printf '};\n'

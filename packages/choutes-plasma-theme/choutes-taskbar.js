@@ -18,31 +18,32 @@ function choutesBarHeight(panel) {
     return screenHeight <= 800 ? 40 : screenHeight <= 1080 ? 44 : screenHeight <= 1440 ? 46 : 50;
 }
 
+// A setting of Settings (kdeglobals [ChoutesOS]). Plasma's copy of kdeglobals is the one from when it
+// started, so the helpers that apply a setting at once pass the values on disk now in
+// choutesSettingsNow (/usr/lib/choutes/settings-now); without them, Plasma's copy.
+function choutesSetting(key, fallback) {
+    if (typeof choutesSettingsNow !== "undefined" && choutesSettingsNow.hasOwnProperty(key))
+        return String(choutesSettingsNow[key]);
+    try {
+        var value = ConfigFile("kdeglobals", "ChoutesOS").readEntry(key, fallback);
+        return value === undefined || value === null ? fallback : String(value);
+    } catch (error) {
+        print("ChoutesOS: setting " + key + " " + error);
+        return fallback;
+    }
+}
+
 // How the taskbar hides, from Settings > Personalization > Taskbar ("Hide the taskbar
 // automatically", kdeglobals [ChoutesOS] TaskbarAutoHide, on when not set): out of the way of a
 // window that covers it and back when the pointer touches the edge, or always shown.
 function choutesHiding() {
-    try {
-        var settings = ConfigFile("kdeglobals", "ChoutesOS");
-        if (String(settings.readEntry("TaskbarAutoHide", "true")).toLowerCase() === "false")
-            return "none";
-    } catch (error) {
-        print("ChoutesOS: auto-hide " + error);
-    }
-    return "dodgewindows";
+    return choutesSetting("TaskbarAutoHide", "true").toLowerCase() === "false" ? "none" : "dodgewindows";
 }
 
 // The glass of the taskbar follows the rust-glass switch of Settings (kdeglobals [ChoutesOS]
 // TransparencyEffects, on when not set): glass when it is on, a solid bar when it is off.
 function choutesOpacity() {
-    try {
-        var settings = ConfigFile("kdeglobals", "ChoutesOS");
-        if (String(settings.readEntry("TransparencyEffects", "true")).toLowerCase() === "false")
-            return "opaque";
-    } catch (error) {
-        print("ChoutesOS: glass " + error);
-    }
-    return "adaptive";
+    return choutesSetting("TransparencyEffects", "true").toLowerCase() === "false" ? "opaque" : "adaptive";
 }
 
 // One round floating bar at the given place ("left", "center" or "right"), as long as its widgets.
@@ -478,6 +479,17 @@ function choutesMenuOff(plugins, type, defaults, entries) {
         menu.writeEntry(entries[i], false);
 }
 
+// The right-click menus of the desktop and the taskbar without Edit Mode, Add Widgets and panel
+// settings. Plasma reads them when it makes a desktop or a taskbar, so a layout calls this first,
+// before it makes any (layout.js), and every lock calls it again.
+function choutesMenusOff() {
+    var plugins = ConfigFile("plasma-org.kde.plasma.desktop-appletsrc", "ActionPlugins");
+    choutesMenuOff(plugins, "0", {"RightButton;NoModifier": "org.kde.contextmenu", "MiddleButton;NoModifier": "org.kde.paste"},
+                   ["desktop edit mode", "edit mode", "add widgets", "_add panel", "manage activities", "remove", "configure"]);
+    choutesMenuOff(plugins, "1", {"RightButton;NoModifier": "org.kde.contextmenu"},
+                   ["add widgets", "configure", "remove"]);
+}
+
 function choutesLock() {
     var bars = panels();
     for (var p = 0; p < bars.length; p++) {
@@ -492,11 +504,7 @@ function choutesLock() {
         for (var i = 0; i < items.length; i++)
             items[i].locked = true;
     }
-    var plugins = ConfigFile("plasma-org.kde.plasma.desktop-appletsrc", "ActionPlugins");
-    choutesMenuOff(plugins, "0", {"RightButton;NoModifier": "org.kde.contextmenu", "MiddleButton;NoModifier": "org.kde.paste"},
-                   ["desktop edit mode", "edit mode", "add widgets", "_add panel", "manage activities", "remove", "configure"]);
-    choutesMenuOff(plugins, "1", {"RightButton;NoModifier": "org.kde.contextmenu"},
-                   ["add widgets", "configure", "remove"]);
+    choutesMenusOff();
     // The menus above are read when Plasma starts. A layout made while Plasma runs (a new look in
     // Settings) keeps its menus until then, so the whole desktop is locked as well: a locked desktop
     // has no "Enter Edit Mode", and no "Desktop and Wallpaper" (allow_configure_when_locked=false).

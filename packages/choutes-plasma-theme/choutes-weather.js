@@ -1,33 +1,19 @@
 // The weather widget is set in Settings, not on the widget (kdeglobals [ChoutesOS]: WeatherWidget
 // on or off, on when not set; WeatherCity, WeatherLatitude, WeatherLongitude and WeatherUnit, the
 // place and the unit; /usr/lib/choutes/weather-settings).
-function choutesWeatherConfig() {
-    try {
-        return ConfigFile("kdeglobals", "ChoutesOS");
-    } catch (error) {
-        print("ChoutesOS: " + error);
-        return null;
-    }
-}
-
 function choutesWeatherOn() {
-    var settings = choutesWeatherConfig();
-    return !settings || String(settings.readEntry("WeatherWidget", "true")).toLowerCase() !== "false";
+    return choutesSetting("WeatherWidget", "true").toLowerCase() !== "false";
 }
 
 // The place and the unit of Settings on a weather widget; nothing changes where Settings has none.
 function choutesWeatherSettings(applet) {
-    var settings = choutesWeatherConfig();
-    if (!settings)
-        return;
     var keys = { city: "WeatherCity", latitude: "WeatherLatitude", longitude: "WeatherLongitude", unit: "WeatherUnit" };
     applet.currentConfigGroup = ["General"];
     var changed = false;
     for (var key in keys) {
-        var value = settings.readEntry(keys[key], "\u0001");
-        if (value === undefined || value === null || String(value) === "\u0001")
+        var value = choutesSetting(keys[key], "\u0001");
+        if (value === "\u0001")
             continue;   // not set in Settings
-        value = String(value);
         applet.writeConfig(key, key === "unit" ? (value === "c" ? 1 : value === "f" ? 2 : 0) : value);
         changed = true;
     }

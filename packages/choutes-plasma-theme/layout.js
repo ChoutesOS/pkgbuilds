@@ -3,6 +3,7 @@
 // round floating bars, the menu and the search bar on the left, the apps in the middle, the tray
 // and the clock on the right.
 
+choutesMenusOff();   // before the desktop and the bars are made: Plasma reads their menus then
 choutesUnlock();     // a new look while Plasma runs: the desktop may be locked
 var wallpaper = "file:///usr/share/wallpapers/Choutes-Night/";
 var desktopsArray = desktopsForActivity(currentActivity());
