@@ -78,7 +78,7 @@ BlurBehind::BlurBehind(QObject *parent)
     m_transparency = transparencyEffects(m_globals);
     m_watcher = KConfigWatcher::create(m_globals);
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
-        if (group.name() == u"Choutes"_s) {
+        if (group.name() == u"ChoutesOS"_s) {
             m_transparency = transparencyEffects(m_globals);
             m_again = true;
             schedule();
@@ -94,7 +94,7 @@ BlurBehind::~BlurBehind()
 
 bool BlurBehind::transparencyEffects(const KSharedConfig::Ptr &config)
 {
-    return config->group(u"Choutes"_s).readEntry("TransparencyEffects", true);
+    return config->group(u"ChoutesOS"_s).readEntry("TransparencyEffects", true);
 }
 
 QRegion BlurBehind::roundedRegion(const QRect &rect, qreal radius)
