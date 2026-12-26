@@ -501,6 +501,8 @@ vm 'sudo pacman -Sy --noconfirm archlinux-keyring > /dev/null && sudo pacman -Su
   printf "\n[choutes]\nServer = https://packages.choutes.com/\$arch\n" | sudo tee -a /etc/pacman.conf > /dev/null
   sudo pacman -Sy --noconfirm --needed choutes-wallpapers > /tmp/choutes.log 2>&1; echo "wallpapers: $?"; tail -2 /tmp/choutes.log
   sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-music-widgets-*.pkg.tar.zst ~/choutes-polkit-agent-*.pkg.tar.zst ~/choutes-memory-*.pkg.tar.zst ~/choutes-ui-*.pkg.tar.zst ~/choutes-shell-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst | tail -2
+  # As on a ChoutesOS system (choutes-settings): launchers renamed for ChoutesOS come first.
+  printf "%s\n" "XDG_DATA_DIRS=/var/lib/choutes/xdg:\${XDG_DATA_DIRS:-/usr/local/share/:/usr/share/}" | sudo tee /usr/lib/environment.d/60-choutes-xdg.conf
   # A test song: tones with the tags of a known song, so that the lyrics line finds its words.
   mkdir -p ~/Music
   ffmpeg -loglevel error -f lavfi -i "sine=frequency=220:duration=369" -f lavfi -i "sine=frequency=330:duration=369" -f lavfi -i "anoisesrc=d=369:c=pink:a=0.08" -filter_complex "[0][1][2]amix=inputs=3,volume=2,apulsator=hz=2" -metadata title="Get Lucky" -metadata artist="Daft Punk" -metadata album="Random Access Memories" ~/Music/song.ogg; ls -l ~/Music
