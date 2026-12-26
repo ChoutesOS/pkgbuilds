@@ -46,7 +46,10 @@ else
   # The menu button at the top right; About is its last line.
   read -r ax ay aw < <(xwininfo -id "${wid}" | awk '/Absolute upper-left X/{x=$4} /Absolute upper-left Y/{y=$4} /Width:/{w=$2} END{print x, y, w}')
   echo "window at ${ax},${ay} width ${aw}"
-  xdotool mousemove $((ax + aw - 18)) $((ay + 18)) click 1; sleep 2
+  xdotool mousemove --sync $((ax + aw - 40)) $((ay + 18)); sleep 0.5
+  xdotool mousemove --sync $((ax + aw - 18)) $((ay + 18)); sleep 0.8
+  xdotool mousedown 1; sleep 0.2; xdotool mouseup 1; sleep 2
+  xdotool getmouselocation
   shot terminal-menu 1
   xdotool key Up Return
 fi
