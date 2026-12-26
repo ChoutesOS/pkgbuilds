@@ -134,6 +134,8 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-plasma-theme-overlay-0.18.0.tar.gz'
         'choutes-rounded-corners.kwinrc'
         'choutes-app-icons.py'
+        'choutes-user-trash.svg'
+        'choutes-user-trash-full.svg'
         'choutes-sounds-fix'
         'choutes-sounds.sh')
 sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
@@ -247,6 +249,8 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'bbe5925c3f1d5a7f2ae6727f20fad441757a24a8ed2ef7b0ab7bf58a2e004eb8'
             '27ed0c00ec1ac0ee69beb00dd226ca96102eaf64277699174d36e323397609a5'
             '1cef176e9d2e504fec7024df0f0891a926a11e816ca51e41d41798b8838eef6a'
+            'da63780b2ab335ec75f189a4088fd4e50cf1eda865d47cd44a471e4a1be9a8f1'
+            '271f05541aea35fdac8147f581afb70d1b31ccb55a5d40157a72b29c5b395a26'
             '374686407ba95cbb6b583dabcba8309c1580365f2b5fe0678990036269ab3689'
             '1a03dce67b2fc947a8ed13178ec03c083fa072b65eb024befef57707684ea693')
 
@@ -625,10 +629,17 @@ Name=Choutes
 Comment=Choutes icon theme, based on Fluent with ChoutesOS purple folders and ChoutesOS app icons
 Inherits=Choutes-purple-dark,Papirus-Dark,breeze-dark,hicolor
 Example=folder
-Directories=scalable/apps
+Directories=scalable/apps,scalable/places
 
 [scalable/apps]
 Context=Applications
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+
+[scalable/places]
+Context=Places
 Size=48
 MinSize=16
 MaxSize=512
@@ -640,6 +651,12 @@ EOT
   for name in org.kde.dolphin system-file-manager; do
     ln -s ../../../Choutes-purple/scalable/places/folder.svg "${theme}/scalable/apps/${name}.svg"
   done
+  # 0.22.0: the bin of ChoutesOS (empty and with something in it), its own purple glass bin.
+  install -d "${theme}/scalable/places"
+  install -m644 "${srcdir}/choutes-user-trash.svg" "${theme}/scalable/places/user-trash.svg"
+  install -m644 "${srcdir}/choutes-user-trash-full.svg" "${theme}/scalable/places/user-trash-full.svg"
+  ln -s user-trash.svg "${theme}/scalable/places/trashcan_empty.svg"
+  ln -s user-trash-full.svg "${theme}/scalable/places/trashcan_full.svg"
   install -Dm644 "${srcdir}/Fluent-icon-theme/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING.Fluent"
   # What's New (choutes-apps) reads the Discord icon from the old WhiteSur path; keep it working.
   install -d "${icons}/Choutes-purple/apps/scalable"
@@ -657,6 +674,11 @@ EOT
   for file in "${theme}"/scalable/apps/*.svg; do
     ln -s "../../../Choutes/scalable/apps/${file##*/}" "${light_icons}/scalable/apps/${file##*/}"
   done
+  install -d "${light_icons}/scalable/places"
+  for file in "${theme}"/scalable/places/*.svg; do
+    ln -s "../../../Choutes/scalable/places/${file##*/}" "${light_icons}/scalable/places/${file##*/}"
+  done
+  [[ -f "${light_icons}/scalable/places/user-trash.svg" ]] || { echo "the light icons have no ChoutesOS bin" >&2; return 1; }
   [[ -f "${light_icons}/scalable/apps/choutes-store.svg" && -f "${light_icons}/scalable/apps/org.kde.dolphin.svg" ]] \
     || { echo "the light icons have no ChoutesOS app icons" >&2; return 1; }
   # The start menu logo: the purple ChoutesOS logo, the same on dark and light panels.
