@@ -8230,11 +8230,6 @@ class Settings(Gtk.Box):
         self.checkbox_discord_rpc = Gtk.CheckButton(label="Discord RPC")
         self.checkbox_discord_rpc.set_tooltip_text(_("Shows the running game as your Discord activity"))
 
-        self.label_support = Gtk.Label(label=_("Support the Project"))
-        self.label_support.set_halign(Gtk.Align.START)
-
-        button_kofi, button_paypal = make_donate_buttons()
-
         self.button_cancel = Gtk.Button(label=_("Cancel"))
         self.button_cancel.connect("clicked", lambda widget: self.response(Gtk.ResponseType.CANCEL))
         self.button_cancel.set_hexpand(True)
@@ -8400,10 +8395,6 @@ class Settings(Gtk.Box):
             sidebar.append(button)
 
         sidebar.append(Gtk.Box(vexpand=True))
-        self.label_support.set_margin_start(6)
-        self.label_support.add_css_class("section-title")
-        sidebar.append(self.label_support)
-        sidebar.append(section_row(button_kofi, button_paypal))
 
         content_scroll = Gtk.ScrolledWindow()
         content_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)

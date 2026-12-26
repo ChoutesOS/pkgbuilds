@@ -2169,29 +2169,6 @@ def extract_ico(exe_path, output_path):
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def make_donate_buttons():
-    add_css_once("donate_buttons", """
-    .paypal {
-        color: white;
-        background: #001C64;
-    }
-    .kofi {
-        color: white;
-        background: #1AC0FF;
-    }
-    """, Gtk.STYLE_PROVIDER_PRIORITY_USER)
-
-    button_kofi = Gtk.Button(label="Ko-fi")
-    button_kofi.connect("clicked", on_button_kofi_clicked)
-    button_kofi.add_css_class("kofi")
-
-    button_paypal = Gtk.Button(label="PayPal")
-    button_paypal.connect("clicked", on_button_paypal_clicked)
-    button_paypal.add_css_class("paypal")
-
-    return button_kofi, button_paypal
-
-
 def open_uri(widget, uri):
     def on_launched(launcher, result):
         try:
@@ -2200,14 +2177,6 @@ def open_uri(widget, uri):
             print(e.message)
 
     Gtk.UriLauncher.new(uri).launch(widget.get_root(), None, on_launched)
-
-
-def on_button_kofi_clicked(widget):
-    open_uri(widget, "https://ko-fi.com/K3K210EMDU")
-
-
-def on_button_paypal_clicked(widget):
-    open_uri(widget, "https://www.paypal.com/donate/?business=57PP9DVD3VWAN&no_recurring=0&currency_code=USD")
 
 
 def is_env_assignment(arg):
@@ -3938,86 +3907,6 @@ class ChoutesPlaySplash(HiDpiMixin):
         if self.pulse_source is not None:
             GLib.source_remove(self.pulse_source)
             self.pulse_source = None
-
-
-class ChoutesPlayDonate(HiDpiMixin):
-    def __init__(self):
-        apply_runner_theme(_load_config())
-        load_frame_css()
-        self.loop = GLib.MainLoop()
-
-        dialog = self.dialog = Gtk.Dialog(title="Choutes Play")
-        dialog.set_default_size(10, 10)
-        hide_dialog_action_area(dialog)
-        dialog.set_decorated(False)
-        dialog.set_resizable(False)
-
-        content_area = dialog.get_content_area()
-        content_area.set_halign(Gtk.Align.CENTER)
-        content_area.set_valign(Gtk.Align.CENTER)
-        content_area.set_vexpand(True)
-        content_area.set_hexpand(True)
-
-        frame = Gtk.Frame()
-        frame.set_label_align(0.5)
-        frame_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-
-        frame.set_child(frame_box)
-        content_area.append(frame)
-
-        box_top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        box_top.set_margin_start(20)
-        box_top.set_margin_end(20)
-        box_top.set_margin_top(20)
-        box_top.set_margin_bottom(20)
-
-        texture = self.new_texture_from_image(CHOUTES_PLAY_PNG_RASTER, 75, 75)
-        image = new_icon(texture)
-
-        label = Gtk.Label(label=_("Are you enjoying Choutes Play?"))
-        label.set_halign(Gtk.Align.CENTER)
-
-        label2 = Gtk.Label(
-            label = _("Please consider donating") + " ❤️"
-        )
-        label2.set_halign(Gtk.Align.CENTER)
-
-        button_kofi, button_paypal = make_donate_buttons()
-
-        checkbox = Gtk.CheckButton(label=_("Never show this message again"))
-        checkbox.set_halign(Gtk.Align.CENTER)
-
-        box_top.append(image)
-        box_top.append(label)
-        box_top.append(label2)
-        box_top.append(button_kofi)
-        box_top.append(button_paypal)
-        box_top.append(checkbox)
-
-        button_continue = Gtk.Button(label=_("Continue"))
-        button_continue.set_size_request(150, -1)
-        button_continue.set_hexpand(True)
-        button_continue.connect("clicked", lambda w: dialog.response(Gtk.ResponseType.OK))
-
-        box_bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        box_bottom.set_margin_start(10)
-        box_bottom.set_margin_end(10)
-        box_bottom.set_margin_bottom(10)
-        box_bottom.append(button_continue)
-
-        frame_box.append(box_top)
-        frame_box.append(box_bottom)
-
-        def on_dialog_response(dialog, response_id):
-            if response_id == Gtk.ResponseType.OK and checkbox.get_active():
-                print("checked", flush=True)
-            self.loop.quit()
-
-        dialog.connect("response", on_dialog_response)
-        dialog.present()
-
-    def run(self):
-        self.loop.run()
 
 
 class ChoutesPlaySaveConflict:

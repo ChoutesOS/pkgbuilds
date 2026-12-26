@@ -185,7 +185,8 @@ def rewrite_json_files(pairs):
                 # Only the old default changes; a runner the user picked stays.
                 if new.get("default-runner", "").strip('"') in ("Proton-CachyOS Latest", "Proton-CachyOS (System)", ""):
                     new["default-runner"] = "Choutes Proton"
-                new["show-donate"] = "False"
+                new.pop("show-donate", None)
+                new.pop("donate-last", None)
                 new["whats-new-enabled"] = "False"
             if new != data:
                 write_json(path, new)

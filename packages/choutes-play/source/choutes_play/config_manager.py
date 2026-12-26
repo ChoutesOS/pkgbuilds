@@ -31,8 +31,6 @@ class ConfigManager:
             'language': lang,
             'show-hidden': 'False',
             'automatic-updates': 'True',
-            'show-donate': 'False',
-            'donate-last': '',
             'whats-new-version': '',
             'whats-new-enabled': 'False',
             'appimage-update-check': 'True',

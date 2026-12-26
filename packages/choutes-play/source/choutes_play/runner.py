@@ -245,15 +245,6 @@ class ChoutesPlayRun:
         sys.exit(0)
 
     def start_process(self):
-        if self.show_donate:
-            if self.playtime >= 14400:
-                current_month = GLib.DateTime.new_now_local().format("%Y-%m")
-
-                if self.cfg.config.get("donate-last", "") != current_month:
-                    self.show_donate_dialog()
-                    self.cfg.set_value("donate-last", current_month)
-                    self.cfg.save_config()
-
         set_env("PROTON_EAC_RUNTIME", EAC_DIR)
         set_env("PROTON_BATTLEYE_RUNTIME", BE_DIR)
         set_env("PROTON_VOICE_FILES", VOICES_DIR)
@@ -554,15 +545,6 @@ class ChoutesPlayRun:
                     break
 
         start_and_watch(game_cmd, is_game=True)
-
-    def show_donate_dialog(self):
-        result = subprocess.run(
-            [sys.executable, "-m", "choutes_play.runner", "--donate"],
-            stdout=subprocess.PIPE, text=True, env=child_env(),
-        )
-        if result.stdout.strip() == "checked":
-            self.cfg.set_value("show-donate", False)
-            self.cfg.save_config()
 
     def clear_stop_request(self):
         try:
@@ -1202,7 +1184,6 @@ class ChoutesPlayRun:
         self.default_runner = self.cfg.config.get('default-runner', '')
         self.lossless_location = expand_path(self.cfg.config.get('lossless-location', ''))
         self.default_prefix = expand_path(self.cfg.config.get('default-prefix', ''))
-        self.show_donate = self.cfg.config.get('show-donate', 'False') == 'True'
         self.playtime = int(self.cfg.config.get("playtime", 0))
         self.automatic_updates = self.cfg.config.get('automatic-updates', 'True') == 'True'
 
@@ -1859,7 +1840,6 @@ def main():
     parser.add_argument("--logs", action="store_true")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--splash")
-    parser.add_argument("--donate", action="store_true")
     parser.add_argument("--dialog")
     parser.add_argument("--dialog-detail", default="")
     parser.add_argument("--save-conflict")
@@ -1868,8 +1848,6 @@ def main():
 
     if args.splash:
         run_window("ChoutesPlaySplash", args.splash)
-    elif args.donate:
-        run_window("ChoutesPlayDonate")
     elif args.dialog:
         run_window("ChoutesPlayMessage", args.dialog, args.dialog_detail)
     elif args.save_conflict:
