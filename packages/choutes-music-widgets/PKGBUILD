@@ -18,7 +18,7 @@
 # 1.3.0: the lyrics line sits exactly in the middle of the screen, as wide as the screen allows,
 # and the size of its words follows the screen size (choutes-music-widgets-1.3.0.js).
 # Also 1.3.0: Settings turns the widgets on or off (/usr/lib/choutes/music-widgets, kdeglobals
-# [ChoutesOS] MusicWidgets, on when not set), and every sign in puts them back on the desktop when
+# [ChoutesOS] MusicWidgets, on when not set), and every start of the desktop puts them back when
 # they are on and the look of the desktop was reset (choutes-music-widgets.service).
 pkgname=choutes-music-widgets
 pkgver=1.3.0
@@ -115,6 +115,6 @@ package() {
   install -Dm644 "${srcdir}/music-widgets-off.js" "${pkgdir}/usr/share/choutes/music-widgets-off.js"
   install -Dm755 "${srcdir}/choutes-music-widgets-ctl" "${pkgdir}/usr/lib/choutes/music-widgets"
   install -Dm644 "${srcdir}/choutes-music-widgets.service" "${pkgdir}/usr/lib/systemd/user/choutes-music-widgets.service"
-  install -d "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants"
-  ln -s ../choutes-music-widgets.service "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants/choutes-music-widgets.service"
+  install -d "${pkgdir}/usr/lib/systemd/user/plasma-plasmashell.service.wants"
+  ln -s ../choutes-music-widgets.service "${pkgdir}/usr/lib/systemd/user/plasma-plasmashell.service.wants/choutes-music-widgets.service"
 }

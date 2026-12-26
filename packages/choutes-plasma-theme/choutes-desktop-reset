@@ -1,0 +1,20 @@
+#!/bin/sh
+# ChoutesOS: puts the desktop and the taskbar back as a ChoutesOS look makes them.
+#   desktop-reset [look]   look: a ChoutesOS look package (org.choutes...); the one in use when left out
+# Plasma keeps the menus of the desktop as they were when it started, so after a new layout its
+# right-click menu would offer Edit Mode again until the next sign in. The desktop is started again
+# here, which reads the ChoutesOS menus, and the lock and the music widgets follow it by themselves
+# (choutes-tray-tidy and choutes-music-widgets start with the desktop).
+look="$1"
+[ -n "$look" ] || look="$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)"
+case "$look" in
+  org.choutes.*) ;;
+  *) echo "desktop-reset: not a ChoutesOS look: $look" >&2; exit 2 ;;
+esac
+# A new layout needs an unlocked desktop; the new layout locks it again (layout.js).
+dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+  org.kde.PlasmaShell.evaluateScript 'string:locked = false;' > /dev/null 2>&1 || true
+plasma-apply-lookandfeel --apply "$look" --resetLayout > /dev/null 2>&1 || exit 1
+# Plasma writes the new layout to disk a few seconds after it makes it.
+sleep 6
+exec systemctl --user restart plasma-plasmashell.service
