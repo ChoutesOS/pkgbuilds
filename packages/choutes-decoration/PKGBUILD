@@ -9,10 +9,12 @@
 # The decoration uses only the public KDecoration interface. If a new Plasma ever stops loading
 # it, KWin falls back to Breeze by itself, so an update never leaves windows without a title bar;
 # the package is then built again.
+# 1.2.0: the close, minimise, maximise and restore buttons are ChoutesOS's own shapes
+# (choutes-buttons.h).
 pkgname=choutes-decoration
 _klassy=6.7.4
 _commit=e131805ea1576c2195a41ed712c6a37cfad5fb44
-pkgver=1.1.0
+pkgver=1.2.0
 pkgrel=1
 pkgdesc='Window decoration and application style of ChoutesOS (Klassy with the ChoutesOS settings)'
 arch=('x86_64')
@@ -25,11 +27,18 @@ makedepends=('git' 'cmake' 'extra-cmake-modules' 'qt6-tools')
 provides=('klassy')
 conflicts=('klassy' 'klassy-git')
 source=("klassy::git+https://github.com/paulmcauley/klassy.git#commit=${_commit}"
-        'klassyrc')
+        'klassyrc'
+        'choutes-buttons.h')
 sha256sums=('SKIP'
-            '5beb0e6ee23861c83041208cd14739c16f98b0ca6ee3e25b1c87f4db8751e549')
+            '5beb0e6ee23861c83041208cd14739c16f98b0ca6ee3e25b1c87f4db8751e549'
+            '122402a731419ae70ae7426b7597a6dac5d09c7521c80ae548cf61a55bf6f372')
 
 prepare() {
+  # The window buttons of ChoutesOS (close, minimise, maximise, restore), in place of the shapes of
+  # the style named in klassyrc.
+  cp choutes-buttons.h klassy/libbreezecommon/stylecairncentered.h
+  grep -q 'ChoutesOS' klassy/libbreezecommon/stylecairncentered.h \
+    || { echo "the ChoutesOS window buttons are not in place" >&2; return 1; }
   # Roomier menus, like the rest of ChoutesOS: more space around each menu entry.
   sed -i -e 's/^static constexpr int MenuItem_MarginWidth = 4;/static constexpr int MenuItem_MarginWidth = 6;/' \
          -e 's/^static constexpr int MenuItem_MarginHeight = 4;/static constexpr int MenuItem_MarginHeight = 6;/' \
