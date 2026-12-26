@@ -2,7 +2,7 @@
 # Choutes Play is based on Faugus Launcher (https://github.com/Faugus/faugus-launcher, MIT).
 # Its source, renamed for ChoutesOS, is in ./source.
 pkgname=choutes-play
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
 pkgdesc='Choutes Play: the game launcher of ChoutesOS for Windows and Linux games'
 arch=('any')

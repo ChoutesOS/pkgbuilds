@@ -564,7 +564,8 @@
         "25.12.3.r20261226-1": "The sidebar has Pinned and Devices headings and shows how full each drive is. Right-click a pinned folder and pick Folder colour to give it one of eight colours. The Two panes button shows two folders side by side, to move files between them."
     },
     "choutes-play": {
-        "1.0.0-1": "Choutes Play replaces Faugus Launcher: the ChoutesOS game launcher for Windows and Linux games, with its own icon. Its default runner is Choutes Proton. Your games, prefixes, covers and settings move over by themselves when you sign in, the Faugus folder in your home becomes ChoutesPlay, and your menu, desktop and Steam shortcuts open Choutes Play. Games and prefixes you keep in other folders stay where they are."
+        "1.0.0-1": "Choutes Play replaces Faugus Launcher: the ChoutesOS game launcher for Windows and Linux games, with its own icon. Its default runner is Choutes Proton. Your games, prefixes, covers and settings move over by themselves when you sign in, the Faugus folder in your home becomes ChoutesPlay, and your menu, desktop and Steam shortcuts open Choutes Play. Games and prefixes you keep in other folders stay where they are.",
+        "1.1.0-1": "Choutes Play has the look of the other ChoutesOS apps: a sidebar with Home and Library, search at the top, a Home page with the game to continue, what is playing now and shelves of games, a Library with categories and sorting, and a page for each game with its playtime and stats. Rust-glass follows the Rust-glass effect switch in Settings, and the colours follow light and dark mode. The donate buttons and the monthly donate message are removed."
     },
     "choutes-proton": {
         "11.19-1": "Choutes Proton, the Proton build that runs Windows games in Choutes Play by default. You can also pick it in Steam."

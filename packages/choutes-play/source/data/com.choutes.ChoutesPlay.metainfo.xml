@@ -50,6 +50,11 @@
   </content_rating>
   <launchable type="desktop-id">com.choutes.ChoutesPlay.desktop</launchable>
   <releases>
+    <release version="1.1.0" date="2026-12-26">
+      <description>
+        <p>A new look that matches the other ChoutesOS apps: a sidebar with Home and Library, search at the top, a Home page with the game to continue and shelves of games, a Library with categories and sorting, and a page for each game with its stats. Rust-glass follows the Rust-glass effect switch in Settings. The donate buttons are removed.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-25">
       <description>
         <p>First release of Choutes Play, with Choutes Proton as the default runner. Games and settings from Faugus Launcher move over automatically.</p>

@@ -31,7 +31,7 @@ from choutes_play.core import github_api_headers, update_games_json, version_key
 from choutes_play.main_screen_nav import adjust_widget_value, carousel_move_coalesced, focus_bottom_bar_by_column, focus_flowbox_child, focus_top_bar, navigate_focus
 from choutes_play.tray_only import spawn as tray_only_spawn
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 GLib.set_prgname(APP_ID)
 
