@@ -1,5 +1,5 @@
 diff --git a/src/choutes/locations/locationnames.cpp b/src/choutes/locations/locationnames.cpp
-index a38bf9d..f18c262 100644
+index a38bf9d..5c8edb5 100644
 --- a/src/choutes/locations/locationnames.cpp
 +++ b/src/choutes/locations/locationnames.cpp
 @@ -10,6 +10,8 @@
@@ -11,20 +11,21 @@ index a38bf9d..f18c262 100644
  #include <KLocalizedString>
  #include <KUser>
  
-@@ -110,6 +112,12 @@ QString recycleBinName()
- {
-     return i18nc("@label the trash", "Bin");
+@@ -213,6 +215,13 @@ QUrl recycleBinUrl()
+     return QUrl(QStringLiteral("trash:/"));
  }
+ 
 +QString recycleBinIconName()
 +{
 +    // The trash worker keeps this up to date for every program, Files' own deletes included.
 +    const bool empty = KConfig(QStringLiteral("trashrc"), KConfig::SimpleConfig).group(QStringLiteral("Status")).readEntry("Empty", true);
 +    return empty ? QStringLiteral("user-trash") : QStringLiteral("user-trash-full");
 +}
- QString networkName()
++
+ QUrl networkUrl()
  {
-     return i18nc("@label computers and shared folders on the network", "Network");
-@@ -407,7 +415,7 @@ QList<Crumb> LocationNames::archiveCrumbs(const QUrl &url) const
+     return QUrl(QStringLiteral("smb:/"));
+@@ -407,7 +416,7 @@ QList<Crumb> LocationNames::archiveCrumbs(const QUrl &url) const
  
  QList<Crumb> LocationNames::trashCrumbs(const QUrl &url) const
  {
