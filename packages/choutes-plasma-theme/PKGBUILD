@@ -204,7 +204,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '520524038c943b129c2146206950828a73ea550b7a4c8fa755ec35cb3d19ec55'
             '67ff652e1073d60df9ee274eac65c5a373ca068726202d3afe02fa15c5c57794'
             '35cd0d441ee37709ba64fede7b3b1c3b56c8de2db44d4361b5cb0294a5fd8324'
-            '3aebcf652c8572cc0470c2bede562fb64dff6f383a4f2a6f58cd7360c93a59a8'
+            '4d7dcc1e66a3b6ae4ca7279e87ab15ccb803b61537d09d924b270f635459b87a'
             '625efdbda7510b22f6bec476d35158923fd7978c9636d1124a994ed2b5558529'
             'c934c4caa580be52d0f5c28134ce359df61f85f826a87f975b3fd02cb3690c15'
             'b590fe02a4f1ec034638177f7ba3c68533d37e275435323526247090eb335136'
@@ -709,7 +709,10 @@ EOT
   printf '\n[KDE Control Module Restrictions][$i]\nkcm_icons=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
   # 0.22.0: a locked widget or panel (all of them, see choutesLock) has no settings of its own to
   # open: the desktop and the taskbar change only in ChoutesOS Settings.
-  printf '\n[KDE Action Restrictions][$i]\nplasma/allow_configure_when_locked=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
+  # No widgets, themes or add-ons downloaded from the internet in any app (Get New...): only the
+  # ChoutesOS widgets, which Settings turns on and off.
+  printf '\n[KDE Action Restrictions][$i]\nplasma/allow_configure_when_locked=false\nghns=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
+  grep -qx 'ghns=false' "${pkgdir}/etc/xdg/kdeglobals" || { echo "Get New is not turned off" >&2; return 1; }
   grep -qx 'widgetStyle=Klassy' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the application style is not set" >&2; return 1; }
   # 2026.12.25: the file picker of every app (Open, Save, Upload) like the ChoutesOS Files app:
   # a details list, the folder path as buttons, and the places on the left with small icons and
