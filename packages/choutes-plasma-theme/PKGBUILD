@@ -25,6 +25,7 @@ backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
 _fluent_commit=c8a244f571ef8fb47812bdc9dbce76546cedce69  # Fluent-icon-theme 2026-08-31
 source=("${pkgname}-assets-${_assets}.tar.gz"
         "${pkgname}-extras-${_extras}.tar.gz"
+        "${pkgname}-sounds-1.0.0.tar.gz"
         'kwinrc'
         "Fluent-icon-theme::git+https://github.com/vinceliuice/Fluent-icon-theme.git#commit=${_fluent_commit}"
         'ChoutesLight.colors'
@@ -99,6 +100,8 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'tray-tidy.js'
         'choutes-tray-tidy'
         'choutes-tray-tidy.service'
+        'taskbar-autohide.js'
+        'choutes-taskbar-autohide'
         'choutes-lockscreen.hook'
         'choutes-lockscreen-remove.hook'
         'choutes-favorites-fix'
@@ -133,6 +136,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-sounds.sh')
 sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '9e97e11e572ed24700ad47779405c19c89c9447e52538553a5c9fdaab5c1b27e'
+            '6a50a4d3ae9bd63b42b4f5a0501d43559d4319c31ee4a148eb9d7b44afacd6e3'
             '15aa9e0e21e53f8f4cccd93865434d62a339a27b1a78066b812b8e1e62b5415f'
             'SKIP'
             'ce240e7b66d01aa0a16a649f138ea6ae5d6089cef554b6da0d04fef88fd857e3'
@@ -172,7 +176,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
             '5cd21c7f2c1fe9d8a529c61f4097da8f9f6505c985b293a26835ff04f1cd8f8d'
             '78d2e1e9ee3d11b32df4e38413aa53933bb812fae9e7b300589d4af90826d6c7'
-            '3cb3e14ac5284db2629f53449ed05e5b7ed4971e9101b1c95d47c4fe68f46b00'
+            '0e019ddb5419578d8d200bf536792e6e94a7bca410b3c2674effa32441cbb5fb'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
             '6fd3d8db61877944082bc312dd0fa814b64dd74d761bded3f202629a339bcb29'
             '744dc2e6a21291a3211775ebeae02eb0e276e61d749f06eb39795867aa0e911a'
@@ -183,7 +187,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
             '869f255eaf9fcd7ca1de315493c294f207fdabc650ab4915831576069d9d5390'
             'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
-            'b61c060a156bafdbf5d125088aad65111764bb93f9218fd60ceeaf2308c0bbc1'
+            'fc34f0efd835a22c773793d039fa682fda45b7d1a1127d201e2b84a62c7bf52a'
             '735158c6771f50a97343991e2f2e49243215524e4d13df21752a1b0ccf86d4bf'
             'a01e96a43dcc68d46483df30f0cf29d610c2ecfe8fec22384456acd40953604a'
             'a52a0180bafc9d32039e335a639b3045900308ab61109b80c4fa6b242b89017f'
@@ -207,6 +211,8 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '3aebcf652c8572cc0470c2bede562fb64dff6f383a4f2a6f58cd7360c93a59a8'
             '6c1726dc0be223004e3f43eb0a0344a4157efbabf4bcde049b51510c6eece7c0'
             'c934c4caa580be52d0f5c28134ce359df61f85f826a87f975b3fd02cb3690c15'
+            '41e3a3eb9e7979fea4a59af5b4d41e455f3669850402a9ed2ebc4f50b4ab52bd'
+            'c81d52dead433f0dc8095ed01d2e0bc1e25df5550b2990e5e21ad954dcd2cfe4'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
             '6266f84946583838ebfe6700d254d0dbc5d0071135c9fdf3ccc52d0f68244546'
@@ -365,6 +371,10 @@ PY
   cat "${srcdir}/choutes-taskbar.js" "${srcdir}/tray-tidy.js" > "${pkgdir}/usr/share/choutes/tray-tidy.js"
   chmod 644 "${pkgdir}/usr/share/choutes/tray-tidy.js"
   install -Dm755 "${srcdir}/choutes-tray-tidy" "${pkgdir}/usr/lib/choutes/tray-tidy"
+  # 0.22.0: Settings turns "Hide the taskbar automatically" on or off with taskbar-autohide.
+  cat "${srcdir}/choutes-taskbar.js" "${srcdir}/taskbar-autohide.js" > "${pkgdir}/usr/share/choutes/taskbar-autohide.js"
+  chmod 644 "${pkgdir}/usr/share/choutes/taskbar-autohide.js"
+  install -Dm755 "${srcdir}/choutes-taskbar-autohide" "${pkgdir}/usr/lib/choutes/taskbar-autohide"
   install -Dm644 "${srcdir}/choutes-tray-tidy.service" "${pkgdir}/usr/lib/systemd/user/choutes-tray-tidy.service"
   install -d "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants"
   ln -sf ../choutes-tray-tidy.service "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants/choutes-tray-tidy.service"
@@ -451,8 +461,9 @@ PY
   local sounds="${pkgdir}/usr/share/sounds/choutes"
   rm -f "${sounds}"/stereo/*
   # The modern sounds of 2026.11.06 and 2026.11.07 (the glass and mallet tones of the first
-  # 2026.11.13 test images were too much like bells).
-  install -m644 "${extras}"/sounds/*.oga "${sounds}/stereo/"
+  # 2026.11.13 test images were too much like bells), 10 dB softer since 0.22.0 so they sit
+  # under the user's volume like the sounds of other systems (they were mastered near full scale).
+  install -m644 "${srcdir}"/sounds/*.oga "${sounds}/stereo/"
   install -Dm644 "${srcdir}/kwinrc" "${pkgdir}/etc/xdg/kwinrc"
   printf '[Sound Theme]\nName=Choutes\nComment=Modern ChoutesOS system sounds\nInherits=freedesktop\nDirectories=stereo\n\n[stereo]\nOutputProfile=stereo\n' \
     > "${sounds}/index.theme"

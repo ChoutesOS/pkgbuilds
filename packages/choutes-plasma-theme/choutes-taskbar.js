@@ -18,6 +18,20 @@ function choutesBarHeight(panel) {
     return screenHeight <= 800 ? 40 : screenHeight <= 1080 ? 44 : screenHeight <= 1440 ? 46 : 50;
 }
 
+// How the taskbar hides, from Settings > Personalization > Taskbar ("Hide the taskbar
+// automatically", kdeglobals [ChoutesOS] TaskbarAutoHide, on when not set): out of the way of a
+// window that covers it and back when the pointer touches the edge, or always shown.
+function choutesHiding() {
+    try {
+        var settings = ConfigFile("kdeglobals", "ChoutesOS");
+        if (String(settings.readEntry("TaskbarAutoHide", "true")).toLowerCase() === "false")
+            return "none";
+    } catch (error) {
+        print("ChoutesOS: auto-hide " + error);
+    }
+    return "dodgewindows";
+}
+
 // One round floating bar at the given place ("left", "center" or "right"), as long as its widgets.
 function choutesBar(alignment, location, screen, height, hiding) {
     var bar = new Panel;
@@ -28,8 +42,7 @@ function choutesBar(alignment, location, screen, height, hiding) {
     bar.lengthMode = "fit";
     bar.alignment = alignment;
     bar.height = height > 0 ? height : choutesBarHeight(bar);
-    // Out of the way of a window that covers the bar; back when the pointer touches the edge.
-    bar.hiding = hiding && hiding !== "none" ? hiding : "dodgewindows";
+    bar.hiding = choutesHiding();
     return bar;
 }
 
@@ -423,8 +436,7 @@ function choutesRightBar(panel) {
         if (!bell)
             panel.addWidget("org.kde.plasma.notifications");
     }
-    if (panel.hiding === "none")
-        panel.hiding = "dodgewindows";
+    panel.hiding = choutesHiding();
     print("ChoutesOS: bar " + panel.id + " updated (hiding " + panel.hiding + ")");
     return true;
 }

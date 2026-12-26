@@ -131,7 +131,7 @@ function choutesStyleLongBar(location, screen, height, floating) {
     bar.lengthMode = "fill";
     bar.alignment = "center";
     bar.height = height > 0 ? height : choutesBarHeight(bar);
-    bar.hiding = "dodgewindows";
+    bar.hiding = choutesHiding();
     return bar;
 }
 
@@ -170,7 +170,7 @@ function choutesStyleBuild(style, saved, screen) {
         top.addWidget("org.kde.plasma.notifications");
         var dock = choutesBar("center", "bottom", screen, 56);
         choutesStyleApps(dock, saved, false);
-        dock.hiding = "dodgewindows";
+        dock.hiding = choutesHiding();
     } else if (style === "side") {
         var side = choutesStyleLongBar("left", screen, 56, false);
         choutesStyleMenu(side, saved, false);
