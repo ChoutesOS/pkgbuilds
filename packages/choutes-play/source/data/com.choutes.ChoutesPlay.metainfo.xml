@@ -50,6 +50,11 @@
   </content_rating>
   <launchable type="desktop-id">com.choutes.ChoutesPlay.desktop</launchable>
   <releases>
+    <release version="1.1.1" date="2026-12-26">
+      <description>
+        <p>Games without cover art keep the normal card size: before, their icon was stretched across the whole window on Home and in Library. The game shown at the top of Home is no longer repeated in the shelves under it, a shelf that would only repeat games already shown is left out, and the mouse wheel scrolls the page when the pointer is over a shelf.</p>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-26">
       <description>
         <p>A new look that matches the other ChoutesOS apps: a sidebar with Home and Library, search at the top, a Home page with the game to continue and shelves of games, a Library with categories and sorting, and a page for each game with its stats. Rust-glass follows the Rust-glass effect switch in Settings. The donate buttons are removed.</p>

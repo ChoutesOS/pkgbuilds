@@ -574,17 +574,22 @@ class ChoutesShell(Gtk.Box):
         overlay.add_css_class(css)
         overlay.set_overflow(Gtk.Overflow.HIDDEN)
         overlay.set_size_request(width, height)
+        # Fixed size: a child that expands must not stretch the cover across the window.
+        overlay.set_hexpand(False)
+        overlay.set_vexpand(False)
+        overlay.set_halign(Gtk.Align.START)
         tex = texture(cover_path(game), width * 2, height * 2)
         if tex is not None:
             overlay.set_child(SizedPicture(tex, width, height))
         else:
-            box = Gtk.Box()
+            box = Gtk.Box(hexpand=False, vexpand=False)
             box.add_css_class(hue_class(title_hue(game.title)))
             icon = first_file(f"{ICONS_DIR}/{game.gameid}.png")
             if icon and (tex := texture(icon, 96, 96)) is not None:
-                img = Gtk.Picture.new_for_paintable(tex)
                 side = min(72, width - 8)
-                img.set_size_request(side, side)
+                # SizedPicture: a plain Picture asks for width in proportion to the height it gets.
+                img = SizedPicture(tex, side, side)
+                img.set_content_fit(Gtk.ContentFit.CONTAIN)
                 img.set_halign(Gtk.Align.CENTER)
                 img.set_valign(Gtk.Align.CENTER)
                 img.set_hexpand(True)
@@ -601,7 +606,7 @@ class ChoutesShell(Gtk.Box):
         """A game card, as the app cards of Software: art, name, a line and the status."""
         _ = self._
         running = game.gameid in self.win.running
-        btn = Gtk.Button()
+        btn = Gtk.Button(hexpand=False, halign=Gtk.Align.START, valign=Gtk.Align.START)
         btn.add_css_class("cp-card")
         btn.game = game
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -698,15 +703,21 @@ class ChoutesShell(Gtk.Box):
         if (now := self.now_playing()) is not None:
             self.home_box.append(now)
 
+        # The hero game is not repeated in the shelves under it.
+        rest = [r for r in rows if r is not hero]
         shelves = (
             (_("Jump back in"), [r for r in played if r is not hero][:12], lambda r: self.last_text(r["last"])),
-            (_("Most played"), sorted((r for r in rows if r["playtime"] >= 60), key=lambda r: r["playtime"], reverse=True)[:12],
+            (_("Most played"), sorted((r for r in rest if r["playtime"] >= 60), key=lambda r: r["playtime"], reverse=True)[:12],
              lambda r: self.playtime_text(r["playtime"])),
-            (_("Recently added"), sorted(rows, key=lambda r: r["added"], reverse=True)[:12], lambda r: self.playtime_text(r["playtime"])),
-            (_("Not played yet"), [r for r in rows if not r["playtime"] and not r["last"]][:12], lambda r: _("New in your library")),
+            (_("Recently added"), sorted(rest, key=lambda r: r["added"], reverse=True)[:12], lambda r: self.playtime_text(r["playtime"])),
+            (_("Not played yet"), [r for r in rest if not r["playtime"] and not r["last"]][:12], lambda r: _("New in your library")),
         )
+        shown = set()
         for title, items, sub in shelves:
-            if items:
+            # A small library would show the same few games on every shelf: skip a repeat.
+            ids = {id(r) for r in items}
+            if items and not ids <= shown:
+                shown |= ids
                 self.home_box.append(self.shelf(title, items, sub))
 
     def shelf(self, title, items, sub):
@@ -717,11 +728,27 @@ class ChoutesShell(Gtk.Box):
         strip = Gtk.Box(spacing=12, margin_bottom=8)
         for row in items:
             strip.append(self.card(row["game"], sub(row)))
+        strip.append(Gtk.Box(hexpand=True))  # takes the spare width, so the cards keep their size
         sw = Gtk.ScrolledWindow()
         sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
         sw.set_child(strip)
+        # The mouse wheel scrolls the page, not the shelf (Shift+wheel and touchpads still scroll the shelf).
+        wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
+        wheel.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        wheel.connect("scroll", self.scroll_page, sw)
+        sw.add_controller(wheel)
         box.append(sw)
         return box
+
+    @staticmethod
+    def scroll_page(ctl, _dx, dy, sw):
+        outer = sw.get_parent().get_ancestor(Gtk.ScrolledWindow) if sw.get_parent() else None
+        if (outer is None or ctl.get_unit() != Gdk.ScrollUnit.WHEEL
+                or ctl.get_current_event_state() & Gdk.ModifierType.SHIFT_MASK):
+            return False
+        adj = outer.get_vadjustment()
+        adj.set_value(adj.get_value() + dy * adj.get_page_size() ** (2 / 3))
+        return True
 
     def empty_state(self):
         _ = self._
@@ -949,7 +976,7 @@ class ChoutesShell(Gtk.Box):
         _ = self._
         self.lib_flow.remove_all()
         for row in self.rows:
-            child = Gtk.FlowBoxChild()
+            child = Gtk.FlowBoxChild(hexpand=False, halign=Gtk.Align.START)
             child.set_focusable(False)
             child.add_css_class("cp-lib-child")
             child.row = row
