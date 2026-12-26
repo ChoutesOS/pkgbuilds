@@ -1,4 +1,4 @@
-# Signs and publishes Choutes Kernel packages that the CI of ChoutesOS/kernel built and tested.
+# Signs and publishes, to the Beta update channel, Choutes Kernel packages that the CI of ChoutesOS/kernel built and tested.
 # The packages come from one workflow run's artifact "choutes-kernel-unsigned". Only the named
 # packages are signed and added, and each must match the SHA-256 given here, so nothing else
 # from the artifact reaches the repository. Everything else in the repository stays as it is.
@@ -52,6 +52,7 @@ jobs:
           ls -la /tmp/kernel-artifact
       - name: Sign and publish
         env:
+          CHANNEL: beta   # new versions reach Beta first; promote.yml moves them to Stable
           GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
           GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
           ARTIFACT_DIR: /tmp/kernel-artifact

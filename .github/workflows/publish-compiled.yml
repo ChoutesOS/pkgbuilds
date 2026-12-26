@@ -1,4 +1,4 @@
-# Signs and publishes compiled (x86_64) packages that the Test build workflow of this repository
+# Signs and publishes, to the Beta update channel, compiled (x86_64) packages that the Test build workflow of this repository
 # built from a commit of release1. The packages come from one run's artifact "compiled-packages".
 # Only the named packages are signed and added, and each must match the SHA-256 given here, so
 # nothing else from the artifact reaches the repository. Everything else in the repository stays.
@@ -49,6 +49,7 @@ jobs:
           ls -la /tmp/compiled-artifact
       - name: Sign and publish
         env:
+          CHANNEL: beta   # new versions reach Beta first; promote.yml moves them to Stable
           GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
           GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
           ARTIFACT_DIR: /tmp/compiled-artifact

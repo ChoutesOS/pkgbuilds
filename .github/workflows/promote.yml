@@ -1,0 +1,38 @@
+# Moves packages that were tested on the Beta update channel to Stable. For each named package,
+# the version that the Beta database lists, with the signature it was published with, is added to
+# the Stable database; nothing is rebuilt or signed again. Run it only once that version is tested.
+#   gh workflow run promote.yml -R ChoutesOS/pkgbuilds --ref release1 -f packages="name name ..."
+# Afterwards copy the new Stable database to R2 (x86_64/): the .db files first, the .sig files last.
+name: Promote to Stable
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Names of the packages whose Beta version moves to Stable, separated by spaces"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-packages
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git github-cli python gnupg
+      - uses: actions/checkout@v4
+      - name: Promote
+        env:
+          CHANNEL: stable
+          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          PROMOTE: ${{ inputs.packages }}
+        run: bash scripts/publish-prebuilt.sh
