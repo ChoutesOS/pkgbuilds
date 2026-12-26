@@ -20,10 +20,40 @@ _choutes_hostname() {
   return 0
 }
 
+# The firewall (ufw) is on by default: nothing from outside may connect in, except KDE Connect,
+# Steam Remote Play and local name discovery; everything going out is allowed. Done once per
+# computer, so a user who turns the firewall off in Settings keeps it off after later updates.
+# The rules and ENABLED=yes are written to the files; the service loads them at every start.
+_choutes_firewall() {
+  local mark=/var/lib/choutes/firewall-default
+  [ -e "${mark}" ] && return 0
+  command -v ufw >/dev/null 2>&1 || return 0
+  mkdir -p /var/lib/choutes
+  if ! grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf; then
+    ufw default deny incoming >/dev/null 2>&1 || true
+    ufw default allow outgoing >/dev/null 2>&1 || true
+    ufw allow 1714:1764/tcp comment 'KDE Connect' >/dev/null 2>&1 || true
+    ufw allow 1714:1764/udp comment 'KDE Connect' >/dev/null 2>&1 || true
+    ufw allow 27031:27036/udp comment 'Steam Remote Play' >/dev/null 2>&1 || true
+    ufw allow 27036:27037/tcp comment 'Steam Remote Play' >/dev/null 2>&1 || true
+    ufw allow 5353/udp comment 'Local name discovery' >/dev/null 2>&1 || true
+    sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+  fi
+  systemctl enable ufw.service >/dev/null 2>&1 || true
+  # on a running system (not the installer's chroot) the firewall comes on now
+  if [ -d /run/systemd/system ] && [ "$(stat -c %d:%i /)" = "$(stat -c %d:%i /proc/1/root/. 2>/dev/null)" ]; then
+    systemctl start ufw.service >/dev/null 2>&1 || true
+    ufw --force enable >/dev/null 2>&1 || true
+  fi
+  touch "${mark}"
+  return 0
+}
+
 # Default applications of newer images for computers installed with an older one
 # (choutes-default-apps.timer); the first try starts right after the update.
 post_install() {
   _choutes_hostname
+  _choutes_firewall
   # A computer that had the packages under their earlier names (choutesos-*) keeps its settings
   # under the current names; its state and services follow at the next start
   # (choutes-rename-migrate.service), when no update uses them any more.

@@ -2049,8 +2049,8 @@ msgid "Set default"
 msgstr "Alapértelmezés beállítása"
 
 msgctxt "@info"
-msgid "No app on this PC can open this. Look for one in ChoutesOS Store."
-msgstr "Ezen a számítógépen egyetlen alkalmazás sem tudja megnyitni ezt. Keressen egyet a ChoutesOS Áruházban."
+msgid "No app on this PC can open this. Look for one in Software."
+msgstr ""
 
 msgctxt "@info the app used today"
 msgid "In use now"
@@ -2217,8 +2217,8 @@ msgid "Files, devices and network this app can use"
 msgstr "Fájlok, eszközök és hálózat, amelyeket az alkalmazás használhat"
 
 msgctxt "@info"
-msgid "Store apps only reach what they are allowed to"
-msgstr "A Áruházból származó alkalmazások csak a számukra engedélyezett elemeket érhetik el"
+msgid "Sandboxed apps from Software only reach what they are allowed to"
+msgstr ""
 
 msgctxt "@action:button"
 msgid "Change"
@@ -2309,8 +2309,8 @@ msgid "Uninstall %1"
 msgstr "A(z) %1 eltávolítása"
 
 msgctxt "@info where an app comes from"
-msgid "ChoutesOS Store"
-msgstr "ChoutesOS Áruház"
+msgid "Software"
+msgstr ""
 
 msgctxt "@info where an app comes from"
 msgid "Windows program"
@@ -2325,8 +2325,8 @@ msgid "Couldn't uninstall %1"
 msgstr "A(z) %1 eltávolítása nem sikerült"
 
 msgctxt "@info"
-msgid "Try again in a moment, or remove it from ChoutesOS Store."
-msgstr "Próbálja újra egy pillanat múlva, vagy távolítsa el a ChoutesOS Áruházból."
+msgid "Try again in a moment, or remove it from Software."
+msgstr ""
 
 msgctxt "@info:placeholder"
 msgid "Search apps"
@@ -2361,8 +2361,8 @@ msgid "All apps"
 msgstr "Összes alkalmazás"
 
 msgctxt "@item:inlistbox show apps"
-msgid "Store apps"
-msgstr "Áruházi alkalmazások"
+msgid "Apps from Software"
+msgstr ""
 
 msgctxt "@item:inlistbox show apps"
 msgid "System apps"
@@ -4164,16 +4164,16 @@ msgid "Sign out and back in, then open this page again."
 msgstr "Jelentkezzen ki, majd be újra, és nyissa meg ismét ezt az oldalt."
 
 msgctxt "@info"
-msgid "This applies to apps from ChoutesOS Store. Apps you installed outside the Store are not limited."
-msgstr "Ez a ChoutesOS Áruházból származó alkalmazásokra vonatkozik. Az áruházon kívül telepített alkalmazásokra nem vonatkozik korlátozás."
+msgid "This applies to sandboxed apps from Software. Other apps are not limited."
+msgstr ""
 
 msgctxt "@label"
 msgid "All permissions of an app"
 msgstr "Egy alkalmazás összes engedélye"
 
 msgctxt "@info"
-msgid "Files, devices and network an app from ChoutesOS Store may use"
-msgstr "Fájlok, eszközök és hálózat, amelyeket a ChoutesOS Áruházból származó alkalmazás használhat"
+msgid "Files, devices and network a sandboxed app from Software may use"
+msgstr ""
 
 msgctxt "@title settings page"
 msgid "Background apps"
@@ -4196,8 +4196,8 @@ msgid "No app has asked to run in the background yet"
 msgstr "Még egyetlen alkalmazás sem kérte a háttérben futást"
 
 msgctxt "@info"
-msgid "When an app from ChoutesOS Store asks, it appears here."
-msgstr "Ha egy ChoutesOS Áruházból származó alkalmazás kéri, itt jelenik meg."
+msgid "When a sandboxed app from Software asks, it appears here."
+msgstr ""
 
 msgctxt "@title settings page"
 msgid "Camera"
@@ -4520,8 +4520,8 @@ msgid "No app can reach all your files"
 msgstr "Egyetlen alkalmazás sem férhet hozzá minden fájljához"
 
 msgctxt "@info"
-msgid "Apps from ChoutesOS Store only see the files you open with them."
-msgstr "A ChoutesOS Áruházból származó alkalmazások csak az általuk megnyitott fájlokat látják."
+msgid "Sandboxed apps from Software only see the files you open with them."
+msgstr ""
 
 msgctxt "@info"
 msgid "A change applies the next time the app opens."
@@ -7465,8 +7465,8 @@ msgid "Theme, accent color, wallpaper, language and accessibility, on every PC y
 msgstr "Téma, kiemelőszín, háttérkép, nyelv és akadálymentesítés minden olyan számítógépen, ahová bejelentkezik."
 
 msgctxt "@label"
-msgid "Your apps in the Store"
-msgstr "Alkalmazásai az Áruházban"
+msgid "Your apps in Software"
+msgstr ""
 
 msgctxt "@info"
 msgid "See what's installed on your other PCs and get it here in one click."
@@ -7665,8 +7665,8 @@ msgid "Remember my apps"
 msgstr "Alkalmazásaim megjegyzése"
 
 msgctxt "@info"
-msgid "Lists the apps on this PC in your Store library, so you can install them on your other PCs."
-msgstr "Felsorolja ezen a számítógépen lévő alkalmazásokat az Áruház-könyvtárában, hogy a többi számítógépére is telepíthesse őket."
+msgid "Lists the apps on this PC in your Software library, so you can install them on your other PCs."
+msgstr ""
 
 msgctxt "@info last seen"
 msgid "Last seen %1 minute ago"
@@ -9705,8 +9705,8 @@ msgid "Up to date"
 msgstr "Naprakész"
 
 msgctxt "@label"
-msgid "Apps from ChoutesOS Store"
-msgstr "ChoutesOS Áruházból származó alkalmazások"
+msgid "Apps from Software"
+msgstr ""
 
 msgctxt "@label"
 msgid "Buttons"
@@ -10806,16 +10806,16 @@ msgid "Game Mode turns on for these when they run. Turn it off for one that play
 msgstr "A Játékmód ezeknél a futtatáskor bekapcsol. Kapcsolja ki azoknál, amelyek nélküle jobban futnak, vagy kapcsolja be a játéknak számító Windows-programoknál."
 
 msgctxt "@info"
-msgid "Games you install show up here, from Steam, the Store and Windows. You can turn Game Mode off for any of them."
-msgstr "Az általa telepített játékok itt jelennek meg: a Steamből, az Áruházból és a Windowsból. Bármelyikhez kikapcsolhatja a Játékmódot."
+msgid "Games you install show up here, from Steam, Software and Windows. You can turn Game Mode off for any of them."
+msgstr ""
 
 msgctxt "@info where a game comes from"
 msgid "Steam"
 msgstr "Steam"
 
 msgctxt "@info where a game comes from"
-msgid "ChoutesOS Store"
-msgstr "ChoutesOS Áruház"
+msgid "Software"
+msgstr ""
 
 msgctxt "@info where a game comes from"
 msgid "Windows program"
@@ -11540,8 +11540,8 @@ msgid "Install Python packages for your projects"
 msgstr "Python-csomagok telepítése a projektekhez"
 
 msgctxt "@info"
-msgid "A code editor. Opens its page in the Store."
-msgstr "Egy kódszerkesztő. Az oldalát az Áruházban nyitja meg."
+msgid "A code editor. Opens its page in Software."
+msgstr ""
 
 msgctxt "@info"
 msgid "It couldn't be installed. Check your connection and try again."
@@ -11568,8 +11568,8 @@ msgid "Installed"
 msgstr "Telepítve"
 
 msgctxt "@action:button"
-msgid "Open in Store"
-msgstr "Megnyitás az Áruházban"
+msgid "Open in Software"
+msgstr ""
 
 msgctxt "@title"
 msgid "System logs"

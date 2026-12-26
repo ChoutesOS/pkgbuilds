@@ -25,8 +25,8 @@ ContentDialog {
             Layout.preferredWidth: 56
             Layout.preferredHeight: 56
             Layout.alignment: Qt.AlignTop
-            // the ChoutesOS logo (the icon keeps its old name, choutes-eye)
-            source: "choutes-eye"
+            // the ChoutesOS logo (Settings ships it as org.choutes.settings-logo)
+            source: "org.choutes.settings-logo"
             fallback: "start-here"
         }
         Text {

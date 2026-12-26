@@ -107,5 +107,7 @@ void WindowsSupport::openLog()
 
 void WindowsSupport::wineSettings()
 {
-    QProcess::startDetached(QStringLiteral("winecfg"), {});
+    // Choutes Wine's own settings when it is installed, the same Wine that runs the programs
+    const QString choutes = QStringLiteral("/opt/choutes-wine/bin/winecfg");
+    QProcess::startDetached(QFileInfo(choutes).isExecutable() ? choutes : QStringLiteral("winecfg"), {});
 }

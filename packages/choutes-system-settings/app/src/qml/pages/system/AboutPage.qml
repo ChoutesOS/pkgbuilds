@@ -85,8 +85,8 @@ PageScaffold {
     // --- ChoutesOS specifications ----------------------------------------
     Expander {
         searchId: "choutes-specifications"
-        iconName: "org.choutes.settings"
-        iconFallback: "choutes-eye"
+        iconName: "org.choutes.settings-logo"
+        iconFallback: "start-here"
         title: i18nc("@title", "ChoutesOS specifications")
         expanded: true
         headerContent: Button {
@@ -158,8 +158,8 @@ PageScaffold {
     }
     Card {
         searchId: "licence"
-        iconName: "org.choutes.settings"
-        iconFallback: "choutes-eye"
+        iconName: "org.choutes.settings-logo"
+        iconFallback: "start-here"
         title: i18nc("@title", "ChoutesOS is free software")
         description: i18nc("@info", "No activation, no license key. You can use it, share it and change it.")
         clickable: true

@@ -11,7 +11,7 @@ AppPermissionPage {
     masterDescription: i18nc("@info", "Apps ask before they capture what is on your screen.")
     listTitle: i18nc("@title:group", "Choose which apps can take screenshots")
     emptyTitle: i18nc("@info", "No app has asked to take screenshots yet")
-    emptyMessage: i18nc("@info", "When an app from ChoutesOS Store asks, it appears here.")
+    emptyMessage: i18nc("@info", "When a sandboxed app from Software asks, it appears here.")
     iconName: "org.choutes.settings-screenshots"
     iconFallback: "camera-photo"
 }

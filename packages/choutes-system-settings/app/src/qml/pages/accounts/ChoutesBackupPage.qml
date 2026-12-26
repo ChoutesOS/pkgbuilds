@@ -118,7 +118,7 @@ PageScaffold {
         iconName: "org.choutes.store"
         iconFallback: "system-software-install"
         title: i18nc("@label", "Remember my apps")
-        description: i18nc("@info", "Lists the apps on this PC in your Store library, so you can install them on your other PCs.")
+        description: i18nc("@info", "Lists the apps on this PC in your Software library, so you can install them on your other PCs.")
         enabled: ChoutesAccount.signedIn
         checked: ChoutesAccount.sync.apps !== false
         onToggled: ChoutesAccount.setSync("apps", checked)

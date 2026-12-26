@@ -77,7 +77,7 @@ private Q_SLOTS:
               "[Desktop Entry]\nType=Application\nName=Screenshot tool\nName[fr]=Capture\nIcon=spectacle\nExec=spectacle\n");
         write(apps + QStringLiteral("vlc.desktop"), "[Desktop Entry]\nType=Application\nName=VLC\nIcon=vlc\nExec=vlc\n");
         write(apps + QStringLiteral("org.choutes.store.desktop"),
-              "[Desktop Entry]\nType=Application\nName=ChoutesOS Store\nIcon=choutes-store\nExec=choutes-store\nX-GNOME-UsesNotifications=true\n");
+              "[Desktop Entry]\nType=Application\nName=Software\nIcon=choutes-store\nExec=choutes-store\nX-GNOME-UsesNotifications=true\n");
         write(apps + QStringLiteral("hidden.desktop"),
               "[Desktop Entry]\nType=Application\nName=Hidden helper\nNoDisplay=true\nExec=x\nX-GNOME-UsesNotifications=true\n");
         write(apps + QStringLiteral("plain.desktop"), "[Desktop Entry]\nType=Application\nName=Calculator\nExec=x\n");
@@ -197,7 +197,7 @@ private Q_SLOTS:
         }
         // known through the server's file, a desktop entry or a notifyrc;
         // not @other, not a hidden entry, not an app that never notifies
-        QCOMPARE(names, (QStringList{QStringLiteral("Files"), QStringLiteral("ChoutesOS Store"),
+        QCOMPARE(names, (QStringList{QStringLiteral("Files"), QStringLiteral("Software"),
                                      QStringLiteral("Screenshot tool"), QStringLiteral("VLC")}));
         QVERIFY(!ids.contains(QStringLiteral("@other")));
         QVERIFY(!ids.contains(QStringLiteral("hidden")));

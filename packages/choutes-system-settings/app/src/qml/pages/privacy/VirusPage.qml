@@ -34,7 +34,7 @@ PageScaffold {
         iconName: "org.choutes.settings-device-security"
         iconFallback: "security-high"
         title: i18nc("@label", "Firewall")
-        description: !firewall.installed ? i18nc("@info", "No firewall is installed")
+        description: !firewall.installed ? i18nc("@info", "Comes with the latest update")
                    : firewall.enabled ? i18nc("@info", "Connections other computers start to this PC are blocked")
                    : i18nc("@info", "Other computers on the network can connect to this PC")
         target: "privacy/device-security#firewall"
@@ -70,7 +70,7 @@ PageScaffold {
         searchId: "virus-apps"
         iconName: "org.choutes.settings-privacy-files"
         iconFallback: "preferences-security"
-        title: i18nc("@label", "Apps from ChoutesOS Store")
+        title: i18nc("@label", "Apps from Software")
         description: i18nc("@info", "Each one runs apart from the system and only reaches the files and devices you allow")
         target: "privacy/files"
     }

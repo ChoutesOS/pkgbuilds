@@ -11,7 +11,7 @@ AppPermissionPage {
     masterDescription: i18nc("@info", "Apps ask the first time they want to see you.")
     listTitle: i18nc("@title:group", "Choose which apps can use your camera")
     emptyTitle: i18nc("@info", "No app has asked to use your camera yet")
-    emptyMessage: i18nc("@info", "When an app from ChoutesOS Store asks, it appears here.")
+    emptyMessage: i18nc("@info", "When a sandboxed app from Software asks, it appears here.")
     iconName: "org.choutes.settings-privacy-camera"
     iconFallback: "camera-web"
 }

@@ -54,7 +54,7 @@ PageScaffold {
         Layout.fillWidth: true
         visible: ChoutesAccount.loaded && !ChoutesAccount.signedIn && ChoutesAccount.stage === ""
         searchId: "sign-in"
-        iconName: "choutes-eye"
+        iconName: "org.choutes.settings-logo"
         iconFallback: "org.choutes.settings"
         title: i18nc("@label", "Sign in with a ChoutesOS account")
         description: i18nc("@info", "Your settings and apps on all your PCs. ChoutesOS works the same without one.")
@@ -89,7 +89,7 @@ PageScaffold {
         visible: ChoutesAccount.loaded && !ChoutesAccount.signedIn
         iconName: "org.choutes.store"
         iconFallback: "system-software-install"
-        title: i18nc("@label", "Your apps in the Store")
+        title: i18nc("@label", "Your apps in Software")
         description: i18nc("@info", "See what's installed on your other PCs and get it here in one click.")
     }
     Card {

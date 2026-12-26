@@ -220,7 +220,7 @@ private Q_SLOTS:
         // the ChoutesOS logo, not an app's icon
         QQuickItem *logo = named(body, QStringLiteral("aboutChoutesLogo"));
         QVERIFY(logo);
-        QCOMPARE(logo->property("source").toString(), QStringLiteral("choutes-eye"));
+        QCOMPARE(logo->property("source").toString(), QStringLiteral("org.choutes.settings-logo"));
     }
 };
 

@@ -23,6 +23,8 @@ pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules ninja git 
   breeze-icons plasma-integration plasma-workspace kcmutils dbus time ufw choutes-app-base >/dev/null
 mapfile -t deps < <(cd "${SRC}/packages/choutes-system-settings" && bash -c 'source PKGBUILD; printf "%s\n" "${depends[@]}"')
 pacman -S --noconfirm --needed "${deps[@]}" >/dev/null
+# as choutes-settings leaves it on every computer: the firewall on
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 
 echo "== build"
 useradd -m builder

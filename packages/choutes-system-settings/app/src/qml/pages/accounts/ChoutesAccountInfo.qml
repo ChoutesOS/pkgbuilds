@@ -39,7 +39,7 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         visible: ChoutesAccount.loaded && !ChoutesAccount.signedIn && ChoutesAccount.stage === ""
-        iconName: "choutes-eye"
+        iconName: "org.choutes.settings-logo"
         iconFallback: "org.choutes.settings"
         title: i18nc("@label", "Sign in with a ChoutesOS account instead")
         description: i18nc("@info", "Your settings and picture on every PC you use. This account and your files stay as they are.")
@@ -60,7 +60,7 @@ ColumnLayout {
     Card {
         Layout.fillWidth: true
         visible: ChoutesAccount.signedIn
-        iconName: "choutes-eye"
+        iconName: "org.choutes.settings-logo"
         iconFallback: "org.choutes.settings"
         title: i18nc("@label", "ChoutesOS account")
         description: ChoutesAccount.email

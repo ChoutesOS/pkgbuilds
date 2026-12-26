@@ -19,7 +19,7 @@ PageScaffold {
         severity: "warning"
         closable: false
         title: i18n("The screen reader isn't installed")
-        message: i18n("ChoutesOS needs the screen reader to read out what is on the screen. Install it with ChoutesOS or from the Store, then come back to this page.")
+        message: i18n("ChoutesOS needs the screen reader to read out what is on the screen. Install it from Software, then come back to this page.")
     }
 
     ToggleCard {

@@ -38,7 +38,7 @@ QString toolDescription(const QString &id)
         return i18nc("@info", "Build projects that come with a CMakeLists.txt file");
     if (id == QLatin1String("python"))
         return i18nc("@info", "Install Python packages for your projects");
-    return i18nc("@info", "A code editor. Opens its page in the Store.");
+    return i18nc("@info", "A code editor. Opens its page in Software.");
 }
 } // namespace
 

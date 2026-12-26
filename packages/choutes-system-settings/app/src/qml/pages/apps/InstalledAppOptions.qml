@@ -123,7 +123,7 @@ PageScaffold {
         iconName: "org.choutes.settings-permissions"
         iconFallback: "security-medium"
         title: i18nc("@label", "Files, devices and network this app can use")
-        description: i18nc("@info", "Store apps only reach what they are allowed to")
+        description: i18nc("@info", "Sandboxed apps from Software only reach what they are allowed to")
         buttonText: i18nc("@action:button", "Change")
         visible: false
         onButtonClicked: moduleHost.openExternal("kcm_flatpak")

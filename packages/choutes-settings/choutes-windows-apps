@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Windows App Support of ChoutesOS: opens Windows programs (.exe, .msi, .bat, .lnk) with
 # a double-click, as on Windows.
-#   Install or Run  Wine, in ~/.wine: installers work as on Windows, and the programs they
+#   Install or Run  Choutes Wine (or Wine), in ~/.wine: installers work as on Windows, and the programs they
 #                   install appear in the application menu.
 #   Play as a Game  Choutes Play with Choutes Proton (DXVK and VKD3D for DirectX), the best choice
 #                   for games.
@@ -13,6 +13,9 @@ set -u
 TITLE="Windows App Support"
 ICON=choutes-windows-apps
 export WINEPREFIX="${WINEPREFIX:-${HOME}/.wine}"
+# Choutes Wine (/opt/choutes-wine) runs the programs when it is installed; it comes first on the path,
+# so wine, wineboot and msiexec below are its own.
+[[ -x /opt/choutes-wine/bin/wine ]] && export PATH="/opt/choutes-wine/bin:${PATH}"
 # What Wine says goes to a log, so that a program that stops can be explained (ChoutesOS support).
 LOG="${XDG_STATE_HOME:-${HOME}/.local/state}/choutes/windows-apps.log"
 mkdir -p "$(dirname "${LOG}")"

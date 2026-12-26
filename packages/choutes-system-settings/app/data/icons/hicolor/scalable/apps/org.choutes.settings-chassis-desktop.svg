@@ -18,7 +18,6 @@
       <stop offset="0" stop-color="#000000" stop-opacity="0.35"/>
       <stop offset="1" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="mark" x1="0.95" y1="0.05" x2="0.1" y2="0.95"><stop offset="0" stop-color="#4A2AD8"/><stop offset="0.5" stop-color="#6A2DEB"/><stop offset="1" stop-color="#B05AEA"/></linearGradient>
   </defs>
   <path d="M6 82 A42 3.5 0 1 0 90 82 A42 3.5 0 1 0 6 82 Z" fill="url(#shadow)"/>
   <path d="M10 14 H62 A4 4 0 0 1 66 18 V50 A4 4 0 0 1 62 54 H10 A4 4 0 0 1 6 50 V18 A4 4 0 0 1 10 14 Z" fill="#222127"/>
@@ -31,6 +30,18 @@
   <path d="M74 24 H86 M74 28 H86" stroke="#8b8893" stroke-width="1.5" stroke-linecap="round"/>
   <path d="M77.4 66 A2.6 2.6 0 1 0 82.6 66 A2.6 2.6 0 1 0 77.4 66 Z" fill="#7b3cff"/>
   <path d="M75.8 66 A4.2 4.2 0 1 0 84.2 66 A4.2 4.2 0 1 0 75.8 66 Z" fill="#7b3cff" fill-opacity="0.35"/>
-
-  <g transform="translate(29.82 27.82) scale(0.01207)"><path d="M990 60 H550 C280 60 60 270 60 540 C60 790 260 990 510 990 C780 990 990 780 990 500 Z" fill="url(#mark)"/><path d="M742 319 A300 300 0 1 0 742 705" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="150" stroke-linecap="round"/></g>
+  <g transform="translate(29.82 27.82) scale(0.01207)"><defs>
+<linearGradient id="cos-ct" x1="0.95" y1="0.05" x2="0.1" y2="0.95"><stop offset="0" stop-color="#4A2AD8"/><stop offset="0.5" stop-color="#6A2DEB"/><stop offset="1" stop-color="#B05AEA"/></linearGradient>
+<radialGradient id="cos-cs" cx="0.2" cy="0.85" r="0.75"><stop offset="0" stop-color="#E070FF" stop-opacity="0.35"/><stop offset="1" stop-color="#E070FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="cos-gl" gradientUnits="userSpaceOnUse" x1="260" y1="800" x2="760" y2="230"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0.9"/></linearGradient>
+<linearGradient id="cos-dot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6D6FF"/><stop offset="1" stop-color="#9660F8"/></linearGradient>
+</defs><path d="M990 60 H550 C280 60 60 270 60 540 C60 790 260 990 510 990 C780 990 990 780 990 500 Z" fill="url(#cos-ct)"/>
+<path d="M990 60 H550 C280 60 60 270 60 540 C60 790 260 990 510 990 C780 990 990 780 990 500 Z" fill="url(#cos-cs)"/>
+<path d="M990 60 H550 C280 60 60 270 60 540 C60 790 260 990 510 990 C780 990 990 780 990 500 Z" fill="none" stroke="#fff" stroke-opacity="0.28" stroke-width="5"/>
+<path d="M742 319 A300 300 0 1 0 742 705" fill="none" stroke="url(#cos-gl)" stroke-width="150" stroke-linecap="round"/>
+<g fill="#4A18C8" fill-opacity="0.42"><circle cx="742.15" cy="704.84" r="6.5"/><circle cx="705.18" cy="741.81" r="6.5"/><circle cx="662.34" cy="771.81" r="6.5"/><circle cx="614.95" cy="793.91" r="6.5"/><circle cx="564.43" cy="807.44" r="6.5"/><circle cx="512.34" cy="812.00" r="6.5"/><circle cx="460.25" cy="807.44" r="6.5"/><circle cx="409.73" cy="793.91" r="6.5"/><circle cx="362.34" cy="771.81" r="6.5"/><circle cx="319.50" cy="741.81" r="6.5"/><circle cx="282.53" cy="704.84" r="6.5"/><circle cx="252.53" cy="662.00" r="6.5"/><circle cx="230.43" cy="614.61" r="6.5"/><circle cx="216.90" cy="564.09" r="6.5"/><circle cx="212.34" cy="512.00" r="6.5"/><circle cx="216.90" cy="459.91" r="6.5"/><circle cx="230.43" cy="409.39" r="6.5"/><circle cx="252.53" cy="362.00" r="6.5"/><circle cx="282.53" cy="319.16" r="6.5"/><circle cx="319.50" cy="282.19" r="6.5"/><circle cx="362.34" cy="252.19" r="6.5"/><circle cx="409.73" cy="230.09" r="6.5"/><circle cx="460.25" cy="216.56" r="6.5"/><circle cx="512.34" cy="212.00" r="6.5"/><circle cx="564.43" cy="216.56" r="6.5"/><circle cx="614.95" cy="230.09" r="6.5"/><circle cx="662.34" cy="252.19" r="6.5"/><circle cx="705.18" cy="282.19" r="6.5"/><circle cx="742.15" cy="319.16" r="6.5"/></g>
+<circle cx="742" cy="319" r="30" fill="#CDB0FF"/><circle cx="742" cy="319" r="11" fill="#5B18E5" fill-opacity="0.9"/>
+<circle cx="742" cy="705" r="30" fill="#CDB0FF"/><circle cx="742" cy="705" r="11" fill="#5B18E5" fill-opacity="0.9"/>
+<path d="M388 426 L482 512 L388 598" fill="none" stroke="#fff" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M538 598 H648" fill="none" stroke="#CDB0FF" stroke-width="54" stroke-linecap="round"/></g>
 </svg>

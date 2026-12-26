@@ -92,7 +92,7 @@ ColumnLayout {
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     visible: !modelData.installed && tools.busyId !== modelData.id
                     enabled: tools.busyId === ""
-                    text: modelData.store ? i18nc("@action:button", "Open in Store") : i18nc("@action:button", "Install")
+                    text: modelData.store ? i18nc("@action:button", "Open in Software") : i18nc("@action:button", "Install")
                     Accessible.name: text + ", " + modelData.name
                     onClicked: tools.install(modelData.id)
                 }

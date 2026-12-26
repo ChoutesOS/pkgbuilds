@@ -11,7 +11,7 @@ AppPermissionPage {
     masterDescription: i18nc("@info", "Apps ask the first time they want to know where you are.")
     listTitle: i18nc("@title:group", "Choose which apps can know your location")
     emptyTitle: i18nc("@info", "No app has asked for your location yet")
-    emptyMessage: i18nc("@info", "When an app from ChoutesOS Store asks, it appears here.")
+    emptyMessage: i18nc("@info", "When a sandboxed app from Software asks, it appears here.")
     iconName: "org.choutes.settings-location"
     iconFallback: "mark-location"
 }

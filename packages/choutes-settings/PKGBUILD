@@ -1,8 +1,8 @@
-# Maintainer: Choutes Project <admin@choutes.com>
+# Maintainer: ChoutesOS <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=40
-pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, and the file transfer window'
+pkgrel=41
+pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, the firewall turned on, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
@@ -10,7 +10,7 @@ license=('GPL-3.0-or-later')
 conflicts=('choutesos-settings')
 replaces=('choutesos-settings')
 backup=('var/lib/flatpak/overrides/global')
-depends=('flatpak' 'zram-generator' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2')
+depends=('flatpak' 'zram-generator' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2' 'ufw')
 install=choutes-settings.install
 source=('60-choutes-xdg.conf'
         '69-choutes-ioscheduler.rules'
@@ -149,7 +149,7 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '32da9a0192ed5551da8b37883597a620319df42190ab39237ccb090676767913'
             '67394a37f302a525aba5df09392d5dd87ba6d484415856811717880895f1f2b3'
             '1914dbc101b68e7210cda101f4800ddb6c055d7e1836118feb0e0560fa0364dc'
-            '9e06404e8771ed04fc05ad4e8e3ff1bee6d36997d623e6bddd9ee8a1c36b5d56'
+            'ed4a646be43d499fd3dd43f576f08e39e544e60318cbb8c5c4b658926ab870d3'
             '99fe40583bcf1591ae6279f63fa3b74b75a13773632bbcd04a0e5278ae920374'
             'bfc0a1dcb2cbbcaefa50a5fb4f0147d999d790632fdc0df58ccb6d93856db4e2'
             'f6dac112bb5f7f9bbae28ef58a347c77fd9428ed1e5585685aa5050a5677df84'

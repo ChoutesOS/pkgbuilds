@@ -29,7 +29,7 @@ ContentDialog {
     Text {
         Layout.fillWidth: true
         visible: dialog.choices.length === 0
-        text: i18nc("@info", "No app on this PC can open this. Look for one in ChoutesOS Store.")
+        text: i18nc("@info", "No app on this PC can open this. Look for one in Software.")
         font: Theme.body
         color: Theme.textSecondary
         wrapMode: Text.Wrap

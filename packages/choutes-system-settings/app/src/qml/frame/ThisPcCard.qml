@@ -20,7 +20,7 @@ HeroCard {
             parts.push(info.model)
         return parts.join(" · ")
     }
-    iconName: "choutes-eye"
+    iconName: "org.choutes.settings-logo"
     iconFallback: "org.choutes.settings"
     onClicked: Router.navigate("system/about")
 

@@ -74,7 +74,8 @@ PageScaffold {
         Layout.fillWidth: true
         iconName: "application-x-ms-dos-executable"
         title: i18nc("@title", "Windows program")
-        description: i18nc("@info", "A .exe or .msi file, with Wine")
+        description: page.info.choutes === true ? i18nc("@info", "A .exe or .msi file, with Choutes Wine")
+                                             : i18nc("@info", "A .exe or .msi file, with Wine")
         enabled: page.hasWine
         buttonText: i18nc("@action:button", "Choose file")
         onButtonClicked: win.chooseFile(false)
@@ -129,7 +130,7 @@ PageScaffold {
     ButtonCard {
         Layout.fillWidth: true
         iconName: "configure"
-        title: i18nc("@title", "Wine settings")
+        title: page.info.choutes === true ? i18nc("@title", "Choutes Wine settings") : i18nc("@title", "Wine settings")
         description: i18nc("@info", "Windows version, graphics and drives")
         enabled: page.ready
         buttonText: i18nc("@action:button", "Open")

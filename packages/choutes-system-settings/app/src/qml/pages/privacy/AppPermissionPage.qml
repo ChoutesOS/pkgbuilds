@@ -67,7 +67,7 @@ PageScaffold {
     Text {
         Layout.fillWidth: true
         Layout.topMargin: Theme.s3
-        text: i18nc("@info", "This applies to apps from ChoutesOS Store. Apps you installed outside the Store are not limited.")
+        text: i18nc("@info", "This applies to sandboxed apps from Software. Other apps are not limited.")
         font: Theme.caption
         color: Theme.textSecondary
         wrapMode: Text.Wrap
@@ -129,7 +129,7 @@ PageScaffold {
         Layout.fillWidth: true
         iconName: "configure"
         title: i18nc("@label", "All permissions of an app")
-        description: i18nc("@info", "Files, devices and network an app from ChoutesOS Store may use")
+        description: i18nc("@info", "Files, devices and network a sandboxed app from Software may use")
         visible: false  // shortcut: opened a KDE window; give it its own page if people ask
         onClicked: permissions.openAppSettings()
     }

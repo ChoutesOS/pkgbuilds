@@ -366,7 +366,7 @@ PageScaffold {
         visible: !firewall.installed
         iconName: "security-medium"
         title: i18nc("@label", "Firewall")
-        description: i18nc("@info", "The firewall isn't installed. Ask the person who manages this PC to install it again.")
+        description: i18nc("@info", "The firewall comes with the latest ChoutesOS update. Install it from Updates and the firewall turns on by itself.")
         SecurityStatus { state: "caution"; text: i18nc("@label", "Not installed") }
     }
     Expander {

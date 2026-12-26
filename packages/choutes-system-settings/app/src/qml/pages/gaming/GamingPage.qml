@@ -212,7 +212,7 @@ PageScaffold {
         color: Theme.textSecondary
         text: gameMode.games.length > 0
               ? i18nc("@info", "Game Mode turns on for these when they run. Turn it off for one that plays better without it, or on for a Windows program that is a game.")
-              : i18nc("@info", "Games you install show up here, from Steam, the Store and Windows. You can turn Game Mode off for any of them.")
+              : i18nc("@info", "Games you install show up here, from Steam, Software and Windows. You can turn Game Mode off for any of them.")
     }
     Repeater {
         model: gameMode.installed ? gameMode.games : []
@@ -224,7 +224,7 @@ PageScaffold {
             iconFallback: modelData.source === "windows" ? "application-x-ms-dos-executable" : "applications-games"
             title: modelData.name
             description: modelData.source === "steam" ? i18nc("@info where a game comes from", "Steam")
-                         : modelData.source === "store" ? i18nc("@info where a game comes from", "ChoutesOS Store")
+                         : modelData.source === "store" ? i18nc("@info where a game comes from", "Software")
                          : i18nc("@info where a game comes from", "Windows program")
             checked: modelData.on
             onToggled: gameMode.setGameOn(modelData.key, checked)

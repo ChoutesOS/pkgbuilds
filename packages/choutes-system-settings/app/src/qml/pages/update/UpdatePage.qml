@@ -481,8 +481,8 @@ PageScaffold {
         expanded: false
         iconName: "org.choutes.settings-apps"
         iconFallback: "system-software-install"
-        title: i18ncp("@title", "One app update in ChoutesOS Store", "%1 app updates in ChoutesOS Store", page.storeAppsList.length)
-        description: i18nc("@info", "Managed and installed by ChoutesOS Store")
+        title: i18ncp("@title", "One app update in Software", "%1 app updates in Software", page.storeAppsList.length)
+        description: i18nc("@info", "Software installs these")
 
         Repeater {
             model: page.storeAppsList.slice(0, 60)
@@ -490,8 +490,8 @@ PageScaffold {
                 required property var modelData
                 title: modelData.name || ""
                 description: modelData.from && modelData.from !== ""
-                             ? i18nc("@info %1 and %2 versions", "ChoutesOS Store · %1 → %2", modelData.from, modelData.to || "")
-                             : i18nc("@info %1 version", "ChoutesOS Store · %1", modelData.to || "")
+                             ? i18nc("@info %1 and %2 versions", "Software · %1 → %2", modelData.from, modelData.to || "")
+                             : i18nc("@info %1 version", "Software · %1", modelData.to || "")
             }
         }
         ExpanderRow {
@@ -509,7 +509,7 @@ PageScaffold {
         iconName: "org.choutes.settings-apps"
         iconFallback: "system-software-update"
         title: i18ncp("@title", "One Flatpak update available", "%1 Flatpak updates available", page.flatpakList.length)
-        description: i18nc("@info", "Optional — ChoutesOS Store handles app updates unless you include them here")
+        description: i18nc("@info", "Optional. Software installs app updates unless you include them here")
 
         Repeater {
             model: page.flatpakList.slice(0, 60)

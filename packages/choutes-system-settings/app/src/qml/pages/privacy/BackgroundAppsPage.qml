@@ -11,7 +11,7 @@ AppPermissionPage {
     masterDescription: i18nc("@info", "Apps can keep working when you close their window: messages, music, downloads.")
     listTitle: i18nc("@title:group", "Choose which apps can run in the background")
     emptyTitle: i18nc("@info", "No app has asked to run in the background yet")
-    emptyMessage: i18nc("@info", "When an app from ChoutesOS Store asks, it appears here.")
+    emptyMessage: i18nc("@info", "When a sandboxed app from Software asks, it appears here.")
     iconName: "org.choutes.settings-background-apps"
     iconFallback: "system-run"
 }

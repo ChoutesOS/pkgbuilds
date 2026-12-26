@@ -46,14 +46,14 @@ Item {
     }
     function sourceText(source, removable) {
         if (source === "store")
-            return i18nc("@info where an app comes from", "ChoutesOS Store")
+            return i18nc("@info where an app comes from", "Software")
         if (source === "windows")
             return i18nc("@info where an app comes from", "Windows program")
         if (removable)
             return i18nc("@info where an app comes from", "Installed app")
         return i18nc("@info where an app comes from", "Part of ChoutesOS")
     }
-    // "ChoutesOS Store · 1.2.3 · 12/10/2026"
+    // "Software · 1.2.3 · 12/10/2026"
     function detailLine(app) {
         const parts = [app.publisher !== "" ? app.publisher : sourceText(app.source, app.removable)]
         if (app.version !== "")
@@ -86,7 +86,7 @@ Item {
             open: root.failedName !== ""
             severity: "error"
             title: i18nc("@info", "Couldn't uninstall %1", root.failedName)
-            message: i18nc("@info", "Try again in a moment, or remove it from ChoutesOS Store.")
+            message: i18nc("@info", "Try again in a moment, or remove it from Software.")
             onClosed: root.failedName = ""
         }
 
@@ -153,7 +153,7 @@ Item {
                 textRole: "text"
                 valueRole: "value"
                 model: [{ text: i18nc("@item:inlistbox show apps", "All apps"), value: "all" },
-                        { text: i18nc("@item:inlistbox show apps", "Store apps"), value: "store" },
+                        { text: i18nc("@item:inlistbox show apps", "Apps from Software"), value: "store" },
                         { text: i18nc("@item:inlistbox show apps", "System apps"), value: "system" },
                         { text: i18nc("@item:inlistbox show apps", "Windows programs"), value: "windows" }]
                 Accessible.name: i18nc("@label:listbox", "Filter by")

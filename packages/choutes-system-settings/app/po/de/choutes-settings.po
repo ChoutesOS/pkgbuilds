@@ -2045,8 +2045,8 @@ msgid "Set default"
 msgstr "Als Standard festlegen"
 
 msgctxt "@info"
-msgid "No app on this PC can open this. Look for one in ChoutesOS Store."
-msgstr "Keine App auf diesem PC kann dies öffnen. Suchen Sie im ChoutesOS Store nach einer."
+msgid "No app on this PC can open this. Look for one in Software."
+msgstr ""
 
 msgctxt "@info the app used today"
 msgid "In use now"
@@ -2213,8 +2213,8 @@ msgid "Files, devices and network this app can use"
 msgstr "Dateien, Geräte und Netzwerk, die diese App verwenden kann"
 
 msgctxt "@info"
-msgid "Store apps only reach what they are allowed to"
-msgstr "Store-Apps erreichen nur, was ihnen erlaubt ist"
+msgid "Sandboxed apps from Software only reach what they are allowed to"
+msgstr ""
 
 msgctxt "@action:button"
 msgid "Change"
@@ -2305,8 +2305,8 @@ msgid "Uninstall %1"
 msgstr "%1 deinstallieren"
 
 msgctxt "@info where an app comes from"
-msgid "ChoutesOS Store"
-msgstr "ChoutesOS Store"
+msgid "Software"
+msgstr ""
 
 msgctxt "@info where an app comes from"
 msgid "Windows program"
@@ -2321,8 +2321,8 @@ msgid "Couldn't uninstall %1"
 msgstr "%1 konnte nicht deinstalliert werden"
 
 msgctxt "@info"
-msgid "Try again in a moment, or remove it from ChoutesOS Store."
-msgstr "Versuchen Sie es gleich noch einmal, oder entfernen Sie sie über den ChoutesOS Store."
+msgid "Try again in a moment, or remove it from Software."
+msgstr ""
 
 msgctxt "@info:placeholder"
 msgid "Search apps"
@@ -2357,8 +2357,8 @@ msgid "All apps"
 msgstr "Alle Apps"
 
 msgctxt "@item:inlistbox show apps"
-msgid "Store apps"
-msgstr "Store-Apps"
+msgid "Apps from Software"
+msgstr ""
 
 msgctxt "@item:inlistbox show apps"
 msgid "System apps"
@@ -4172,16 +4172,16 @@ msgid "Sign out and back in, then open this page again."
 msgstr "Melden Sie sich ab und wieder an, und öffnen Sie diese Seite erneut."
 
 msgctxt "@info"
-msgid "This applies to apps from ChoutesOS Store. Apps you installed outside the Store are not limited."
-msgstr "Dies gilt für Apps aus dem ChoutesOS Store. Außerhalb des Stores installierte Apps sind nicht eingeschränkt."
+msgid "This applies to sandboxed apps from Software. Other apps are not limited."
+msgstr ""
 
 msgctxt "@label"
 msgid "All permissions of an app"
 msgstr "Alle Berechtigungen einer App"
 
 msgctxt "@info"
-msgid "Files, devices and network an app from ChoutesOS Store may use"
-msgstr "Dateien, Geräte und Netzwerk, die eine App aus dem ChoutesOS Store verwenden darf"
+msgid "Files, devices and network a sandboxed app from Software may use"
+msgstr ""
 
 msgctxt "@title settings page"
 msgid "Background apps"
@@ -4204,8 +4204,8 @@ msgid "No app has asked to run in the background yet"
 msgstr "Noch keine App hat angefordert, im Hintergrund ausgeführt zu werden"
 
 msgctxt "@info"
-msgid "When an app from ChoutesOS Store asks, it appears here."
-msgstr "Wenn eine App aus dem ChoutesOS Store dies anfordert, wird sie hier angezeigt."
+msgid "When a sandboxed app from Software asks, it appears here."
+msgstr ""
 
 msgctxt "@title settings page"
 msgid "Camera"
@@ -4528,8 +4528,8 @@ msgid "No app can reach all your files"
 msgstr "Keine App kann auf alle Ihre Dateien zugreifen"
 
 msgctxt "@info"
-msgid "Apps from ChoutesOS Store only see the files you open with them."
-msgstr "Apps aus dem ChoutesOS Store sehen nur die Dateien, die Sie mit ihnen öffnen."
+msgid "Sandboxed apps from Software only see the files you open with them."
+msgstr ""
 
 msgctxt "@info"
 msgid "A change applies the next time the app opens."
@@ -7479,8 +7479,8 @@ msgid "Theme, accent color, wallpaper, language and accessibility, on every PC y
 msgstr "Design, Akzentfarbe, Hintergrundbild, Sprache und Barrierefreiheit auf jedem PC, an dem Sie sich anmelden."
 
 msgctxt "@label"
-msgid "Your apps in the Store"
-msgstr "Ihre Apps im Store"
+msgid "Your apps in Software"
+msgstr ""
 
 msgctxt "@info"
 msgid "See what's installed on your other PCs and get it here in one click."
@@ -7679,8 +7679,8 @@ msgid "Remember my apps"
 msgstr "Meine Apps merken"
 
 msgctxt "@info"
-msgid "Lists the apps on this PC in your Store library, so you can install them on your other PCs."
-msgstr "Listet die Apps dieses PCs in Ihrer Store-Bibliothek auf, damit Sie sie auf Ihren anderen PCs installieren können."
+msgid "Lists the apps on this PC in your Software library, so you can install them on your other PCs."
+msgstr ""
 
 msgctxt "@info last seen"
 msgid "Last seen %1 minute ago"
@@ -9735,8 +9735,8 @@ msgid "Up to date"
 msgstr "Auf dem neuesten Stand"
 
 msgctxt "@label"
-msgid "Apps from ChoutesOS Store"
-msgstr "Apps aus ChoutesOS Store"
+msgid "Apps from Software"
+msgstr ""
 
 msgctxt "@label"
 msgid "Buttons"
@@ -10820,16 +10820,16 @@ msgid "Game Mode turns on for these when they run. Turn it off for one that play
 msgstr "Der Spielmodus wird für diese aktiviert, wenn sie laufen. Deaktivieren Sie ihn für ein Spiel, das ohne ihn besser läuft, oder aktivieren Sie ihn für ein Windows-Programm, das ein Spiel ist."
 
 msgctxt "@info"
-msgid "Games you install show up here, from Steam, the Store and Windows. You can turn Game Mode off for any of them."
-msgstr "Installierte Spiele aus Steam, dem Store und Windows werden hier angezeigt. Sie können den Spielmodus für jedes davon deaktivieren."
+msgid "Games you install show up here, from Steam, Software and Windows. You can turn Game Mode off for any of them."
+msgstr ""
 
 msgctxt "@info where a game comes from"
 msgid "Steam"
 msgstr "Steam"
 
 msgctxt "@info where a game comes from"
-msgid "ChoutesOS Store"
-msgstr "ChoutesOS Store"
+msgid "Software"
+msgstr ""
 
 msgctxt "@info where a game comes from"
 msgid "Windows program"
@@ -11555,8 +11555,8 @@ msgid "Install Python packages for your projects"
 msgstr "Python-Pakete für deine Projekte installieren"
 
 msgctxt "@info"
-msgid "A code editor. Opens its page in the Store."
-msgstr "Ein Code-Editor. Öffnet seine Seite im Store."
+msgid "A code editor. Opens its page in Software."
+msgstr ""
 
 msgctxt "@info"
 msgid "It couldn't be installed. Check your connection and try again."
@@ -11583,8 +11583,8 @@ msgid "Installed"
 msgstr "Installiert"
 
 msgctxt "@action:button"
-msgid "Open in Store"
-msgstr "Im Store öffnen"
+msgid "Open in Software"
+msgstr ""
 
 msgctxt "@title"
 msgid "System logs"
