@@ -58,6 +58,7 @@ PageScaffold {
         description: !win.loaded ? i18nc("@info", "Checking…")
                      : page.working ? i18nc("@info %1 is a part", "Installing %1… This can take a while.", page.partName(win.busy))
                      : page.ready ? i18nc("@info %1 is a Wine version", "Ready · %1", page.info.version || "Wine")
+                     : page.info.version ? i18nc("@info %1 is a Wine version", "Not set up yet · %1", page.info.version)
                      : i18nc("@info", "Not set up yet")
         Button {
             visible: win.loaded && page.hasWine && !page.ready
