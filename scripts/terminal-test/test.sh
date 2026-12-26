@@ -87,11 +87,13 @@ gtk-update-icon-cache -q -f /usr/share/icons/Choutes 2>/dev/null || true
 
 # The text-console logo, as text.
 TERM=linux script -qc "/usr/lib/choutes/fastfetch-greeting" /dev/null > "${OUT}/tty-output.txt" 2>&1 || true
-grep -q 'kitty\|\x1b_G' "${OUT}/tty-output.txt" && fail "a picture on the text console" || ok "text console: text logo"
-grep -q '\x1b_G' <(TERM=xterm-256color KONSOLE_VERSION=261200 script -qc "/usr/lib/choutes/fastfetch-greeting" /dev/null 2>&1) \
+grep -qF $'\e_G' "${OUT}/tty-output.txt" && fail "a picture on the text console" || ok "text console: text logo"
+grep -qF $'\e_G' <(TERM=xterm-256color KONSOLE_VERSION=261200 script -qc "/usr/lib/choutes/fastfetch-greeting" /dev/null 2>&1) \
   && ok "Terminal: the real picture (kitty image)" || fail "no picture in Terminal"
 
-pacman -S --noconfirm --needed kwin-x11 >/dev/null 2>&1 && echo "kwin-x11 for window frames and blur" || echo "no kwin-x11"
+pacman -S --noconfirm --needed picom >/dev/null 2>&1 && echo "picom for see-through windows" || echo "no picom"
+# The computer's name as ChoutesOS has it.
+install -m644 "${SRC}/packages/choutes-release/os-release" /etc/os-release
 Xvfb :99 -screen 0 1600x1000x24 +extension GLX >/dev/null 2>&1 &
 sleep 2
 mkdir -p /tmp/xdg-wafiq && chown wafiq: /tmp/xdg-wafiq && chmod 700 /tmp/xdg-wafiq

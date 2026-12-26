@@ -3,13 +3,14 @@
 set -uo pipefail
 OUT="$1"
 result=0
-if command -v kwin_x11 >/dev/null; then
-  KWIN_COMPOSE=O2 LIBGL_ALWAYS_SOFTWARE=1 kwin_x11 >"${OUT}/kwin.log" 2>&1 &
-  sleep 6
+# A compositor with blur, in place of the desktop's own (no window frames here).
+if command -v picom >/dev/null; then
+  picom --backend glx --blur-method dual_kawase --blur-strength 6 >"${OUT}/picom.log" 2>&1 &
+  sleep 2
+  pgrep -u "$(id -u)" picom >/dev/null || { picom --backend xrender >>"${OUT}/picom.log" 2>&1 & sleep 2; }
 fi
 magick -size 1600x1000 gradient:'#2a1650-#8a5cf0' -swirl 60 /tmp/wall.png
-display -geometry 1600x1000+0+0 -backdrop -window root /tmp/wall.png 2>/dev/null &
-display -geometry +0+0 /tmp/wall.png 2>/dev/null &
+display -window root /tmp/wall.png 2>/dev/null &
 sleep 2
 
 shot() { sleep "${2:-4}"; import -window root "${OUT}/$1.png" && echo "shot $1"; }
@@ -41,7 +42,11 @@ echo "About action: ${svc} ${path}"
 if [[ -n "${path}" ]]; then
   qdbus6 "${svc}" "${path}" trigger &
 else
-  xdotool windowactivate "${wid}" key --clearmodifiers alt+h 2>/dev/null; sleep 1; xdotool key a
+  qdbus6 "${svc}" 2>/dev/null | head -30
+  # The menu bar (Ctrl+Shift+M), then Help, About.
+  xdotool windowactivate --sync "${wid}" 2>/dev/null || xdotool windowfocus --sync "${wid}"
+  xdotool key --clearmodifiers ctrl+shift+m; sleep 1
+  xdotool key --clearmodifiers alt+h; sleep 1; xdotool key a
 fi
 shot terminal-about 4
 xdotool search --name 'About' 2>/dev/null | while read -r w; do xdotool windowclose "$w" 2>/dev/null; done
