@@ -3,11 +3,29 @@ on:
   push:
     branches: [settings-app]
   workflow_dispatch:
+    inputs:
+      packages_run:
+        description: "A Test build run whose compiled packages (choutes-wine) are installed before the pictures; empty: none"
+        required: false
+        default: ""
+        type: string
+permissions:
+  contents: read
+  actions: read
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Packages of a Test build
+        if: ${{ inputs.packages_run != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.packages_run }}
+        run: |
+          [[ "${RUN}" =~ ^[0-9]+$ ]] || { echo "Not a run id: ${RUN}"; exit 1; }
+          gh run download "${RUN}" -R "${GITHUB_REPOSITORY}" -n compiled-packages -D extra-packages
+          ls -l extra-packages
       - name: Update test in a container
         run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/settings-app-test/test.sh /src /out
       - uses: actions/upload-artifact@v4

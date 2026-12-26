@@ -25,6 +25,13 @@ mapfile -t deps < <(cd "${SRC}/packages/choutes-system-settings" && bash -c 'sou
 pacman -S --noconfirm --needed "${deps[@]}" >/dev/null
 # as choutes-settings leaves it on every computer: the firewall on
 sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+# as on every ChoutesOS computer: the name of the system comes from choutes-release
+install -Dm644 "${SRC}/packages/choutes-release/os-release" /usr/share/choutes/os-release
+# packages of a Test build (Choutes Wine), when the run was given one
+if compgen -G "${SRC}/extra-packages/choutes-wine-*.pkg.tar.zst" >/dev/null; then
+  pacman -U --noconfirm "${SRC}"/extra-packages/choutes-wine-*.pkg.tar.zst >/dev/null
+  /opt/choutes-wine/bin/wine --version
+fi
 
 echo "== build"
 useradd -m builder
