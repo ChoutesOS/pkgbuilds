@@ -1,0 +1,30 @@
+#!/bin/sh
+# ChoutesOS: the weather widget of the desktop, for Settings (the widget has no settings of its own).
+#   weather-settings on|off            shows or hides the widget
+#   weather-settings place CITY [LATITUDE LONGITUDE]
+#                                      the place (empty CITY: the city of the time zone)
+#   weather-settings unit auto|c|f     the temperature unit
+#   weather-settings status            prints on or off, then the place and the unit
+# Kept in kdeglobals [ChoutesOS] (WeatherWidget, WeatherCity, WeatherLatitude, WeatherLongitude,
+# WeatherUnit) and applied to the desktop at once.
+set -e
+key() { kwriteconfig6 --file kdeglobals --group ChoutesOS --key "$1" "$2"; }
+get() { kreadconfig6 --file kdeglobals --group ChoutesOS --key "$1" --default "$2"; }
+case "$1" in
+  on|off)
+    [ "$1" = on ] && v=true || v=false
+    kwriteconfig6 --file kdeglobals --group ChoutesOS --key WeatherWidget --type bool "$v" ;;
+  place)
+    [ $# -eq 2 ] || [ $# -eq 4 ] || { echo "usage: weather-settings place CITY [LATITUDE LONGITUDE]" >&2; exit 2; }
+    key WeatherCity "$2"; key WeatherLatitude "${3:-}"; key WeatherLongitude "${4:-}" ;;
+  unit)
+    case "$2" in auto|c|f) key WeatherUnit "$2" ;; *) echo "usage: weather-settings unit auto|c|f" >&2; exit 2 ;; esac ;;
+  status)
+    [ "$(get WeatherWidget true)" = false ] && echo off || echo on
+    printf 'place=%s\nlatitude=%s\nlongitude=%s\nunit=%s\n' "$(get WeatherCity '')" \
+      "$(get WeatherLatitude '')" "$(get WeatherLongitude '')" "$(get WeatherUnit auto)"
+    exit 0 ;;
+  *) echo "usage: weather-settings on|off|place|unit|status" >&2; exit 2 ;;
+esac
+exec dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell \
+  org.kde.PlasmaShell.evaluateScript "string:$(cat /usr/share/choutes/weather-apply.js)"

@@ -102,6 +102,8 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-tray-tidy.service'
         'taskbar-autohide.js'
         'choutes-taskbar-autohide'
+        'weather-apply.js'
+        'choutes-weather-settings'
         'choutes-lockscreen.hook'
         'choutes-lockscreen-remove.hook'
         'choutes-favorites-fix'
@@ -175,7 +177,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
             '5cd21c7f2c1fe9d8a529c61f4097da8f9f6505c985b293a26835ff04f1cd8f8d'
-            '78d2e1e9ee3d11b32df4e38413aa53933bb812fae9e7b300589d4af90826d6c7'
+            'fd79f960f0fb5d556768daab674ccb857b7be7fc8ed0f888b3d8966bafa33dea'
             '0e019ddb5419578d8d200bf536792e6e94a7bca410b3c2674effa32441cbb5fb'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
             '6fd3d8db61877944082bc312dd0fa814b64dd74d761bded3f202629a339bcb29'
@@ -213,13 +215,15 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'c934c4caa580be52d0f5c28134ce359df61f85f826a87f975b3fd02cb3690c15'
             '41e3a3eb9e7979fea4a59af5b4d41e455f3669850402a9ed2ebc4f50b4ab52bd'
             'c81d52dead433f0dc8095ed01d2e0bc1e25df5550b2990e5e21ad954dcd2cfe4'
+            'cc293376da1646331f74d9a9ec75a0935fdbc53bf9e8be91e66f9e41b1863581'
+            '84325ed95a62a7bc0bc16008d5a2ff76df492440c097221d08a620286e836556'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
             '6266f84946583838ebfe6700d254d0dbc5d0071135c9fdf3ccc52d0f68244546'
             '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
             '693e9370115cceb9465e0a3ee9f7da9fc351978ccd1d0d76f3ea18433da27207'
             'b9edcb2ac35f71b9eb9e9139697430852af50c5b22feb37e49f7382440b60e35'
-            '0d4dc71b8e88635eaf9a0ee7825c5d4c713cb05ee6ad1570a222cdd5fb60ff38'
+            'd8544e4a1dca18fb19d05f1cf92304a5956e9524d082d127e5a3136346bf549e'
             '347ea418be2c0822205fddd60d9aab4e21f7780b31bfeae97dee3d3002d32deb'
             '55f21cf240276b7ecd43ed92a2734b233d14d3e8864f9f602592e1b8c6044b94'
             '79dea37b6af0a00b2ff94396f8021280372b2d832ffcea5c1fdfc85a919f9891'
@@ -304,6 +308,13 @@ PY
   install -Dm644 "${srcdir}/weather-config.qml" "${weather}/contents/config/config.qml"
   install -Dm644 "${srcdir}/weather-main.xml" "${weather}/contents/config/main.xml"
   install -Dm755 "${srcdir}/choutes-weather-widget" "${pkgdir}/usr/lib/choutes/weather-widget"
+  # 0.22.0: the widget has no settings button; Settings shows or hides it and sets its place and
+  # unit with weather-settings (kdeglobals [ChoutesOS] Weather*).
+  install -d "${pkgdir}/usr/share/choutes"
+  cat "${srcdir}/choutes-weather.js" "${srcdir}/choutes-taskbar.js" "${srcdir}/weather-apply.js" \
+    > "${pkgdir}/usr/share/choutes/weather-apply.js"
+  chmod 644 "${pkgdir}/usr/share/choutes/weather-apply.js"
+  install -Dm755 "${srcdir}/choutes-weather-settings" "${pkgdir}/usr/lib/choutes/weather-settings"
   # 0.21.1: the clipboard has no icon on the taskbar; its history opens with Win+V.
   local clipboard="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.clipboard"
   install -Dm644 "${srcdir}/clipboard-metadata.json" "${clipboard}/metadata.json"

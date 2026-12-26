@@ -291,27 +291,12 @@ PlasmoidItem {
             PlasmaComponents3.Label {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: root.noPlace ? i18n("Set your city in the settings of this widget.")
+                text: root.noPlace ? i18n("Set your city in Settings.")
                       : root.failed ? i18n("Waiting for the internet…") : i18n("Getting the weather…")
                 opacity: 0.75
                 wrapMode: Text.WordWrap
             }
         }
 
-        // The settings of this widget (the city, the temperature unit), shown under the pointer.
-        HoverHandler { id: hover }
-        PlasmaComponents3.ToolButton {
-            anchors.top: parent.top
-            anchors.right: parent.right
-            icon.name: "configure"
-            display: PlasmaComponents3.AbstractButton.IconOnly
-            text: i18n("Weather settings")
-            opacity: hover.hovered || hovered || root.noPlace ? 1 : 0
-            visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
-            onClicked: Plasmoid.internalAction("configure").trigger()
-            PlasmaComponents3.ToolTip.text: text
-            PlasmaComponents3.ToolTip.visible: hovered
-        }
     }
 }
