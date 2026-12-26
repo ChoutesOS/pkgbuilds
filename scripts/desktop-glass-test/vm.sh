@@ -247,6 +247,11 @@ functions_test() {
     vs 'plasma-apply-lookandfeel --resetLayout --apply org.choutes.desktop' || true
     sleep 25
     shot "${tag}-24-new-layout"
+    echo "--- tray tidy after the new layout (as Settings would run it), and the lock:"
+    vs '/usr/lib/choutes/tray-tidy; journalctl --user -b --no-pager -o cat | grep -E "ChoutesOS: (tray|lock|unlock)" | tail -6' || true
+    sleep 4
+    shot "${tag}-24e-tray-after-tidy"
+    vs 'grep -n "^launchers=" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; grep -c "^locked=true\|^immutability=2" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; grep -n "locked" ~/.config/plasmashellrc' || true
     vs 'journalctl --user -b --no-pager -o cat | grep -E "ChoutesOS: (shell|tray|second|old menu|menu|clock|quick)" | tail -12' || true
     q move $((W / 2 + 100)) $((H / 2)); sleep 1; q click right; sleep 3
     shot "${tag}-24a-desktop-menu-after-new-layout"
@@ -326,10 +331,18 @@ functions_test() {
   shot "${tag}-30-clock-12h"
   vs 'loginctl lock-session'; sleep 8
   shot "${tag}-31-lock-12h"
+  q type abc; sleep 2
+  shot "${tag}-31b-lock-password-eye"
+  q keys ctrl+a backspace; sleep 1
   q move $((W - 30)) $((H - 30)); sleep 1; q click; sleep 3
   shot "${tag}-32-lock-power"
   vm 'sudo loginctl unlock-sessions'; sleep 6
   vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var b = panels(); for (var i = 0; i < b.length; i++) { var w = b[i].widgets(\"org.kde.plasma.digitalclock\"); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = [\"Appearance\"]; w[j].writeConfig(\"use24hFormat\", 1); w[j].reloadConfig(); } }'"
+  echo "--- wallpaper change on the locked desktop:"
+  vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var d = desktops(); for (var i = 0; i < d.length; i++) { d[i].wallpaperPlugin = \"org.kde.image\"; d[i].currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"]; d[i].writeConfig(\"Image\", \"file:///usr/share/wallpapers/Choutes-Stack/\"); } print(\"locked \" + locked);'" || true
+  sleep 5
+  shot "${tag}-33-wallpaper-changed"
+  vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var d = desktops(); for (var i = 0; i < d.length; i++) { d[i].currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"]; d[i].writeConfig(\"Image\", \"file:///usr/share/wallpapers/Choutes-Night/\"); }'" || true
   echo "--- administrator prompt (polkit agent):"
   vs 'systemctl --user is-active choutes-polkit-agent.service plasma-polkit-agent.service; systemctl --user status choutes-polkit-agent.service --no-pager | head -5' || true
   vs 'setsid -f konsole > /dev/null 2>&1'; sleep 6
