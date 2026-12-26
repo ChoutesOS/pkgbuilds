@@ -158,7 +158,7 @@ settings_switches() {
   shot "${tag}-54-music-off"
   vs '/usr/lib/choutes/music-widgets on; /usr/lib/choutes/music-widgets status' || true
   # A desktop reset drops the desktop widgets; the service at login brings them back.
-  vs 'plasma-apply-lookandfeel -a org.choutes.desktop --resetLayout > /dev/null 2>&1; sleep 12; /usr/lib/choutes/music-widgets apply; grep -cE "plugin=(luisbocanegra.audio.visualizer|com.github.ocelotshark.spotifylyrics|com.mcc45tr.musicplayer)$" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; systemctl --user is-enabled choutes-music-widgets.service' || true
+  vs '/usr/lib/choutes/desktop-reset org.choutes.desktop; sleep 35; grep -cE "plugin=(luisbocanegra.audio.visualizer|com.github.ocelotshark.spotifylyrics|com.mcc45tr.musicplayer)$" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; systemctl --user is-enabled choutes-music-widgets.service' || true
   vs 'setsid -f elisa ~/Music/song.ogg > /dev/null 2>&1; sleep 10; playerctl -p elisa play; qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Minimize"' > /dev/null 2>&1 || true
   q move $((W / 2)) $((H / 3)); sleep 12
   shot "${tag}-55-after-reset"
@@ -284,7 +284,7 @@ functions_test() {
   vs 'grep -A12 "^\[ActionPlugins\]\[[01]\]\[RightButton;NoModifier\]" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; grep -c "^immutability=2" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; grep -A1 "Action Restrictions" /etc/xdg/kdeglobals' || true
   if [ "${tag}" = dark ]; then
     # The cause of the menus coming back: a new layout (as when the look of ChoutesOS changes).
-    vs 'plasma-apply-lookandfeel --resetLayout --apply org.choutes.desktop' || true
+    vs '/usr/lib/choutes/desktop-reset org.choutes.desktop; sleep 30' || true
     sleep 25
     shot "${tag}-24-new-layout"
     echo "--- tray tidy after the new layout (as Settings would run it), and the lock:"
