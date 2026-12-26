@@ -127,6 +127,7 @@ music() {
   vs 'playerctl -p elisa play; playerctl -l; playerctl -p elisa metadata --format "{{status}} {{artist}} - {{title}}"'
   vs 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Minimize"' > /dev/null 2>&1
   q move $((W / 2)) $((H / 3)); sleep 15
+  vs 'echo "--- music widgets at sign in:"; journalctl --user -b --no-pager -o cat -u choutes-music-widgets.service | tail -5; grep -cE "plugin=(luisbocanegra.audio.visualizer|com.github.ocelotshark.spotifylyrics|com.mcc45tr.musicplayer)$" ~/.config/plasma-org.kde.plasma.desktop-appletsrc' || true
   shot "${tag}-07-music"
   # Later in the song, where the words are sung (the start is music only, so the lyrics pane waits).
   vs 'playerctl -p elisa position 110; playerctl -p elisa position'; sleep 8
@@ -140,16 +141,17 @@ music() {
 settings_switches() {
   local tag="$1"
   vs '/usr/lib/choutes/taskbar-autohide off; /usr/lib/choutes/taskbar-autohide status; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var p = panels(); for (var i = 0; i < p.length; i++) print(p[i].id + \" \" + p[i].hiding + \" \" + p[i].opacity);"' || true
-  vs 'kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects --type bool false; /usr/lib/choutes/taskbar-autohide apply' || true
+  vs 'kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects --type bool false; /usr/lib/choutes/taskbar-autohide apply; sleep 2; echo "--- glass off, auto-hide off (want: none opaque):"; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var p = panels(); var o = []; for (var i = 0; i < p.length; i++) o.push(p[i].hiding + \" \" + p[i].opacity); print(o.join(\", \"));"' || true
   q move $((W / 2)) $((H / 3)); sleep 6
   shot "${tag}-50-glass-off"
-  vs 'kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects --type bool true; /usr/lib/choutes/taskbar-autohide on' || true
+  vs 'kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects --type bool true; /usr/lib/choutes/taskbar-autohide on; sleep 2; echo "--- glass on, auto-hide on (want: dodgewindows adaptive):"; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var p = panels(); var o = []; for (var i = 0; i < p.length; i++) o.push(p[i].hiding + \" \" + p[i].opacity); print(o.join(\", \"));"' || true
   sleep 6
   shot "${tag}-51-glass-on"
   vs '/usr/lib/choutes/weather-settings place Tokyo 35.6895 139.6917; /usr/lib/choutes/weather-settings unit c; /usr/lib/choutes/weather-settings status' || true
   sleep 15
+  vs 'echo "--- weather widgets and their place:"; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var d = desktops(); for (var i = 0; i < d.length; i++) { var w = d[i].widgets(\"org.choutes.weather\"); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = [\"General\"]; print(w[j].id + \" \" + w[j].readConfig(\"city\", \"\")); } }"' || true
   shot "${tag}-52-weather-tokyo"
-  vs '/usr/lib/choutes/weather-settings off' || true; sleep 6
+  vs '/usr/lib/choutes/weather-settings off; sleep 2; echo "--- weather widgets after off (want 0):"; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var n = 0; var d = desktops(); for (var i = 0; i < d.length; i++) n += d[i].widgets(\"org.choutes.weather\").length; print(n);"' || true; sleep 4
   shot "${tag}-53-weather-off"
   vs '/usr/lib/choutes/weather-settings on; /usr/lib/choutes/weather-settings place "" ; /usr/lib/choutes/weather-settings status' || true
   vs '/usr/lib/choutes/music-widgets off; /usr/lib/choutes/music-widgets status' || true; sleep 6
@@ -157,8 +159,16 @@ settings_switches() {
   vs '/usr/lib/choutes/music-widgets on; /usr/lib/choutes/music-widgets status' || true
   # A desktop reset drops the desktop widgets; the service at login brings them back.
   vs 'plasma-apply-lookandfeel -a org.choutes.desktop --resetLayout > /dev/null 2>&1; sleep 12; /usr/lib/choutes/music-widgets apply; grep -cE "plugin=(luisbocanegra.audio.visualizer|com.github.ocelotshark.spotifylyrics|com.mcc45tr.musicplayer)$" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; systemctl --user is-enabled choutes-music-widgets.service' || true
-  q move $((W / 2)) $((H / 3)); sleep 6
+  vs 'setsid -f elisa ~/Music/song.ogg > /dev/null 2>&1; sleep 10; playerctl -p elisa play; qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Minimize"' > /dev/null 2>&1 || true
+  q move $((W / 2)) $((H / 3)); sleep 12
   shot "${tag}-55-after-reset"
+  vs 'pkill -x elisa' || true; sleep 2
+  q move 1380 150; sleep 1; q click right; sleep 3
+  shot "${tag}-55b-widget-menu-after-reset"
+  q keys esc; sleep 1
+  q move $((W / 3)) $((H / 2)); sleep 1; q click right; sleep 3
+  shot "${tag}-55c-desktop-menu-after-reset"
+  q keys esc; sleep 1
   echo "--- system sounds (mean and peak, dB) and the bin icon:"
   vs 'for f in /usr/share/sounds/choutes/stereo/desktop-login.oga /usr/share/sounds/choutes/stereo/message-new-instant.oga; do [ -e "$f" ] && ffmpeg -hide_banner -i "$f" -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" | sed "s|^|$(basename $f) |"; done; ls -l /usr/share/icons/Choutes/scalable/places/; grep -A4 "scalable/places" /usr/share/icons/Choutes/index.theme' || true
   vs 'setsid -f dolphin trash:/ > /dev/null 2>&1'; sleep 8
