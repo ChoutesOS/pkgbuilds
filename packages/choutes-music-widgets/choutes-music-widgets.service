@@ -1,0 +1,8 @@
+[Unit]
+Description=ChoutesOS music widgets on the desktop, as Settings set them
+After=plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/music-widgets apply
+TimeoutStartSec=90

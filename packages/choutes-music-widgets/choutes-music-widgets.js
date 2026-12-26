@@ -132,7 +132,16 @@ try {
     print("ChoutesOS: " + error);
 }
 
-if (desktop !== null && !hasMusicWidget(desktop)) {
+// Settings > Personalization > Desktop turns the music widgets on or off (kdeglobals [ChoutesOS]
+// MusicWidgets, on when not set; /usr/lib/choutes/music-widgets).
+var musicOn = true;
+try {
+    musicOn = String(ConfigFile("kdeglobals", "ChoutesOS").readEntry("MusicWidgets", "true")).toLowerCase() !== "false";
+} catch (error) {
+    print("ChoutesOS: " + error);
+}
+
+if (musicOn && desktop !== null && !hasMusicWidget(desktop)) {
     var screen = desktop.screen < 0 ? 0 : desktop.screen;
     var geometry = screenGeometry(screen);
     var W = Math.round(geometry.width);

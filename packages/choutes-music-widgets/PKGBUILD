@@ -17,6 +17,9 @@
 # (choutes-music-widgets-1.2.0.js).
 # 1.3.0: the lyrics line sits exactly in the middle of the screen, as wide as the screen allows,
 # and the size of its words follows the screen size (choutes-music-widgets-1.3.0.js).
+# Also 1.3.0: Settings turns the widgets on or off (/usr/lib/choutes/music-widgets, kdeglobals
+# [ChoutesOS] MusicWidgets, on when not set), and every sign in puts them back on the desktop when
+# they are on and the look of the desktop was reset (choutes-music-widgets.service).
 pkgname=choutes-music-widgets
 pkgver=1.3.0
 pkgrel=1
@@ -41,16 +44,22 @@ source=("plasma-audio-visualizer::git+https://github.com/luisbocanegra/plasma-au
         'choutes-music-widgets.js'
         'choutes-music-widgets-1.1.0.js'
         'choutes-music-widgets-1.2.0.js'
-        'choutes-music-widgets-1.3.0.js')
+        'choutes-music-widgets-1.3.0.js'
+        'music-widgets-off.js'
+        'choutes-music-widgets-ctl'
+        'choutes-music-widgets.service')
 sha256sums=('SKIP'
             'SKIP'
             'SKIP'
             'f872a1439123559d5c727ff366421f29cc55cecec540b0edf29903217eb92e33'
             'a306a69a9252b1a84568fe8fe8286cdba828a5575fa20cfb8bfc00e439ff66ef'
-            'dae58ec3cf08d28a2e6d7c93911ba8a21ddf28657f802b9b237315e5fcd6eea7'
+            '0f2dbf5451accd1550a286f6bb55a0b4c8b32b8c095fc1ba9c7d46d7ed6ccc7d'
             'bf156d4ec8285b5320f67e7b638bc6f99f27ec404f465cb067d65b8044deab13'
             'ad31fd99ec16cb87d674572fdbc105e9f89ba63549e2c59d5d16e9b677507e0a'
-            '435ba4a5a605e17bbd363eb553ff2f829ce0233cf884788d1b8bac659a995074')
+            '435ba4a5a605e17bbd363eb553ff2f829ce0233cf884788d1b8bac659a995074'
+            '757138379375600fddff6a97c46522b5be63451af9812504f90a9c7afbff8955'
+            'b7316fa9f59bc35a9b334b9e3135005254ef6372ac93033c280e3dce7c2ff7a7'
+            'af88a80e7d21a822f20e8161e5738009a82c62661b2de38bbd3d106b700ba833')
 
 prepare() {
   python3 "${srcdir}/choutes-patch-widgets.py" "${srcdir}/ChoutesMusicGate.qml" "${srcdir}"
@@ -102,4 +111,10 @@ package() {
     "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-music-widgets-1.2.0.js"
   install -Dm644 "${srcdir}/choutes-music-widgets-1.3.0.js" \
     "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-music-widgets-1.3.0.js"
+  install -Dm644 "${srcdir}/choutes-music-widgets.js" "${pkgdir}/usr/share/choutes/music-widgets-on.js"
+  install -Dm644 "${srcdir}/music-widgets-off.js" "${pkgdir}/usr/share/choutes/music-widgets-off.js"
+  install -Dm755 "${srcdir}/choutes-music-widgets-ctl" "${pkgdir}/usr/lib/choutes/music-widgets"
+  install -Dm644 "${srcdir}/choutes-music-widgets.service" "${pkgdir}/usr/lib/systemd/user/choutes-music-widgets.service"
+  install -d "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants"
+  ln -s ../choutes-music-widgets.service "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants/choutes-music-widgets.service"
 }
