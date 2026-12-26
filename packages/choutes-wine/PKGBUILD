@@ -1,0 +1,161 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+#
+# choutes-wine: Wine with the ChoutesOS patches, kept in /opt/choutes-wine
+# so it never meets another Wine on the system. Built from the ChoutesOS/wine
+# repository at the commit below (its packaging/PKGBUILD, with the source
+# fetched here): build.sh --tree makes the patched tree (Wine, DXVK, Mono,
+# Gecko, VKD3D-Proton), then build() and package() below do the rest.
+#
+# Wine picks its own compiler flags; the PE side does not take the
+# hardening ones and the preloader does not link with LTO.
+
+pkgname=choutes-wine
+pkgver=11.22
+pkgrel=1
+pkgdesc="ChoutesOS's layer for Windows programs"
+arch=('x86_64')
+url="https://github.com/ChoutesOS/wine"
+license=('LGPL-2.1-or-later')
+# winetricks and friends ask for "wine"; everything here lives in
+# /opt/choutes-wine, so another Wine can stay installed beside it
+provides=('wine')
+depends=(
+  'libcups' 'dbus' 'libglvnd' 'fontconfig' 'freetype2' 'gnutls' 'v4l-utils'
+  'libva' 'vulkan-icd-loader' 'libx11' 'libxcomposite' 'libxcursor' 'libxext'
+  'libxfixes' 'libxi' 'libxinerama' 'libxkbcommon' 'libxrandr' 'libxrender'
+  'libxxf86vm' 'wayland' 'libpcap' 'libunwind' 'libusb' 'krb5' 'pcsclite'
+  'alsa-lib' 'libpulse' 'systemd-libs' 'glib2' 'pipewire'
+  # the ASIO driver dlopens PipeWire's libjack
+  'pipewire-jack'
+  'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-ugly' 'gst-libav'
+  # what wine.inf maps Arial, Times New Roman, Calibri and Cambria to
+  'ttf-liberation' 'ttf-carlito' 'ttf-caladea'
+)
+# gst-plugins-bad has the parsers Media Foundation needs for H.264 video.
+optdepends=(
+  'vulkan-driver: Direct3D on Vulkan'
+  'pipewire-pulse: sound for programs that use PulseAudio'
+  'sdl2: game controllers'
+  'ttf-cascadia-code: console font'
+  'noto-fonts-cjk: Chinese, Japanese and Korean text'
+  'gst-plugins-bad: H.264 video in Media Foundation'
+)
+makedepends=(
+  'git' 'curl' 'xz' 'zstd' 'python' 'mingw-w64-gcc' 'bison' 'flex' 'gettext'
+  'meson' 'ninja' 'glslang' 'pkgconf' 'wayland-protocols'
+  'plasma-wayland-protocols' 'vulkan-headers' 'opencl-headers'
+  'opencl-icd-loader' 'sane' 'libgphoto2' 'ffmpeg' 'sdl2'
+  'linux-api-headers>=6.14'
+)
+options=('!lto' '!debug' 'staticlibs')
+
+_prefix=/opt/choutes-wine
+_commit=0fa06d01098b18698fb124ce4ac844e1f0cbe8b7
+source=("choutes-wine-src::git+https://github.com/ChoutesOS/wine.git#commit=${_commit}")
+sha256sums=('SKIP')
+_tree() { echo "${srcdir}/choutes-wine-src"; }
+
+prepare() {
+  WORK="${srcdir}/work" sh "$(_tree)/build.sh" --tree
+}
+
+build() {
+  cd "${srcdir}/work/${pkgname}-${pkgver}"
+  sh tools/fetch-third-party.sh --check
+  unset CPPFLAGS
+  export CFLAGS="-O2 -pipe" CXXFLAGS="-O2 -pipe" LDFLAGS=""
+  mkdir -p build
+  (cd build && ../configure --prefix="${_prefix}" --enable-archs=i386,x86_64 \
+    --disable-tests --with-mingw --with-pulse --with-alsa --with-vulkan \
+    --with-wayland --with-x --with-gstreamer --with-ffmpeg --with-va \
+    --with-sdl --with-udev --with-usb --with-cups --with-dbus --with-gnutls \
+    --with-krb5 --with-gssapi --with-v4l2 --with-pcsclite \
+    --without-oss --without-capi --without-netapi --without-coreaudio \
+    --without-hwloc)
+  make -C build
+  ${CC:-cc} -O2 -Wall -o build/choutes-wine-gpu tools/choutes-wine-gpu.c -ldl
+  make -C capture
+  # DXVK: the flags makepkg exports are for the Linux compiler, not mingw's
+  local a
+  for a in 64 32; do
+    rm -rf "build/dxvk${a}"
+    env -u CFLAGS -u CXXFLAGS -u LDFLAGS \
+      meson setup --cross-file "third-party/dxvk/build-win${a}.txt" \
+      --buildtype release --prefix=/ --strip "build/dxvk${a}" third-party/dxvk
+    ninja -C "build/dxvk${a}"
+  done
+  # configure leaves ntsync out without a word when linux/ntsync.h is
+  # missing; every program would then wait the slow way. Here and not in
+  # check(): it is about what ships, so --nocheck must not skip it.
+  grep -q '^#define HAVE_LINUX_NTSYNC_H 1' build/include/config.h ||
+    { echo 'built without linux/ntsync.h' >&2; return 1; }
+}
+
+check() {
+  cd "${srcdir}/work/${pkgname}-${pkgver}"
+  sh tools/check-names.sh
+  make -C capture check
+}
+
+package() {
+  cd "${srcdir}/work/${pkgname}-${pkgver}"
+  local stage="${pkgdir}" p="${pkgdir}${_prefix}" d f
+
+  # -s: Wine's own install strips the Windows side and marks it builtin again
+  make -C build install DESTDIR="${stage}" INSTALL_PROGRAM_FLAGS=-s
+  for d in d3d8/d3d8 d3d9/d3d9 d3d10/d3d10core d3d11/d3d11 dxgi/dxgi; do
+    install -Dm644 "build/dxvk64/src/${d}.dll" "${p}/share/wine/choutes/x86_64-windows/${d#*/}.dll"
+    install -Dm644 "build/dxvk32/src/${d}.dll" "${p}/share/wine/choutes/i386-windows/${d#*/}.dll"
+  done
+  sh tools/fetch-third-party.sh --unpack "${p}"
+
+  # Wine's unix side loads libchoutes-capture by soname
+  install -Dm644 capture/libchoutes-capture.so.1 "${stage}/usr/lib/libchoutes-capture.so.1"
+  install -Dm755 capture/choutes-capture-probe "${p}/bin/choutes-capture-probe"
+  # the desktop's windows for capture lists; the desktop file is what lets
+  # KWin give this binary the window list
+  install -Dm755 capture/choutes-window-share "${stage}/usr/lib/choutes/choutes-window-share"
+  install -Dm644 capture/tools/choutes-window-share.desktop \
+    "${stage}/usr/share/applications/choutes-window-share.desktop"
+  install -m755 build/choutes-wine-gpu "${p}/bin/"
+  # the file dialog comdlg32 hands Open and Save to
+  install -m755 release/windows/choutes-file-dialog "${p}/bin/"
+  install -Dm644 release/pipewire/50-choutes-rates.conf \
+    "${stage}/usr/share/pipewire/pipewire.conf.d/50-choutes-rates.conf"
+  rm -rf "${p}/share/man" "${p}/include"
+
+  # What ChoutesOS knows about each Windows game, and the reader the
+  # Software app asks before it offers a download. /var/lib is where a
+  # later answer is dropped in, so a title can change without an update.
+  install -Dm755 release/windows/choutes-windows-titles "${stage}/usr/bin/choutes-windows-titles"
+  # a double-clicked Store package: run the desktop program inside, or say
+  # plainly why a Store app can't open
+  install -Dm755 release/windows/choutes-windows-package "${stage}/usr/bin/choutes-windows-package"
+  # what a .exe or .msi is (processor, installer, quiet switches), read
+  # from its headers before anything runs it
+  install -Dm755 release/windows/choutes-windows-inspect "${stage}/usr/bin/choutes-windows-inspect"
+  install -Dm644 release/windows/org.choutes.windows.package.desktop \
+    "${stage}/usr/share/applications/org.choutes.windows.package.desktop"
+  install -d "${stage}/usr/share/choutes/windows-titles" "${stage}/var/lib/choutes/windows-titles"
+  install -m644 release/windows/titles/*.titles "${stage}/usr/share/choutes/windows-titles/"
+
+  # Profiles another ChoutesOS package already ships a file of the same
+  # name for wait for it to adopt them; release/windows/REPLACES says which.
+  install -d "${stage}/usr/share/choutes/windows-profiles"
+  for f in $(sh tools/our-profiles.sh); do
+    install -m644 "${f}" "${stage}/usr/share/choutes/windows-profiles/"
+  done
+
+  # MS Sans Serif is a bitmap font that cannot be smoothed: without it,
+  # wine.inf sends the name to Tahoma, its outline twin
+  rm -f "${p}"/share/wine/fonts/sserif*.fon "${p}"/share/wine/fonts/ssee*.fon \
+    "${p}"/share/wine/fonts/ssef*.fon
+  # Import libraries and the build tools are of no use on a desktop.
+  find "${p}/lib/wine" -name '*.a' -delete
+  (cd "${p}/bin" && rm -f function_grep.pl widl winebuild winedump \
+    winegcc winecpp wineg++ winemaker wmc wrc)
+
+  install -Dm644 LICENSE "${stage}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "$(_tree)/LICENSE" "${stage}/usr/share/licenses/${pkgname}/LICENSE.choutes"
+  install -Dm644 "$(_tree)/CREDITS.md" "${stage}/usr/share/licenses/${pkgname}/CREDITS.md"
+}

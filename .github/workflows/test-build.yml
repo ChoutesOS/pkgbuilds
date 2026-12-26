@@ -29,7 +29,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Choutes Wine is a whole Wine build (both Windows sides, DXVK): it needs hours, the rest minutes
+    timeout-minutes: ${{ (inputs.packages == '' || contains(inputs.packages, 'choutes-wine')) && 330 || 40 }}
     container: archlinux:base-devel
     steps:
       - name: Package lists of the Qt users have

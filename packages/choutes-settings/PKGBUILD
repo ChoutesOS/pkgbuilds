@@ -6,11 +6,12 @@ pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O schedule
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
+# Windows programs run with Choutes Wine (/opt/choutes-wine, with its own Mono and Gecko).
 # Earlier name of this package; computers that have it get this one instead.
 conflicts=('choutesos-settings')
 replaces=('choutesos-settings')
 backup=('var/lib/flatpak/overrides/global')
-depends=('flatpak' 'zram-generator' 'choutes-printing' 'wine' 'wine-mono' 'wine-gecko' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2' 'ufw')
+depends=('flatpak' 'zram-generator' 'choutes-printing' 'choutes-wine' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2' 'ufw')
 install=choutes-settings.install
 source=('60-choutes-xdg.conf'
         '69-choutes-ioscheduler.rules'
