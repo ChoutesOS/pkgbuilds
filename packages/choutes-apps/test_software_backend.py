@@ -186,6 +186,21 @@ while time.time() < end and backend.calls[-1][0] != "install":
     app.processEvents()
 check("FlatPark is chosen before its install", ("remote", "rocks.zapfast.ZapFast", "flatpark") in backend.calls)
 backend.finish("ok: x")
+end = time.time() + 2
+while time.time() < end and inst._running is None and inst._queue:
+    app.processEvents()
+
+# a failure with no words still says why (the banner was "That did not work:" and nothing)
+backend._fullLog = ["Updating app/org.onlyoffice.desktopeditors", "error: Failed to download extra data"]
+check("the reason comes from the log", inst._reason("ONLYOFFICE", "update") == "Failed to download extra data")
+backend._fullLog = []
+check("no log, plain words", "could not be updated" in inst._reason("ONLYOFFICE", "update"))
+inst.get(vlc)
+end = time.time() + 2
+while time.time() < end and backend.calls[-1][2:] != ("org.videolan.VLC",):
+    app.processEvents()
+backend.finish("")
+check("an empty failure gets a reason", done[-1]["state"] == sb.FAILED and done[-1]["reasonText"].strip() != "")
 
 # reviews: what ODRS answers becomes reviews, my own review, and the rules of a review
 r = sb.Reviews()

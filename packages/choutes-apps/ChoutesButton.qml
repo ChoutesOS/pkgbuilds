@@ -23,7 +23,7 @@ Rectangle {
     implicitHeight: compact ? 30 : 36
     width: implicitWidth
     height: implicitHeight
-    radius: height / 2
+    radius: theme.windows10 ? 0 : height / 2
     opacity: active || ring ? 1 : 0.45
     color: btn.primary
            ? (area.pressed ? theme.c.accentPressed : area.containsMouse && btn.active ? theme.c.accentHover : theme.c.accent)

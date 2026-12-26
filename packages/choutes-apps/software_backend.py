@@ -1188,10 +1188,23 @@ class Installer(QObject):
         else:
             self.busyChanged.emit()
 
+    def _reason(self, label, action):
+        """A failure always says why: the last error line of the task's log, else plain words."""
+        lines = [l for l in getattr(self.backend, "_fullLog", None) or [] if l.strip()]
+        errors = [l for l in lines if re.match(r"(?i)^(error|fatal|failed|warning: failed)\b", l)]
+        line = (errors or lines or [""])[-1]
+        line = re.sub(r"(?i)^error:\s*", "", line).strip()
+        if line:
+            return line[:300]
+        verb = {"install": "installed", "remove": "removed"}.get(action, "updated")
+        return f"{label} could not be {verb}, and no reason was given. Try again in a moment."
+
     def _finish(self, ok, message):
         job, self._running = self._running, None
         app, action = job["app"], job["action"]
         ref = app.get("ref", "")
+        if not ok and not (message or "").strip():
+            message = self._reason(app.get("name") or ref, action)
         cancelled = not ok and "Cancelled" in message
         state = DONE if ok else CANCELLED if cancelled else FAILED
         if not ok:

@@ -31,7 +31,7 @@ Rectangle {
 
     width: size
     height: size
-    radius: Math.round(size * 0.28)
+    radius: theme.windows10 ? 0 : Math.round(size * 0.28)
     color: lit ? tile.fill : theme.c.surfaceAlt
     border.width: 1
     border.color: lit ? Qt.lighter(tile.fill, 1.3) : theme.c.border

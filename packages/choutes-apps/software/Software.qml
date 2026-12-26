@@ -174,7 +174,7 @@ Kirigami.ApplicationWindow {
             // 6: Failed; a cancel is not a failure. The app's own page
             // says it under its button: once is enough
             const shownThere = window.route.page === "app" && window.route.app.ref === job.ref
-            window.notice = job.state === 6 && !shownThere ? i18n("That did not work: %1", job.reasonText) : ""
+            window.notice = job.state === 6 && !shownThere ? (job.reasonText ? i18n("That did not work: %1", job.reasonText) : i18n("That did not work. Try again in a moment.")) : ""
         }
     }
     Component.onCompleted: {

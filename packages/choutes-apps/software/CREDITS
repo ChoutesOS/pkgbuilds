@@ -1,8 +1,11 @@
 Software for ChoutesOS
 
-The window of Software (the QML files in this folder, its icons and layout) is adapted
+The window of Software (the QML files in this folder and their layout) is adapted
 from the open source store by techoraye, licensed GPL-3.0-or-later. ChoutesOS keeps that
 licence: see the LICENSE file at the top of this repository.
+
+The icons in icons/ are drawn for ChoutesOS (24 px grid, rounded strokes), the same
+shapes as the other ChoutesOS apps.
 
 ChoutesOS changes: the Python side (software_backend.py) that connects the window to the
 ChoutesOS install engine (Flatpak, FlatPark, the AUR, ChoutesOS packages and AppImages), the

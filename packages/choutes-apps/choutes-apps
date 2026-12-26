@@ -8575,6 +8575,14 @@ def main():
                     backend._task, backend._storeBusy, backend._status, backend._progress = "", "", "", -1.0
                     backend.taskChanged.emit()
                     installer._publish()
+                    # A failed update says why in the banner, also when the engine gave no words.
+                    backend._fullLog = ["Updating app/org.onlyoffice.desktopeditors", "error: Failed to download extra data"]
+                    installer.jobFinished.emit({"state": 6, "action": "update", "ref": "org.onlyoffice.desktopeditors",
+                                                "name": "ONLYOFFICE", "icon": "",
+                                                "reasonText": installer._reason("ONLYOFFICE", "update")})
+                    draw(window, f"{mode}/store-failed.png")
+                    backend._fullLog = []
+                    window.setProperty("notice", "")
                     # "See all" on a row of Home.
                     window.setProperty("route", {"page": "list", "title": "Top free apps",
                                                  "spec": {"title": "Top free apps", "kind": "app"}})
