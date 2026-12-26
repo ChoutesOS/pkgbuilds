@@ -29,7 +29,8 @@ sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 install -Dm644 "${SRC}/packages/choutes-release/os-release" /usr/share/choutes/os-release
 # packages of a Test build (Choutes Wine), when the run was given one
 if compgen -G "${SRC}/extra-packages/choutes-wine-*.pkg.tar.zst" >/dev/null; then
-  pacman -U --noconfirm "${SRC}"/extra-packages/choutes-wine-*.pkg.tar.zst >/dev/null
+  # a fresh container has jack2; ChoutesOS PCs already have pipewire-jack
+  pacman -U --noconfirm --ask 4 "${SRC}"/extra-packages/choutes-wine-*.pkg.tar.zst | tail -3
   /opt/choutes-wine/bin/wine --version
 fi
 
