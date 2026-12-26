@@ -1,11 +1,12 @@
-// Start: the search box on top, then Pinned (with "All apps" to switch
-// to the list of every app) and Recommended, the account and power at the
-// bottom. Typing anywhere goes to Search (the frame does that: the box
-// here is a button, the real field is Search's, at the same place).
+// The ChoutesOS Start: the person on top (picture, greeting, name, the
+// folder buttons and power), Pinned (with "All apps" to switch to the list
+// of every app) and Recent on the left, Places on the right. It has no
+// search box: the taskbar has the search, and typing anywhere in Start goes
+// to it (the frame does that).
 //
 // The frame (StartFrame.qml) uses:
 //   signal requestClose()            the view is done (an app started)
-//   signal requestSearch(string)     the search box was clicked
+//   signal requestSearch(string)     search was asked for
 //   property string pendingText      text typed before the view was ready
 //   property var backend             Backend.qml, or a stand-in in tests
 import QtQuick
@@ -33,7 +34,11 @@ FocusScope {
     // section goes when all three are off
     readonly property int recommendedCount: Menu.recommendedCount(height - pinnedRows * extraTileHeight, layout,
         ShellSettings.startRecommended || ShellSettings.startRecentApps || ShellSettings.startMostUsed)
-    readonly property int sidePadding: 32
+    readonly property int sidePadding: 28
+    // Places, on the right of Pinned and Recent
+    readonly property int placesWidth: 184
+    readonly property int leftWidth: body.width - placesWidth - 24
+    readonly property int pinColumns: Math.max(3, Math.min(Menu.columns, Math.floor(leftWidth / 92)))
 
     // Start opens on Pinned, page one, every time
     function reset() {
@@ -43,6 +48,7 @@ FocusScope {
         grid.keysUsed = false
         if (allLoader.item)
             allLoader.item.reset()
+        header.refresh()
         grid.forceActiveFocus()
     }
 
@@ -51,9 +57,9 @@ FocusScope {
         appMenu.openFor(id, inPinned, p)
     }
 
-    // Tab and Shift+Tab: search, pinned, recommended, account, power
+    // Tab and Shift+Tab: account, pinned, recent, places, the folder buttons, power
     function focusChain() {
-        const chain = [searchBox]
+        const chain = [header.accountButton]
         if (page === "pinned") {
             chain.push(grid)
             if (recommended.visible)
@@ -61,8 +67,8 @@ FocusScope {
         } else if (allLoader.item) {
             chain.push(picker.currentButton, allLoader.item)
         }
-        chain.push(bottom.accountButton)
-        return chain.concat(bottom.folderItems(), [bottom.powerButton])
+        chain.push(places)
+        return chain.concat(header.folderItems(), [header.powerButton])
     }
     function cycle(step) {
         const chain = focusChain()
@@ -78,56 +84,26 @@ FocusScope {
         backend: view.backend
     }
 
-    // the search box, a button: clicked, it hands over to Search
-    Rectangle {
-        id: searchBox
-        objectName: "startSearchBox"
-        anchors { left: parent.left; right: parent.right; top: parent.top
-                  leftMargin: view.sidePadding; rightMargin: view.sidePadding; topMargin: 24 }
-        height: 36
-        radius: height / 2
-        activeFocusOnTab: true
-        color: Tokens.fillInputActive
-        border.width: 1
-        border.color: activeFocus ? Qt.alpha(ShellTokens.accent, 0.8) : Tokens.strokeControl
-        Accessible.role: Accessible.EditableText
-        Accessible.name: i18nd("choutes_shell_start", "Search for apps, settings and documents")
-
-        SearchGlyph {
-            id: glass
-            x: 14
-            anchors.verticalCenter: parent.verticalCenter
-            width: 16
-            height: 16
-            color: ShellTokens.textSecondary
-        }
-        Text {
-            anchors { left: glass.right; leftMargin: 10; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-            text: i18nd("choutes_shell_start", "Search for apps, settings and documents")
-            color: ShellTokens.textSecondary
-            font: Tokens.body
-            elide: Text.ElideRight
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.IBeamCursor
-            onClicked: view.requestSearch("")
-        }
-        Keys.onReturnPressed: view.requestSearch("")
+    StartHeader {
+        id: header
+        objectName: "startHeader"
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        padding: view.sidePadding
+        backend: view.backend
     }
 
     Item {
         id: body
-        anchors { left: parent.left; right: parent.right; top: searchBox.bottom; bottom: bottom.top
-                  leftMargin: view.sidePadding; rightMargin: view.sidePadding; topMargin: 20; bottomMargin: 12 }
+        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom
+                  leftMargin: view.sidePadding; rightMargin: view.sidePadding; topMargin: 18; bottomMargin: 18 }
         clip: true
 
         // Pinned and Recommended
         Item {
             id: pinnedPage
-            width: body.width
+            width: view.leftWidth
             height: body.height
-            x: view.page === "pinned" ? 0 : -body.width * 0.25
+            x: view.page === "pinned" ? 0 : -view.leftWidth * 0.25
             opacity: view.page === "pinned" ? 1 : 0
             visible: opacity > 0
             Behavior on x { NumberAnimation { duration: ShellTokens.durationNormal; easing: Motion.entrance } }
@@ -147,6 +123,7 @@ FocusScope {
                 anchors { top: pinnedHeader.bottom; topMargin: 8; left: parent.left; right: parent.right }
                 model: view.backend ? view.backend.pinnedModel : null
                 rows: view.pinnedRows
+                columns: view.pinColumns
                 focus: true
                 onLaunch: row => view.backend.trigger(view.backend.pinnedModel, row)
                 onMoved: (from, to) => view.backend.movePin(from, to)
@@ -154,7 +131,7 @@ FocusScope {
                 Keys.onDownPressed: event => {
                     if (recommended.visible) recommended.forceActiveFocus(Qt.TabFocusReason)
                 }
-                Keys.onUpPressed: event => searchBox.forceActiveFocus(Qt.TabFocusReason)
+                Keys.onUpPressed: event => header.accountButton.forceActiveFocus(Qt.TabFocusReason)
 
                 Text {
                     objectName: "pinnedEmpty"
@@ -172,7 +149,7 @@ FocusScope {
                 anchors { top: grid.bottom; topMargin: 16 }
                 width: parent.width
                 visible: view.recommendedCount > 0
-                title: i18nd("choutes_shell_start", "Recommended")
+                title: i18nd("choutes_shell_start", "Recent")
             }
 
             RecommendedList {
@@ -181,6 +158,7 @@ FocusScope {
                 anchors { top: recommendedHeader.bottom; topMargin: 8; left: parent.left; right: parent.right }
                 visible: view.recommendedCount > 0
                 backend: view.backend
+                columns: view.leftWidth >= 480 ? 2 : 1
                 count: view.recommendedCount
                 showFiles: ShellSettings.startRecommended
                 showNewApps: ShellSettings.startRecentApps
@@ -192,9 +170,9 @@ FocusScope {
         // All apps, made the first time it is shown
         Item {
             id: allPage
-            width: body.width
+            width: view.leftWidth
             height: body.height
-            x: view.page === "all" ? 0 : body.width * 0.25
+            x: view.page === "all" ? 0 : view.leftWidth * 0.25
             opacity: view.page === "all" ? 1 : 0
             visible: opacity > 0
             Behavior on x { NumberAnimation { duration: ShellTokens.durationNormal; easing: Motion.entrance } }
@@ -229,6 +207,21 @@ FocusScope {
                 onLoaded: if (view.page === "all") item.forceActiveFocus()
             }
         }
+        // a thin line, then Places
+        Rectangle {
+            x: view.leftWidth + 11
+            width: 1
+            height: body.height
+            color: Tokens.strokeDivider
+        }
+        PlacesColumn {
+            id: places
+            objectName: "places"
+            x: view.leftWidth + 24
+            width: view.placesWidth
+            backend: view.backend
+            Keys.onLeftPressed: grid.forceActiveFocus(Qt.TabFocusReason)
+        }
     }
 
     onPageChanged: {
@@ -244,12 +237,5 @@ FocusScope {
             page = "pinned"
             event.accepted = true
         }
-    }
-
-    BottomBar {
-        id: bottom
-        objectName: "bottomBar"
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        backend: view.backend
     }
 }

@@ -71,6 +71,32 @@ function popupSize(screenWidth, screenHeight, panelHeight) {
     return { width: w, height: Math.max(0, h) }
 }
 
+// Start on a bar at the side (Side): a drawer 400 wide, the whole height of
+// the screen less 12 px at each end. On a bar at the top (Dock): a wide panel
+// of big icons, 800 x 680 or what the screen has under the bar less 24 px.
+var drawerWidth = 400
+var gridWidth = 800
+var gridMaxHeight = 680
+function drawerSize(edge, screenWidth, screenHeight, panelHeight) {
+    if (edge === "left" || edge === "right")
+        return { width: Math.min(drawerWidth, Math.max(0, screenWidth - 2 * flyoutGap)),
+                 height: Math.max(0, screenHeight - 2 * flyoutGap) }
+    return { width: Math.min(gridWidth, Math.max(0, screenWidth - 2 * edgeMargin)),
+             height: Math.max(0, Math.min(gridMaxHeight, screenHeight - panelHeight - screenMargin)) }
+}
+
+// Which Start a bar gets: "tiles" (the Full Bar look), "drawer" (Side),
+// "grid" (Dock, under the top bar) or "start" (Default, the three islands)
+function startKind(windows10, edge) {
+    if (windows10)
+        return "tiles"
+    if (edge === "left" || edge === "right")
+        return "drawer"
+    if (edge === "top")
+        return "grid"
+    return "start"
+}
+
 // Where it opens (screen coordinates of its top-left corner): 12 px above
 // the taskbar, centred on the screen, or at the left edge when the
 // taskbar is left aligned; never off the screen.

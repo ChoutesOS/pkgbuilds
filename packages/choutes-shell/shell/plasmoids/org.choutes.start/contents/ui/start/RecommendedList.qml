@@ -18,6 +18,8 @@ FocusScope {
     readonly property var items: Menu.recommended(showNewApps ? apps : [], showFiles ? files : [], count,
                                                   showMostUsed ? used : [])
     readonly property int rowHeight: 56
+    // two side by side; one in the narrow column of the ChoutesOS look
+    property int columns: 2
 
     property var apps: []
     property var files: []
@@ -29,7 +31,7 @@ FocusScope {
 
     signal opened()
 
-    implicitHeight: items.length === 0 ? 56 : Math.ceil(items.length / 2) * rowHeight
+    implicitHeight: items.length === 0 ? 56 : Math.ceil(items.length / columns) * rowHeight
 
     // new apps (RecentlyAddedModel) and recent files (kicker RecentUsageModel)
     Instantiator {
@@ -118,8 +120,8 @@ FocusScope {
         let next = currentIndex
         if (event.key === Qt.Key_Left) next = currentIndex - 1
         else if (event.key === Qt.Key_Right) next = currentIndex + 1
-        else if (event.key === Qt.Key_Up) next = currentIndex - 2
-        else if (event.key === Qt.Key_Down) next = currentIndex + 2
+        else if (event.key === Qt.Key_Up) next = currentIndex - list.columns
+        else if (event.key === Qt.Key_Down) next = currentIndex + list.columns
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { open(items[currentIndex]); event.accepted = true; return }
         else { event.accepted = false; return }
         if (next < 0 || next >= n) { event.accepted = false; return }
@@ -139,7 +141,7 @@ FocusScope {
     }
 
     Grid {
-        columns: 2
+        columns: list.columns
         width: parent.width
         Repeater {
             model: list.items
@@ -149,7 +151,7 @@ FocusScope {
                 required property var modelData
                 objectName: "recommendedItem"
                 readonly property string name: modelData.name
-                width: list.width / 2
+                width: list.width / list.columns
                 height: list.rowHeight
 
                 Rectangle {

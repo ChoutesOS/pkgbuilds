@@ -107,13 +107,14 @@ function visualIndex(i, from, to) {
 }
 
 // The place under a point of the grid (x, y inside the page), on `page`;
-// cells of cellW x cellH (96 x 84 when not given).
-function slotAt(x, y, page, perPage, count, cellW, cellH) {
+// cells of cellW x cellH (96 x 84 when not given), cols to a row (6).
+function slotAt(x, y, page, perPage, count, cellW, cellH, cols) {
     var cw = cellW || cellWidth
     var ch = cellH || cellHeight
-    var col = Math.max(0, Math.min(columns - 1, Math.floor(x / cw)))
-    var row = Math.max(0, Math.min(Math.floor(perPage / columns) - 1, Math.floor(y / ch)))
-    var slot = page * perPage + row * columns + col
+    var n = cols || columns
+    var col = Math.max(0, Math.min(n - 1, Math.floor(x / cw)))
+    var row = Math.max(0, Math.min(Math.floor(perPage / n) - 1, Math.floor(y / ch)))
+    var slot = page * perPage + row * n + col
     return Math.max(0, Math.min(slot, count - 1))
 }
 
