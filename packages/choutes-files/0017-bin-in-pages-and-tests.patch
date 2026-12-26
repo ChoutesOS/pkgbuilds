@@ -1,0 +1,242 @@
+diff --git a/src/choutes/qml/archive/CompressOptionsPage.qml b/src/choutes/qml/archive/CompressOptionsPage.qml
+index 8b10ef1..c4f374e 100644
+--- a/src/choutes/qml/archive/CompressOptionsPage.qml
++++ b/src/choutes/qml/archive/CompressOptionsPage.qml
+@@ -321,7 +321,7 @@ Item {
+                     ArchiveCheckBox {
+                         Layout.fillWidth: true
+                         Layout.preferredWidth: 1
+-                        text: i18nc("@option:check", "Delete the files after (to the Recycle Bin)")
++                        text: i18nc("@option:check", "Delete the files after (to the Bin)")
+                         checked: page.model.deleteAfter
+                         onToggled: page.model.deleteAfter = checked
+                     }
+diff --git a/src/choutes/qml/options/RecycleBinPage.qml b/src/choutes/qml/options/RecycleBinPage.qml
+index a89f48a..070da1a 100644
+--- a/src/choutes/qml/options/RecycleBinPage.qml
++++ b/src/choutes/qml/options/RecycleBinPage.qml
+@@ -9,7 +9,7 @@ import QtQuick.Layouts
+ import org.choutes.files
+ import org.choutes.files.kit
+ 
+-// ChoutesOS: the body of Recycle Bin properties, on the cards of Folder
++// ChoutesOS: the body of Bin properties, on the cards of Folder
+ // options. Every choice changes the options object in memory; OK and Apply
+ // (the card's buttons) write them.
+ Item {
+@@ -41,7 +41,7 @@ Item {
+ 
+         OptionGroup {
+             title: i18nc("@title:group", "Clean up old items")
+-            description: i18nc("@info", "Items you delete stay in the Recycle Bin until you empty it, unless you choose this.")
++            description: i18nc("@info", "Items you delete stay in the Bin until you empty it, unless you choose this.")
+             iconName: "user-trash"
+             RowLayout {
+                 spacing: 8
+@@ -67,7 +67,7 @@ Item {
+ 
+         OptionGroup {
+             title: i18nc("@title:group", "Maximum size")
+-            description: i18nc("@info", "How much of the drive the Recycle Bin may use.")
++            description: i18nc("@info", "How much of the drive the Bin may use.")
+             iconName: "drive-harddisk"
+             RowLayout {
+                 spacing: 8
+@@ -92,7 +92,7 @@ Item {
+             }
+             Text {
+                 Layout.topMargin: 8
+-                text: i18nc("@label", "When the Recycle Bin is full:")
++                text: i18nc("@label", "When the Bin is full:")
+                 font: Kit.body
+                 color: sizeBox.checked ? Kit.colors.textSecondary : Kit.colors.textDisabled
+             }
+diff --git a/tests/choutes/test_askuser.cpp b/tests/choutes/test_askuser.cpp
+index aa9ae72..74a8871 100644
+--- a/tests/choutes/test_askuser.cpp
++++ b/tests/choutes/test_askuser.cpp
+@@ -279,10 +279,10 @@ void TestAskUser::deleteQuestions()
+     QCOMPARE(q.title, QStringLiteral("Delete multiple items"));
+     QCOMPARE(q.question, QStringLiteral("Are you sure you want to permanently delete these 7 items?"));
+     q = deleteQuestion(I::EmptyTrash, 5, false);
+-    QCOMPARE(q.title, QStringLiteral("Empty Recycle Bin"));
++    QCOMPARE(q.title, QStringLiteral("Empty Bin"));
+     QCOMPARE(q.question, QStringLiteral("Are you sure you want to permanently delete these 5 items?"));
+     q = deleteQuestion(I::Trash, 1, false);
+-    QVERIFY(q.question.contains(QLatin1String("Recycle Bin")));
++    QVERIFY(q.question.contains(QLatin1String("Bin")));
+     q = deleteQuestion(I::DeleteInsteadOfTrash, 2, false);
+     QVERIFY(q.question.contains(QLatin1String("too big")));
+     for (int type = I::Delete; type <= I::DeleteNoTrashAvailable; ++type) {
+@@ -311,7 +311,7 @@ void TestAskUser::headlines()
+     QCOMPARE(headline(Operation::Move, 3, QString(), QStringLiteral("Documents")), QStringLiteral("Moving 3 items to Documents"));
+     QCOMPARE(headline(Operation::Trash, 2, QStringLiteral("Pictures"), QString()), QStringLiteral("Deleting 2 items from Pictures"));
+     QCOMPARE(headline(Operation::Other, 0, QString(), QString(), QStringLiteral("Extracting")), QStringLiteral("Extracting"));
+-    QCOMPARE(folderName(QUrl(QStringLiteral("trash:/"))), QStringLiteral("Recycle Bin"));
++    QCOMPARE(folderName(QUrl(QStringLiteral("trash:/"))), QStringLiteral("Bin"));
+     QCOMPARE(folderName(QUrl::fromLocalFile(QDir::homePath())), QStringLiteral("Home"));
+     QCOMPARE(folderName(QUrl::fromLocalFile(QStringLiteral("/"))), QStringLiteral("This PC"));
+     QCOMPARE(folderName(QUrl::fromLocalFile(QStringLiteral("/media/ann/USB Drive/"))), QStringLiteral("USB Drive"));
+diff --git a/tests/choutes/test_commandbar.cpp b/tests/choutes/test_commandbar.cpp
+index 7a66159..087ec12 100644
+--- a/tests/choutes/test_commandbar.cpp
++++ b/tests/choutes/test_commandbar.cpp
+@@ -6,7 +6,7 @@
+ 
+ // The command bar (explorer spec 1.3, 3.4): the Windows order built from
+ // Files' actions, the enable rules, folding into "…" from the right, the
+-// Sort, View and See more menus, context sets (Recycle Bin, pictures,
++// Sort, View and See more menus, context sets (Bin, pictures,
+ // drives...), and the Share and Details buttons. A fake action collection
+ // stands in for Dolphin's.
+ 
+@@ -391,7 +391,7 @@ void ChoutesCommandBarTest::buttonsTriggerTheirAction()
+ void ChoutesCommandBarTest::deleteFallsBackToDeleteFile()
+ {
+     m_bar->setContext(folderWith(1));
+-    m_actions->action("movetotrash")->setVisible(false); // a place with no Recycle Bin
++    m_actions->action("movetotrash")->setVisible(false); // a place with no Bin
+     QSignalSpy spy(m_actions->action("deletefile"), &QAction::triggered);
+     qobject_cast<QAbstractButton *>(m_bar->button(QStringLiteral("delete")))->click();
+     QCOMPARE(spy.count(), 1);
+@@ -544,7 +544,7 @@ void ChoutesCommandBarTest::shareButton()
+ 
+ void ChoutesCommandBarTest::contextSetJoinsAndLeaves()
+ {
+-    QAction empty(QStringLiteral("Empty Recycle Bin"));
++    QAction empty(QStringLiteral("Empty Bin"));
+     empty.setObjectName(QStringLiteral("choutes_empty_trash"));
+     m_bar->registerSet(QStringLiteral("recyclebin"), {&empty}, [](const CommandContext &c) {
+         return c.url.scheme() == QLatin1String("trash");
+@@ -559,7 +559,7 @@ void ChoutesCommandBarTest::contextSetJoinsAndLeaves()
+     QVERIFY(ids.indexOf(QStringLiteral("choutes_empty_trash")) > ids.indexOf(QStringLiteral("view")));
+     QVERIFY(ids.indexOf(QStringLiteral("choutes_empty_trash")) < ids.indexOf(QStringLiteral("seemore")));
+     auto *b = qobject_cast<QAbstractButton *>(m_bar->button(QStringLiteral("choutes_empty_trash")));
+-    QCOMPARE(b->text(), QStringLiteral("Empty Recycle Bin"));
++    QCOMPARE(b->text(), QStringLiteral("Empty Bin"));
+     QSignalSpy spy(&empty, &QAction::triggered);
+     b->click();
+     QCOMPARE(spy.count(), 1);
+diff --git a/tests/choutes/test_contextmenu.cpp b/tests/choutes/test_contextmenu.cpp
+index 51121bd..8fbea11 100644
+--- a/tests/choutes/test_contextmenu.cpp
++++ b/tests/choutes/test_contextmenu.cpp
+@@ -7,7 +7,7 @@
+ // The right-click menu (explorer spec 1.11, 3.11): the menu is built for
+ // eight fixture selections (a file, a folder with files on the clipboard,
+ // a ZIP, a picture, a program, a USB drive, the folder background, an item
+-// in the Recycle Bin) and more, and its ids are compared with the table of
++// in the Bin) and more, and its ids are compared with the table of
+ // 3.11. Also: Choutes's words and shortcut hints, the icon row, window actions
+ // followed and triggered, items left out, "Copy as path" quoting, shortcut
+ // names, item kinds, the submenus built on the window's actions, and the
+@@ -187,7 +187,7 @@ void ChoutesContextMenuTest::fixtures_data()
+     background.clipboardHasFiles = true;
+     QTest::newRow("background") << background << ids({"paste"})
+                                 << ids({"view", "sort", "group", "refresh", "-", "undo", "new", "-", "open_terminal", "properties", "-", "more_options"});
+-    // 8. an item in the Recycle Bin
++    // 8. an item in the Bin
+     Selection binItem = one(ItemKind::File);
+     binItem.place = Place::RecycleBin;
+     QTest::newRow("recycle bin item") << binItem << ids({"cut", "delete"}) << ids({"restore", "-", "properties"});
+@@ -305,7 +305,7 @@ void ChoutesContextMenuTest::wordsAndHints()
+     QCOMPARE(CompactMenu::defaultText(QStringLiteral("more_options")), QStringLiteral("Show more options"));
+     QCOMPARE(CompactMenu::defaultText(QStringLiteral("copy_path")), QStringLiteral("Copy as path"));
+     QCOMPARE(CompactMenu::defaultText(QStringLiteral("pin_quick_access")), QStringLiteral("Pin to Quick access"));
+-    QCOMPARE(CompactMenu::defaultText(QStringLiteral("empty_bin")), QStringLiteral("Empty Recycle Bin"));
++    QCOMPARE(CompactMenu::defaultText(QStringLiteral("empty_bin")), QStringLiteral("Empty Bin"));
+     QCOMPARE(CompactMenu::defaultText(QStringLiteral("compress")), QStringLiteral("Compress to"));
+     QCOMPARE(CompactMenu::defaultText(QStringLiteral("extract_all")), QString::fromUtf8("Extract all…"));
+     QCOMPARE(CompactMenu::defaultText(QStringLiteral("open_admin")), QStringLiteral("Open as administrator"));
+@@ -742,7 +742,7 @@ void ChoutesContextMenuTest::filesWindowMenus()
+     QCOMPARE(fileMenu.rowIds(), ids({"cut", "copy", "rename", "share", "delete"}));
+     QCOMPARE(fileMenu.itemIds(),
+              ids({"open", "open_with", "-", "favorite", "-", "compress", "-", "copy_path", "create_shortcut", "-", "properties", "-", "more_options"}));
+-    // Delete goes to the Recycle Bin here: it is the window's "Move to Trash".
++    // Delete goes to the Bin here: it is the window's "Move to Trash".
+     QAction *trash = window.actionCollection()->action(KStandardAction::name(KStandardAction::MoveToTrash));
+     QVERIFY(trash);
+     QCOMPARE(fileMenu.item(QStringLiteral("delete"))->text(), QStringLiteral("Delete"));
+diff --git a/tests/choutes/test_firstrun.cpp b/tests/choutes/test_firstrun.cpp
+index 44e2602..121f299 100644
+--- a/tests/choutes/test_firstrun.cpp
++++ b/tests/choutes/test_firstrun.cpp
+@@ -5,7 +5,7 @@
+  */
+ 
+ // First run of Files (explorer spec 3.5, 3.14, 3.18): the shared places list
+-// made like Windows' Quick access, the Recycle Bin defaults, Templates and
++// made like Windows' Quick access, the Bin defaults, Templates and
+ // Public out of sight, all of it once per account; and the system defaults
+ // in config/ checked against the keys Dolphin really reads.
+ 
+@@ -183,7 +183,7 @@ void FirstRunTest::stockPlacesBecomeQuickAccess()
+             QVERIFY2(model.isHidden(model.index(row, 0)), qPrintable(url.toString()));
+         }
+     }
+-    // Home and the Recycle Bin are always in the stock list.
++    // Home and the Bin are always in the stock list.
+     QVERIFY(rowOf(model, QUrl::fromLocalFile(home())) >= 0);
+     QVERIFY(rowOf(model, QUrl(QStringLiteral("trash:/"))) >= 0);
+ 
+diff --git a/tests/choutes/test_homemodel.cpp b/tests/choutes/test_homemodel.cpp
+index c62d511..e901de5 100644
+--- a/tests/choutes/test_homemodel.cpp
++++ b/tests/choutes/test_homemodel.cpp
+@@ -304,7 +304,7 @@ void TestHomeModel::locationTexts_data()
+     QTest::newRow("home sub") << QUrl::fromLocalFile(h + QStringLiteral("/Documents/Work/")) << (QStringLiteral("Home") + s + QStringLiteral("Documents") + s + QStringLiteral("Work"));
+     QTest::newRow("media") << QUrl::fromLocalFile(QStringLiteral("/media/ann/USB Drive")) << (QStringLiteral("This PC") + s + QStringLiteral("media") + s + QStringLiteral("ann") + s + QStringLiteral("USB Drive"));
+     QTest::newRow("root") << QUrl::fromLocalFile(QStringLiteral("/")) << QStringLiteral("This PC");
+-    QTest::newRow("trash") << QUrl(QStringLiteral("trash:/")) << QStringLiteral("Recycle Bin");
++    QTest::newRow("trash") << QUrl(QStringLiteral("trash:/")) << QStringLiteral("Bin");
+     QTest::newRow("network") << QUrl(QStringLiteral("smb://nas/share/Photos")) << (QStringLiteral("nas") + s + QStringLiteral("share") + s + QStringLiteral("Photos"));
+ }
+ 
+@@ -345,7 +345,7 @@ void TestHomeModel::placesPins()
+     QVERIFY(pins.unpin(QUrl::fromLocalFile(folder)));
+     QVERIFY(!pins.isPinned(QUrl::fromLocalFile(folder)));
+     QCOMPARE(int(pins.pins().size()), before);
+-    // Home itself and the Recycle Bin are never Quick access cards
++    // Home itself and the Bin are never Quick access cards
+     for (const HomeResource &r : pins.pins()) {
+         QVERIFY(r.url.isLocalFile());
+         QVERIFY(QDir::cleanPath(r.url.toLocalFile()) != QDir::cleanPath(QDir::homePath()));
+diff --git a/tests/choutes/test_locationnames.cpp b/tests/choutes/test_locationnames.cpp
+index a0495b5..1d117c0 100644
+--- a/tests/choutes/test_locationnames.cpp
++++ b/tests/choutes/test_locationnames.cpp
+@@ -138,9 +138,9 @@ void ChoutesLocationNamesTest::crumbs_data()
+     row("network folder", "file:///home/ann/Network", {"This PC", "Ann", "Network"});
+     row("admin", "admin:/etc", {"This PC", "Choutes", "etc"});
+     row("bare path", "/usr", {"This PC", "Choutes", "usr"});
+-    // the Recycle Bin
+-    row("recycle bin", "trash:/", {"Recycle Bin"});
+-    row("recycle bin folder", "trash:/0-photos/a", {"Recycle Bin", "photos", "a"});
++    // the Bin
++    row("recycle bin", "trash:/", {"Bin"});
++    row("recycle bin folder", "trash:/0-photos/a", {"Bin", "photos", "a"});
+     // archives
+     row("archive inside", "choutesarchive:/home/ann/Downloads/photos.zip/2024", {"This PC", "Downloads", "photos.zip", "2024"});
+     row("archive root", "choutesarchive:/home/ann/Downloads/photos.zip", {"This PC", "Downloads", "photos.zip"});
+@@ -314,7 +314,7 @@ void ChoutesLocationNamesTest::editText()
+     QCOMPARE(names.editText(thisPcUrl()), QStringLiteral("This PC"));
+     QCOMPARE(names.editText(homePageUrl()), QStringLiteral("Home"));
+     QCOMPARE(names.editText(QUrl(QStringLiteral("smb://nas/share"))), QStringLiteral("smb://nas/share"));
+-    QCOMPARE(names.editText(recycleBinUrl()), QStringLiteral("Recycle Bin"));
++    QCOMPARE(names.editText(recycleBinUrl()), QStringLiteral("Bin"));
+ }
+ 
+ void ChoutesLocationNamesTest::typedText_data()
+diff --git a/tests/choutes/test_navmodel.cpp b/tests/choutes/test_navmodel.cpp
+index 44419ed..645bf9c 100644
+--- a/tests/choutes/test_navmodel.cpp
++++ b/tests/choutes/test_navmodel.cpp
+@@ -174,7 +174,7 @@ private Q_SLOTS:
+         model.setShowAllFolders(true);
+         QCOMPARE(model.rowCount(), rows + 1);
+         const QModelIndex bin = model.index(rows, 0);
+-        QCOMPARE(bin.data().toString(), QStringLiteral("Recycle Bin"));
++        QCOMPARE(bin.data().toString(), QStringLiteral("Bin"));
+         QCOMPARE(bin.data(NavigationModel::UrlRole).toUrl(), QUrl(QStringLiteral("trash:/")));
+         QVERIFY(model.flags(bin) & Qt::ItemIsDropEnabled);
+         model.setShowAllFolders(false);
