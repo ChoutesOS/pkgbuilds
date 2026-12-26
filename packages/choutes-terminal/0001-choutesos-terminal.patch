@@ -1,0 +1,1251 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 510ae58..a454b7d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -5,6 +5,7 @@ set(RELEASE_SERVICE_VERSION_MAJOR "26")
+ set(RELEASE_SERVICE_VERSION_MINOR "12")
+ set(RELEASE_SERVICE_VERSION_MICRO "0")
+ set(RELEASE_SERVICE_VERSION "${RELEASE_SERVICE_VERSION_MAJOR}.${RELEASE_SERVICE_VERSION_MINOR}.${RELEASE_SERVICE_VERSION_MICRO}")
++set(CHOUTES_TERMINAL_VERSION "${RELEASE_SERVICE_VERSION}" CACHE STRING "Version of ChoutesOS Terminal shown in About")
+ 
+ # Do not increase these requirements without a merge-request or/and
+ # approval from maintainer(s).
+diff --git a/desktop/CMakeLists.txt b/desktop/CMakeLists.txt
+index 7addc42..af2417a 100644
+--- a/desktop/CMakeLists.txt
++++ b/desktop/CMakeLists.txt
+@@ -2,9 +2,8 @@
+ 
+ ########### install files ###############
+ 
+-install( PROGRAMS org.kde.konsole.desktop  DESTINATION ${KDE_INSTALL_APPDIR} )
+-install( FILES org.kde.konsole.appdata.xml DESTINATION ${KDE_INSTALL_METAINFODIR} )
+-install(FILES org.kde.konsole.desktop DESTINATION ${KDE_INSTALL_DATADIR}/kglobalaccel)
++install( PROGRAMS choutes-terminal.desktop  DESTINATION ${KDE_INSTALL_APPDIR} )
++install(FILES choutes-terminal.desktop DESTINATION ${KDE_INSTALL_DATADIR}/kglobalaccel)
+ 
+ install(FILES konsole.notifyrc DESTINATION ${KDE_INSTALL_KNOTIFYRCDIR})
+ install( PROGRAMS konsolerun.desktop  DESTINATION ${KDE_INSTALL_DATADIR}/kio/servicemenus )
+diff --git a/desktop/choutes-terminal.desktop b/desktop/choutes-terminal.desktop
+new file mode 100644
+index 0000000..8f473cb
+--- /dev/null
++++ b/desktop/choutes-terminal.desktop
+@@ -0,0 +1,334 @@
++[Desktop Entry]
++Type=Application
++TryExec=choutes-terminal
++Exec=choutes-terminal
++Icon=choutes-terminal
++Categories=Qt;System;TerminalEmulator;
++Actions=NewWindow;NewTab;
++StartupNotify=true
++X-KDE-AuthorizeAction=shell_access
++X-KDE-Shortcuts=Ctrl+Alt+T
++X-TerminalArgExec=-e
++X-TerminalArgDir=--workdir
++X-TerminalArgHold=--hold
++Keywords=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish
++Keywords[ar]=طرفية;كونسول;سكربت;شغل;نفذ;أوامر;سطر-الأوامر;سطر الأوامر;cli;باش;صدفة;شل;pty;fish;كونسول;zsh
++Keywords[bg]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole
++Keywords[ca]=terminal;consola;script;executar;ordre;línia d'ordres;línia ordres;cli;bash;sh;shell;zsh;cmd;indicador d'ordres;xterm;tty;pty;fish;konsole
++Keywords[ca@valencia]=terminal;consola;script;executar;ordre;línia d'ordres;línia ordres;cli;bash;sh;shell;zsh;cmd;indicador d'ordres;xterm;tty;pty;fish;konsole
++Keywords[cs]=terminál;konzole;skript;spustit;provést;příkaz;příkazový řádek;cli;bash;sh;shell;zsh;cmd;příkazový řádek;xterm;tty;pty;fish;konsole
++Keywords[de]=Terminal;Konsole;Skript;ausführen;Befehl;Befehlszeile;Befehlseingabe;cli;bash;sh;shell;zsh;cmd;Eingabeaufforderung;xterm;tty;pty;fish
++Keywords[es]=terminal;consola;script;guion;guión;lanzar;ejecutar;comando;orden;línea de órdenes;línea de comandos;cli;bash;sh;shell;intérprete;zsh;cmd;introducción de órdenes;xterm;tty;pty;fish;konsole
++Keywords[eu]=terminala;kontsola;script;gidoia;run;ibili;exekutatu;komandoa;komando-lerroa;cli;bash;sh;shell;oskola;zsh;cmd;komando-gonbita;xterm;tty;pty;fish;konsole
++Keywords[fi]=pääte;konsoli;skripti;komentojono;aja;suorita;komento;komentorivi;cli;bash;sh;shell;komentotulkki;zsh;komentokehote;kehote;xterm;tty;pty;fish;konsole
++Keywords[fr]=terminal ; console ; script ; lancer ; exécuter ; commande ; ligne de commandes ; commande en ligne ; cli ; bash ; sh ; shell ; zsh ; cmd ; invite de commandes ; xterm ; tty : pty ; fish ; konsole
++Keywords[he]=מסוף;מסופון;סקריפט;תסריט;הפעלה;שיגור;הזנקה;הרצה;שורת פקודה;באש;בש;שאל;של;טרמינל;קונסול;פיש
++Keywords[ia]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole
++Keywords[it]=terminale;console;script;esegui;comando;riga di comando;cli;bash;sh;shell;zsh;cmd;prompt dei comandi;xterm;tty;pty;fish;konsole
++Keywords[ja]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole;ターミナル;コンソール;スクリプト;実行;コマンドライン;シェル;コマンドプロンプト
++Keywords[ka]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole
++Keywords[ko]=터미널;콘솔;스크립트;실행;명령;명령행;셸;명령 프롬프트;프롬프트
++Keywords[nl]=terminal;console;script;run;uitvoeren;commando;commandoregel;cli;bash;sh;shell;zsh;cmd;commando-prompt;xterm;tty;pty;fish;konsole
++Keywords[nn]=terminal;konsoll;skript;køyr;utfør;kommando;kommandolinje;kommando-linje;cli;bash;sh;shell;skal;zsh;cmd;leietekst;xterm;tty;pty;fish;konsole
++Keywords[pt_BR]=terminal;console;script;executar;rodar;comando;linha de comando;cli;bash;sh;shell;zsh;cmd;prompt de comando;xterm;tty;pty;fish;konsole
++Keywords[ru]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole;терминал;консоль;сценарий;запустить;выполнить;команда;командная строка;оболочка
++Keywords[sk]=terminál;konzola;skript;spustiť;vykonať;príkaz;príkazový riadok;commandline;cli;bash;sh;shell;zsh;cmd;príkazový riadok;xterm;tty;pty;fish;konsole
++Keywords[sl]=terminal;konzola;script;zaženi;izvedi;ukaz;ukazna vrstica;ukazna-vrstica;cli;bash;sh;shell;zsh;cmd;ukazni poziv;xterm;tty;pty;fish;konsole
++Keywords[sr]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole;терминал;конзола;скрипта;покренути;извршити;наредба;командна линија;шкољка;промпт
++Keywords[sr@ijekavian]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole;терминал;конзола;скрипта;покренути;извршити;наредба;командна линија;шкољка;промпт
++Keywords[sr@ijekavianlatin]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole;terminal;konzola;skripta;pokrenuti;izvršiti;naredba;komandna linija;školjka;prompt
++Keywords[sr@latin]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole;terminal;konzola;skripta;pokrenuti;izvršiti;naredba;komandna linija;školjka;prompt
++Keywords[sv]=terminal;konsoll;skript;köra;kommando;kommandorad;bash;sh;skal;zsh;cmd;kommandoprompt;xterm;tty;pty;fish;konsole
++Keywords[ta]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole; முனையம்; கான்சோல்; சிறுநிரல்; நிரல்; இயக்கு; கட்டளை; ஆணை; கட்டளை வரி
++Keywords[tr]=uçbirim;terminal;konsol;betik;yürüt;komut;komut-satırı;komut satırı;cli;bash;sh;kabuk;shell;zsh;cmd;komut istemi;çalıştır;yürüt;run;execute;cmd;command;xterm;tty;pty;fish;konsole
++Keywords[ug]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole;تېرمىنال;قوليازما;ئىجرا قىل;بۇيرۇق;بۇيرۇق قۇرى;بۇيرۇق قۇرى ئەسكەرتىش
++Keywords[uk]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;термінал;консоль;скрипт;сценарій;виконати;запустити;команда;командний рядок;клі;командний інтерфейс;баш;оболонка;шел;зш;кмд;командний запит;xterm;tty;pty;fish;konsole
++Keywords[zh_CN]=terminal;console;script;run;execute;command;command-line;commandline;cli;bash;sh;shell;zsh;cmd;command prompt;xterm;tty;pty;fish;konsole;终端;控制台;脚本;执行;运行;命令;命令行;命令行界面;外壳;命令行提示;zhongduan;kongzhitai;jiaoben;zhixing;yunxing;mingling;minglinghang;minglinghangjiemian;waike;minglinghangtishi
++Keywords[zh_TW]=終端機;主控台;主控臺;文稿;指令稿;執行;指令;命令;命令列;指令列;殼層;命令提示字元
++
++
++Name=Terminal
++GenericName=Terminal
++Name[af]=Terminaal
++GenericName[af]=Terminaal
++Name[ar]=طرفيّة
++GenericName[ar]=طرفيّة
++Name[as]=টাৰ্মিনেল
++GenericName[as]=টাৰ্মিনেল
++Name[ast]=Terminal
++GenericName[ast]=Terminal
++Name[az]=Terminal
++GenericName[az]=Terminal
++Name[be]=Тэрмінал
++GenericName[be]=Тэрмінал
++Name[be@latin]=Terminal
++GenericName[be@latin]=Terminal
++Name[bg]=Терминал
++GenericName[bg]=Терминал
++Name[bn]=টার্মিনাল
++GenericName[bn]=টার্মিনাল
++Name[bn_IN]=টার্মিন্যাল
++GenericName[bn_IN]=টার্মিন্যাল
++Name[bs]=Terminal
++GenericName[bs]=Terminal
++Name[ca]=Terminal
++GenericName[ca]=Terminal
++Name[ca@valencia]=Terminal
++GenericName[ca@valencia]=Terminal
++Name[cs]=Terminál
++GenericName[cs]=Terminál
++Name[csb]=Terminal
++GenericName[csb]=Terminal
++Name[da]=Terminal
++GenericName[da]=Terminal
++Name[de]=Terminal
++GenericName[de]=Terminal
++Name[el]=Τερματικό
++GenericName[el]=Τερματικό
++Name[en_GB]=Terminal
++GenericName[en_GB]=Terminal
++Name[eo]=Terminalo
++GenericName[eo]=Terminalo
++Name[es]=Terminal
++GenericName[es]=Terminal
++Name[et]=Terminal
++GenericName[et]=Terminal
++Name[eu]=Terminala
++GenericName[eu]=Terminala
++Name[fa]=پایانه
++GenericName[fa]=پایانه
++Name[fi]=Pääteikkuna
++GenericName[fi]=Pääteikkuna
++Name[fr]=Terminal
++GenericName[fr]=Terminal
++Name[fy]=Terminal
++GenericName[fy]=Terminal
++Name[ga]=Teirminéal
++GenericName[ga]=Teirminéal
++Name[gl]=Terminal
++GenericName[gl]=Terminal
++Name[gu]=ટર્મિનલ
++GenericName[gu]=ટર્મિનલ
++Name[he]=מסוף
++GenericName[he]=מסוף
++Name[hi]=टर्मिनल
++GenericName[hi]=टर्मिनल
++Name[hne]=टर्मिनल
++GenericName[hne]=टर्मिनल
++Name[hr]=Terminal
++GenericName[hr]=Terminal
++Name[hsb]=Terminal
++GenericName[hsb]=Terminal
++Name[hu]=Terminál
++GenericName[hu]=Terminál
++Name[ia]=Terminal
++GenericName[ia]=Terminal
++Name[id]=Terminal
++GenericName[id]=Terminal
++Name[is]=Skjáhermir
++GenericName[is]=Skjáhermir
++Name[it]=Terminale
++GenericName[it]=Terminale
++Name[ja]=ターミナル
++GenericName[ja]=ターミナル
++Name[ka]=ტერმინალი
++GenericName[ka]=ტერმინალი
++Name[kk]=Терминал
++GenericName[kk]=Терминал
++Name[km]=ស្ថានីយ
++GenericName[km]=ស្ថានីយ
++Name[kn]=ಆದೇಶತೆರೆ (ಟರ್ಮಿನಲ್)
++GenericName[kn]=ಆದೇಶತೆರೆ (ಟರ್ಮಿನಲ್)
++Name[ko]=터미널
++GenericName[ko]=터미널
++Name[ku]=Termînal
++GenericName[ku]=Termînal
++Name[lt]=Terminalas
++GenericName[lt]=Terminalas
++Name[lv]=Terminālis
++GenericName[lv]=Terminālis
++Name[mai]=टर्मिनल
++GenericName[mai]=टर्मिनल
++Name[mk]=Терминал
++GenericName[mk]=Терминал
++Name[ml]=ടെര്‍മിനല്‍
++GenericName[ml]=ടെര്‍മിനല്‍
++Name[mr]=टर्मिनल
++GenericName[mr]=टर्मिनल
++Name[nb]=Terminal
++GenericName[nb]=Terminal
++Name[nds]=Konsool
++GenericName[nds]=Konsool
++Name[nl]=Terminal
++GenericName[nl]=Terminal
++Name[nn]=Terminal
++GenericName[nn]=Terminal
++Name[or]=ଟର୍ମିନାଲ
++GenericName[or]=ଟର୍ମିନାଲ
++Name[pa]=ਟਰਮੀਨਲ
++GenericName[pa]=ਟਰਮੀਨਲ
++Name[pl]=Terminal
++GenericName[pl]=Terminal
++Name[pt]=Terminal
++GenericName[pt]=Terminal
++Name[pt_BR]=Terminal
++GenericName[pt_BR]=Terminal
++Name[ro]=Terminal
++GenericName[ro]=Terminal
++Name[ru]=Терминал
++GenericName[ru]=Терминал
++Name[sa]=टर्मिनल्
++GenericName[sa]=टर्मिनल्
++Name[se]=Terminal
++GenericName[se]=Terminal
++Name[si]=අග්‍රය
++GenericName[si]=අග්‍රය
++Name[sk]=Terminál
++GenericName[sk]=Terminál
++Name[sl]=Terminal
++GenericName[sl]=Terminal
++Name[sr]=Терминал
++GenericName[sr]=Терминал
++Name[sr@ijekavian]=Терминал
++GenericName[sr@ijekavian]=Терминал
++Name[sr@ijekavianlatin]=Terminal
++GenericName[sr@ijekavianlatin]=Terminal
++Name[sr@latin]=Terminal
++GenericName[sr@latin]=Terminal
++Name[sv]=Terminal
++GenericName[sv]=Terminal
++Name[ta]=முனையம்
++GenericName[ta]=முனையம்
++Name[te]=టెర్మినల్
++GenericName[te]=టెర్మినల్
++Name[tg]=Терминал
++GenericName[tg]=Терминал
++Name[th]=เทอร์มินัล
++GenericName[th]=เทอร์มินัล
++Name[tr]=Uçbirim
++GenericName[tr]=Uçbirim
++Name[ug]=تېرمىنال
++GenericName[ug]=تېرمىنال
++Name[uk]=Термінал
++GenericName[uk]=Термінал
++Name[uz]=Terminal
++GenericName[uz]=Terminal
++Name[uz@cyrillic]=Терминал
++GenericName[uz@cyrillic]=Терминал
++Name[wa]=Terminå
++GenericName[wa]=Terminå
++Name[zh_CN]=终端
++GenericName[zh_CN]=终端
++Name[zh_TW]=終端機
++GenericName[zh_TW]=終端機
++
++Comment=Use the command line
++Comment[ar]=استخدم سطر الأوامر
++Comment[bg]=Използване на командния ред
++Comment[ca]=Ús de la línia d'ordres
++Comment[ca@valencia]=Ús de la línia d'ordres
++Comment[cs]=Použít příkazový řádek
++Comment[de]=Die Befehlszeile verwenden
++Comment[es]=Usar la línea de órdenes
++Comment[eu]=Komando-lerroa erabili
++Comment[fi]=Käytä komentoriviä
++Comment[fr]=Utiliser la ligne de commandes
++Comment[he]=להשתמש בשורת הפקודה
++Comment[ia]=Usa le linea de commando
++Comment[it]=Usa la riga di comando
++Comment[ja]=コマンドライン操作
++Comment[ka]=ბრძანების სტრიქონის გამოყენება
++Comment[ko]=명령행 사용
++Comment[nl]=Gebruik de opdrachtregel
++Comment[nn]=Bruk kommandolinja
++Comment[pt_BR]=Usar a linha de comando
++Comment[ru]=Использование командной строки
++Comment[sk]=Používajte príkazový riadok
++Comment[sl]=Uporabi ukazno vrstico
++Comment[sr]=Користите командну линију
++Comment[sr@ijekavian]=Користите командну линију
++Comment[sr@ijekavianlatin]=Koristite komandnu liniju
++Comment[sr@latin]=Koristite komandnu liniju
++Comment[sv]=Använd kommandoraden
++Comment[ta]=கட்டளை வரியை பயன்படுத்த உதவும்
++Comment[tr]=Komut satırını kullanın
++Comment[ug]=بۇيرۇق قۇرىنى ئىشلىتىدۇ
++Comment[uk]=Командний рядок
++Comment[zh_CN]=使用命令行
++Comment[zh_TW]=使用命令列
++
++[Desktop Action NewWindow]
++Name=Open New Window
++Name[ar]=افتح نافذة جديدة
++Name[bg]=Отваряне на нов прозорец
++Name[ca]=Obre una finestra nova
++Name[ca@valencia]=Obri una finestra nova
++Name[cs]=Otevřít nové okno
++Name[de]=Neues Fenster öffnen
++Name[es]=Abrir nueva ventana
++Name[eu]=Ireki leiho berria
++Name[fi]=Avaa uusi ikkuna
++Name[fr]=Ouvrir une nouvelle fenêtre
++Name[he]=פתיחת חלון חדש
++Name[ia]=Aperi nove fenestra
++Name[it]=Apri una nuova finestra
++Name[ja]=新しいウィンドウを開く
++Name[ka]=ახალo ფანჯრის გახსნა
++Name[ko]=새 창 열기
++Name[nl]=Nieuw venster openen
++Name[nn]=Opna nytt vindauge
++Name[pt_BR]=Abrir nova janela
++Name[ru]=Открыть новое окно
++Name[sk]=Otvoriť nové okno
++Name[sl]=Odpri novo okno
++Name[sr]=Отвори нови прозор
++Name[sr@ijekavian]=Отвори нови прозор
++Name[sr@ijekavianlatin]=Otvori novi prozor
++Name[sr@latin]=Otvori novi prozor
++Name[sv]=Öppna nytt fönster
++Name[ta]=புதிய சாளரத்தை திற
++Name[tr]=Yeni Pencere Aç
++Name[ug]=يېڭى كۆزنەك ئاچ
++Name[uk]=Відкрити нове вікно
++Name[zh_CN]=打开新窗口
++Name[zh_TW]=開啟新視窗
++Icon=window-new
++Exec=choutes-terminal
++
++[Desktop Action NewTab]
++Name=Open New Tab
++Name[ar]=افتح لسانًا جديدًا
++Name[bg]=Отваряне на нов раздел
++Name[ca]=Obre una pestanya nova
++Name[ca@valencia]=Obri una pestanya nova
++Name[cs]=Otevřít novou kartu
++Name[de]=Neues Unterfenster öffnen
++Name[es]=Abrir nueva pestaña
++Name[eu]=Ireki fitxa berria
++Name[fi]=Avaa uusi välilehti
++Name[fr]=Ouvrir un nouvel onglet
++Name[he]=פתיחת לשונית חדשה
++Name[ia]=Aperi nove scheda
++Name[it]=Apri una nuova scheda
++Name[ja]=新しいタブを開く
++Name[ka]=ახალი ჩანართის გახსნა
++Name[ko]=새 탭 열기
++Name[nl]=Nieuw tabblad openen
++Name[nn]=Opna ny fane
++Name[pt_BR]=Abrir nova aba
++Name[ru]=Открыть новую вкладку
++Name[sk]=Otvoriť novú kartu
++Name[sl]=Odpri novi zavihek
++Name[sr]=Отвори нови језичак
++Name[sr@ijekavian]=Отвори нови језичак
++Name[sr@ijekavianlatin]=Otvori novi jezičak
++Name[sr@latin]=Otvori novi jezičak
++Name[sv]=Öppna ny flik
++Name[ta]=புதிய கீற்றை திற
++Name[tr]=Yeni Sekme Aç
++Name[ug]=يېڭى بەتكۈچ ئاچ
++Name[uk]=Відкрити нову вкладку
++Name[zh_CN]=打开新标签页
++Name[zh_TW]=開啟新分頁
++Icon=tab-new
++Exec=choutes-terminal --new-tab
+diff --git a/desktop/konsole.notifyrc b/desktop/konsole.notifyrc
+index ef347fc..081b8da 100644
+--- a/desktop/konsole.notifyrc
++++ b/desktop/konsole.notifyrc
+@@ -1,97 +1,90 @@
+ [Global]
+ IconName=utilities-terminal
+ DesktopEntry=org.kde.konsole
+-Comment=Konsole
+-Comment[af]=Konsole
++Comment=Terminal
++Comment[af]=Terminal
+ Comment[ar]=كونسول
+-Comment[as]=Konsole
+-Comment[ast]=Konsole
+-Comment[az]=Konsole
+-Comment[be]=Konsole
+-Comment[be@latin]=Konsole
+-Comment[bg]=Konsole
++Comment[as]=Terminal
++Comment[ast]=Terminal
++Comment[az]=Terminal
++Comment[be]=Terminal
++Comment[be@latin]=Terminal
++Comment[bg]=Terminal
+ Comment[bn]=কনসোল
+-Comment[bn_IN]=Konsole
+-Comment[br]=Konsole
++Comment[bn_IN]=Terminal
++Comment[br]=Terminal
+ Comment[bs]=Konzola
+ Comment[ca]=Consola
+ Comment[ca@valencia]=Consola
+-Comment[cs]=Konsole
++Comment[cs]=Terminal
+ Comment[csb]=Kònsola
+-Comment[cy]=Konsole
+-Comment[da]=Konsole
+-Comment[de]=Konsole
+-Comment[el]=Konsole
+-Comment[en_GB]=Konsole
++Comment[cy]=Terminal
++Comment[da]=Terminal
++Comment[de]=Terminal
++Comment[el]=Terminal
++Comment[en_GB]=Terminal
+ Comment[eo]=Konzolo
+-Comment[es]=Konsole
++Comment[es]=Terminal
+ Comment[et]=Konsool
+-Comment[eu]=Konsole
++Comment[eu]=Terminal
+ Comment[fa]=کنسول
+-Comment[fi]=Konsole
+-Comment[fr]=Konsole
+-Comment[fy]=Konsole
+-Comment[ga]=Konsole
+-Comment[gl]=Konsole
++Comment[fi]=Terminal
++Comment[fr]=Terminal
++Comment[fy]=Terminal
++Comment[ga]=Terminal
++Comment[gl]=Terminal
+ Comment[gu]=કોન્સોલ
+-Comment[he]=Konsole
++Comment[he]=Terminal
+ Comment[hi]=कंसोल
+ Comment[hne]=कंसोल
+-Comment[hr]=Konsole
+-Comment[hsb]=Konsola
+-Comment[hu]=Konsole
+-Comment[ia]=Konsole
+-Comment[id]=Konsole
+-Comment[is]=Konsole
+-Comment[it]=Konsole
+-Comment[ja]=Konsole
+-Comment[ka]=Konsole
+-Comment[kk]=Konsole
++Comment[hr]=Terminal
++Comment[hu]=Terminal
++Comment[ia]=Terminal
++Comment[id]=Terminal
++Comment[is]=Terminal
++Comment[it]=Terminal
++Comment[ja]=Terminal
++Comment[ka]=Terminal
++Comment[kk]=Terminal
+ Comment[km]=កុងសូល
+ Comment[kn]=ಕನ್ಸೋಲ್
+-Comment[ko]=Konsole
+-Comment[ku]=Konsol
+-Comment[lt]=Konsolė
+-Comment[lv]=Konsole
++Comment[ko]=Terminal
++Comment[lv]=Terminal
+ Comment[mai]=कंसोल
+ Comment[mk]=Конзола
+ Comment[ml]=കണ്‍സോള്‍
+ Comment[mr]=कंसोल
+-Comment[ms]=Konsole
+-Comment[nb]=Konsole
+-Comment[nds]=Konsole
++Comment[ms]=Terminal
++Comment[nb]=Terminal
++Comment[nds]=Terminal
+ Comment[ne]=कन्सोल
+-Comment[nl]=Konsole
+-Comment[nn]=Konsoll
++Comment[nl]=Terminal
+ Comment[or]=କୋଲସୋଲ
+ Comment[pa]=ਕੇ-ਨਸੋਲ
+-Comment[pl]=Konsola
+-Comment[pt]=Konsole
+-Comment[pt_BR]=Konsole
+-Comment[ro]=Konsolă
+-Comment[ru]=Konsole
++Comment[pt]=Terminal
++Comment[pt_BR]=Terminal
++Comment[ru]=Terminal
+ Comment[sa]=सान्त्वनम्
+-Comment[se]=Konsolla
+ Comment[si]=කන්සෝල්
+-Comment[sk]=Konsole
+-Comment[sl]=Konsole
++Comment[sk]=Terminal
++Comment[sl]=Terminal
+ Comment[sr]=Конзола
+ Comment[sr@ijekavian]=Конзола
+-Comment[sr@ijekavianlatin]=Konsole
+-Comment[sr@latin]=Konsole
++Comment[sr@ijekavianlatin]=Terminal
++Comment[sr@latin]=Terminal
+ Comment[sv]=Terminal
+ Comment[ta]=கான்சோல்
+ Comment[te]=కాన్సొల్
+ Comment[tg]=Консол
+-Comment[th]=Konsole
+-Comment[tr]=Konsole
+-Comment[ug]=Konsole
+-Comment[uk]=Konsole
++Comment[th]=Terminal
++Comment[tr]=Terminal
++Comment[ug]=Terminal
++Comment[uk]=Terminal
+ Comment[uz]=Terminal
+ Comment[uz@cyrillic]=Терминал
+-Comment[wa]=Konsole
+-Comment[zh_CN]=Konsole
+-Comment[zh_TW]=Konsole
++Comment[wa]=Terminal
++Comment[zh_CN]=Terminal
++Comment[zh_TW]=Terminal
+ 
+ [Event/BellVisible]
+ Name=Bell in Focused Session
+diff --git a/desktop/konsolerun.desktop b/desktop/konsolerun.desktop
+index 5c0257c..cfcb58f 100644
+--- a/desktop/konsolerun.desktop
++++ b/desktop/konsolerun.desktop
+@@ -6,121 +6,106 @@ Actions=runInKonsole;
+ X-KDE-AuthorizeAction=shell_access
+ 
+ [Desktop Action runInKonsole]
+-TryExec=konsole
+-Exec=konsole --hold -e %f
+-Icon=utilities-terminal
++TryExec=choutes-terminal
++Exec=choutes-terminal --hold -e %f
++Icon=choutes-terminal
+ 
+-Name=Run In Konsole
++Name=Run In Terminal
+ Name[ar]=شغل في كونسول
+-Name[az]=Konsole-də başlatmaq
+-Name[be]=Запусціць у Konsole
+-Name[be@latin]=Zapuscić u Konsole
+-Name[bg]=Изпълняване в Konsole
+-Name[ca]=Executa en el Konsole
+-Name[ca@valencia]=Executa en Konsole
+-Name[cs]=Spustit v Konsoli
+-Name[da]=Kør i Konsole
+-Name[de]=In Konsole ausführen
+-Name[el]=Εκτέλεση στο Konsole
+-Name[en_GB]=Run In Konsole
++Name[az]=Terminal-də başlatmaq
++Name[be]=Запусціць у Terminal
++Name[be@latin]=Zapuscić u Terminal
++Name[bg]=Изпълняване в Terminal
++Name[ca]=Executa en el Terminal
++Name[ca@valencia]=Executa en Terminal
++Name[da]=Kør i Terminal
++Name[de]=In Terminal ausführen
++Name[el]=Εκτέλεση στο Terminal
++Name[en_GB]=Run In Terminal
+ Name[eo]=Ruli en Konzolo
+-Name[es]=Ejecutar en Konsole
++Name[es]=Ejecutar en Terminal
+ Name[et]=Käivita Konsoolis
+-Name[eu]=Exekutatu Konsole-n
++Name[eu]=Exekutatu Terminal-n
+ Name[fa]=اجرا در کنسول
+-Name[fi]=Suorita Konsolessa
+-Name[fr]=Lancer dans Konsole
+-Name[ga]=Rith i Konsole
+-Name[gl]=Executar en Konsole
+-Name[he]=הפעלה ב־Konsole
+-Name[hu]=Futtatás a Konsole programban
+-Name[ia]=Executa in Konsole
+-Name[id]=Jalankan Di Konsole
+-Name[is]=Keyra í Konsole
+-Name[it]=Esegui in Konsole
+-Name[ja]=Konsole で実行
+-Name[ka]=Konsole-ში გაშვება
+-Name[ko]=Konsole에서 실행
++Name[fr]=Lancer dans Terminal
++Name[ga]=Rith i Terminal
++Name[gl]=Executar en Terminal
++Name[he]=הפעלה ב־Terminal
++Name[hu]=Futtatás a Terminal programban
++Name[ia]=Executa in Terminal
++Name[id]=Jalankan Di Terminal
++Name[is]=Keyra í Terminal
++Name[it]=Esegui in Terminal
++Name[ja]=Terminal で実行
++Name[ka]=Terminal-ში გაშვება
+ Name[lt]=Paleisti konsolėje
+-Name[lv]=Palaist ar „Konsole“
+-Name[nb]=Kjør i Konsole
+-Name[nds]=Binnen Konsole lopen
+-Name[nl]=In Konsole uitvoeren
++Name[lv]=Palaist ar „Terminal“
++Name[nb]=Kjør i Terminal
++Name[nds]=Binnen Terminal lopen
++Name[nl]=In Terminal uitvoeren
+ Name[nn]=Køyr i konsoll
+ Name[pa]=ਕਨਸੋਲ ਵਿੱਚ ਚਲਾਓ
+-Name[pl]=Uruchom w Konsoli
+-Name[pt]=Executar no Konsole
+-Name[pt_BR]=Executar no Konsole
+-Name[ro]=Rulează în Konsolă
+-Name[ru]=Запустить в Konsole
++Name[pt]=Executar no Terminal
++Name[pt_BR]=Executar no Terminal
++Name[ru]=Запустить в Terminal
+ Name[sa]=Run In Console इति
+-Name[sk]=Spustiť v Konsole
+-Name[sl]=Zaženi v Konsole
++Name[sk]=Spustiť v Terminal
++Name[sl]=Zaženi v Terminal
+ Name[sr]=Изврши у Конзоли
+ Name[sr@ijekavian]=Изврши у Конзоли
+-Name[sr@ijekavianlatin]=Izvrši u Konsoli
+-Name[sr@latin]=Izvrši u Konsoli
+ Name[sv]=Kör i Terminal
+ Name[ta]=கான்சோலில் இயக்கு
+-Name[th]=เรียกใช้ใน Konsole
+-Name[tr]=Konsole’da Çalıştır
+-Name[ug]=Konsole دا ئىجرا قىل
+-Name[uk]=Запустити у Konsole
+-Name[zh_CN]=在 Konsole 中运行
+-Name[zh_TW]=在 Konsole 中執行
++Name[th]=เรียกใช้ใน Terminal
++Name[tr]=Terminal’da Çalıştır
++Name[ug]=Terminal دا ئىجرا قىل
++Name[uk]=Запустити у Terminal
++Name[zh_CN]=在 Terminal 中运行
++Name[zh_TW]=在 Terminal 中執行
+ 
+-Comment=Run within Konsole
++Comment=Run within Terminal
+ Comment[ar]=شغل في كونسول
+-Comment[az]=Əmri Konsole-də icra etmək
+-Comment[be]=Запусціць з дапамогай Konsole
+-Comment[be@latin]=Zapuscić z dapamohaj Konsole
+-Comment[bg]=Изпълняване в Konsole
+-Comment[ca]=Executa al Konsole
+-Comment[ca@valencia]=Executa en Konsole
+-Comment[cs]=Spustit v Konsoli
+-Comment[da]=Kør i Konsole
+-Comment[de]=In Konsole ausführen
++Comment[az]=Əmri Terminal-də icra etmək
++Comment[be]=Запусціць з дапамогай Terminal
++Comment[be@latin]=Zapuscić z dapamohaj Terminal
++Comment[bg]=Изпълняване в Terminal
++Comment[ca]=Executa al Terminal
++Comment[ca@valencia]=Executa en Terminal
++Comment[da]=Kør i Terminal
++Comment[de]=In Terminal ausführen
+ Comment[el]=Εκτέλεση από την Κονσόλα
+-Comment[en_GB]=Run within Konsole
++Comment[en_GB]=Run within Terminal
+ Comment[eo]=Ruli ene de Konzolo
+-Comment[es]=Ejecutar en Konsole
++Comment[es]=Ejecutar en Terminal
+ Comment[et]=Konsoolis käivitamine
+-Comment[eu]=Exekutatu Konsole barruan
++Comment[eu]=Exekutatu Terminal barruan
+ Comment[fa]=اجرا داخل کنسول
+-Comment[fi]=Suorita Konsolessa
+-Comment[fr]=Exécuter dans Konsole
+-Comment[ga]=Rith laistigh de Konsole
+-Comment[gl]=Executar dentro de Konsole.
+-Comment[he]=הפעלה בתוך Konsole
+-Comment[hu]=Futtatás a Konsole-ban
+-Comment[ia]=Executa intra Konsole
+-Comment[id]=Jalankan dalam Konsole
+-Comment[is]=Keyra innan í Konsole
+-Comment[it]=Esegui in Konsole
+-Comment[ja]=Konsole 内で実行
+-Comment[ka]=Konsole-ის შიგნით გაშვება
+-Comment[ko]=Konsole에서 실행
+-Comment[lv]=Palaist ar „Konsole“
+-Comment[nb]=Kjør inne i Konsole
+-Comment[nl]=In Konsole uitvoeren
++Comment[fr]=Exécuter dans Terminal
++Comment[ga]=Rith laistigh de Terminal
++Comment[gl]=Executar dentro de Terminal.
++Comment[he]=הפעלה בתוך Terminal
++Comment[hu]=Futtatás a Terminal-ban
++Comment[ia]=Executa intra Terminal
++Comment[id]=Jalankan dalam Terminal
++Comment[is]=Keyra innan í Terminal
++Comment[it]=Esegui in Terminal
++Comment[ja]=Terminal 内で実行
++Comment[ka]=Terminal-ის შიგნით გაშვება
++Comment[lv]=Palaist ar „Terminal“
++Comment[nb]=Kjør inne i Terminal
++Comment[nl]=In Terminal uitvoeren
+ Comment[nn]=Køyr inni konsoll
+ Comment[pa]=ਕਨਸੋਲ ਵਿੱਚ ਚਲਾਓ
+-Comment[pl]=Uruchamia przy pomocy Konsoli
+-Comment[pt]=Executar no Konsole
+-Comment[pt_BR]=Executar no Konsole
+-Comment[ro]=Rulează în cadrul Konsolei
+-Comment[ru]=Выполнить команду в Konsole
+-Comment[sa]=Konsole इत्यस्य अन्तः चालयन्तु
+-Comment[sk]=Spustiť v Konsole
+-Comment[sl]=Zaženi znotraj Konsole
++Comment[pt]=Executar no Terminal
++Comment[pt_BR]=Executar no Terminal
++Comment[ru]=Выполнить команду в Terminal
++Comment[sa]=Terminal इत्यस्य अन्तः चालयन्तु
++Comment[sk]=Spustiť v Terminal
++Comment[sl]=Zaženi znotraj Terminal
+ Comment[sr]=Изврши у Конзоли
+ Comment[sr@ijekavian]=Изврши у Конзоли
+-Comment[sr@ijekavianlatin]=Izvrši u Konsoli
+-Comment[sr@latin]=Izvrši u Konsoli
+ Comment[sv]=Kör i Terminal
+ Comment[ta]=கான்சோலுக்குள் இயக்கு
+-Comment[tr]=Konsol İçinde Çalıştır
+-Comment[ug]=Konsole دا ئىجرا قىل
+-Comment[uk]=Запустити у Konsole
+-Comment[zh_CN]=在 Konsole 中运行
+-Comment[zh_TW]=在 Konsole 中執行
++Comment[ug]=Terminal دا ئىجرا قىل
++Comment[uk]=Запустити у Terminal
++Comment[zh_CN]=在 Terminal 中运行
++Comment[zh_TW]=在 Terminal 中執行
+diff --git a/src/Application.cpp b/src/Application.cpp
+index 9d3dcf6..9e555ba 100644
+--- a/src/Application.cpp
++++ b/src/Application.cpp
+@@ -50,18 +50,18 @@ Application::Application(QSharedPointer<QCommandLineParser> parser, const QStrin
+ void Application::populateCommandLineParser(QCommandLineParser *parser)
+ {
+     const auto options = QVector<QCommandLineOption>{
+-        {{QStringLiteral("profile")}, i18nc("@info:shell", "Name of profile to use for new Konsole instance"), QStringLiteral("name")},
+-        {{QStringLiteral("layout")}, i18nc("@info:shell", "json layoutfile to be loaded to use for new Konsole instance"), QStringLiteral("file")},
++        {{QStringLiteral("profile")}, i18nc("@info:shell", "Name of profile to use for new Terminal instance"), QStringLiteral("name")},
++        {{QStringLiteral("layout")}, i18nc("@info:shell", "json layoutfile to be loaded to use for new Terminal instance"), QStringLiteral("file")},
+         {{QStringLiteral("builtin-profile")}, i18nc("@info:shell", "Use the built-in profile instead of the default profile")},
+         {{QStringLiteral("workdir")}, i18nc("@info:shell", "Set the initial working directory of the new tab or window to 'dir'"), QStringLiteral("dir")},
+         {{QStringLiteral("hold"), QStringLiteral("noclose")}, i18nc("@info:shell", "Do not close the initial session automatically when it ends.")},
+         // BR: 373440
+         {{QStringLiteral("new-tab")},
+          i18nc("@info:shell",
+-               "Create a new tab in an existing window rather than creating a new window ('Run all Konsole windows in a single process' must be enabled)")},
++               "Create a new tab in an existing window rather than creating a new window ('Run all Terminal windows in a single process' must be enabled)")},
+         {{QStringLiteral("tabs-from-file")}, i18nc("@info:shell", "Create tabs as specified in given tabs configuration file"), QStringLiteral("file")},
+         {{QStringLiteral("background-mode")},
+-         i18nc("@info:shell", "Start Konsole in the background and bring to the front when Ctrl+Shift+F12 (by default) is pressed")},
++         i18nc("@info:shell", "Start Terminal in the background and bring to the front when Ctrl+Shift+F12 (by default) is pressed")},
+         {{QStringLiteral("separate"), QStringLiteral("nofork")}, i18nc("@info:shell", "Run in a separate process")},
+         {{QStringLiteral("show-menubar")}, i18nc("@info:shell", "Show the menubar, overriding the default setting")},
+         {{QStringLiteral("hide-menubar")}, i18nc("@info:shell", "Hide the menubar, overriding the default setting")},
+@@ -69,7 +69,7 @@ void Application::populateCommandLineParser(QCommandLineParser *parser)
+         {{QStringLiteral("hide-toolbars")}, i18nc("@info:shell", "Hide all the toolbars, overriding the default setting")},
+         {{QStringLiteral("show-tabbar")}, i18nc("@info:shell", "Show the tabbar, overriding the default setting")},
+         {{QStringLiteral("hide-tabbar")}, i18nc("@info:shell", "Hide the tabbar, overriding the default setting")},
+-        {{QStringLiteral("fullscreen")}, i18nc("@info:shell", "Start Konsole in fullscreen mode")},
++        {{QStringLiteral("fullscreen")}, i18nc("@info:shell", "Start Terminal in fullscreen mode")},
+         {{QStringLiteral("notransparency")}, i18nc("@info:shell", "Disable transparent backgrounds, even if the system supports them.")},
+         {{QStringLiteral("list-profiles")}, i18nc("@info:shell", "List the available profiles")},
+         {{QStringLiteral("list-profile-properties")}, i18nc("@info:shell", "List all the profile properties names and their type (for use with -p)")},
+@@ -542,7 +542,7 @@ void Application::startBackgroundMode(MainWindow *window)
+ #if HAVE_DBUS
+     KActionCollection *collection = window->actionCollection();
+     QAction *action = collection->addAction(QStringLiteral("toggle-background-window"));
+-    action->setObjectName(QStringLiteral("Konsole Background Mode"));
++    action->setObjectName(QStringLiteral("Terminal Background Mode"));
+     action->setText(i18nc("@item", "Toggle Background Window"));
+     KGlobalAccel::self()->setGlobalShortcut(action, static_cast<Qt::Modifiers>(Konsole::ACCEL) | Qt::Key_F12);
+     connect(action, &QAction::triggered, this, &Application::toggleBackgroundInstance);
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index b3bdc96..d78a55e 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -348,6 +348,8 @@ ecm_add_app_icon(ICONS_SOURCES ICONS ${ICONS_SRCS})
+ add_executable(konsole
+     main.cpp
+ )
++# ChoutesOS: the program is choutes-terminal (the package adds a konsole link for older launchers).
++set_target_properties(konsole PROPERTIES OUTPUT_NAME choutes-terminal)
+ 
+ target_link_libraries(konsole
+     konsoleprivate
+diff --git a/src/MainWindow.cpp b/src/MainWindow.cpp
+index 76a3b61..95ac79f 100644
+--- a/src/MainWindow.cpp
++++ b/src/MainWindow.cpp
+@@ -25,6 +25,8 @@
+ 
+ // KF
+ #include <KAcceleratorManager>
++#include <KAboutApplicationDialog>
++#include <KAboutData>
+ #include <KActionCollection>
+ #include <KActionMenu>
+ #include <KColorSchemeManager>
+@@ -155,6 +157,28 @@ MainWindow::MainWindow()
+     // The "Create" flag will make it call createGUI()
+     setupGUI(guiOpts, xmlFile);
+ 
++    // ChoutesOS: Help shows only About Terminal (no handbook, bug report, donation or
++    // desktop pages), and About shows the version, the licence and the Konsole authors.
++    for (const char *name : {"help_contents", "help_whats_this", "help_report_bug", "help_donate", "help_about_kde"}) {
++        if (QAction *action = actionCollection()->action(QLatin1String(name))) {
++            action->setVisible(false);
++            action->setEnabled(false);
++            actionCollection()->setDefaultShortcuts(action, {});
++            action->setShortcuts({});
++        }
++    }
++    if (QAction *about = actionCollection()->action(QStringLiteral("help_about_app"))) {
++        disconnect(about, &QAction::triggered, nullptr, nullptr);
++        about->setIcon(QIcon::fromTheme(QStringLiteral("choutes-terminal"), QIcon::fromTheme(QStringLiteral("help-about"))));
++        connect(about, &QAction::triggered, this, [this]() {
++            auto *dialog = new KAboutApplicationDialog(KAboutData::applicationData(),
++                                                       KAboutApplicationDialog::HideTranslators | KAboutApplicationDialog::HideLibraries,
++                                                       this);
++            dialog->setAttribute(Qt::WA_DeleteOnClose);
++            dialog->show();
++        });
++    }
++
+     // Hamburger menu for when the menubar is hidden
+     _hamburgerMenu = KStandardAction::hamburgerMenu(nullptr, nullptr, actionCollection());
+     _hamburgerMenu->setShowMenuBarAction(_toggleMenuBarAction);
+@@ -601,6 +625,15 @@ void MainWindow::updateHamburgerMenu()
+         _hamburgerMenu->hideActionsOf(configureMenu);
+     }
+ 
++    // ChoutesOS: About Terminal straight in the menu, in place of the Help submenu.
++    menu->addSeparator();
++    if (QAction *about = collection->action(QStringLiteral("help_about_app"))) {
++        menu->addAction(about);
++        if (auto helpMenu = static_cast<QMenu *>(factory()->container(QStringLiteral("help"), this))) {
++            _hamburgerMenu->hideActionsOf(helpMenu);
++        }
++    }
++
+     _hamburgerMenu->hideActionsOf(toolBar());
+ }
+ 
+diff --git a/src/ViewManager.cpp b/src/ViewManager.cpp
+index 563e5a0..de573ea 100644
+--- a/src/ViewManager.cpp
++++ b/src/ViewManager.cpp
+@@ -13,6 +13,7 @@
+ // Qt
+ #include <QFile>
+ #include <QFileDialog>
++#include <QSet>
+ #include <QStringList>
+ #include <QTabBar>
+ 
+@@ -28,6 +29,8 @@
+ #include <KActionCollection>
+ #include <KActionMenu>
+ #include <KConfigGroup>
++#include <KConfigWatcher>
++#include <KSharedConfig>
+ #include <KLocalizedString>
+ #include <KMessageBox>
+ 
+@@ -87,6 +90,19 @@ ViewManager::ViewManager(QObject *parent, KActionCollection *collection)
+     connect(ProfileManager::instance(), &Konsole::ProfileManager::profileChanged, this, &Konsole::ViewManager::profileChanged);
+     connect(SessionManager::instance(), &Konsole::SessionManager::sessionUpdated, this, &Konsole::ViewManager::updateViewsForSession);
+ 
++    // ChoutesOS rust-glass: when the transparency switch in Settings changes, every terminal
++    // follows at once (see ColorScheme::effectiveOpacity()).
++    _glassWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
++    connect(_glassWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
++        if (group.name() != QLatin1String("ChoutesOS")) {
++            return;
++        }
++        const auto sessions = QSet<Session *>(_sessionMap.cbegin(), _sessionMap.cend());
++        for (Session *session : sessions) {
++            updateViewsForSession(session);
++        }
++    });
++
+     _managerId = ++lastManagerId;
+ 
+ #if HAVE_DBUS
+@@ -1191,7 +1207,7 @@ std::shared_ptr<const ColorScheme> ViewManager::colorSchemeForProfile(const Prof
+ 
+ bool ViewManager::profileHasBlurEnabled(const Profile::Ptr &profile)
+ {
+-    return colorSchemeForProfile(profile)->blur();
++    return colorSchemeForProfile(profile)->effectiveBlur();
+ }
+ 
+ void ViewManager::applyProfileToView(TerminalDisplay *view, const Profile::Ptr &profile)
+@@ -1199,7 +1215,7 @@ void ViewManager::applyProfileToView(TerminalDisplay *view, const Profile::Ptr &
+     Q_ASSERT(profile);
+     view->applyProfile(profile);
+     Q_EMIT updateWindowIcon();
+-    Q_EMIT blurSettingChanged(view->colorScheme()->blur());
++    Q_EMIT blurSettingChanged(view->colorScheme()->effectiveBlur());
+ }
+ 
+ void ViewManager::updateViewsForSession(Session *session)
+@@ -1288,7 +1304,7 @@ void ViewManager::saveLayoutFile()
+     saveLayout(QFileDialog::getSaveFileName(this->widget(),
+                                             i18nc("@title:window", "Save Tab Layout"),
+                                             QStringLiteral("~/"),
+-                                            i18nc("@item:inlistbox", "Konsole View Layout (*.json)")));
++                                            i18nc("@item:inlistbox", "Terminal View Layout (*.json)")));
+ }
+ 
+ void ViewManager::saveLayout(QString fileName)
+@@ -1409,7 +1425,7 @@ void ViewManager::loadLayoutFile()
+     loadLayout(QFileDialog::getOpenFileName(this->widget(),
+                                             i18nc("@title:window", "Load Tab Layout"),
+                                             QStringLiteral("~/"),
+-                                            i18nc("@item:inlistbox", "Konsole View Layout (*.json)")));
++                                            i18nc("@item:inlistbox", "Terminal View Layout (*.json)")));
+ }
+ 
+ void ViewManager::restoreSessions(const KConfigGroup &group)
+diff --git a/src/ViewManager.h b/src/ViewManager.h
+index 2b39e93..71a274f 100644
+--- a/src/ViewManager.h
++++ b/src/ViewManager.h
+@@ -14,6 +14,8 @@
+ #include <QObject>
+ #include <QPointer>
+ 
++#include <KConfigWatcher>
++
+ #include "containers/ContainerInfo.h"
+ #include "konsoleprivate_export.h"
+ // Konsole
+@@ -530,6 +532,7 @@ private:
+     QHash<TerminalDisplay *, Session *> _sessionMap;
+ 
+     KActionCollection *_actionCollection;
++    KConfigWatcher::Ptr _glassWatcher; // ChoutesOS rust-glass switch
+ 
+     NavigationMethod _navigationMethod;
+     NavigationVisibility _navigationVisibility;
+diff --git a/src/colorscheme/ColorScheme.cpp b/src/colorscheme/ColorScheme.cpp
+index 204c53c..912ecc2 100644
+--- a/src/colorscheme/ColorScheme.cpp
++++ b/src/colorscheme/ColorScheme.cpp
+@@ -18,6 +18,7 @@
+ // KF
+ #include <KConfig>
+ #include <KConfigGroup>
++#include <KSharedConfig>
+ #include <KLazyLocalizedString>
+ #include <KLocalizedString>
+ 
+@@ -441,6 +442,22 @@ bool ColorScheme::blur() const
+     return _blur;
+ }
+ 
++bool ColorScheme::glassEnabled()
++{
++    // Re-read by the watcher in ViewManager when Settings changes the switch.
++    return KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("ChoutesOS")).readEntry("TransparencyEffects", true);
++}
++
++qreal ColorScheme::effectiveOpacity() const
++{
++    return glassEnabled() ? _opacity : 1.0;
++}
++
++bool ColorScheme::effectiveBlur() const
++{
++    return _blur && glassEnabled();
++}
++
+ void ColorScheme::read(const KConfig &config)
+ {
+ #ifdef DEBUG_LOADING_TIME
+diff --git a/src/colorscheme/ColorScheme.h b/src/colorscheme/ColorScheme.h
+index c658440..e33906a 100644
+--- a/src/colorscheme/ColorScheme.h
++++ b/src/colorscheme/ColorScheme.h
+@@ -127,6 +127,15 @@ public:
+      */
+     bool blur() const;
+ 
++    /**
++     * ChoutesOS rust-glass: the opacity and the blur this scheme gets on screen. When the
++     * transparency effects of ChoutesOS are off (Settings, kdeglobals [ChoutesOS]
++     * TransparencyEffects=false), every terminal is solid and without blur.
++     */
++    qreal effectiveOpacity() const;
++    bool effectiveBlur() const;
++    static bool glassEnabled();
++
+     void setWallpaper(const QString &path,
+                       const ColorSchemeWallpaper::FillStyle style,
+                       const QPointF &anchor,
+diff --git a/src/config-konsole.h.cmake b/src/config-konsole.h.cmake
+index 079fd74..37e7f25 100644
+--- a/src/config-konsole.h.cmake
++++ b/src/config-konsole.h.cmake
+@@ -1,4 +1,5 @@
+ #define KONSOLE_VERSION "${RELEASE_SERVICE_VERSION}"
++#define CHOUTES_TERMINAL_VERSION "${CHOUTES_TERMINAL_VERSION}"
+ 
+ /* Defined if on DragonFly BSD */
+ #cmakedefine01 HAVE_OS_DRAGONFLYBSD
+diff --git a/src/containers/ContainerRegistry.cpp b/src/containers/ContainerRegistry.cpp
+index b356c34..3246b31 100644
+--- a/src/containers/ContainerRegistry.cpp
++++ b/src/containers/ContainerRegistry.cpp
+@@ -40,7 +40,7 @@ ContainerRegistry::ContainerRegistry()
+     //       cached long before container detection is needed.
+     if (KSandbox::isFlatpak()) {
+         _enabled = false;
+-        _disabledReason = i18n("Container support is not available when Konsole is running inside Flatpak.");
++        _disabledReason = i18n("Container support is not available when Terminal is running inside Flatpak.");
+         return;
+     }
+ 
+diff --git a/src/main.cpp b/src/main.cpp
+index 6cf6f38..aa8cc23 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -165,18 +165,25 @@ int main(int argc, char *argv[])
+ 
+     migrateRenamedConfigKeys();
+ 
+-    app->setWindowIcon(QIcon::fromTheme(QStringLiteral("utilities-terminal")));
++    app->setWindowIcon(QIcon::fromTheme(QStringLiteral("choutes-terminal"), QIcon::fromTheme(QStringLiteral("utilities-terminal"))));
+ 
+     KLocalizedString::setApplicationDomain("konsole");
+ 
++    // ChoutesOS Terminal: the component name stays "konsole", so the settings, profiles and
++    // colour schemes of every account keep working; the name people see is Terminal.
+     KAboutData about(QStringLiteral("konsole"),
+-                     i18nc("@title", "Konsole"),
+-                     QStringLiteral(KONSOLE_VERSION),
+-                     i18nc("@title", "Terminal emulator"),
++                     i18nc("@title", "Terminal"),
++                     QStringLiteral(CHOUTES_TERMINAL_VERSION),
++                     i18nc("@title", "The terminal of ChoutesOS"),
+                      KAboutLicense::GPL_V2,
+-                     i18nc("@info:credit", "© 1997–%1, The Konsole Developers", QStringLiteral("2026")), // years term not localized, pass as string, not int
+-                     QString(),
+-                     QStringLiteral("https://konsole.kde.org/"));
++                     i18nc("@info:credit", "© %1 ChoutesOS\nBased on Konsole, © 1997–%1 The Konsole Developers", QStringLiteral("2026")),
++                     i18nc("@info:credit",
++                           "Terminal is free software, based on Konsole %1. "
++                           "The authors of Konsole are listed under Authors and Thanks To.",
++                           QStringLiteral(KONSOLE_VERSION)),
++                     QStringLiteral("https://choutes.com/"),
++                     QStringLiteral("https://github.com/ChoutesOS/ChoutesOS/issues"));
++    about.setDesktopFileName(QStringLiteral("choutes-terminal"));
+     fillAboutData(about);
+ 
+     KAboutData::setApplicationData(about);
+@@ -397,12 +404,12 @@ void fillAboutData(KAboutData &aboutData)
+     aboutData.addCredit(i18nc("@info:credit", "Peter Silva"), i18nc("@info:credit", "Marking improvements"), QStringLiteral("Peter.A.Silva@gmail.com"));
+     aboutData.addCredit(i18nc("@info:credit", "Lotzi Boloni"),
+                         i18nc("@info:credit",
+-                              "Embedded Konsole\n"
++                              "Embedded Terminal\n"
+                               "Toolbar and session names"),
+                         QStringLiteral("boloni@cs.purdue.edu"));
+     aboutData.addCredit(i18nc("@info:credit", "David Faure"),
+                         i18nc("@info:credit",
+-                              "Embedded Konsole\n"
++                              "Embedded Terminal\n"
+                               "General improvements"),
+                         QStringLiteral("faure@kde.org"));
+     aboutData.addCredit(i18nc("@info:credit", "Antonio Larrosa"), i18nc("@info:credit", "Visual effects"), QStringLiteral("larrosa@kde.org"));
+diff --git a/src/profile/ProfileManager.cpp b/src/profile/ProfileManager.cpp
+index 29fde1b..1dd6d95 100644
+--- a/src/profile/ProfileManager.cpp
++++ b/src/profile/ProfileManager.cpp
+@@ -360,7 +360,7 @@ QString ProfileManager::saveProfile(const Profile::Ptr &profile)
+     QString newPath = writer.getPath(profile);
+ 
+     if (!writer.writeProfile(newPath, profile)) {
+-        KMessageBox::error(nullptr, i18n("Konsole does not have permission to save this profile to %1", newPath));
++        KMessageBox::error(nullptr, i18n("Terminal does not have permission to save this profile to %1", newPath));
+     }
+ 
+     return newPath;
+diff --git a/src/session/SessionController.cpp b/src/session/SessionController.cpp
+index 5c118b1..0d4c1a1 100644
+--- a/src/session/SessionController.cpp
++++ b/src/session/SessionController.cpp
+@@ -141,7 +141,7 @@ SessionController::SessionController(Session *sessionParam, TerminalDisplay *vie
+ 
+     // handle user interface related to session (menus etc.)
+     if (isKonsolePart()) {
+-        setComponentName(QStringLiteral("konsole"), i18n("Konsole"));
++        setComponentName(QStringLiteral("konsole"), i18n("Terminal"));
+         setXMLFile(QStringLiteral("partui.rc"));
+         setupCommonActions();
+     } else {
+@@ -461,7 +461,7 @@ void SessionController::openUrl(const QUrl &url)
+     } else {
+         // TODO Implement handling for other Url types
+ 
+-        KMessageBox::error(view()->window(), i18n("Konsole does not know how to open the bookmark: ") + url.toDisplayString());
++        KMessageBox::error(view()->window(), i18n("Terminal does not know how to open the bookmark: ") + url.toDisplayString());
+ 
+         qCDebug(KonsoleDebug) << "Unable to open bookmark at url" << url << ", I do not know"
+                               << " how to handle the protocol " << url.scheme();
+@@ -1225,7 +1225,7 @@ void SessionController::closeSession()
+         }
+ 
+         if (!session()->closeInForceWay()) {
+-            qCDebug(KonsoleDebug) << "Konsole failed to close a session in any way.";
++            qCDebug(KonsoleDebug) << "Terminal failed to close a session in any way.";
+             return;
+         }
+     }
+diff --git a/src/session/SessionManager.cpp b/src/session/SessionManager.cpp
+index 06c768b..402999d 100644
+--- a/src/session/SessionManager.cpp
++++ b/src/session/SessionManager.cpp
+@@ -47,7 +47,7 @@ SessionManager::SessionManager()
+ SessionManager::~SessionManager()
+ {
+     if (!_sessions.isEmpty()) {
+-        qCDebug(KonsoleDebug) << "Konsole SessionManager destroyed with" << _sessions.count() << "session(s) still alive";
++        qCDebug(KonsoleDebug) << "Terminal SessionManager destroyed with" << _sessions.count() << "session(s) still alive";
+         // ensure that the Session doesn't later try to call back and do things to the
+         // SessionManager
+         for (Session *session : std::as_const(_sessions)) {
+diff --git a/src/settings/GeneralSettings.ui b/src/settings/GeneralSettings.ui
+index d6a13ce..f5b1218 100644
+--- a/src/settings/GeneralSettings.ui
++++ b/src/settings/GeneralSettings.ui
+@@ -46,10 +46,10 @@
+         </sizepolicy>
+        </property>
+        <property name="toolTip">
+-        <string>When launching Konsole re-use existing process if possible</string>
++        <string>When launching Terminal re-use existing process if possible</string>
+        </property>
+        <property name="text">
+-        <string>Run all Konsole windows in a single process</string>
++        <string>Run all Terminal windows in a single process</string>
+        </property>
+       </widget>
+      </item>
+diff --git a/src/settings/MemorySettings.ui b/src/settings/MemorySettings.ui
+index ee96d2d..3b6e8f9 100644
+--- a/src/settings/MemorySettings.ui
++++ b/src/settings/MemorySettings.ui
+@@ -21,7 +21,7 @@
+    <item row="1" column="0" colspan="2">
+     <widget class="QLabel" name="label">
+      <property name="text">
+-           <string>Changes will take effect upon restart. If enabled, sustained memory consumption by Konsole exceeding the specified value will cause systemd-oomd to eliminate the tab(s) containing the memory-intensive process(es). Note: enabling might cause greater slowdowns during high memory consumption and specifying excessively low values might still cause Konsole to be killed.</string>
++           <string>Changes will take effect upon restart. If enabled, sustained memory consumption by Terminal exceeding the specified value will cause systemd-oomd to eliminate the tab(s) containing the memory-intensive process(es). Note: enabling might cause greater slowdowns during high memory consumption and specifying excessively low values might still cause Terminal to be killed.</string>
+      </property>
+      <property name="wordWrap">
+       <bool>true</bool>
+diff --git a/src/settings/PartInfo.ui b/src/settings/PartInfo.ui
+index 04a7f12..856e854 100644
+--- a/src/settings/PartInfo.ui
++++ b/src/settings/PartInfo.ui
+@@ -14,7 +14,7 @@
+    <item>
+     <widget class="QLabel" name="label">
+      <property name="text">
+-      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Applications that use KonsolePart share profiles.&lt;/p&gt;&lt;p&gt;They do not share with Konsole or other applications:&lt;ul&gt;&lt;li&gt;default profile&lt;/li&gt;&lt;li&gt;show in menu&lt;/li&gt;&lt;li&gt;shortcuts&lt;/li&gt;&lt;/ul&gt;&lt;/p&gt;&lt;p&gt;Feel free to open a Konsole &lt;a href=&quot;https://bugs.kde.org/enter_bug.cgi?format=guided&amp;product=konsole&amp;component=kpart&quot;&gt;bug report&lt;/a&gt; if you desire a change to how these are handled.&lt;/body&gt;&lt;/html&gt;</string>
++      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Applications that show a terminal panel share profiles.&lt;/p&gt;&lt;p&gt;They do not share with Terminal or other applications:&lt;ul&gt;&lt;li&gt;default profile&lt;/li&gt;&lt;li&gt;show in menu&lt;/li&gt;&lt;li&gt;shortcuts&lt;/li&gt;&lt;/ul&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+      </property>
+      <property name="wordWrap">
+       <bool>true</bool>
+diff --git a/src/terminalDisplay/TerminalColor.cpp b/src/terminalDisplay/TerminalColor.cpp
+index f5568a5..16e3062 100644
+--- a/src/terminalDisplay/TerminalColor.cpp
++++ b/src/terminalDisplay/TerminalColor.cpp
+@@ -30,7 +30,7 @@ void TerminalColor::applyProfile(const Profile::Ptr &profile, const std::shared_
+     QColor table[TABLE_COLORS];
+     colorScheme->getColorTable(table, sessionId);
+     setColorTable(table);
+-    setOpacity(colorScheme->opacity());
++    setOpacity(colorScheme->effectiveOpacity());
+ 
+     m_cursorColor = profile->useCustomCursorColor() ? profile->customCursorColor() : QColor();
+     m_cursorTextColor = profile->useCustomCursorColor() ? profile->customCursorTextColor() : QColor();
+diff --git a/src/widgets/EditProfileDialog.cpp b/src/widgets/EditProfileDialog.cpp
+index 5e9e845..b060499 100644
+--- a/src/widgets/EditProfileDialog.cpp
++++ b/src/widgets/EditProfileDialog.cpp
+@@ -1646,8 +1646,8 @@ void EditProfileDialog::updateTransparencyWarning()
+             _appearanceUi->transparencyWarningWidget->setHidden(false);
+         } else if (!WindowSystemInfo::HAVE_TRANSPARENCY) {
+             _appearanceUi->transparencyWarningWidget->setText(
+-                i18n("Konsole was started before desktop effects were enabled."
+-                     " You need to restart Konsole to see transparent background."));
++                i18n("Terminal was started before desktop effects were enabled."
++                     " You need to restart Terminal to see transparent background."));
+             _appearanceUi->transparencyWarningWidget->setHidden(false);
+         }
+     }
+diff --git a/src/widgets/EditProfileGeneralPage.ui b/src/widgets/EditProfileGeneralPage.ui
+index 4dbba5e..c448ed4 100644
+--- a/src/widgets/EditProfileGeneralPage.ui
++++ b/src/widgets/EditProfileGeneralPage.ui
+@@ -392,7 +392,7 @@
+           </sizepolicy>
+          </property>
+          <property name="text">
+-          <string comment="@info">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic;&quot;&gt;Settings → Configure Konsole → General → Remember window size&lt;/span&gt; must be disabled for these entries to work.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
++          <string comment="@info">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic;&quot;&gt;Settings → Configure Terminal → General → Remember window size&lt;/span&gt; must be disabled for these entries to work.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+          <property name="textFormat">
+           <enum>Qt::TextFormat::RichText</enum>
+diff --git a/src/widgets/EditProfileKeyboardPage.ui b/src/widgets/EditProfileKeyboardPage.ui
+index 4f3e2f7..679c0dc 100644
+--- a/src/widgets/EditProfileKeyboardPage.ui
++++ b/src/widgets/EditProfileKeyboardPage.ui
+@@ -14,7 +14,7 @@
+    <item>
+     <widget class="QLabel" name="note">
+      <property name="text">
+-      <string comment="@info">Key bindings control how combinations of keystrokes in the terminal window are converted into the stream of characters that is then sent to the current terminal program. For more information on how to customize the key bindings check the Konsole Handbook.</string>
++      <string comment="@info">Key bindings control how combinations of keystrokes in the terminal window are converted into the stream of characters that is then sent to the current terminal program. For more information on how to customize the key bindings check the Terminal Handbook.</string>
+      </property>
+      <property name="wordWrap">
+       <bool>true</bool>
+diff --git a/src/widgets/EditProfileTabsPage.ui b/src/widgets/EditProfileTabsPage.ui
+index 3118229..edc9263 100644
+--- a/src/widgets/EditProfileTabsPage.ui
++++ b/src/widgets/EditProfileTabsPage.ui
+@@ -90,7 +90,7 @@
+         <item row="0" column="1">
+          <widget class="QSpinBox" name="silenceSecondsSpinner">
+           <property name="toolTip">
+-           <string>The threshold for continuous silence to be detected by Konsole</string>
++           <string>The threshold for continuous silence to be detected by Terminal</string>
+           </property>
+           <property name="minimum">
+            <number>1</number>
+diff --git a/src/widgets/HistorySizeWidget.cpp b/src/widgets/HistorySizeWidget.cpp
+index 4ccaa69..45a0b2c 100644
+--- a/src/widgets/HistorySizeWidget.cpp
++++ b/src/widgets/HistorySizeWidget.cpp
+@@ -66,7 +66,7 @@ HistorySizeWidget::HistorySizeWidget(QWidget *parent)
+         const auto message =
+             xi18nc("@info:tooltip",
+                    "When using this option, the scrollback data will be written unencrypted to temporary files. Those temporary files will be "
+-                   "deleted automatically when Konsole is closed in a normal manner.<nl/>Use <emphasis>Settings → Configure Konsole → Temporary "
++                   "deleted automatically when Terminal is closed in a normal manner.<nl/>Use <emphasis>Settings → Configure Terminal → Temporary "
+                    "Files</emphasis> to select the location of the temporary files.");
+         const QPoint pos = QPoint(_ui->unlimitedHistoryWrapper->width() / 2, _ui->unlimitedHistoryWrapper->height());
+         QWhatsThis::showText(_ui->unlimitedHistoryWrapper->mapToGlobal(pos), message, _ui->unlimitedHistoryWrapper);

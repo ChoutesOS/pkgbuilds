@@ -18,6 +18,8 @@ case "${TERM:-}" in
   dumb|"") exit 1 ;;
   # A text console shows no pictures: the text logo there, the real picture everywhere else.
   linux) fastfetch -c /usr/share/choutes/fastfetch/tty.jsonc 2>/dev/null ;;
-  *) fastfetch 2>/dev/null ;;
+  # Terminal draws the picture with the kitty image protocol; fastfetch does not know its name,
+  # so it is told here (KONSOLE_VERSION is set by Terminal).
+  *) if [ -n "${KONSOLE_VERSION:-}" ]; then fastfetch --logo-type kitty 2>/dev/null; else fastfetch 2>/dev/null; fi ;;
 esac
 exit 0

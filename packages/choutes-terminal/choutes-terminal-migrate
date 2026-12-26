@@ -1,0 +1,35 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ChoutesOS Terminal takes the place of the old terminal app (org.kde.konsole.desktop). Run as
+# root by choutes-terminal.install when the package is installed or updated (system updates
+# install at restart, before anyone signs in): in every account, the keyboard shortcut of the
+# old app (Ctrl+Alt+T, or the one the person chose), the taskbar and menu pins, and the chosen
+# terminal move to choutes-terminal.desktop. Files keep their owner and permissions.
+OLD=org.kde.konsole.desktop
+NEW=choutes-terminal.desktop
+
+rewrite() { # FILE SED-SCRIPT: change FILE in place, only when the text changes
+  [ -f "$1" ] || return 0
+  new=$(sed -e "$2" "$1") || return 0
+  [ "$new" = "$(cat "$1")" ] && return 0
+  printf '%s\n' "$new" > "$1"
+}
+
+for home in /home/* /root; do
+  conf="$home/.config"
+  [ -d "$conf" ] || continue
+  # Shortcut: the old app's section becomes Terminal's, unless Terminal already has one.
+  if [ -f "$conf/kglobalshortcutsrc" ]; then
+    if grep -qF "[services][$NEW]" "$conf/kglobalshortcutsrc"; then
+      rewrite "$conf/kglobalshortcutsrc" "/^\[services\]\[$OLD\]\$/,/^\[/{/^\[services\]\[$OLD\]\$/d;/^\[/!d}"
+    else
+      rewrite "$conf/kglobalshortcutsrc" "s/^\[services\]\[$OLD\]\$/[services][$NEW]/"
+    fi
+  fi
+  # Pinned apps on the taskbar and in the menu.
+  rewrite "$conf/plasma-org.kde.plasma.desktop-appletsrc" "s/applications:$OLD/applications:$NEW/g"
+  rewrite "$conf/kactivitymanagerd-statsrc" "s/applications:$OLD/applications:$NEW/g"
+  # The terminal the account chose in Settings > Default Apps.
+  rewrite "$conf/kdeglobals" "s/^TerminalApplication=konsole\$/TerminalApplication=choutes-terminal/;s/^TerminalService=$OLD\$/TerminalService=$NEW/"
+done
+exit 0

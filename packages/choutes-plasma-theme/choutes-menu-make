@@ -182,8 +182,8 @@ edit(ui / "main.qml",
         },
         PlasmaCore.Action {
             text: i18nd("choutes-menu", "Terminal")
-            icon.name: "utilities-terminal"
-            onTriggered: kickoff.choutesRun("kstart --application org.kde.konsole")
+            icon.name: "choutes-terminal"
+            onTriggered: kickoff.choutesRun("kstart --application choutes-terminal")
         },
         PlasmaCore.Action {
             text: i18nd("choutes-menu", "Software")

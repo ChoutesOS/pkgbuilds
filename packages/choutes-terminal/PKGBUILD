@@ -1,0 +1,60 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+#
+# Terminal of ChoutesOS: the command line app, with tabs, split views, profiles and the
+# ChoutesOS rust-glass look (it follows the transparency switch in Settings). Built from the
+# Konsole release in source=() (GPL; its authors stay in About and in the code), with the
+# ChoutesOS changes in 0001-choutesos-terminal.patch. It takes the place of Konsole: the same
+# settings, profiles and colour schemes of every account, and the terminal panel of Files.
+pkgname=choutes-terminal
+pkgver=1.0.0
+pkgrel=1
+_konsole=26.12.0                                          # Konsole release it is built from
+pkgdesc='ChoutesOS Terminal: the command line app with tabs, split views and rust-glass (based on Konsole)'
+arch=('x86_64')
+url='https://choutes.com'
+license=('GPL-2.0-or-later' 'LGPL-2.0-or-later' 'GFDL-1.2-or-later')
+depends=('gcc-libs' 'glibc' 'icu' 'kbookmarks' 'kconfig' 'kconfigwidgets' 'kcoreaddons' 'kcrash'
+         'kdbusaddons' 'kglobalaccel' 'kguiaddons' 'ki18n' 'kiconthemes' 'kio' 'knewstuff'
+         'knotifications' 'knotifyconfig' 'kparts' 'kpty' 'kservice' 'ktextwidgets'
+         'kwidgetsaddons' 'kwindowsystem' 'kxmlgui' 'libssh' 'libx11' 'qt6-base'
+         'qt6-multimedia')
+makedepends=('cmake' 'extra-cmake-modules' 'ninja' 'python' 'qt6-tools')
+provides=("konsole=${_konsole}")
+conflicts=('konsole')
+replaces=('konsole')
+install=choutes-terminal.install
+source=("https://download.kde.org/stable/release-service/${_konsole}/src/konsole-${_konsole}.tar.xz"
+        '0001-choutesos-terminal.patch'
+        'choutes-terminal-po.py'
+        'choutes-terminal-migrate'
+        'choutes-terminal.svg')
+sha256sums=('SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP')
+
+prepare() {
+  cd "konsole-${_konsole}"
+  patch -p1 --forward < "${srcdir}/0001-choutesos-terminal.patch"
+  # The translations follow the new name (Konsole -> Terminal).
+  find po -name '*.po' -exec python "${srcdir}/choutes-terminal-po.py" {} +
+}
+
+build() {
+  cmake -S "konsole-${_konsole}" -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=None -DBUILD_TESTING=OFF \
+    -DCMAKE_DISABLE_FIND_PACKAGE_KF6DocTools=ON \
+    -DCHOUTES_TERMINAL_VERSION="${pkgver}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+  # Older launchers and scripts that start "konsole" open Terminal.
+  ln -s choutes-terminal "${pkgdir}/usr/bin/konsole"
+  install -Dm644 "${srcdir}/choutes-terminal.svg" \
+    "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-terminal.svg"
+  # Moves the shortcut, pins and default terminal of every account from the old app.
+  install -Dm755 "${srcdir}/choutes-terminal-migrate" "${pkgdir}/usr/lib/choutes/terminal-migrate"
+}

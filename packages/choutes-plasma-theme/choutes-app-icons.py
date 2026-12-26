@@ -27,8 +27,8 @@ APPS = {
     # the everyday apps of KDE that ChoutesOS ships: the same family, each in its own colour
     "systemsettings":         ("#3B3F5C", "#5A5F86", "#9A93C9", "settings",
                                ("preferences-system", "org.kde.systemsettings")),
-    "org.kde.konsole":        ("#141320", "#2A2740", "#5B4E8C", "terminal",
-                               ("konsole", "utilities-terminal", "terminal")),
+    "choutes-terminal":       ("#141320", "#2A2740", "#5B4E8C", "terminal",
+                               ("org.kde.konsole", "konsole", "utilities-terminal", "terminal")),
     "org.kde.kate":           ("#1B5FD0", "#3F86F2", "#86BDFF", "editor",
                                ("kate", "org.kde.kwrite", "kwrite", "accessories-text-editor", "text-editor")),
     "org.kde.spectacle":      ("#C2185B", "#EC4899", "#FF9AD5", "screenshot",

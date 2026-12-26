@@ -9,3 +9,9 @@ if status is-interactive; and test "$TERM" = linux
         command fastfetch -c /usr/share/choutes/fastfetch/tty.jsonc $argv
     end
 end
+# Terminal shows the real picture with the kitty image protocol.
+if status is-interactive; and test "$TERM" != linux; and set -q KONSOLE_VERSION
+    function fastfetch --wraps fastfetch
+        command fastfetch --logo-type kitty $argv
+    end
+end
