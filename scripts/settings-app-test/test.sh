@@ -166,8 +166,8 @@ Server = https://packages.choutes.com/beta/$arch
 Server = https://packages.choutes.com/$arch
 CONF
 if pacman --config /tmp/beta-pacman.conf -Sy >/dev/null 2>&1; then
-  pacman --config /tmp/beta-pacman.conf -Sp --print-format '%n %v %l' \
-    choutes-settings choutes-terminal choutes-plasma-theme 2>&1 | sed 's/^/beta: /'
+  pacman --config /tmp/beta-pacman.conf -Sddp --print-format '%n %v %l' \
+    choutes-settings choutes-terminal choutes-plasma-theme 2>&1 | sed 's/^/beta: /' || true
 else
   echo "beta database not reachable"
 fi
