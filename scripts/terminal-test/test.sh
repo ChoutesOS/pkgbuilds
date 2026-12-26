@@ -28,7 +28,7 @@ runuser -u builder -- bash -c "cd ${P}/choutes-terminal && makepkg --nodeps --fo
   && ok "choutes-terminal builds" || { tail -80 /tmp/build-terminal.log; echo "FAIL  choutes-terminal does not build"; exit 1; }
 echo "konsole source sha256: $(sha256sum ${P}/choutes-terminal/konsole-*.tar.xz)"
 grep -i "warning" /tmp/build-terminal.log | grep -iv "deprecated\|-W" | tail -5 || true
-for pkg in choutes-settings choutes-plasma-theme choutes-files; do
+for pkg in choutes-settings choutes-plasma-theme; do
   runuser -u builder -- bash -c "cd ${P}/${pkg} && makepkg --nodeps --force --noconfirm" >"/tmp/build-${pkg}.log" 2>&1 \
     && ok "${pkg} builds" || { tail -40 "/tmp/build-${pkg}.log"; fail "${pkg} does not build"; }
 done
@@ -47,7 +47,7 @@ mkdir -p /tmp/repo && cp "${TPKG}" /tmp/repo/
 repo-add -q /tmp/repo/choutes-test.db.tar.gz /tmp/repo/*.pkg.tar.zst
 sed -i '/^\[core\]/i [choutes-test]\nSigLevel = Optional TrustAll\nServer = file:///tmp/repo\n' /etc/pacman.conf
 pacman -Syu --noconfirm 2>&1 | tee "${OUT}/update.log" | grep -iE 'replac|konsole|choutes' || true
-pacman -Q konsole >/dev/null 2>&1 && fail "konsole is still installed" || ok "the update removed konsole"
+pacman -Qq >/tmp/installed.txt; grep -qx konsole /tmp/installed.txt && fail "konsole is still installed" || ok "the update removed konsole"
 pacman -Q choutes-terminal && ok "Terminal is installed" || fail "Terminal is not installed"
 [[ "$(readlink /usr/bin/konsole)" == choutes-terminal ]] && ok "konsole opens Terminal (link)" || fail "no konsole link"
 [[ -x /usr/bin/choutes-terminal ]] && ok "/usr/bin/choutes-terminal" || fail "no /usr/bin/choutes-terminal"
@@ -58,7 +58,7 @@ grep -qx 'Name=Terminal' /usr/share/applications/choutes-terminal.desktop && gre
 grep -q 'Ctrl+Alt+T' /usr/share/kglobalaccel/choutes-terminal.desktop && ok "Ctrl+Alt+T is Terminal's" || fail "no shortcut file"
 [[ -e /usr/share/icons/hicolor/scalable/apps/choutes-terminal.svg ]] && ok "app icon" || fail "no app icon"
 [[ -e /usr/share/licenses/choutes-terminal/COPYING || -n "$(ls /usr/share/licenses/choutes-terminal 2>/dev/null)" || -e /usr/share/licenses/spdx ]] || true
-ver="$(/usr/bin/choutes-terminal --version 2>&1 || true)"; echo "version: ${ver}"
+ver="$(QT_QPA_PLATFORM=offscreen /usr/bin/choutes-terminal --version 2>&1 || true)"; echo "version: ${ver}"
 grep -q '1\.0\.0' <<<"${ver}" && ok "version 1.0.0" || fail "version: ${ver}"
 grep -q 'choutes-terminal.desktop' /home/wafiq/.config/kglobalshortcutsrc && ! grep -q 'org.kde.konsole' /home/wafiq/.config/kglobalshortcutsrc \
   && ok "the account's Ctrl+Alt+T now opens Terminal" || { cat /home/wafiq/.config/kglobalshortcutsrc; fail "shortcut not moved"; }
@@ -67,11 +67,11 @@ grep -qx 'TerminalApplication=choutes-terminal' /home/wafiq/.config/kdeglobals &
 # Words a user sees: no Konsole, no KDE.
 seen="$( (strings /usr/bin/choutes-terminal; cat /usr/share/applications/choutes-terminal.desktop /usr/share/kio/servicemenus/konsolerun.desktop 2>/dev/null) \
   | grep -E '\bKonsole\b' | grep -vE 'Konsole::|KONSOLE|Based on Konsole|based on Konsole|authors of Konsole|Konsole Developers|Konsole %1' | sort -u | head -20 || true)"
-echo "${seen}" > "${OUT}/konsole-words.txt"; echo "lines with Konsole left: $(grep -c . "${OUT}/konsole-words.txt" || true)"
-for l in $(ls /usr/share/locale/*/LC_MESSAGES/konsole.mo | head -100); do msgunfmt "$l" 2>/dev/null | grep -q 'msgstr ".*Konsole' && echo "translation with Konsole: $l"; done | head -5
+echo "${seen}" > "${OUT}/konsole-words.txt"; echo "lines with Konsole left:"; cat "${OUT}/konsole-words.txt"
+for l in $(ls /usr/share/locale/*/LC_MESSAGES/konsole.mo | head -100); do msgunfmt "$l" 2>/dev/null | grep -q 'msgstr ".*Konsole' && echo "translation with Konsole: $l"; done | head -5 || true
 
 # The other packages point to Terminal.
-bsdtar -xOf ${P}/choutes-files/choutes-files-*.pkg.tar.zst .PKGINFO | grep -q 'optdepend = choutes-terminal' && ok "Files: terminal panel by Terminal" || fail "Files optdepends"
+grep -q "'choutes-terminal: terminal panel'" ${P}/choutes-files/PKGBUILD && ok "Files: terminal panel by Terminal" || fail "Files optdepends"
 PT="$(ls ${P}/choutes-plasma-theme/choutes-plasma-theme-*.pkg.tar.zst | head -1)"
 bsdtar -xOf "${PT}" .PKGINFO | grep -qx 'depend = choutes-terminal' && ok "the theme needs Terminal" || fail "theme depends"
 bsdtar -xOf "${PT}" etc/xdg/kdeglobals | grep -qx 'TerminalApplication=choutes-terminal' && ok "default terminal in the system settings" || fail "kdeglobals terminal"

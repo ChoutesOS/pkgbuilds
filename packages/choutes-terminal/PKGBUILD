@@ -28,11 +28,11 @@ source=("https://download.kde.org/stable/release-service/${_konsole}/src/konsole
         'choutes-terminal-po.py'
         'choutes-terminal-migrate'
         'choutes-terminal.svg')
-sha256sums=('SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP')
+sha256sums=('91713d56582b28da2545a12498791a40e53ffa1387945e2f23ace7b99ec3e3aa'
+            'c798bc335ed4fc347fac50bf74e8d39e1318933fad03500b03252bf16fd5b1da'
+            'f590e9d6c92ad9512d4f7e2974e0a479208bfddeb38fba25cae10c4a14704fd1'
+            '80e5146d616a593484ef99c37518fa699a8125966bb1ed2e66cb9561ede4c1a6'
+            '8634b3e593ff618ac1efad41970b503f727d06a352cd97dcf924b2e8c4cfcc83')
 
 prepare() {
   cd "konsole-${_konsole}"
