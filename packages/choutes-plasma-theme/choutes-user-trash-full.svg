@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-  <!-- ChoutesOS bin with something in it: paper above the rim, the lid lifted higher. -->
+  <!-- ChoutesOS bin with something in it: a sheet of paper and a paper ball above the rim, the lid pushed up. -->
   <defs>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#9660f8"/>
@@ -15,17 +15,21 @@
     </linearGradient>
   </defs>
   <ellipse cx="48" cy="88" rx="26" ry="3.5" fill="#000000" opacity="0.18"/>
+  <g transform="translate(10 -10) rotate(-12 48 24)">
+    <rect x="17" y="20" width="62" height="9" rx="4.5" fill="url(#lid)"/>
+    <rect x="40" y="13" width="16" height="8" rx="4" fill="none" stroke="#b48cff" stroke-width="3.5"/>
+  </g>
+  <g transform="rotate(-14 40 24)">
+    <rect x="29" y="11" width="22" height="26" rx="2.5" fill="#f4f0ff"/>
+    <path d="M 33 18 L 47 18 M 33 23 L 47 23 M 33 28 L 43 28" stroke="#c9b6ff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <circle cx="58" cy="26" r="8.5" fill="#e6dcff"/>
+  <path d="M 52.5 23 Q 57 26 54 30 M 58 19 Q 59 24 63.5 25 M 57 33 Q 60 29 64 30" stroke="#b49cf0" stroke-width="1.6" fill="none" stroke-linecap="round"/>
   <path d="M 22 30 L 74 30 L 69.5 80 Q 69 86 63 86 L 33 86 Q 27 86 26.5 80 Z" fill="url(#body)"/>
   <path d="M 22 30 L 48 30 L 48 86 L 33 86 Q 27 86 26.5 80 Z" fill="url(#shine)"/>
   <g stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.75">
     <path d="M 37 40 L 38 76"/>
     <path d="M 48 40 L 48 76"/>
     <path d="M 59 40 L 58 76"/>
-  </g>
-  <path d="M 30 32 Q 33 18 44 22 Q 50 12 58 21 Q 68 18 66 32 Z" fill="#f4f0ff"/>
-  <path d="M 44 22 L 47 31 M 58 21 L 55 31" stroke="#c9b6ff" stroke-width="2" stroke-linecap="round"/>
-  <g transform="translate(6 -9) rotate(-16 48 24)">
-    <rect x="17" y="20" width="62" height="9" rx="4.5" fill="url(#lid)"/>
-    <rect x="40" y="13" width="16" height="8" rx="4" fill="none" stroke="#b48cff" stroke-width="3.5"/>
   </g>
 </svg>
