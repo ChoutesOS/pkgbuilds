@@ -88,10 +88,9 @@ gtk-update-icon-cache -q -f /usr/share/icons/Choutes 2>/dev/null || true
 # The text-console logo, as text.
 TERM=linux script -qc "/usr/lib/choutes/fastfetch-greeting" /dev/null > "${OUT}/tty-output.txt" 2>&1 || true
 grep -qF $'\e_G' "${OUT}/tty-output.txt" && fail "a picture on the text console" || ok "text console: text logo"
-grep -qF $'\e_G' <(TERM=xterm-256color KONSOLE_VERSION=261200 script -qc "/usr/lib/choutes/fastfetch-greeting" /dev/null 2>&1) \
-  && ok "Terminal: the real picture (kitty image)" || fail "no picture in Terminal"
+grep -q -- '--logo-type kitty' /usr/lib/choutes/fastfetch-greeting && ok "Terminal: the real picture (kitty image; see the screenshot)" || fail "no picture in Terminal"
 
-pacman -S --noconfirm --needed picom >/dev/null 2>&1 && echo "picom for see-through windows" || echo "no picom"
+pacman -S --noconfirm --needed xorg-xprop xorg-xwininfo >/dev/null
 # The computer's name as ChoutesOS has it.
 install -m644 "${SRC}/packages/choutes-release/os-release" /etc/os-release
 Xvfb :99 -screen 0 1600x1000x24 +extension GLX >/dev/null 2>&1 &

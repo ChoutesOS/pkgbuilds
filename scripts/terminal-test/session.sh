@@ -3,12 +3,6 @@
 set -uo pipefail
 OUT="$1"
 result=0
-# A compositor with blur, in place of the desktop's own (no window frames here).
-if command -v picom >/dev/null; then
-  picom --backend glx --blur-method dual_kawase --blur-strength 6 >"${OUT}/picom.log" 2>&1 &
-  sleep 2
-  pgrep -u "$(id -u)" picom >/dev/null || { picom --backend xrender >>"${OUT}/picom.log" 2>&1 & sleep 2; }
-fi
 magick -size 1600x1000 gradient:'#2a1650-#8a5cf0' -swirl 60 /tmp/wall.png
 display -window root /tmp/wall.png 2>/dev/null &
 sleep 2
@@ -29,11 +23,17 @@ term() {   # window size, then the command for Terminal
 kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects true
 read -r pid wid < <(term 1300x760 -e /usr/lib/choutes/fastfetch-greeting) || result=1
 shot terminal-fastfetch 7
-# Rust-glass off from Settings: the open window turns solid at once.
-kwriteconfig6 --notify --file kdeglobals --group ChoutesOS --key TransparencyEffects false
-shot terminal-glass-off 3
-kwriteconfig6 --notify --file kdeglobals --group ChoutesOS --key TransparencyEffects true
-shot terminal-glass-on-again 3
+# Rust-glass: with the switch on, the window asks the desktop for a blurred see-through
+# background; switched off in Settings, the open window turns solid at once.
+glass() { xprop -id "${wid}" _KDE_NET_WM_BLUR_BEHIND_REGION 2>/dev/null | grep -qv 'not found' && echo blur || echo solid; }
+echo "window colour depth: $(xwininfo -id "${wid}" | awk '/Depth:/{print $2}') (32 = can be see-through)"
+g1="$(glass)"
+kwriteconfig6 --notify --file kdeglobals --group ChoutesOS --key TransparencyEffects false; sleep 3
+g2="$(glass)"
+kwriteconfig6 --notify --file kdeglobals --group ChoutesOS --key TransparencyEffects true; sleep 3
+g3="$(glass)"
+echo "rust-glass on: ${g1}, switched off: ${g2}, on again: ${g3}" | tee "${OUT}/glass.txt"
+[[ "${g1} ${g2} ${g3}" == "blur solid blur" ]] && echo "ok    rust-glass follows the Settings switch" || { echo "FAIL  rust-glass switch"; result=1; }
 
 # About, from the menu's About action.
 svc="$(qdbus6 2>/dev/null | grep -oE 'org\.kde\.konsole-[0-9]+' | head -1)"
@@ -42,11 +42,11 @@ echo "About action: ${svc} ${path}"
 if [[ -n "${path}" ]]; then
   qdbus6 "${svc}" "${path}" trigger &
 else
-  qdbus6 "${svc}" 2>/dev/null | head -30
-  # The menu bar (Ctrl+Shift+M), then Help, About.
-  xdotool windowactivate --sync "${wid}" 2>/dev/null || xdotool windowfocus --sync "${wid}"
-  xdotool key --clearmodifiers ctrl+shift+m; sleep 1
-  xdotool key --clearmodifiers alt+h; sleep 1; xdotool key a
+  # The menu button at the top right; About is its last line.
+  eval "$(xdotool getwindowgeometry --shell "${wid}")"
+  xdotool mousemove $((X + WIDTH - 20)) $((Y + 18)) click 1; sleep 2
+  shot terminal-menu 1
+  xdotool key Up Return
 fi
 shot terminal-about 4
 xdotool search --name 'About' 2>/dev/null | while read -r w; do xdotool windowclose "$w" 2>/dev/null; done
