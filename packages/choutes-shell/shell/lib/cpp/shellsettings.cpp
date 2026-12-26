@@ -27,7 +27,10 @@ struct Key {
 // Every key of choutesshellrc. Keep it the same as shell/lib/choutesshellrc
 // (the tests check it) and as shell.md 3.21.
 constexpr Key Table[] = {
-    {"Appearance", "Look", Kind::Choice, "windows11", "windows11,windows10|11=windows11,10=windows10,win11=windows11,win10=windows10"},
+    // "default": Start with pinned apps (the Default and Dock styles); "tiles":
+    // Start with the app list and tiles (the Full Bar style). The old values
+    // of earlier releases still read the same.
+    {"Appearance", "Look", Kind::Choice, "default", "default,tiles|windows11=default,windows10=tiles,11=default,10=tiles,win11=default,win10=tiles"},
     {"Taskbar", "Alignment", Kind::Choice, "center", "center,left"},
     // "auto" follows the look (centre for Windows 11, left for Windows 10);
     // the person's own choice then holds for either look
@@ -40,7 +43,6 @@ constexpr Key Table[] = {
     {"Taskbar", "Search", Kind::Choice, "box", "box,iconlabel,icon,hidden"},
     {"Taskbar", "TaskView", Kind::Bool, "true"},
     {"Taskbar", "Widgets", Kind::Bool, "false"},
-    {"Taskbar", "AutoHide", Kind::Bool, "false"},
     {"Taskbar", "Badges", Kind::Bool, "true"},
     {"Taskbar", "Flashing", Kind::Bool, "true"},
     {"Taskbar", "AllDisplays", Kind::Bool, "false"},
@@ -347,7 +349,6 @@ CHOUTES_STRING(look, "Appearance", "Look")
 CHOUTES_STRING(searchMode, "Taskbar", "Search")
 CHOUTES_BOOL(taskView, "Taskbar", "TaskView")
 CHOUTES_BOOL(widgets, "Taskbar", "Widgets")
-CHOUTES_BOOL(autoHide, "Taskbar", "AutoHide")
 CHOUTES_STRING(position, "Taskbar", "Position")
 CHOUTES_BOOL(badges, "Taskbar", "Badges")
 CHOUTES_BOOL(flashing, "Taskbar", "Flashing")
@@ -388,7 +389,7 @@ CHOUTES_BOOL(volumeChime, "Sound", "VolumeChime")
 
 bool ShellSettings::windows10() const
 {
-    return look() == u"windows10"_s;
+    return look() == u"tiles"_s;
 }
 
 // AlignIcons says left or center, in either look; "auto" follows the

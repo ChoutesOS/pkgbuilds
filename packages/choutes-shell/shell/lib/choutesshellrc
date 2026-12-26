@@ -8,12 +8,14 @@
 # default.
 
 [Appearance]
-# windows11, windows10: the taskbar, Start, the corners of windows and
-# flyouts. windows10 keeps the taskbar on the left whatever Alignment says.
-Look=windows11
+# default, tiles: Start, the taskbar buttons, the corners of flyouts. Each
+# taskbar style sets its own (Settings > Taskbar): default for Default, Dock
+# and Side Bar, tiles for Full Bar. tiles keeps the taskbar on the left
+# whatever Alignment says.
+Look=default
 
 [Taskbar]
-# center, left (the Windows 11 look)
+# center, left (the default look)
 Alignment=left
 # auto (follow the look), center, left
 AlignIcons=auto
@@ -26,7 +28,6 @@ Position=bottom
 Search=box
 TaskView=false
 Widgets=false
-AutoHide=false
 Badges=true
 Flashing=true
 AllDisplays=false
@@ -62,9 +63,9 @@ Pinned=org.kde.dolphin.desktop,firefox.desktop,choutes-store.desktop,systemsetti
 PinnedFolders=
 # why a restart is needed (a dot on the power button), empty when none
 RestartNeeded=
-# the tiles of the Windows 10 look, written by the Start menu
+# the tiles of the tiles look, written by the Start menu
 Tiles=
-# auto, 1, 2, 3: columns of tile groups in the Windows 10 look
+# auto, 1, 2, 3: columns of tile groups in the tiles look
 TileColumns=auto
 
 [Clock]

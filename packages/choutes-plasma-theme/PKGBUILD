@@ -78,10 +78,6 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-desktop-names.hook'
         'choutes-taskbar-styles.js'
         'choutes-taskbar-style'
-        'klassyrc-classic'
-        'klassyrc-seven'
-        'klassyrc-dock'
-        'klassyrc-side'
         "${pkgname}-glass-${_glass}.tar.gz"
         'plasma-update.js'
         'plasma-update-0.8.1.js'
@@ -191,12 +187,8 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
             '869f255eaf9fcd7ca1de315493c294f207fdabc650ab4915831576069d9d5390'
             'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
-            'fc34f0efd835a22c773793d039fa682fda45b7d1a1127d201e2b84a62c7bf52a'
-            '735158c6771f50a97343991e2f2e49243215524e4d13df21752a1b0ccf86d4bf'
-            'a01e96a43dcc68d46483df30f0cf29d610c2ecfe8fec22384456acd40953604a'
-            'a52a0180bafc9d32039e335a639b3045900308ab61109b80c4fa6b242b89017f'
-            '33ea62f65df67e6caca953fd377bf73573342375ffe013520f070384c5dabec7'
-            '82aff080464d72401537aa2c234eabffc678898d3f62685a7392886b08227646'
+            'd7b5378f8a20f32c4620be2230bca6093a756ae7f374588b4a93aff82524494e'
+            '0ac44b1888e8047a21a4afafef52a61defb0c67f0f76734d1a9ca06c18b70beb'
             'a6f8d3364af1e751a18045b1a273d4d3c44bef211e4a034dcd062b3280855c7a'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
@@ -357,15 +349,12 @@ PY
   # in the menu, the search or the notifications (made again by the hook after app changes).
   install -Dm755 "${srcdir}/choutes-desktop-names" "${pkgdir}/usr/lib/choutes/desktop-names"
   install -Dm644 "${srcdir}/choutes-desktop-names.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-desktop-names.hook"
-  # The five taskbar styles (Settings > Taskbar): each with its own taskbar, window decoration
-  # (Klassy presets by Paul A McAuley and its contributors, GPL) and accent colour.
+  # The four taskbar styles (Settings > Taskbar): each with its own taskbar, Start menu, title
+  # bar buttons and accent colour; every one has the ChoutesOS window decoration.
   local styles="${pkgdir}/usr/share/choutes/taskbar-styles"
   install -d "${styles}"
   cat "${srcdir}/choutes-taskbar.js" "${srcdir}/choutes-taskbar-styles.js" > "${styles}/styles.js"
   chmod 644 "${styles}/styles.js"
-  for _style in classic seven dock side; do
-    install -Dm644 "${srcdir}/klassyrc-${_style}" "${styles}/klassyrc-${_style}"
-  done
   install -Dm755 "${srcdir}/choutes-taskbar-style" "${pkgdir}/usr/lib/choutes/taskbar-style"
   # About this computer names ChoutesOS, with its logo and website.
   printf '[General]\nName=ChoutesOS\nLogoPath=/usr/share/pixmaps/choutes.svg\nWebsite=https://choutes.com\n' \

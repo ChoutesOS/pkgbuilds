@@ -25,7 +25,7 @@ class ShellSettings : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [Appearance] "windows11" or "windows10"
+    // [Appearance] "default" or "tiles" (windows10 is true for "tiles")
     Q_PROPERTY(QString look READ look NOTIFY lookChanged)
     Q_PROPERTY(bool windows10 READ windows10 NOTIFY lookChanged)
     // [Taskbar]; the alignment in use: always "left" in the Windows 10 look
@@ -37,7 +37,6 @@ class ShellSettings : public QObject
     Q_PROPERTY(QString searchMode READ searchMode NOTIFY taskbarChanged)
     Q_PROPERTY(bool taskView READ taskView NOTIFY taskbarChanged)
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
-    Q_PROPERTY(bool autoHide READ autoHide NOTIFY taskbarChanged)
     Q_PROPERTY(bool badges READ badges NOTIFY taskbarChanged)
     Q_PROPERTY(bool flashing READ flashing NOTIFY taskbarChanged)
     Q_PROPERTY(bool allDisplays READ allDisplays NOTIFY taskbarChanged)
@@ -103,7 +102,6 @@ public:
     QString searchMode() const;
     bool taskView() const;
     bool widgets() const;
-    bool autoHide() const;
     bool onScreenKeyboard() const;
     bool badges() const;
     bool flashing() const;

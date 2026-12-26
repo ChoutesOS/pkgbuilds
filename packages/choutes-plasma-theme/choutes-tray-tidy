@@ -2,6 +2,17 @@
 # ChoutesOS: takes the network, volume, battery, Bluetooth and brightness icons out of the system
 # tray of the running desktop where the taskbar has the ChoutesOS quick settings (they are in it).
 # Runs after Plasma starts (choutes-tray-tidy.service) and after a new look is applied.
+# 0.22.0: the taskbar styles of earlier releases wrote a window decoration of their own into the
+# account; every style has the ChoutesOS decoration now, and Classic and Classic Seven are the
+# Full Bar.
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+if head -n1 "$cfg/klassy/klassyrc" 2>/dev/null | grep -q '^# ChoutesOS taskbar style'; then
+  rm -f "$cfg/klassy/klassyrc"
+  qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+fi
+case "$(kreadconfig6 --file choutesrc --group Taskbar --key Style 2>/dev/null)" in
+  classic|seven) kwriteconfig6 --file choutesrc --group Taskbar --key Style bar ;;
+esac
 script=/usr/share/choutes/tray-tidy.js
 [ -r "$script" ] || exit 0
 i=0

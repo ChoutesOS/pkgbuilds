@@ -5,6 +5,9 @@
 #
 #   taskbar-style --list         the styles, one per line: id<TAB>name<TAB>description
 #   taskbar-style --current      the style of this account (islands when none was chosen)
+#
+# Each style has its own Start menu (choutesshellrc [Appearance] Look): "default" is the
+# Start with pinned apps and recommended files, "tiles" the Start with the app list and tiles.
 #   taskbar-style <id>           changes to that style
 #
 # The favourites of the menu, the pinned apps, the clock settings and the menu shortcut stay.
@@ -15,14 +18,17 @@ set -euo pipefail
 data=/usr/share/choutes/taskbar-styles
 config="${XDG_CONFIG_HOME:-${HOME}/.config}"
 
-# id, name, description, accent colour, buttons on the left and on the right of the title bar
+# id, name, description, accent colour, buttons on the left and on the right of the title bar,
+# Start menu
 styles=(
-  "islands|ChoutesOS Islands|Three round glass bars: menu and search, apps, tray and clock|#7C46F3|M|IAX"
-  "classic|ChoutesOS Classic|One long glass bar along the bottom, the first ChoutesOS taskbar|#6A2DEB|M|IAX"
-  "seven|Classic Seven|A full bar along the bottom with the menu, apps and tray, like the classic desktop|#2F7BD9|M|IAX"
-  "dock|Dock|A thin bar at the top and a floating dock of apps at the bottom|#5E5CE6||XIA"
-  "side|Side Bar|One bar along the left side of the screen|#0F9D8A|M|IAX"
+  "islands|Default|Three round glass bars: Start and search, apps, tray and clock|#7C46F3|M|IAX|default"
+  "bar|Full Bar|One glass bar along the bottom: Start and search, apps, then tray and clock|#6A2DEB|M|IAX|tiles"
+  "dock|Dock|A thin bar at the top and a floating dock of apps at the bottom|#5E5CE6||XIA|default"
+  "side|Side Bar|One bar along the left side of the screen|#0F9D8A|M|IAX|default"
 )
+
+# The styles of earlier releases that are gone: their accounts get the Full Bar.
+old() { case "$1" in classic|seven) printf 'bar' ;; *) printf '%s' "$1" ;; esac; }
 
 field() { local IFS='|'; read -r -a f <<<"$1"; printf '%s' "${f[$2]}"; }
 
@@ -31,14 +37,15 @@ case "${1:-}" in
     for s in "${styles[@]}"; do printf '%s\t%s\t%s\n' "$(field "$s" 0)" "$(field "$s" 1)" "$(field "$s" 2)"; done
     exit 0 ;;
   --current)
-    kreadconfig6 --file choutesrc --group Taskbar --key Style --default islands
+    old "$(kreadconfig6 --file choutesrc --group Taskbar --key Style --default islands)"; echo
     exit 0 ;;
   ""|-h|--help)
     sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'
     exit 0 ;;
 esac
 
-style="" ; for s in "${styles[@]}"; do [[ "$(field "$s" 0)" == "$1" ]] && style="$s"; done
+want="$(old "$1")"
+style="" ; for s in "${styles[@]}"; do [[ "$(field "$s" 0)" == "${want}" ]] && style="$s"; done
 [[ -n "${style}" ]] || { echo "taskbar-style: no style named '$1' (see --list)" >&2; exit 2; }
 id="$(field "$style" 0)"
 
@@ -46,15 +53,13 @@ id="$(field "$style" 0)"
 script="$(cat "${data}/styles.js")"$'\n'"choutesStyle(\"${id}\");"
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "${script}"
 
-# The window decoration of the style (Klassy settings of the account; islands uses the
-# ChoutesOS decoration of /etc/xdg/klassy). A file that this script did not write is kept aside.
+# The Start menu of the style.
+kwriteconfig6 --file choutesshellrc --group Appearance --key Look "$(field "$style" 6)"
+
+# Every style has the ChoutesOS window decoration (/etc/xdg/klassy), with its own buttons; the
+# decoration that earlier releases wrote for a style into the account goes.
 klassy="${config}/klassy/klassyrc"
-if [[ -f "${klassy}" ]] && ! head -n1 "${klassy}" | grep -q '^# ChoutesOS taskbar style'; then
-  mv -f "${klassy}" "${klassy}.before-taskbar-style"
-fi
-if [[ -f "${data}/klassyrc-${id}" ]]; then
-  install -Dm644 "${data}/klassyrc-${id}" "${klassy}"
-else
+if [[ -f "${klassy}" ]] && head -n1 "${klassy}" | grep -q '^# ChoutesOS taskbar style'; then
   rm -f "${klassy}"
 fi
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "$(field "$style" 4)"
