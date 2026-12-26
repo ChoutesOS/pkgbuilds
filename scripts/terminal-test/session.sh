@@ -4,7 +4,8 @@ set -uo pipefail
 OUT="$1"
 result=0
 magick -size 1600x1000 gradient:'#2a1650-#8a5cf0' -swirl 60 /tmp/wall.png
-display -window root /tmp/wall.png 2>/dev/null &
+display -geometry 1600x1000+0+0 -backdrop -window root /tmp/wall.png 2>/dev/null &
+display -geometry +0+0 /tmp/wall.png 2>/dev/null &
 sleep 2
 
 shot() { sleep "${2:-4}"; import -window root "${OUT}/$1.png" && echo "shot $1"; }
@@ -43,8 +44,9 @@ if [[ -n "${path}" ]]; then
   qdbus6 "${svc}" "${path}" trigger &
 else
   # The menu button at the top right; About is its last line.
-  eval "$(xdotool getwindowgeometry --shell "${wid}")"
-  xdotool mousemove $((X + WIDTH - 20)) $((Y + 18)) click 1; sleep 2
+  read -r ax ay aw < <(xwininfo -id "${wid}" | awk '/Absolute upper-left X/{x=$4} /Absolute upper-left Y/{y=$4} /Width:/{w=$2} END{print x, y, w}')
+  echo "window at ${ax},${ay} width ${aw}"
+  xdotool mousemove $((ax + aw - 18)) $((ay + 18)) click 1; sleep 2
   shot terminal-menu 1
   xdotool key Up Return
 fi
