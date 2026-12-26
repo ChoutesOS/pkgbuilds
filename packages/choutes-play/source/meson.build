@@ -1,6 +1,6 @@
 project(
   'choutes-play',
-  version: '1.1.1',
+  version: '1.2.0',
   meson_version: '>=1.2.0',
   license: 'MIT',
   license_files: 'LICENSE',

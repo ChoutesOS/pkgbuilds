@@ -16,6 +16,7 @@ py.install_sources(
   'proton_downloader.py',
   'proton_manager.py',
   'runner.py',
+  'settings_cli.py',
   'shortcut.py',
   'steam_setup.py',
   'tray_only.py',

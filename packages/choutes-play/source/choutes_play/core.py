@@ -11,7 +11,7 @@ import zlib
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 
-from choutes_play.path_manager import AURELIA, BNET_CONFIG, COMPATIBILITY_DIRS, LAZYPEON, COVERS_DIR, CHOUTES_PLAY_STATE_DIR, GAMES_JSON, GOG_CONFIG, GOGDL, ICONS_DIR, LEGENDARY, LEGENDARY_CONFIG, PROTON_CHOUTES
+from choutes_play.path_manager import IS_FLATPAK, LAUNCHER_PATH, LAUNCHER_MODULE_ARGS, PathManager, AURELIA, BNET_CONFIG, COMPATIBILITY_DIRS, LAZYPEON, COVERS_DIR, CHOUTES_PLAY_STATE_DIR, GAMES_JSON, GOG_CONFIG, GOGDL, ICONS_DIR, LEGENDARY, LEGENDARY_CONFIG, PROTON_CHOUTES
 
 
 def github_api_headers(url):
@@ -628,6 +628,63 @@ def version_key(v):
     cleaned = re.sub(r'^[^\d]+', '', v)
     parts = re.split(r'(\d+)', cleaned)
     return [int(p) if p.isdigit() else p for p in parts]
+
+
+# The "Latest" runners Choutes Play downloads itself, in menu order after the default.
+LATEST_RUNNERS = (
+    ("Proton-CachyOS Latest", "Proton-CachyOS"),
+    ("Proton-GE Latest", "GE-Proton"),
+    ("DW-Proton Latest", "DW-Proton"),
+    ("Proton-Wineland Latest", "Proton-Wineland"),
+)
+RESERVED_RUNNER_DIRS = ("UMU-Latest", "LegacyRuntime") + tuple(rid for rid, _name in LATEST_RUNNERS)
+
+
+def list_installed_runners():
+    """Proton folders found on disk, newest first: (id, name, from_flatpak)."""
+    flatpak_dir = COMPATIBILITY_DIRS[-1] if len(COMPATIBILITY_DIRS) > 1 else None
+    found, versions = [], {}
+    for compat_dir in COMPATIBILITY_DIRS:
+        if not os.path.exists(compat_dir):
+            continue
+        for entry in os.listdir(compat_dir):
+            entry_path = os.path.join(compat_dir, entry)
+            if not os.path.isdir(entry_path):
+                continue
+            if entry in RESERVED_RUNNER_DIRS:
+                if compat_dir == flatpak_dir:
+                    found.append((entry_path, entry, True))
+                continue
+            versions.setdefault(entry, compat_dir)
+    for version in sorted(versions, key=version_key, reverse=True):
+        found.append((version, version, versions[version] == flatpak_dir))
+    return found
+
+
+def write_autostart_file(autostart_enabled, minimized_startup_enabled):
+    autostart_path = PathManager.user_home('.config/autostart/choutes-play.desktop')
+    if not autostart_enabled:
+        if os.path.exists(autostart_path):
+            os.remove(autostart_path)
+        return
+    os.makedirs(os.path.dirname(autostart_path), exist_ok=True)
+    hide_arg = " --hide" if minimized_startup_enabled else ""
+    if IS_FLATPAK:
+        exec_cmd = "flatpak run com.choutes.ChoutesPlay"
+        icon = "com.choutes.ChoutesPlay"
+    else:
+        exec_cmd = f"{LAUNCHER_PATH} {LAUNCHER_MODULE_ARGS}"
+        icon = "choutes-play"
+    with open(autostart_path, "w") as f:
+        f.write(
+            "[Desktop Entry]\n"
+            "Type=Application\n"
+            "Name=Choutes Play\n"
+            f"Exec={exec_cmd}{hide_arg}\n"
+            f"Icon={icon}\n"
+            "Categories=Game;\n"
+            "StartupWMClass=choutes-play\n"
+        )
 
 
 if __name__ == "__main__":

@@ -27,18 +27,16 @@ from choutes_play.config_manager import *
 from choutes_play.utils import *
 from choutes_play.steam_setup import *
 from choutes_play.ea_fix import *
-from choutes_play.core import github_api_headers, update_games_json, version_key
+from choutes_play.core import github_api_headers, update_games_json, version_key, write_autostart_file
 from choutes_play.main_screen_nav import adjust_widget_value, carousel_move_coalesced, focus_bottom_bar_by_column, focus_flowbox_child, focus_top_bar, navigate_focus
 from choutes_play.tray_only import spawn as tray_only_spawn
-
-VERSION = "1.1.1"
 
 GLib.set_prgname(APP_ID)
 
 
 os.makedirs(COMPATIBILITY_DIR, exist_ok=True)
 
-choutes_play_backup = False
+SETTINGS_PAGE = "gaming/choutes-play"
 
 SHELF_PADDING = 120
 SHELF_FADE_START = 140
@@ -146,16 +144,30 @@ class ShelfFixed(Gtk.Fixed):
 
 
 class ChoutesPlayApp(Gtk.Application):
-    def __init__(self, start_hidden=False, console_mode=False, edit_mode=False):
+    def __init__(self, start_hidden=False, console_mode=False, edit_mode=False, open_tool=None):
         super().__init__(application_id=APP_ID)
         self.window = None
         self.start_hidden = start_hidden
         self.console_mode = console_mode
         self.edit_mode = edit_mode
+        self.open_tool = open_tool
 
         quit_action = Gio.SimpleAction.new("quit", None)
         quit_action.connect("activate", self.on_quit_action)
         self.add_action(quit_action)
+
+        # The Settings app opens tools such as the Proton Manager in the running window.
+        tool_action = Gio.SimpleAction.new("open-tool", GLib.VariantType.new("s"))
+        tool_action.connect("activate", self.on_open_tool_action)
+        self.add_action(tool_action)
+
+    def on_open_tool_action(self, action, param):
+        if not self.window:
+            self.open_tool = param.get_string()
+            self.activate()
+            return
+        self.window.set_visible(True)
+        self.window.open_tool(param.get_string())
 
     def on_quit_action(self, action, param):
         if self.window and self.window.quit_needs_confirmation():
@@ -196,10 +208,13 @@ class ChoutesPlayApp(Gtk.Application):
                 def open_edit_mode(window, _clock):
                     if not window.get_width():
                         return GLib.SOURCE_CONTINUE
-                    window.show_edit_mode(lambda: window.on_button_settings_clicked(None))
+                    window.show_edit_mode(lambda: None)
                     return GLib.SOURCE_REMOVE
 
                 self.window.add_tick_callback(open_edit_mode)
+            if self.open_tool:
+                GLib.idle_add(self.window.open_tool, self.open_tool)
+                self.open_tool = None
             show_whats_new()
             check_appimage_update(self.window)
             return
@@ -495,6 +510,7 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
         self.add_action(self.action_context_show_logs)
 
         self.load_config()
+        self.watch_config()
 
         if os.path.isdir(LOCALE_DIR):
             run_in_background(get_translation_completions, LOCALE_DIR, "choutes-play")
@@ -887,6 +903,10 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
             .banner-placeholder,
             .cover-empty {{
                 background-color: rgba({r}, {g}, {b}, 0.4);
+            }}
+            .cover-hint {{
+                color: rgba(255, 255, 255, 0.8);
+                font-weight: 600;
             }}
             """,
             Gtk.STYLE_PROVIDER_PRIORITY_USER + 1,
@@ -6343,7 +6363,153 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
         self.play_or_notify(game)
 
     def on_button_settings_clicked(self, widget):
-        self.show_page(Settings(self), _("Settings"))
+        # Choutes Play's settings live in the ChoutesOS Settings app.
+        try:
+            subprocess.Popen(["choutes-settings", "--page", SETTINGS_PAGE], start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            show_message_dialog(_("The Settings app could not be opened."), title=_("Settings"), parent=self,
+                                confirm_label=_("Ok"))
+
+    def open_tool(self, name):
+        """Open a page the Settings app asks for: choutes-play --open NAME."""
+        self.present()
+        default_runner = ConfigManager().config.get("default-runner", "").strip('"') or None
+        if name == "proton-manager":
+            from choutes_play.proton_manager import ProtonDownloader
+            self.show_page(ProtonDownloader(self.close_page), _("Proton Manager"))
+        elif name == "winetricks":
+            self.run_winetricks(umu_tool_command("winetricks", default_runner), lambda: None)
+        elif name == "winecfg":
+            command = umu_tool_command("winecfg", default_runner)
+            run_in_background(lambda: subprocess.Popen(
+                [sys.executable, "-m", "choutes_play.runner", command], env=subprocess_env()).wait())
+        elif name == "backup":
+            from choutes_play.backup import BackupWindow
+            self.show_page(BackupWindow(self), _("Backup Settings"))
+        elif name == "restore":
+            self.restore_backup()
+        else:
+            print(f"choutes-play: no page called {name!r}", file=sys.stderr)
+
+    def restore_message(self, text, buttons, callback):
+        show_message_dialog(text, title=_("Restore Backup"), parent=self,
+                            confirm_label=_("Yes") if buttons else _("Ok"),
+                            cancel_label=_("No") if buttons else None, callback=callback)
+
+    def after_restore(self):
+        update_games_json()
+        cfg = ConfigManager()
+        if self.apply_tray_settings(cfg.config.get('system-tray', 'False') == 'True',
+                                    cfg.config.get('mono-icon', 'False') == 'True'):
+            return
+        os.execv(sys.executable, [sys.executable, '-m', 'choutes_play.launcher'] + sys.argv[1:])
+
+    def restore_backup(self):
+        filechooser = new_file_chooser(
+            self,
+            _("Select a backup file to restore"),
+            Gtk.FileChooserAction.OPEN,
+        )
+        set_file_chooser_start_folder(filechooser, "restore_backup")
+
+        zip_filter = Gtk.FileFilter()
+        zip_filter.set_name(_("Choutes Play Backup files"))
+        zip_filter.add_pattern("*.tar")
+        zip_filter.add_pattern("*.zip")
+        filechooser.add_filter(zip_filter)
+        filechooser.set_filter(zip_filter)
+
+        def on_fc_response(dialog_fc, response):
+            if response != Gtk.ResponseType.ACCEPT:
+                destroy_and_release(dialog_fc)
+                return
+
+            zip_file = dialog_fc.get_file().get_path()
+            destroy_and_release(dialog_fc)
+
+            if not os.path.isfile(zip_file):
+                self.restore_message(_("This is not a valid Choutes Play backup file."), False, lambda ok: None)
+                return
+
+            from choutes_play.backup import RestoreWindow, restore_legacy_flat
+
+            def on_restored():
+                self.after_restore()
+
+            restore_dialog = RestoreWindow(self, on_restored)
+            self.show_page(restore_dialog, _("Restore Backup"))
+
+            temp_dir = os.path.join(CHOUTES_PLAY_TEMP, "temp-restore")
+
+            def extract_worker():
+                error = None
+                try:
+                    if zip_file.lower().endswith(".zip"):
+                        shutil.unpack_archive(zip_file, temp_dir)
+                    else:
+                        shutil.unpack_archive(zip_file, temp_dir, filter="fully_trusted")
+                except Exception as e:
+                    error = e
+                GLib.idle_add(on_extracted, error)
+
+            def on_extracted(error):
+                if getattr(restore_dialog, "is_closed", True):
+                    shutil.rmtree(temp_dir, ignore_errors=True)
+                    return False
+
+                if error is not None or not os.path.exists(os.path.join(temp_dir, ".choutes_play_marker")):
+                    shutil.rmtree(temp_dir, ignore_errors=True)
+                    restore_dialog.discard()
+                    self.restore_message(_("This is not a valid Choutes Play backup file."), False, lambda ok: None)
+                    return False
+
+                manifest_path = os.path.join(temp_dir, "manifest.json")
+
+                if os.path.isfile(manifest_path):
+                    manifest = load_json_file(manifest_path, default={})
+                    restore_dialog.load_content(temp_dir, manifest)
+                    return False
+
+                restore_dialog.discard()
+
+                def on_confirm(ok):
+                    if not ok:
+                        shutil.rmtree(temp_dir)
+                        return
+
+                    restore_legacy_flat(temp_dir)
+                    shutil.rmtree(temp_dir)
+                    self.after_restore()
+
+                self.restore_message(_("Are you sure you want to overwrite the settings?"), True, on_confirm)
+                return False
+
+            run_in_background(extract_worker)
+
+        filechooser.connect("response", on_fc_response)
+        filechooser.present()
+
+    def watch_config(self):
+        """Follow changes the Settings app writes to config.json while Choutes Play is open."""
+        self.config_monitor = Gio.File.new_for_path(CONFIG_FILE_DIR).monitor_file(Gio.FileMonitorFlags.NONE, None)
+        self.config_reload_source = None
+
+        def on_changed(_monitor, _file, _other, event):
+            if event in (Gio.FileMonitorEvent.CHANGES_DONE_HINT, Gio.FileMonitorEvent.CREATED) \
+                    and self.config_reload_source is None:
+                self.config_reload_source = GLib.timeout_add(300, self.reload_config)
+
+        self.config_monitor.connect("changed", on_changed)
+
+    def reload_config(self):
+        self.config_reload_source = None
+        cfg = ConfigManager().config
+        self.apply_interface_options(gamepad_navigation=cfg.get('gamepad-navigation', 'False') == 'True')
+        if self.apply_tray_settings(cfg.get('system-tray', 'False') == 'True', cfg.get('mono-icon', 'False') == 'True'):
+            return GLib.SOURCE_REMOVE
+        self.load_config()
+        return GLib.SOURCE_REMOVE
 
     def build_pages(self):
         back = Gtk.Button.new_from_icon_name("go-previous-symbolic")
@@ -6569,103 +6735,8 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
 
         return tray_needs_reload and self.ensure_tray_daemon(force_restart=True)
 
-    def on_settings_dialog_response(self, response_id, settings_dialog):
-        if choutes_play_backup:
-            update_games_json()
-            cfg = ConfigManager()
-            if self.apply_tray_settings(
-                cfg.config.get('system-tray', 'False') == 'True',
-                cfg.config.get('mono-icon', 'False') == 'True',
-            ):
-                return
-            os.execv(sys.executable, [sys.executable, '-m', 'choutes_play.launcher'] + sys.argv[1:])
-
-        if response_id == Gtk.ResponseType.OK:
-            settings_dialog.commit_pending_envar_edit()
-            if not self.validate_settings_fields(settings_dialog, settings_dialog.entry_default_prefix.get_text()):
-                return
-
-            apply_interface_customization(
-                self.interface_theme,
-                self.accent_color,
-                self.theme_engine,
-            )
-            self.apply_overview_panel_width()
-
-            self.save_interface_settings()
-            settings_dialog.update_config_file()
-            self.manage_autostart_file(settings_dialog.checkbox_autostart.get_active(), settings_dialog.checkbox_minimized_startup.get_active())
-
-            if self.apply_tray_settings(settings_dialog.checkbox_system_tray.get_active(), settings_dialog.checkbox_mono_icon.get_active()):
-                return
-
-            if self.settings_need_restart(settings_dialog):
-                os.execv(sys.executable, [sys.executable, '-m', 'choutes_play.launcher'] + sys.argv[1:])
-
-            settings_dialog.update_envar_file()
-
-            self.load_config()
-
-            self.close_page(settings_dialog)
-
-        else:
-            self.apply_interface_options(**settings_dialog.original_interface_options)
-            self.close_page(settings_dialog)
-
-    def interface_needs_restart(self, settings_dialog):
-        title_bar = settings_dialog.combobox_title_bar.get_active_id()
-        current_mode = "Home" if self.home_view else self.interface_mode
-        return (current_mode != settings_dialog.combobox_interface.get_active_id()
-                or self.theme_engine != settings_dialog.combobox_theme_engine.get_active_id()
-                or self.header_bar != (title_bar == "gtk")
-                or self.hide_title_bar != (title_bar == "hidden"))
-
-    def settings_need_restart(self, settings_dialog):
-        return self.interface_needs_restart(settings_dialog) or self.language != settings_dialog.combobox_language.get_active_id()
-
-    def validate_settings_fields(self, settings_dialog, default_prefix):
-        settings_dialog.entry_default_prefix.remove_css_class("entry")
-        settings_dialog.entry_steamgriddb_key.remove_css_class("entry")
-
-        valid = True
-
-        if not default_prefix:
-            mark_invalid_widget(settings_dialog.entry_default_prefix)
-            valid = False
-
-        if (settings_dialog.checkbox_steamgriddb.get_active()
-                and not settings_dialog.entry_steamgriddb_key.get_text().strip()):
-            mark_invalid_widget(settings_dialog.entry_steamgriddb_key)
-            valid = False
-
-        return valid
-
     def manage_autostart_file(self, autostart_enabled, minimized_startup_enabled):
-        autostart_path = PathManager.user_home('.config/autostart/choutes-play.desktop')
-        os.makedirs(os.path.dirname(autostart_path), exist_ok=True)
-
-        if autostart_enabled:
-            hide_arg = " --hide" if minimized_startup_enabled else ""
-            if IS_FLATPAK:
-                exec_cmd = "flatpak run com.choutes.ChoutesPlay"
-                icon = "com.choutes.ChoutesPlay"
-            else:
-                exec_cmd = f"{LAUNCHER_PATH} {LAUNCHER_MODULE_ARGS}"
-                icon = "choutes-play"
-
-            with open(autostart_path, "w") as f:
-                f.write(
-                    "[Desktop Entry]\n"
-                    "Type=Application\n"
-                    "Name=Choutes Play\n"
-                    f"Exec={exec_cmd}{hide_arg}\n"
-                    f"Icon={icon}\n"
-                    "Categories=Game;\n"
-                    "StartupWMClass=choutes-play\n"
-                )
-        else:
-            if os.path.exists(autostart_path):
-                os.remove(autostart_path)
+        write_autostart_file(autostart_enabled, minimized_startup_enabled)
 
     def launch_card(self, gameid):
         if self.carousel_active():
@@ -7940,913 +8011,6 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
                 os.remove(os.path.join(BACKUP_DIR, oldest))
 
 
-class Settings(Gtk.Box):
-    CHECKBOX_SETTINGS = (
-        ("auto-close-on-launch", "checkbox_auto_close_on_launch", False),
-        ("mangohud", "checkbox_mangohud", False),
-        ("gamemode", "checkbox_gamemode", False),
-        ("discord-rpc-enabled", "checkbox_discord_rpc", False),
-        ("sdl-enabled", "checkbox_sdl", False),
-        ("no-sleep-enabled", "checkbox_no_sleep", False),
-        ("cloud-saves", "checkbox_cloud_saves", True),
-        ("splash-window-enabled", "checkbox_splash_window", True),
-        ("automatic-updates", "checkbox_automatic_updates", True),
-        ("system-tray", "checkbox_system_tray", False),
-        ("autostart-enabled", "checkbox_autostart", False),
-        ("mono-icon", "checkbox_mono_icon", False),
-        ("steamgriddb-enabled", "checkbox_steamgriddb", False),
-        ("auto-create-shortcuts", "checkbox_auto_create_shortcuts", False),
-        ("gamepad-navigation", "checkbox_gamepad_navigation", False),
-        ("wayland", "checkbox_wayland", False),
-        ("wow64", "checkbox_wow64", False),
-        ("minimized-startup-enabled", "checkbox_minimized_startup", False),
-        ("whats-new-enabled", "checkbox_whats_new", True),
-        ("appimage-update-check", "checkbox_appimage_update", True),
-    )
-
-    def __init__(self, parent):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL)
-
-        self.parent = parent
-        self.modified = False
-
-        self.LANG_NAMES = {
-            "af": "Afrikaans",
-            "am": "Amharic",
-            "ar": "Arabic",
-            "az": "Azerbaijani",
-            "be": "Belarusian",
-            "bg": "Bulgarian",
-            "bn": "Bengali",
-            "bs": "Bosnian",
-            "ca": "Catalan",
-            "cs": "Czech",
-            "cy": "Welsh",
-            "da": "Danish",
-            "de": "German",
-            "el": "Greek",
-            "en_US": "English",
-            "eo": "Esperanto",
-            "es": "Spanish",
-            "et": "Estonian",
-            "eu": "Basque",
-            "fa": "Persian",
-            "fi": "Finnish",
-            "fil": "Filipino",
-            "fr": "French",
-            "ga": "Irish",
-            "gl": "Galician",
-            "gu": "Gujarati",
-            "he": "Hebrew",
-            "hi": "Hindi",
-            "hr": "Croatian",
-            "ht": "Haitian Creole",
-            "hu": "Hungarian",
-            "hy": "Armenian",
-            "id": "Indonesian",
-            "is": "Icelandic",
-            "it": "Italian",
-            "ja": "Japanese",
-            "jv": "Javanese",
-            "ka": "Georgian",
-            "kk": "Kazakh",
-            "km": "Khmer",
-            "kn": "Kannada",
-            "ko": "Korean",
-            "ku": "Kurdish (Kurmanji)",
-            "ky": "Kyrgyz",
-            "lo": "Lao",
-            "lt": "Lithuanian",
-            "lv": "Latvian",
-            "mg": "Malagasy",
-            "mi": "Maori",
-            "mk": "Macedonian",
-            "ml": "Malayalam",
-            "mn": "Mongolian",
-            "mr": "Marathi",
-            "ms": "Malay",
-            "mt": "Maltese",
-            "my": "Burmese",
-            "nb": "Norwegian (Bokmål)",
-            "ne": "Nepali",
-            "nl": "Dutch",
-            "nn": "Norwegian (Nynorsk)",
-            "pa": "Punjabi",
-            "pl": "Polish",
-            "ps": "Pashto",
-            "pt": "Portuguese (Portugal)",
-            "pt_BR": "Portuguese (Brazil)",
-            "ro": "Romanian",
-            "ru": "Russian",
-            "sd": "Sindhi",
-            "si": "Sinhala",
-            "sk": "Slovak",
-            "sl": "Slovenian",
-            "so": "Somali",
-            "sq": "Albanian",
-            "sr": "Serbian",
-            "sv": "Swedish",
-            "sw": "Swahili",
-            "ta": "Tamil",
-            "te": "Telugu",
-            "tg": "Tajik",
-            "th": "Thai",
-            "tk": "Turkmen",
-            "tl": "Tagalog",
-            "tr": "Turkish",
-            "tt": "Tatar",
-            "ug": "Uyghur",
-            "uk": "Ukrainian",
-            "ur": "Urdu",
-            "uz": "Uzbek",
-            "vi": "Vietnamese",
-            "xh": "Xhosa",
-            "yi": "Yiddish",
-            "zh_CN": "Chinese (Simplified)",
-            "zh_TW": "Chinese (Traditional)",
-            "zu": "Zulu",
-        }
-
-        self.label_language = Gtk.Label(label=_("Language") + " *")
-        self.label_language.set_halign(Gtk.Align.START)
-        self.combobox_language = IdComboBox()
-
-        self.label_interface = Gtk.Label(label=_("Interface Mode") + " *")
-        self.label_interface.set_halign(Gtk.Align.START)
-        self.combobox_interface = IdComboBox()
-        self.combobox_interface.connect("changed", self.on_combobox_interface_changed)
-        self.combobox_interface.append("Home", _("Home"))
-        self.combobox_interface.append("List", _("List"))
-        self.combobox_interface.append("Grid", _("Grid"))
-        self.combobox_interface.append("Covers", _("Covers"))
-        self.combobox_interface.append("Carousel", _("Showcase"))
-
-        self.button_customize_appearance = Gtk.Button(label=_("Customize"))
-        self.button_customize_appearance.connect("clicked", self.on_customize_appearance_clicked)
-
-        self.label_theme_engine = Gtk.Label(label=_("Theme") + " *")
-        self.label_theme_engine.set_halign(Gtk.Align.START)
-        self.combobox_theme_engine = IdComboBox()
-        self.combobox_theme_engine.append("adwaita", "Adwaita ({})".format(_("Default")), "Adwaita")
-        self.combobox_theme_engine.append("system", _("System Theme"))
-        for theme_name in list_gtk4_themes():
-            self.combobox_theme_engine.append(theme_name, theme_name)
-
-        self.label_startup_window_size = Gtk.Label(label=_("Startup Window Size"))
-        self.label_startup_window_size.set_halign(Gtk.Align.START)
-
-        self.combobox_startup_window_size = IdComboBox()
-        self.combobox_startup_window_size.append("None", _("Default size"))
-        self.combobox_startup_window_size.append("Remember", _("Remember size"))
-        self.combobox_startup_window_size.append("Maximized", _("Maximized"))
-        self.combobox_startup_window_size.append("Fullscreen", _("Fullscreen"))
-        self.combobox_startup_window_size.set_tooltip_text(_("Alt+Enter toggles fullscreen"))
-
-        self.checkbox_steamgriddb = Gtk.CheckButton(label=_("SteamGridDB"))
-        self.checkbox_steamgriddb.set_tooltip_text(_("Automatically fetches game icons, covers, and banners from SteamGridDB"))
-        self.checkbox_steamgriddb.connect("toggled", self.on_checkbox_steamgriddb_toggled)
-
-        self.entry_steamgriddb_key = Gtk.Entry()
-        self.entry_steamgriddb_key.set_placeholder_text(_("API Key"))
-
-        self.button_steamgriddb_key = Gtk.Button()
-        self.button_steamgriddb_key.set_child(Gtk.Image.new_from_icon_name("choutes-play-find-symbolic"))
-        self.button_steamgriddb_key.connect("clicked", self.on_button_steamgriddb_key_clicked)
-        self.button_steamgriddb_key.set_size_request(50, -1)
-
-        self.label_default_prefix = Gtk.Label(label=_("Prefixes Location"))
-        self.label_default_prefix.set_halign(Gtk.Align.START)
-
-        self.entry_default_prefix = Gtk.Entry()
-        self.entry_default_prefix.set_tooltip_text(_("The location where prefixes are created"))
-        self.entry_default_prefix.connect("query-tooltip", on_entry_query_tooltip)
-        self.entry_default_prefix.connect("changed", on_entry_changed)
-
-        self.button_search_prefix = Gtk.Button()
-        self.button_search_prefix.set_child(Gtk.Image.new_from_icon_name("choutes-play-find-symbolic"))
-        self.button_search_prefix.connect("clicked", self.on_button_search_prefix_clicked)
-        self.button_search_prefix.set_size_request(50, -1)
-
-        self.label_tools = Gtk.Label(label=_("Tools"))
-        self.label_tools.set_halign(Gtk.Align.START)
-
-        self.label_runner = Gtk.Label(label=_("Proton"))
-        self.label_runner.set_halign(Gtk.Align.START)
-        self.combobox_runner = IdComboBox()
-
-        self.label_runtime = Gtk.Label(label=_("Runtime"))
-        self.label_runtime.set_halign(Gtk.Align.START)
-        self.combobox_runtime = IdComboBox()
-        populate_combobox_with_runtimes(self.combobox_runtime)
-
-        self.button_proton_manager = Gtk.Button(label=_("Proton Manager"))
-        self.button_proton_manager.connect("clicked", self.on_button_proton_manager_clicked)
-
-        self.label_miscellaneous = Gtk.Label(label=_("Miscellaneous"))
-        self.label_miscellaneous.set_halign(Gtk.Align.START)
-
-        self.label_gpu = Gtk.Label(label=_("GPU"))
-        self.label_gpu.set_halign(Gtk.Align.START)
-        self.combobox_gpu = IdComboBox()
-        self.combobox_gpu.append("", _("Default"))
-        for gpu in get_gpus():
-            self.combobox_gpu.append(gpu["slot"], gpu["name"])
-        self.combobox_gpu.set_hexpand(True)
-
-
-        self.checkbox_auto_close_on_launch = Gtk.CheckButton(label=_("Auto-close"))
-        self.checkbox_auto_close_on_launch.set_tooltip_text(_("Automatically closes the application when launching a game"))
-
-        self.checkbox_autostart = Gtk.CheckButton(label=_("Autostart"))
-        self.checkbox_autostart.set_tooltip_text(_("Automatically starts the application with the system"))
-
-        self.checkbox_system_tray = Gtk.CheckButton(label=_("System tray icon"))
-        self.checkbox_system_tray.set_tooltip_text(_("Displays the application icon in the system tray"))
-        self.checkbox_system_tray.connect("toggled", self.on_checkbox_system_tray_toggled)
-
-        self.checkbox_minimized_startup = Gtk.CheckButton(label=_("Minimized startup"))
-        self.checkbox_minimized_startup.set_tooltip_text(_("Starts the application minimized to the system tray"))
-        self.checkbox_minimized_startup.set_sensitive(False)
-
-        self.checkbox_mono_icon = Gtk.CheckButton(label=_("Monochrome icon"))
-        self.checkbox_mono_icon.set_tooltip_text(_("Displays a monochrome application icon in the system tray"))
-        self.checkbox_mono_icon.set_sensitive(False)
-
-        self.checkbox_splash_window = Gtk.CheckButton(label=_("Splash window"))
-        self.checkbox_splash_window.set_tooltip_text(_("Displays a splash window with information about Proton, Steam Linux Runtime, and other required components when launching a game"))
-        self.checkbox_splash_window.set_active(True)
-
-        self.checkbox_automatic_updates = Gtk.CheckButton(label=_("Automatic updates"))
-        self.checkbox_automatic_updates.set_tooltip_text(_("Checks for and updates Proton, Steam Linux Runtime, and other required components when launching a game"))
-        self.checkbox_automatic_updates.set_active(True)
-
-        self.checkbox_whats_new = Gtk.CheckButton(label=_("What's new"))
-        self.checkbox_whats_new.set_tooltip_text(_("Displays the release notes when the application starts"))
-        self.checkbox_whats_new.set_active(True)
-
-        self.checkbox_appimage_update = Gtk.CheckButton(label=_("AppImage update"))
-        self.checkbox_appimage_update.set_tooltip_text(_("Checks for a new version of the AppImage when the application starts"))
-        self.checkbox_appimage_update.set_active(True)
-        self.checkbox_appimage_update.set_visible(bool(APPIMAGE_PATH))
-
-        self.checkbox_auto_create_shortcuts = Gtk.CheckButton(label=_("Auto-create shortcuts"))
-        self.checkbox_auto_create_shortcuts.set_tooltip_text(
-            _("Automatically creates shortcuts when installing something through the file manager")
-        )
-
-        self.label_title_bar = Gtk.Label(label=_("Title Bar") + " *")
-        self.label_title_bar.set_halign(Gtk.Align.START)
-        self.combobox_title_bar = IdComboBox()
-        self.combobox_title_bar.append("system", _("System"))
-        self.combobox_title_bar.append("gtk", "GTK")
-        self.combobox_title_bar.append("hidden", _("Hidden"))
-        self.combobox_title_bar.set_hexpand(True)
-        self.combobox_title_bar.set_tooltip_text(_("System: title bar drawn by the window manager") + "\n" + _("GTK: default GTK header bar") + "\n" + _("Hidden: hides the title bar of the main window, keeping only the window buttons"))
-
-        self.checkbox_gamepad_navigation = Gtk.CheckButton(label=_("Gamepad navigation"))
-        self.checkbox_gamepad_navigation.set_tooltip_text(_("Allows navigation through the application using a gamepad"))
-
-        self.checkbox_wayland = Gtk.CheckButton(label=_("Wayland driver"))
-        self.checkbox_wayland.set_tooltip_text(_("Runs games using the Wine Wayland driver"))
-
-        self.checkbox_wow64 = Gtk.CheckButton(label="WOW64")
-        self.checkbox_wow64.set_tooltip_text(_("Runs 32-bit games using the 64-bit driver"))
-
-        self.button_winetricks_default = Gtk.Button(label="Winetricks")
-        self.button_winetricks_default.connect("clicked", self.on_button_winetricks_default_clicked)
-        self.button_winetricks_default.set_size_request(120, -1)
-
-        self.button_winecfg_default = Gtk.Button(label="Winecfg")
-        self.button_winecfg_default.connect("clicked", self.on_button_winecfg_default_clicked)
-        self.button_winecfg_default.set_size_request(120, -1)
-
-        self.checkbox_cloud_saves = Gtk.CheckButton(label=_("Cloud Sync"))
-        self.checkbox_cloud_saves.set_tooltip_text(_("Syncs the saves and playtime of Steam, GOG and Epic Games with the cloud"))
-        create_mangohud_gamemode_checkboxes(self)
-        self.checkbox_sdl = Gtk.CheckButton(label="SDL")
-        self.checkbox_sdl.set_tooltip_text(_("May fix gamepad issues with some games"))
-        self.checkbox_no_sleep = Gtk.CheckButton(label=_("No Sleep"))
-        self.checkbox_no_sleep.set_tooltip_text(_("Prevents the system from suspending while gaming"))
-        self.checkbox_discord_rpc = Gtk.CheckButton(label="Discord RPC")
-        self.checkbox_discord_rpc.set_tooltip_text(_("Shows the running game as your Discord activity"))
-
-        self.button_cancel = Gtk.Button(label=_("Cancel"))
-        self.button_cancel.connect("clicked", lambda widget: self.response(Gtk.ResponseType.CANCEL))
-        self.button_cancel.set_hexpand(True)
-
-        self.button_ok = Gtk.Button(label=_("Ok"))
-        self.button_ok.connect("clicked", lambda widget: self.response(Gtk.ResponseType.OK))
-        self.button_ok.set_hexpand(True)
-        self.button_ok.set_focus_on_click(False)
-
-        self.button_clearlogs = Gtk.Button()
-        self.update_button_label()
-        self.button_clearlogs.connect("clicked", self.on_clear_logs_clicked)
-
-        self.label_envar = Gtk.Label(label=_("Global Environment Variables"))
-        self.label_envar.set_halign(Gtk.Align.START)
-
-        self.liststore = Gtk.ListStore(str)
-        self.liststore.append([""])
-
-        treeview = Gtk.TreeView(model=self.liststore)
-        treeview.add_css_class("envar-list")
-        treeview.set_has_tooltip(True)
-        treeview.connect("query-tooltip", on_treeview_query_tooltip, self.liststore)
-        envar_key_controller = Gtk.EventControllerKey()
-        envar_key_controller.connect("key-pressed", self.on_envar_key_press)
-        treeview.add_controller(envar_key_controller)
-
-        renderer = Gtk.CellRendererText()
-        renderer.set_property("editable", True)
-        renderer.set_property("ellipsize", 3)
-        renderer.connect("edited", self.on_cell_edited, 0)
-        self.commit_pending_envar_edit = track_cell_editing(renderer)
-
-        column = Gtk.TreeViewColumn("", renderer, text=0)
-        treeview.set_headers_visible(False)
-
-        treeview.append_column(column)
-
-        scrolled_window = ListScroll()
-        scrolled_window.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scrolled_window.set_min_content_height(220)
-        scrolled_window.set_child(treeview)
-        style_list(scrolled_window)
-
-        self.set_vexpand(True)
-        self.set_hexpand(True)
-
-        label_version = Gtk.Label()
-        label_version.set_markup(
-            '<a href="https://choutes.com">{1} {0}</a>'.format(VERSION, _("Version"))
-        )
-        label_version.set_use_markup(True)
-
-        self.entry_default_prefix.set_hexpand(True)
-        prefix_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        prefix_row.append(self.entry_default_prefix)
-        prefix_row.append(self.button_search_prefix)
-
-        self.entry_steamgriddb_key.set_hexpand(True)
-        steamgriddb_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        steamgriddb_row.append(self.entry_steamgriddb_key)
-        steamgriddb_row.append(self.button_steamgriddb_key)
-
-        scrolled_window.set_hexpand(True)
-
-        grid_page_general = section_columns(
-            section_column(
-                titled_section(self.label_language, (self.combobox_language,)),
-                titled_section(self.label_envar, (scrolled_window, self.button_clearlogs)),
-            ),
-            section_column(
-                titled_section(self.label_miscellaneous, (
-                    self.checkbox_splash_window, self.checkbox_automatic_updates, self.checkbox_auto_close_on_launch,
-                    self.checkbox_gamepad_navigation, self.checkbox_autostart, self.checkbox_system_tray,
-                    self.checkbox_minimized_startup, self.checkbox_mono_icon, self.checkbox_auto_create_shortcuts,
-                    self.checkbox_whats_new, self.checkbox_appimage_update,
-                ), spacing=4),
-            ),
-        )
-
-        grid_page_defaults = section_columns(
-            section_column(
-                titled_section(self.label_gpu, (self.combobox_gpu,)),
-                titled_section(self.label_tools, (
-                    self.checkbox_mangohud, self.checkbox_gamemode, self.checkbox_discord_rpc, self.checkbox_no_sleep,
-                    self.checkbox_cloud_saves, self.checkbox_sdl, self.checkbox_wayland, self.checkbox_wow64,
-                ), spacing=4),
-            ),
-            section_column(
-                titled_section(self.label_default_prefix, (prefix_row,)),
-                titled_section(self.label_runner, (self.combobox_runner, self.button_proton_manager)),
-                titled_section(self.label_runtime, (self.combobox_runtime,)),
-                titled_section(_("Default Prefix Tools"), (section_row(self.button_winetricks_default, self.button_winecfg_default),)),
-            ),
-        )
-
-        grid_page_interface = section_columns(
-            section_column(
-                titled_section(self.label_interface, (self.combobox_interface,)),
-                titled_section(self.label_startup_window_size, (self.combobox_startup_window_size,)),
-                titled_section(self.label_title_bar, (self.combobox_title_bar,)),
-            ),
-            section_column(
-                titled_section(self.label_theme_engine, (self.combobox_theme_engine, self.button_customize_appearance)),
-                titled_section(None, (self.checkbox_steamgriddb, steamgriddb_row)),
-            ),
-        )
-
-        def link_button(label, uri):
-            button = Gtk.Button(label=label)
-            button.connect("clicked", open_uri, uri)
-            return button
-
-        add_css_once("about", """
-            label.about-title { font-size: 20px; font-weight: bold; }
-            label.about-summary { opacity: 0.7; }
-        """)
-        about_icon = Gtk.Image.new_from_gicon(Gio.FileIcon.new(Gio.File.new_for_path(CHOUTES_PLAY_PNG)))
-        about_icon.set_pixel_size(96)
-        about_icon.set_margin_bottom(6)
-        about_title = Gtk.Label(label="Choutes Play")
-        about_title.add_css_class("about-title")
-        about_summary = Gtk.Label(label=_("A lightweight and minimalist game launcher"))
-        about_summary.add_css_class("about-summary")
-        about_summary.set_wrap(True)
-        about_summary.set_max_width_chars(40)
-        about_summary.set_justify(Gtk.Justification.CENTER)
-        about_summary.set_margin_top(6)
-        about_links = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10, halign=Gtk.Align.CENTER)
-        about_links.set_margin_top(18)
-        about_links.append(link_button(_("Website"), "https://choutes.com"))
-        about_links.append(link_button(_("Report a Bug"), "https://github.com/ChoutesOS/ChoutesOS/issues"))
-        # Choutes Play is based on Faugus Launcher (MIT licence): the credit stays.
-        about_credit = Gtk.Label()
-        about_credit.set_markup('<small>{} <a href="https://github.com/Faugus/faugus-launcher">Faugus Launcher</a> (MIT)</small>'.format(_("Based on")))
-        about_credit.add_css_class("about-summary")
-        about_credit.set_margin_top(12)
-        grid_page_about = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
-        for widget in (about_icon, about_title, label_version, about_summary, about_links, about_credit):
-            grid_page_about.append(widget)
-
-        self.view_stack = Gtk.Stack()
-        self.view_stack.set_margin_top(20)
-        self.view_stack.set_margin_bottom(20)
-        self.view_stack.set_margin_start(20)
-        self.view_stack.set_margin_end(20)
-
-        settings_tab_pages = [
-            ("general", _("General"), grid_page_general),
-            ("defaults", _("Defaults"), grid_page_defaults),
-            ("interface", _("Interface"), grid_page_interface),
-            ("about", _("About"), grid_page_about),
-        ]
-        for name, label, page in settings_tab_pages:
-            self.view_stack.add_titled(page, name, label)
-        sidebar, self.tab_button_widgets = build_sidebar(
-            self.view_stack, [(name, label) for name, label, _page in settings_tab_pages], 200)
-
-        sidebar.append(Gtk.Separator(margin_top=6, margin_bottom=6))
-        for label, handler in ((_("Backup"), self.on_button_backup_clicked), (_("Restore"), self.on_button_restore_clicked)):
-            button = sidebar_button(Gtk.Button, label)
-            button.connect("clicked", handler)
-            sidebar.append(button)
-
-        sidebar.append(Gtk.Box(vexpand=True))
-
-        content_scroll = Gtk.ScrolledWindow()
-        content_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        content_scroll.set_propagate_natural_width(True)
-        content_scroll.set_propagate_natural_height(True)
-        content_scroll.set_vexpand(True)
-        content_scroll.set_child(self.view_stack)
-
-        box_bottom = build_bottom_button_box(self.button_cancel, self.button_ok, margin=20)
-        self.append(sidebar_layout(sidebar, content_scroll, box_bottom))
-
-        self.populate_combobox_with_runners()
-        self.populate_languages()
-        self.load_config()
-
-        self.on_combobox_interface_changed(self.combobox_interface)
-
-        self.checkbox_gamepad_navigation.connect("toggled", self.on_interface_option_changed)
-
-        disable_mangohud_gamemode_if_missing(self)
-        self.track_modifications(self)
-
-    def response(self, response_id):
-        self.parent.on_settings_dialog_response(response_id, self)
-
-    def cancel(self):
-        self.response(Gtk.ResponseType.CANCEL)
-
-    def on_envar_key_press(self, controller, keyval, keycode, state):
-        if keyval == Gdk.KEY_Delete:
-            widget = controller.get_widget()
-            selection = widget.get_selection()
-            model, treeiter = selection.get_selected()
-
-            if not treeiter:
-                return False
-
-            path = model.get_path(treeiter)
-            index = path.get_indices()[0]
-
-            if index == len(model) - 1:
-                return True
-
-            model.remove(treeiter)
-            return True
-
-        return False
-
-    def get_dir_size(self, path):
-        total = 0
-        for dirpath, _, filenames in os.walk(path):
-            for f in filenames:
-                fp = os.path.join(dirpath, f)
-                if os.path.isfile(fp):
-                    total += os.path.getsize(fp)
-        for unit in ['B', 'KB', 'MB', 'GB']:
-            if total < 1024.0:
-                return f"{total:.1f} {unit}"
-            total /= 1024.0
-        return f"{total:.1f} TB"
-
-    def update_button_label(self):
-        if os.path.exists(LOGS_DIR):
-            size = self.get_dir_size(LOGS_DIR)
-            self.button_clearlogs.set_label(_("Clear Logs (%s)") % size)
-            self.button_clearlogs.set_sensitive(True)
-        else:
-            self.button_clearlogs.set_label(_("Clear Logs"))
-            self.button_clearlogs.set_sensitive(False)
-
-    def on_clear_logs_clicked(self, button):
-        if os.path.exists(LOGS_DIR):
-            shutil.rmtree(LOGS_DIR)
-        self.update_button_label()
-
-    def on_cell_edited(self, widget, path, text, column_index):
-        self.liststore[path][column_index] = text
-        self.adjust_rows()
-
-    def adjust_rows(self):
-        filled_rows = [row[0] for row in self.liststore if row[0].strip() != ""]
-        self.liststore.clear()
-
-        for value in filled_rows:
-            self.liststore.append([value])
-
-        self.liststore.append([""])
-
-    def populate_languages(self):
-        self.combobox_language.remove_all()
-
-        available_langs = [("English", "en_US")]
-
-        if os.path.isdir(LOCALE_DIR):
-            completions = get_translation_completions(LOCALE_DIR, "choutes-play")
-            for lang, completion in completions.items():
-                if lang == "en_US" or completion < MIN_TRANSLATION_PERCENT:
-                    continue
-                lang_name = self.LANG_NAMES.get(lang, lang)
-                available_langs.append((lang_name, lang))
-
-        available_langs.sort(key=lambda x: x[0])
-
-        for lang_name, lang_code in available_langs:
-            self.combobox_language.append(lang_code, lang_name)
-
-        self.combobox_language.set_active(0)
-
-    def on_combobox_interface_changed(self, combobox):
-        not_list = combobox.get_active_id() != "List"
-        # The Home view has its own look; appearance editing applies to the other views.
-        if hasattr(self, "button_customize_appearance"):
-            self.button_customize_appearance.set_sensitive(combobox.get_active_id() != "Home")
-        self.label_startup_window_size.set_sensitive(not_list)
-        self.combobox_startup_window_size.set_sensitive(not_list)
-        self.combobox_startup_window_size.set_tooltip_text(
-            _("Alt+Enter toggles fullscreen") if not_list else _("Grid, Covers or Showcase mode")
-        )
-
-    def on_checkbox_steamgriddb_toggled(self, checkbox):
-        self.entry_steamgriddb_key.set_sensitive(checkbox.get_active())
-
-    def on_button_steamgriddb_key_clicked(self, widget):
-        open_uri(widget, "https://www.steamgriddb.com/profile/preferences/api")
-
-    def on_customize_appearance_clicked(self, button):
-        def open_edit_mode():
-            if self.parent.interface_needs_restart(self):
-                os.execv(sys.executable, [sys.executable, '-m', 'choutes_play.launcher'] + sys.argv[1:] + ["--edit-mode"])
-            self.parent.hide_power_menu()
-            self.parent.show_edit_mode(lambda: self.parent.reveal_page(self))
-
-        self.check_modified(open_edit_mode, self.parent.interface_needs_restart(self))
-
-    def get_interface_options(self):
-        return {"gamepad_navigation": self.checkbox_gamepad_navigation.get_active()}
-
-    def on_interface_option_changed(self, widget):
-        self.parent.apply_interface_options(**self.get_interface_options())
-
-    def on_checkbox_system_tray_toggled(self, widget):
-        active = widget.get_active()
-        self.checkbox_minimized_startup.set_sensitive(active)
-        self.checkbox_mono_icon.set_sensitive(active)
-
-    def populate_combobox_with_runners(self):
-        populate_combobox_with_runners(self.combobox_runner)
-
-    def update_config_file(self):
-        config = ConfigManager()
-        for key, attr, _default in self.CHECKBOX_SETTINGS:
-            config.set_value(key, getattr(self, attr).get_active())
-        config.set_value("language", self.combobox_language.get_active_id())
-        config.set_value("default-prefix", self.entry_default_prefix.get_text())
-        config.set_value("default-runner", self.get_default_runner())
-        config.set_value("default-runtime", self.combobox_runtime.get_active_id())
-        config.set_value("gpu", self.combobox_gpu.get_active_id())
-        config.set_value("interface-mode", self.combobox_interface.get_active_id())
-        config.set_value("steamgriddb-api-key", self.entry_steamgriddb_key.get_text().strip())
-        config.set_value("startup-window-size", self.combobox_startup_window_size.get_active_id())
-        config.set_value("theme-engine", self.combobox_theme_engine.get_active_id())
-        title_bar = self.combobox_title_bar.get_active_id()
-        config.set_value("header-bar", title_bar == "gtk")
-        config.set_value("hide-title-bar", title_bar == "hidden")
-        config.save_config()
-
-        self.set_sensitive(False)
-
-    def get_default_runner(self):
-        return self.combobox_runner.get_active_id()
-
-    def update_envar_file(self):
-        values = [row[0] for row in self.liststore if row[0].strip() != ""]
-        save_json_file(values, ENVAR_DIR)
-
-    def on_button_proton_manager_clicked(self, widget):
-        current_runner = self.combobox_runner.get_active_id()
-
-        from choutes_play.proton_manager import ProtonDownloader
-
-        def on_close(dialog):
-            self.parent.close_page(dialog)
-
-            self.combobox_runner.remove_all()
-            self.populate_combobox_with_runners()
-
-            if current_runner:
-                self.combobox_runner.set_active_id(current_runner)
-
-        self.parent.show_page(ProtonDownloader(on_close), _("Proton Manager"))
-
-    def track_modifications(self, container):
-        for child in widget_children(container):
-            if isinstance(child, (Gtk.Entry, IdComboBox)):
-                child.connect("changed", lambda w: setattr(self, "modified", True))
-            elif isinstance(child, Gtk.CheckButton):
-                child.connect("toggled", lambda w: setattr(self, "modified", True))
-            elif isinstance(child, Gtk.Range):
-                child.connect("value-changed", lambda w: setattr(self, "modified", True))
-            elif isinstance(child, Gtk.TreeView):
-                selection = child.get_selection()
-                selection.connect("changed", lambda sel: setattr(self, "modified", True))
-            else:
-                self.track_modifications(child)
-
-    def default_tools_values(self):
-        return self.entry_default_prefix.get_text(), self.get_default_runner(), self.combobox_gpu.get_active_id()
-
-    def check_modified(self, callback=None, changed=None):
-        if not (self.modified if changed is None else changed):
-            if callback:
-                callback()
-            return
-
-        def on_proceed(proceed):
-            if proceed:
-                if self.entry_default_prefix.get_text() == "":
-                    mark_invalid_widget(self.entry_default_prefix)
-                    return
-                apply_interface_customization(self.parent.interface_theme, self.parent.accent_color, self.parent.theme_engine)
-                self.update_envar_file()
-                self.update_config_file()
-                self.parent.manage_autostart_file(self.checkbox_autostart.get_active(), self.checkbox_minimized_startup.get_active())
-                if self.parent.apply_tray_settings(self.checkbox_system_tray.get_active(), self.checkbox_mono_icon.get_active()):
-                    return
-                self.set_sensitive(True)
-            else:
-                self.load_config()
-
-            self.modified = False
-            self.saved_default_tools = self.default_tools_values()
-            if callback:
-                callback()
-
-        self.show_warning_dialog_settings(_("Do you want to save the changes?"), True, on_proceed)
-
-    def on_button_winetricks_default_clicked(self, widget):
-        def proceed():
-            self.set_sensitive(False)
-
-            command = umu_tool_command("winetricks", self.get_default_runner())
-            self.parent.run_winetricks(command, lambda: self.set_sensitive(True))
-
-        self.check_modified(proceed, self.default_tools_values() != self.saved_default_tools)
-
-    def on_button_winecfg_default_clicked(self, widget):
-        def proceed():
-            self.set_sensitive(False)
-
-            command = umu_tool_command("winecfg", self.get_default_runner())
-
-            def run_command():
-                process = subprocess.Popen([sys.executable, "-m", "choutes_play.runner", command], env=subprocess_env())
-                process.wait()
-                GLib.idle_add(self.set_sensitive, True)
-
-            run_in_background(run_command)
-
-        self.check_modified(proceed, self.default_tools_values() != self.saved_default_tools)
-
-    def on_button_backup_clicked(self, widget):
-        def proceed():
-            from choutes_play.backup import BackupWindow
-
-            self.parent.show_page(BackupWindow(self.parent), _("Backup Settings"))
-
-        self.check_modified(proceed)
-
-    def on_button_restore_clicked(self, widget):
-        filechooser = new_file_chooser(
-            self.parent,
-            _("Select a backup file to restore"),
-            Gtk.FileChooserAction.OPEN,
-        )
-        set_file_chooser_start_folder(filechooser, "restore_backup")
-
-        zip_filter = Gtk.FileFilter()
-        zip_filter.set_name(_("Choutes Play Backup files"))
-        zip_filter.add_pattern("*.tar")
-        zip_filter.add_pattern("*.zip")
-        filechooser.add_filter(zip_filter)
-        filechooser.set_filter(zip_filter)
-
-        def on_fc_response(dialog_fc, response):
-            if response != Gtk.ResponseType.ACCEPT:
-                destroy_and_release(dialog_fc)
-                return
-
-            zip_file = dialog_fc.get_file().get_path()
-            destroy_and_release(dialog_fc)
-
-            if not os.path.isfile(zip_file):
-                self.show_warning_dialog_settings(_("This is not a valid Choutes Play backup file."), False, lambda ok: None)
-                return
-
-            from choutes_play.backup import RestoreWindow, restore_legacy_flat
-
-            def on_restored():
-                global choutes_play_backup
-                choutes_play_backup = True
-                self.response(Gtk.ResponseType.OK)
-
-            restore_dialog = RestoreWindow(self.parent, on_restored)
-            self.parent.show_page(restore_dialog, _("Restore Backup"))
-
-            temp_dir = os.path.join(CHOUTES_PLAY_TEMP, "temp-restore")
-
-            def extract_worker():
-                error = None
-                try:
-                    if zip_file.lower().endswith(".zip"):
-                        shutil.unpack_archive(zip_file, temp_dir)
-                    else:
-                        shutil.unpack_archive(zip_file, temp_dir, filter="fully_trusted")
-                except Exception as e:
-                    error = e
-                GLib.idle_add(on_extracted, error)
-
-            def on_extracted(error):
-                if getattr(restore_dialog, "is_closed", True):
-                    shutil.rmtree(temp_dir, ignore_errors=True)
-                    return False
-
-                if error is not None or not os.path.exists(os.path.join(temp_dir, ".choutes_play_marker")):
-                    shutil.rmtree(temp_dir, ignore_errors=True)
-                    restore_dialog.discard()
-                    self.show_warning_dialog_settings(_("This is not a valid Choutes Play backup file."), False, lambda ok: None)
-                    return False
-
-                manifest_path = os.path.join(temp_dir, "manifest.json")
-
-                if os.path.isfile(manifest_path):
-                    manifest = load_json_file(manifest_path, default={})
-                    restore_dialog.load_content(temp_dir, manifest)
-                    return False
-
-                restore_dialog.discard()
-
-                def on_confirm(ok):
-                    if not ok:
-                        shutil.rmtree(temp_dir)
-                        return
-
-                    restore_legacy_flat(temp_dir)
-                    shutil.rmtree(temp_dir)
-                    global choutes_play_backup
-                    choutes_play_backup = True
-                    self.response(Gtk.ResponseType.OK)
-
-                self.show_warning_dialog_settings(_("Are you sure you want to overwrite the settings?"), True, on_confirm)
-                return False
-
-            run_in_background(extract_worker)
-
-        filechooser.connect("response", on_fc_response)
-        filechooser.present()
-
-    def show_warning_dialog_settings(self, title, buttons, callback):
-        show_message_dialog(
-            title,
-            title=_("Settings"),
-            parent=self.parent,
-            confirm_label=_("Yes") if buttons else _("Ok"),
-            cancel_label=_("No") if buttons else None,
-            callback=callback,
-        )
-
-    def on_button_search_prefix_clicked(self, widget):
-        filechooser = new_file_chooser(
-            self.parent,
-            _("Select a prefix location"),
-            Gtk.FileChooserAction.SELECT_FOLDER,
-        )
-        entry_value = self.entry_default_prefix.get_text()
-        preferred_path = expand_path(entry_value) if entry_value else None
-        set_file_chooser_start_folder(filechooser, "settings_default_prefix", preferred_path)
-
-        def on_response(dialog_fc, response):
-            if response == Gtk.ResponseType.ACCEPT:
-                folder = dialog_fc.get_file().get_path()
-                if folder:
-                    self.entry_default_prefix.set_text(folder)
-            destroy_and_release(dialog_fc)
-
-        filechooser.connect("response", on_response)
-        filechooser.present()
-
-    def load_config(self):
-        cfg = ConfigManager()
-
-        default_prefix = cfg.config.get('default-prefix', '').strip('"')
-        default_runner = cfg.config.get('default-runner', '').strip('"')
-        interface_mode = cfg.config.get('interface-mode', '').strip('"')
-        steamgriddb_api_key = cfg.config.get('steamgriddb-api-key', '').strip('"')
-        language = cfg.config.get('language', '')
-        startup_window_size = cfg.config.get('startup-window-size', '')
-        theme_engine = cfg.config.get('theme-engine', 'adwaita').strip('"')
-
-        self.entry_default_prefix.set_text(default_prefix)
-
-        if not self.combobox_runner.set_active_id(default_runner):
-            self.combobox_runner.set_active(0)
-        if not self.combobox_runtime.set_active_id(cfg.config.get('default-runtime', '').strip('"')):
-            self.combobox_runtime.set_active(0)
-        if not self.combobox_gpu.set_active_id(cfg.config.get('gpu', '').strip('"')):
-            self.combobox_gpu.set_active(0)
-        self.entry_steamgriddb_key.set_text(steamgriddb_api_key)
-        self.combobox_interface.set_active_id(interface_mode)
-
-        if not self.combobox_theme_engine.set_active_id(theme_engine):
-            self.combobox_theme_engine.set_active_id("adwaita")
-
-        for key, attr, default in self.CHECKBOX_SETTINGS:
-            getattr(self, attr).set_active(cfg.config.get(key, str(default)) == 'True')
-        self.on_checkbox_steamgriddb_toggled(self.checkbox_steamgriddb)
-        if cfg.config.get('header-bar', 'False') == 'True':
-            self.combobox_title_bar.set_active_id("gtk")
-        elif cfg.config.get('hide-title-bar', 'False') == 'True':
-            self.combobox_title_bar.set_active_id("hidden")
-        else:
-            self.combobox_title_bar.set_active_id("system")
-        self.combobox_startup_window_size.set_active_id(startup_window_size)
-
-        index_language = 0
-        for i, lang_code in enumerate(self.combobox_language.get_ids()):
-            if lang_code == "en_US":
-                index_language = i
-                break
-
-        if language != "":
-            language_primary = language.split("_")[0].split("-")[0].lower()
-            for i, lang_code in enumerate(self.combobox_language.get_ids()):
-                if lang_code == language or (lang_code or "").lower() == language_primary:
-                    index_language = i
-                    break
-
-        self.combobox_language.set_active(index_language)
-        self.original_interface_options = self.get_interface_options()
-        self.saved_default_tools = self.default_tools_values()
-        self.load_liststore_from_file(ENVAR_DIR)
-
-    def load_liststore_from_file(self, filename=ENVAR_DIR):
-        self.liststore.clear()
-
-        lines = [line.strip() for line in load_json_file(filename, default=[]) if line.strip()]
-
-        for line in lines:
-            self.liststore.append([line])
-
-        self.liststore.append([""])
-
-
 class Game:
     def __init__(
         self,
@@ -9770,7 +8934,7 @@ def run_dialog_process(dialog_class):
 class AddGame(Gtk.Box, HiDpiMixin, HookEntriesMixin, LaunchArgumentsMixin, AddAppMixin, LosslessMixin):
     def __init__(self, parent, interface_mode):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
-        self.page_title = _("New")
+        self.page_title = _("Add game")
         self.connect("notify::scale-factor", self.on_scale_factor_changed)
 
         self.closed_event = threading.Event()
@@ -10159,6 +9323,13 @@ class AddGame(Gtk.Box, HiDpiMixin, HookEntriesMixin, LaunchArgumentsMixin, AddAp
         def on_cover_primary_click(button):
             if self.interface_mode in ("Covers", "Carousel") and self.steamgriddb_enabled:
                 show_steamgriddb_picker(self, "cover")
+                return
+            # Without SteamGridDB a click opens the same menu as a right-click (choose a file, remove).
+            self._menu_category = "cover"
+            if self.menu.get_parent():
+                self.menu.unparent()
+            self.menu.set_parent(button)
+            self.menu.popup()
 
         def build_cover_button():
             picture = new_picture()
@@ -10169,7 +9340,18 @@ class AddGame(Gtk.Box, HiDpiMixin, HookEntriesMixin, LaunchArgumentsMixin, AddAp
             picture.set_halign(Gtk.Align.FILL)
             picture.set_valign(Gtk.Align.FILL)
             content, spinner = wrap_with_spinner(picture, dim_shape="cover")
+            hint = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
+                           valign=Gtk.Align.CENTER, can_target=False)
+            hint.add_css_class("cover-hint")
+            hint_icon = Gtk.Image.new_from_icon_name("image-x-generic-symbolic")
+            hint_icon.set_pixel_size(40)
+            hint.append(hint_icon)
+            hint.append(Gtk.Label(label=_("Choose cover art")))
+            overlay = Gtk.Overlay(child=content)
+            overlay.add_overlay(hint)
+            content = overlay
             button = Gtk.Button()
+            button.cover_hint = hint
             button.set_size_request(300, -1)
             button.set_hexpand(True)
             button.set_vexpand(True)
@@ -10869,6 +10051,7 @@ class AddGame(Gtk.Box, HiDpiMixin, HookEntriesMixin, LaunchArgumentsMixin, AddAp
             surface = HiDpiPaintable(texture, 300, 450)
             self.image_cover.set_paintable(surface)
             self.button_cover.remove_css_class("cover-empty")
+            self.button_cover.cover_hint.set_visible(False)
 
         scale = self.device_scale()
 
@@ -10882,6 +10065,7 @@ class AddGame(Gtk.Box, HiDpiMixin, HookEntriesMixin, LaunchArgumentsMixin, AddAp
         else:
             self.image_cover.set_paintable(None)
             self.button_cover.add_css_class("cover-empty")
+            self.button_cover.cover_hint.set_visible(True)
 
     def on_entry_focus_out(self):
         if self._steamgriddb_suggestion_id is not None:
@@ -11841,6 +11025,18 @@ def main():
         if flag in sys.argv:
             sys.exit(run_dialog_process(dialog_class))
 
+    open_tool = None
+    if "--open" in sys.argv:
+        at = sys.argv.index("--open")
+        open_tool = sys.argv[at + 1] if at + 1 < len(sys.argv) else ""
+        del sys.argv[at:at + 2]
+        app = ChoutesPlayApp(open_tool=open_tool)
+        app.register(None)
+        if app.get_is_remote():
+            app.activate_action("open-tool", GLib.Variant("s", open_tool))
+            app.get_dbus_connection().flush_sync(None)
+            sys.exit(0)
+
     start_hidden = "--hide" in sys.argv
     console_mode = "--console" in sys.argv
     edit_mode = "--edit-mode" in sys.argv
@@ -11850,7 +11046,8 @@ def main():
         run_file(sys.argv[1])
         sys.exit(0)
 
-    app = ChoutesPlayApp(start_hidden, console_mode, edit_mode)
+    if open_tool is None:
+        app = ChoutesPlayApp(start_hidden, console_mode, edit_mode)
     app.run(sys.argv)
 
 

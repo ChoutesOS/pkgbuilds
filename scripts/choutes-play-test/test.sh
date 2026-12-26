@@ -96,6 +96,16 @@ grep -qx choutes-play <<<"${added}" && echo "ok    the system update adds choute
   || { echo "FAIL  system update: ${added}"; result=1; }
 rmdir /home/amir/.config/faugus-launcher
 
+# The interface the Settings app uses: read the settings, change one, refuse a bad one.
+as_wafiq() { runuser -u wafiq -- env HOME=/home/wafiq "$@"; }
+as_wafiq choutes-play --settings-get | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["values"]["default-runner"] and d["choices"]["default-runner"]; print("ok    settings read, version", d["version"])' || result=1
+as_wafiq choutes-play --settings-set auto-close-on-launch=true >/dev/null \
+  && grep -q '"auto-close-on-launch": "True"' /home/wafiq/.config/choutes-play/config.json \
+  && echo "ok    a settings change is saved" || { echo "FAIL  settings change"; result=1; }
+if as_wafiq choutes-play --settings-set no-such-setting=1 2>/dev/null; then echo "FAIL  an unknown setting was accepted"; result=1
+else echo "ok    an unknown setting is refused"; fi
+as_wafiq choutes-play --settings-set auto-close-on-launch=false >/dev/null
+
 # Screenshots of Choutes Play with the moved games.
 shot() {   # user name title
   local u="$1" name="$2" title="$3" wid

@@ -8,6 +8,7 @@ from pathlib import Path
 IS_FLATPAK = 'FLATPAK_ID' in os.environ or os.path.exists('/.flatpak-info')
 APPIMAGE_PATH = os.environ.get('APPIMAGE')
 APP_ID = 'com.choutes.ChoutesPlay'
+VERSION = '1.2.0'
 TRAY_BUS_NAME = f'{APP_ID}.Tray'
 
 if IS_FLATPAK:

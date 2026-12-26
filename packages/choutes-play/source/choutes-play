@@ -18,5 +18,8 @@ case "$1" in
 	--game)     exec /usr/bin/python3 -m choutes_play.runner --game "$2";;
 	--run)      msg="$2"; shift 2; exec /usr/bin/python3 -m choutes_play.runner "$msg" "$@";;
 	--daemon)   exec /usr/bin/python3 -m choutes_play.backup_daemon --daemon;;
+	--settings-get|--settings-set|--clear-logs)
+	            exec /usr/bin/python3 -m choutes_play.settings_cli "$@";;
+	--open)     exec /usr/bin/python3 -m choutes_play.launcher "$@";;
 	*)          exec /usr/bin/python3 -m choutes_play.tray_only "$@";;
 esac

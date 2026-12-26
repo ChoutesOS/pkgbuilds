@@ -17,7 +17,7 @@ gi.require_version('Adw', '1')
 from choutes_play.path_manager import CHOUTES_PLAY_PNG_RASTER, AURELIA, STEAM_LIBRARIES, LAZYPEON, GOGDL, GOG_CONFIG, LEGENDARY, LEGENDARY_CONFIG, PathManager, subprocess_env, GAMES_JSON, PRESETS_FILE, COMPATIBILITY_DIRS, CHOUTES_PLAY_STATE_DIR, PROTON_CHOUTES, MANGOHUD_DIR, GAMEMODERUN, ICONS_DIR, COVERS_DIR, FILECHOOSER_FOLDERS_FILE, CONFIG_FILE_DIR, IS_FLATPAK, LAUNCHER_PATH, LAUNCHER_MODULE_ARGS
 from gi.repository import Gtk, Gdk, Gio, GLib, GdkPixbuf, Pango, GObject, Adw
 from choutes_play.steam_setup import aurelia_config_dir, steam_installed_game, steam_installed_mtime
-from choutes_play.core import BNET_INSTALLED, EPIC_INSTALLED, GOG_INSTALLED, GOG_AUTH, bnet_installed_game, epic_error, epic_installed_game, gog_installed_game, set_gog_installed, installed_mtime, game_wm_class, stop_request_path, kill_by_choutes_play_id, ensure_parent_dir, load_json_file, save_json_file, build_lossless_env, expand_path, resolve_protonpath, resolve_game_runner, get_gpus, get_steamgriddb_session, fetch_steamgriddb_candidates, load_json_file_or_none, version_key
+from choutes_play.core import BNET_INSTALLED, EPIC_INSTALLED, GOG_INSTALLED, GOG_AUTH, bnet_installed_game, epic_error, epic_installed_game, gog_installed_game, set_gog_installed, installed_mtime, game_wm_class, stop_request_path, kill_by_choutes_play_id, ensure_parent_dir, load_json_file, save_json_file, build_lossless_env, expand_path, resolve_protonpath, resolve_game_runner, get_gpus, get_steamgriddb_session, fetch_steamgriddb_candidates, load_json_file_or_none, version_key, LATEST_RUNNERS, list_installed_runners
 
 os.environ.setdefault("VK_LOADER_LAYERS_DISABLE", "VK_LAYER_LSFGVK_frame_generation")
 
@@ -2194,38 +2194,11 @@ def quote_desktop_exec_arg(value):
 
 def populate_combobox_with_runners(combobox):
     combobox.append("Choutes Proton", "Choutes Proton ({})".format(_("Default")), "Choutes Proton")
-    combobox.append("Proton-CachyOS Latest", "Proton-CachyOS {}".format(_("Latest")))
-    combobox.append("Proton-GE Latest", "GE-Proton {}".format(_("Latest")))
-    combobox.append("DW-Proton Latest", "DW-Proton {}".format(_("Latest")))
-    combobox.append("Proton-Wineland Latest", "Proton-Wineland {}".format(_("Latest")))
-
-    reserved_names = (
-        "UMU-Latest", "LegacyRuntime",
-        "Proton-GE Latest",
-        "DW-Proton Latest", "Proton-CachyOS Latest",
-        "Proton-Wineland Latest",
-    )
-
+    for runner_id, name in LATEST_RUNNERS:
+        combobox.append(runner_id, "{} {}".format(name, _("Latest")))
     try:
-        flatpak_dir = COMPATIBILITY_DIRS[-1] if len(COMPATIBILITY_DIRS) > 1 else None
-        versions = {}
-        for compat_dir in COMPATIBILITY_DIRS:
-            if not os.path.exists(compat_dir):
-                continue
-            for entry in os.listdir(compat_dir):
-                entry_path = os.path.join(compat_dir, entry)
-                if not os.path.isdir(entry_path):
-                    continue
-                if entry in reserved_names:
-                    if compat_dir == flatpak_dir:
-                        combobox.append(entry_path, f"{entry} ({_('Flatpak')})")
-                    continue
-                if entry not in versions:
-                    versions[entry] = compat_dir
-
-        for version in sorted(versions, key=version_key, reverse=True):
-            label = f"{version} ({_('Flatpak')})" if versions[version] == flatpak_dir else version
-            combobox.append(version, label)
+        for runner_id, name, from_flatpak in list_installed_runners():
+            combobox.append(runner_id, f"{name} ({_('Flatpak')})" if from_flatpak else name)
     except Exception as e:
         print(f"Error accessing the directory: {e}")
 
