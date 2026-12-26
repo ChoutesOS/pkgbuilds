@@ -54,8 +54,11 @@ jobs:
         run: pacman -Syu --noconfirm --needed git
       - uses: actions/checkout@v4
       - name: Build dependencies
+        env:
+          ONLY: ${{ inputs.packages }}
         run: |
-          mapfile -t deps < <(bash scripts/build-deps.sh | sed 's/[<>=].*//' | sort -u)
+          # shellcheck disable=SC2086
+          mapfile -t deps < <(bash scripts/build-deps.sh ${ONLY} | sed 's/[<>=].*//' | sort -u)
           pacman -S --noconfirm --needed "${deps[@]}"
       - name: Build
         env:
@@ -66,7 +69,8 @@ jobs:
           chown -R builder: "${GITHUB_WORKSPACE}" /tmp/out
           for pkgbuild in packages/*/PKGBUILD; do
             dir="$(dirname "${pkgbuild}")"
-            grep -Eq "^arch=\('any'\)" "${pkgbuild}" && continue
+            # without packages given, only the compiled packages; named 'any' packages are built too (for Beta)
+            [[ -z "${ONLY}" ]] && grep -Eq "^arch=\('any'\)" "${pkgbuild}" && continue
             # with packages given, only those folders (a broken source elsewhere does not stop them)
             if [[ -n "${ONLY}" ]] && [[ " ${ONLY} " != *" $(basename "${dir}") "* ]]; then continue; fi
             runuser -u builder -- bash -c "cd '${dir}' && PKGDEST=/tmp/out makepkg --nodeps --force --noconfirm --clean"

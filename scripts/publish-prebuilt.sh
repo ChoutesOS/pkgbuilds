@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Signs and publishes prebuilt x86_64 packages (GitHub Actions, .github/workflows/publish-kernel.yml and publish-compiled.yml).
+# Signs and publishes prebuilt x86_64 and any packages (GitHub Actions, .github/workflows/publish-kernel.yml and publish-compiled.yml).
 # Each package is named with the SHA-256 that its build reported, and is refused if it differs.
 # The current repository database is downloaded and checked; the packages are added to it.
 # A package that is already in the database at the same version is refused, so a published
@@ -30,6 +30,7 @@ WORK="$(mktemp -d)"
 OUT="${WORK:?}/out"
 mkdir -p "${OUT}"
 die() { echo "error: $*" >&2; exit 1; }
+stem() { local b="${1%.pkg.tar.zst}"; echo "${b%-*}"; }   # name-version-release of a package file
 
 [[ -n "${GPG_SIGNING_KEY:-}" ]] || die "the GPG_SIGNING_KEY secret is missing"
 [[ -n "${GH_TOKEN:-}" ]] || die "the PACKAGES_TOKEN secret is missing"
@@ -58,7 +59,7 @@ built=(); names=()
 for it in "${items[@]}"; do
   sum="${it%%:*}"; f="${it#*:}"
   [[ "${sum}" =~ ^[0-9a-f]{64}$ ]] || die "not a SHA-256: ${sum}"
-  [[ "${f}" =~ ^[a-z0-9][a-z0-9.+_-]*-x86_64\.pkg\.tar\.zst$ ]] || die "not an x86_64 package file: ${f}"
+  [[ "${f}" =~ ^[a-z0-9][a-z0-9.+_-]*-(x86_64|any)\.pkg\.tar\.zst$ ]] || die "not an x86_64 or any package file: ${f}"
   [[ -f "${ARTIFACT_DIR}/${f}" ]] || die "${f} is not in the artifact"
   echo "${sum}  ${ARTIFACT_DIR}/${f}" | sha256sum -c --quiet - || die "${f} is not the file that was built and tested"
   if bsdtar -xOf "${ARTIFACT_DIR}/${f}" 2>/dev/null | grep -aq -- '-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
@@ -69,7 +70,7 @@ for it in "${items[@]}"; do
   n="$(awk -F' = ' '$1=="pkgname"{print $2}' <<<"${info}")"
   v="$(awk -F' = ' '$1=="pkgver"{print $2}' <<<"${info}")"
   a="$(awk -F' = ' '$1=="arch"{print $2}' <<<"${info}")"
-  [[ "${f}" == "${n}-${v}-${a}.pkg.tar.zst" && "${a}" == x86_64 ]] || die "${f} does not match its own package details"
+  [[ "${f}" == "${n}-${v}-${a}.pkg.tar.zst" && ( "${a}" == x86_64 || "${a}" == any ) ]] || die "${f} does not match its own package details"
   built+=("${OUT}/${f}"); names+=("${n}")
   echo "ok    ${f}"
 done
@@ -143,7 +144,7 @@ entries="$(bsdtar -tf "${OUT}/${REPO_NAME}.db.tar.zst")"
 old=()
 for p in "${built[@]}"; do
   b="$(basename "${p}")"
-  if grep -q "^${b%-x86_64.pkg.tar.zst}/" <<<"${entries}"; then
+  if grep -q "^$(stem "${b}")/" <<<"${entries}"; then
     die "${b} is already published; a published file is never replaced"
   fi
 done
@@ -173,7 +174,7 @@ done
 entries="$(bsdtar -tf "${OUT}/${REPO_NAME}.db.tar.zst")"
 for p in "${built[@]}"; do
   b="$(basename "${p}")"
-  grep -q "^${b%-x86_64.pkg.tar.zst}/" <<<"${entries}" || die "${b} is not in the new database"
+  grep -q "^$(stem "${b}")/" <<<"${entries}" || die "${b} is not in the new database"
 done
 # Every dependency of the new packages that names an exact version must be met by the repository.
 ddir="${WORK}/db"; mkdir -p "${ddir}"; bsdtar -xf "${OUT}/${REPO_NAME}.db.tar.zst" -C "${ddir}"
@@ -223,7 +224,7 @@ gh release upload "${DB_TAG}" -R "${GH_REPO}" --clobber "${OUT}/${REPO_NAME}-not
   "${OUT}/${REPO_NAME}-index.json" "${OUT}/${REPO_NAME}-files.json"
 # A file leaves the release only when the other channel does not list it either.
 other_entries=""; [[ -z "${other}" ]] || other_entries="$(bsdtar -tf "${other}/${REPO_NAME}.db.tar.zst")"
-in_other() { grep -q "^${1%-x86_64.pkg.tar.zst}/" <<<"${other_entries}"; }
+in_other() { grep -q "^$(stem "$1")/" <<<"${other_entries}"; }
 for f in "${gone[@]}"; do
   in_other "${f}" && { echo "kept (the other channel lists it): ${f}"; continue; }
   echo "removing from the repository: ${f}"
@@ -245,7 +246,7 @@ gpg --batch --verify "${check}/${REPO_NAME}.db.sig" "${check}/${REPO_NAME}.db" 2
 entries="$(bsdtar -tf "${check}/${REPO_NAME}.db")"
 for p in "${built[@]}"; do
   b="$(basename "${p}")"
-  grep -q "^${b%-x86_64.pkg.tar.zst}/" <<<"${entries}" || die "the published database has no ${b}"
+  grep -q "^$(stem "${b}")/" <<<"${entries}" || die "the published database has no ${b}"
   curl -fsSL -o "${check}/${b}" "https://github.com/${GH_REPO}/releases/download/${TAG}/${b}" || die "${b} cannot be downloaded"
   curl -fsSL -o "${check}/${b}.sig" "https://github.com/${GH_REPO}/releases/download/${TAG}/${b}.sig" || die "${b}.sig cannot be downloaded"
   gpg --batch --verify "${check}/${b}.sig" "${check}/${b}" 2>/dev/null || die "${b} as downloaded is not signed correctly"
