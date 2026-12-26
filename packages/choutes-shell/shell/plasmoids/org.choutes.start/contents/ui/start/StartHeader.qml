@@ -1,8 +1,9 @@
-// Start's bottom bar: 64 px, a little darker than the rest, a line on
-// top. On the left the account (picture and name; its menu: account
-// settings in Choutes Settings, Lock, Sign out, Switch user), on the right
-// the power button (Sleep, Shut down, Restart; "Update and ..." when Choutes
-// Update has updates ready, and a dot on the button then).
+// The top of the ChoutesOS Start: the person first. On the left their picture,
+// a greeting for the time of day and their name (its menu: account settings in
+// ChoutesOS Settings, Lock, Sign out, Switch user); on the right the folder
+// buttons of Settings and the power button (Sleep, Shut down, Restart; "Update
+// and ..." when updates are ready, and a dot on the button then). The menus
+// open downwards. A soft band of the accent colour runs behind it.
 import QtQuick
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
@@ -22,18 +23,34 @@ Item {
     readonly property bool updatesReady: backend ? backend.updatesReady === true : false
     readonly property Item accountButton: account
     readonly property Item powerButton: power
+    // room on the left and the right
+    property int padding: 24
+    // the greeting is chosen when Start opens
+    property string greeting: ""
+    function refresh() {
+        const h = new Date().getHours()
+        greeting = h < 5 ? i18nd("choutes_shell_start", "Good evening")
+                 : h < 12 ? i18nd("choutes_shell_start", "Good morning")
+                 : h < 18 ? i18nd("choutes_shell_start", "Good afternoon")
+                 : i18nd("choutes_shell_start", "Good evening")
+    }
+    Component.onCompleted: refresh()
 
-    implicitHeight: 64
+    implicitHeight: 76
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, Tokens.night ? 0.15 : 0.04)
-        // only the bottom corners follow the popup's rounding
-        bottomLeftRadius: ShellTokens.radiusFlyout
-        bottomRightRadius: ShellTokens.radiusFlyout
+        // only the top corners follow the popup's rounding
+        topLeftRadius: ShellTokens.radiusFlyout
+        topRightRadius: ShellTokens.radiusFlyout
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Qt.alpha(ShellTokens.accent, Tokens.night ? 0.22 : 0.14) }
+            GradientStop { position: 1; color: Qt.alpha(ShellTokens.accent, 0.0) }
+        }
     }
     Rectangle {
-        width: parent.width
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: bar.padding; rightMargin: bar.padding }
         height: 1
         color: Tokens.strokeDivider
     }
@@ -41,14 +58,14 @@ Item {
     T.AbstractButton {
         id: account
         objectName: "accountButton"
-        anchors { left: parent.left; leftMargin: 52; verticalCenter: parent.verticalCenter }
-        height: 40
+        anchors { left: parent.left; leftMargin: bar.padding - 8; verticalCenter: parent.verticalCenter }
+        height: 56
         width: Math.min(implicitContentWidth + 24, folderRow.x - x - 8)
         hoverEnabled: true
         focusPolicy: Qt.TabFocus
         Accessible.name: bar.fullName
         Accessible.role: Accessible.ButtonMenu
-        onClicked: accountMenu.popup(account, 0, -accountMenu.implicitHeight - 4)
+        onClicked: accountMenu.popup(account, 0, account.height + 4)
 
         background: Rectangle {
             radius: Tokens.radiusControl
@@ -57,10 +74,10 @@ Item {
         }
         contentItem: Row {
             spacing: 12
-            leftPadding: 12
+            leftPadding: 8
             Item {
-                width: 32
-                height: 32
+                width: 40
+                height: 40
                 anchors.verticalCenter: parent.verticalCenter
                 Rectangle {
                     anchors.fill: parent
@@ -70,7 +87,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: bar.fullName.length > 0 ? bar.fullName.charAt(0).toUpperCase() : ""
-                        font: Tokens.bodyStrong
+                        font: Tokens.subtitle
                         color: ShellTokens.text
                     }
                 }
@@ -79,18 +96,28 @@ Item {
                     anchors.fill: parent
                     source: bar.face
                     radius: width / 2
-                    sourceSize: Qt.size(64, 64)
+                    sourceSize: Qt.size(80, 80)
                     fillMode: Image.PreserveAspectCrop
                     visible: status === Image.Ready
                 }
             }
-            Text {
+            Column {
                 anchors.verticalCenter: parent.verticalCenter
-                text: bar.fullName
-                font: Tokens.body
-                color: ShellTokens.text
-                elide: Text.ElideRight
-                width: Math.min(implicitWidth, Math.max(40, account.width - 68))
+                spacing: 1
+                Text {
+                    text: bar.greeting
+                    font: Tokens.caption
+                    color: ShellTokens.textSecondary
+                    elide: Text.ElideRight
+                    width: Math.min(implicitWidth, Math.max(40, account.width - 76))
+                }
+                Text {
+                    text: bar.fullName
+                    font: Tokens.subtitle
+                    color: ShellTokens.text
+                    elide: Text.ElideRight
+                    width: Math.min(implicitWidth, Math.max(40, account.width - 76))
+                }
             }
         }
     }
@@ -103,14 +130,14 @@ Item {
     T.AbstractButton {
         id: power
         objectName: "powerButton"
-        anchors { right: parent.right; rightMargin: 52; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: bar.padding - 8; verticalCenter: parent.verticalCenter }
         width: 40
         height: 40
         hoverEnabled: true
         focusPolicy: Qt.TabFocus
         Accessible.name: i18nd("choutes_shell_start", "Power")
         Accessible.role: Accessible.ButtonMenu
-        onClicked: powerMenu.popup(power, power.width - powerMenu.implicitWidth, -powerMenu.implicitHeight - 4)
+        onClicked: powerMenu.popup(power, power.width - powerMenu.implicitWidth, power.height + 4)
 
         background: Rectangle {
             radius: Tokens.radiusControl

@@ -5,7 +5,9 @@
 // views are separate files:
 //   start/StartView.qml    StartView { signal requestClose; property string pendingText;
 //                          property var backend; signal requestSearch(string text) }
-//   start10/StartView10.qml  the same, in the Windows 10 look
+//                          the Default taskbar (three islands)
+//   start/DrawerView.qml   the same, for the Side bar (kind "list") and the Dock (kind "grid")
+//   start10/StartView10.qml  the same, with tiles, for the Full Bar
 //   search/SearchView.qml  SearchView { property string query; property var backend;
 //                          signal requestClose; signal requestStart }
 // `backend` is Backend.qml (models, actions), made in the background
@@ -43,9 +45,12 @@ FocusScope {
     property bool startWanted: false
 
     readonly property bool windows10: ShellSettings.windows10
+    // "tiles", "drawer", "grid" or "start": each taskbar style has its own Start
+    readonly property string kind: Logic.startKind(windows10, edge)
     readonly property int tileColumns: Tiles.columnsFor(ShellSettings.startTileColumns, screenWidth)
-    readonly property var size: windows10 ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns)
-                                          : Logic.popupSize(screenWidth, screenHeight, panelHeight)
+    readonly property var size: kind === "tiles" ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns)
+                              : kind === "start" ? Logic.popupSize(screenWidth, screenHeight, panelHeight)
+                              : Logic.drawerSize(edge, screenWidth, screenHeight, panelHeight)
     readonly property Item view: mode === "search" ? searchLoader.item : startLoader.item
     // the view of the mode is made: the panel can show
     readonly property bool ready: mode === "search" ? searchLoader.status === Loader.Ready
@@ -248,9 +253,12 @@ FocusScope {
             anchors.fill: parent
             active: frame.startWanted
             asynchronous: frame.preparing
-            source: frame.windows10 ? "start10/StartView10.qml" : "start/StartView.qml"
+            source: frame.kind === "tiles" ? "start10/StartView10.qml"
+                  : frame.kind === "start" ? "start/StartView.qml" : "start/DrawerView.qml"
             onLoaded: {
                 item.backend = Qt.binding(() => frame.backend)
+                if (item.kind !== undefined)
+                    item.kind = Qt.binding(() => frame.kind === "grid" ? "grid" : "list")
                 if (item.tileColumns !== undefined)
                     item.tileColumns = Qt.binding(() => frame.tileColumns)
             }
