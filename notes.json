@@ -571,6 +571,6 @@
     },
     "choutes-polkit-agent": {
         "1.0.0-1": "New ChoutesOS administrator prompt: when an app asks for your password to make changes, the screen dims and a rust-glass card in the ChoutesOS colours shows the app, who published it and what it will run, with Yes and No.",
-        "1.0.0-2": "The password field has its own eye to show or hide the password, and its own arrow to confirm."
+        "1.0.0-2": "The password field has the ChoutesOS eye to show the password and a closed eye to hide it, the same as the lock and login screens, and its own arrow to confirm."
     }
 }
