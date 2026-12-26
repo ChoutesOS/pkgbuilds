@@ -43,6 +43,9 @@ FocusScope {
     property var backend: null
     // the views are made the first time they are wanted
     property bool startWanted: false
+    // the taskbar's search box shows what is typed, so Search draws no field of its own
+    property bool fieldOnBar: false
+    readonly property string typed: mode === "search" && searchLoader.item ? searchLoader.item.query : ""
 
     readonly property bool windows10: ShellSettings.windows10
     // "tiles", "drawer", "grid" or "start": each taskbar style has its own Start
@@ -298,6 +301,7 @@ FocusScope {
             }
             onLoaded: {
                 item.backend = Qt.binding(() => frame.backend)
+                item.fieldOnBar = Qt.binding(() => frame.fieldOnBar)
                 item.query = pendingQuery
             }
 

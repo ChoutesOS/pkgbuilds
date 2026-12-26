@@ -1,4 +1,5 @@
-// Search, in the same window as Start: the field where Start's box was,
+// Search, in the same window as Start: the field where Start's box was
+// (unseen when the taskbar's search box shows the text instead),
 // results on the left grouped by kind (best match first; apps, settings,
 // files, apps to get from Choutes Store), the chosen result on the right with
 // what can be done with it. Up and Down choose, Enter opens. With nothing
@@ -26,6 +27,8 @@ FocusScope {
 
     property string query: ""
     property var backend: null
+    // the taskbar's search box shows the text: the field here stays, unseen, for the keys
+    property bool fieldOnBar: false
     signal requestClose()
     signal requestStart()
 
@@ -160,8 +163,9 @@ FocusScope {
     // the field, where Start's box is
     Rectangle {
         id: box
-        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 32; rightMargin: 32; topMargin: 24 }
-        height: 36
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 32; rightMargin: 32; topMargin: view.fieldOnBar ? 4 : 24 }
+        height: view.fieldOnBar ? 0 : 36
+        opacity: view.fieldOnBar ? 0 : 1
         radius: ShellTokens.windows10 ? 0 : height / 2
         color: Tokens.fillInputActive
         border.width: 1
