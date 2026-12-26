@@ -101,6 +101,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'weather-apply.js'
         'choutes-weather-settings'
         'choutes-settings-now'
+        'choutes-desktop-reset'
         'choutes-lockscreen.hook'
         'choutes-lockscreen-remove.hook'
         'choutes-favorites-fix'
@@ -213,6 +214,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'cc293376da1646331f74d9a9ec75a0935fdbc53bf9e8be91e66f9e41b1863581'
             '6fe58deb5c2631921b5ae48880da6151d47c09432334178d4bcb390f4d1d4152'
             'a954c7c4e8db203d7f7a1c8b4d002c53cf83ac98191b74959159f3498adcee65'
+            'ce45fb458c2b54861ea4bd6ca5e0455702a46be3b301df69f647891000ba4dba'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
             '6266f84946583838ebfe6700d254d0dbc5d0071135c9fdf3ccc52d0f68244546'
@@ -383,9 +385,13 @@ PY
   install -Dm755 "${srcdir}/choutes-taskbar-autohide" "${pkgdir}/usr/lib/choutes/taskbar-autohide"
   # The settings of Settings as they are now, for the helpers above (Plasma keeps an old copy).
   install -Dm755 "${srcdir}/choutes-settings-now" "${pkgdir}/usr/lib/choutes/settings-now"
+  # A new ChoutesOS layout (Settings), then the desktop started again so it reads the ChoutesOS menus.
+  install -Dm755 "${srcdir}/choutes-desktop-reset" "${pkgdir}/usr/lib/choutes/desktop-reset"
   install -Dm644 "${srcdir}/choutes-tray-tidy.service" "${pkgdir}/usr/lib/systemd/user/choutes-tray-tidy.service"
-  install -d "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants"
-  ln -sf ../choutes-tray-tidy.service "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants/choutes-tray-tidy.service"
+  # Starts with the desktop, also when the desktop is started again (desktop-reset, a crash): the
+  # lock is put back every time.
+  install -d "${pkgdir}/usr/lib/systemd/user/plasma-plasmashell.service.wants"
+  ln -sf ../choutes-tray-tidy.service "${pkgdir}/usr/lib/systemd/user/plasma-plasmashell.service.wants/choutes-tray-tidy.service"
   for _js in "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" "${styles}/styles.js" \
              "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.22.0.js"; do
     [[ "$(grep -c '^ *choutesLock();' "${_js}")" -ge 1 ]] || { echo "${_js##*/} does not lock the desktop" >&2; return 1; }
