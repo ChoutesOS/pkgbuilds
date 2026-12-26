@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
-pkgver=5.2.0
-pkgrel=7
+pkgver=5.3.0
+pkgrel=1
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -14,8 +14,8 @@ replaces=('choutesos-branding')
 depends=('plymouth' 'btrfs-progs' 'snapper')
 backup=('etc/choutes-recovery.conf')
 source=("${pkgname}-assets-${_assetver}.tar.gz"
-        'choutesos-plymouth-v12.1-dark.tar.xz'
-        'choutesos-plymouth-v12.1-light.tar.xz'
+        'choutesos-plymouth-v13-dark.tar.xz'
+        'choutesos-plymouth-v13-light.tar.xz'
         'choutes-project-plymouth-v10-recovery-dark.tar.xz'
         'choutes-project-plymouth-v10-recovery-light.tar.xz'
         'recovery-keys.patch'
@@ -42,15 +42,15 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
         'choutesos-lockup-dark.png'
         'choutesos-grub-logo.png')
 sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
-            '5ca936dd41da573ed8a051913bcb22db6f86323f25da33a7a3feed6a871814e8'
-            '9a38774fa1b6d76590d850c8fa33a1d82a858a8bd54fa8f0f28ec969f93dfb80'
+            '126ed59bd81138ac71fd7f782911dc0571a4020fed448e9c7fb6c7a14e6b1108'
+            '8053cd87580cb46625cc97ba83342be387c33df6c44ec0155fbdf751a417680a'
             '1d1e75ebbe517831971c6af09d0634f318a74f46d2bcf1f015534a7546c3567e'
             'a3febb344a8245f81ef862c5621f1cb3182f40d1bf504af6bfbe711f4a7837c5'
             '8effdc10cbf54dae359df6042daf7db0425ed8c4456c4bc730d71e354f5ecd45'
             '1118fcd4ef887361393aee5a1a770c5560b46bc7847ed0d7b62ac90ea0e0f2c1'
             '61392ebc5505c95980cc0f1bea34326742c757549d75c507da4ac4070906d2e0'
             '289ef1a84ef189d56cf025f8d560354016acdaa476d3cc62e4bf4dab63093d24'
-            '74c77ecee637f6357245dfea7368b31c88b51c0b2afd2e7b1ed419e67411a6d8'
+            'dd219b0d5d9260cd3d773b703be3af2e2d41e8edc9a04b81762d9387f278a502'
             '96e8bec744fd6149bab118c81ffcf1b5f91b3970e31a9bd1b8515e04b616518a'
             '0296a23f2d7c4f79be6ad84cb48dcf52e9847ebd29fc373f54ac28c967df41b9'
             '0f9a583c6ad84238aedaaa93ec424b963e36eb06e83f1b81151a167a83718d97'
@@ -70,7 +70,7 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             'ca9075caf7c6732259540f5a12fec0db9637493931d7a045ffdfa70d41916373'
             '67ec40c390de906e3627d48a116f79140d1ac6d35fc7f22f45e78ddf5a2aeb8a')
 
-# The boot screen of 14 December 2026 (v12.1, by the maintainer, dark and light) with its recovery
+# The boot screen of the maintainer (v12.1 of 14 December 2026, v13 since 5.3.0, dark and light) with its recovery
 # screens, as it is; two changes for ChoutesOS, checked here:
 #   - the check of free space and battery before an update does not run in a chroot (the
 #     installer updates the new system from the installation medium, whose battery does not matter);
@@ -94,16 +94,16 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
 # screens; the number keys (1 2 3) and the letters j k h do nothing any more.
 prepare() {
   # The two archives of the maintainer: the dark theme, the light theme, and the same recovery files.
-  local dark="${srcdir}/choutesos-plymouth-v12.1-dark" light="${srcdir}/choutesos-plymouth-v12.1-light"
+  local dark="${srcdir}/choutesos-plymouth-v13-dark" light="${srcdir}/choutesos-plymouth-v13-light"
   diff -r "${dark}/recovery" "${light}/recovery" >/dev/null || { echo "the recovery files of the two archives differ" >&2; return 1; }
   local odark="${srcdir}/choutes-project-plymouth-v8-recovery-only" olight="${srcdir}/choutes-project-plymouth-v8-recovery-light-only"
   diff -r "${odark}/recovery" "${olight}/recovery" >/dev/null || { echo "the recovery files of the v10 archives differ" >&2; return 1; }
   rm -rf "${srcdir}/plymouth-v12"; mkdir -p "${srcdir}/plymouth-v12"
-  # The themes of v12.1, the recovery files of v10 (5.1.0-8).
+  # The themes of v13, the recovery files of v10 (5.1.0-8).
   cp -a "${dark}/choutesos" "${light}/choutesos-light" "${odark}/recovery" "${srcdir}/plymouth-v12/"
   local r="${srcdir}/plymouth-v12/recovery"
   [[ -d "${srcdir}/plymouth-v12/choutesos" && -d "${srcdir}/plymouth-v12/choutesos-light" && -d "${r}" ]] \
-    || { echo "the boot screen v12.1 is not complete" >&2; return 1; }
+    || { echo "the boot screen v13 is not complete" >&2; return 1; }
   grep -q '^    preflight)$' "${r}/bin/choutes-recovery-ctl" || { echo "choutes-recovery-ctl changed" >&2; return 1; }
   sed -i '/^    preflight)$/a\        if command -v systemd-detect-virt >/dev/null 2>&1 \&\& systemd-detect-virt --chroot --quiet 2>/dev/null; then exit 0; fi' \
     "${r}/bin/choutes-recovery-ctl"
@@ -194,13 +194,16 @@ package() {
     install -Dm644 "${srcdir}/mascot-${pose}-frames.png" "${pkgdir}/usr/share/choutes/mascot/${pose}-frames.png"
   done
 
-  # Boot screen (v12.1): dark (choutesos) and light (choutesos-light), every size of the logo;
+  # Boot screen (v13, 26 December 2026: the water intro at startup and before an update): dark (choutesos) and light (choutesos-light), every size of the logo;
   # /usr/lib/choutes/boot-splash makes the copy for the screens of the computer (choutes-splash)
   # that goes into the boot images, and follows Light or Dark of the login screen.
   local theme v12="${srcdir}/plymouth-v12"
   for theme in choutesos choutesos-light; do
     install -d "${pkgdir}/usr/share/plymouth/themes/${theme}"
     install -m644 "${v12}/${theme}"/* "${pkgdir}/usr/share/plymouth/themes/${theme}/"
+    # Every file of the theme of the maintainer, none left behind.
+    [[ "$(ls "${v12}/${theme}" | wc -l)" == "$(ls "${pkgdir}/usr/share/plymouth/themes/${theme}" | wc -l)" ]] \
+      || { echo "${theme}: not every file was installed" >&2; return 1; }
     [[ -f "${pkgdir}/usr/share/plymouth/themes/${theme}/${theme}.script" ]] || { echo "${theme} has no script" >&2; return 1; }
     grep -q '^have\[1\] = 1;' "${pkgdir}/usr/share/plymouth/themes/${theme}/${theme}.script" || { echo "${theme}: sizes not found" >&2; return 1; }
     grep -q 'CR-OFF' "${pkgdir}/usr/share/plymouth/themes/${theme}/${theme}.script" || { echo "${theme} has no recovery screens" >&2; return 1; }

@@ -1,4 +1,4 @@
-# ChoutesOS boot screen v12.1 (choutesos, choutesos-light): the copy for the screens of
+# ChoutesOS boot screen v13 (choutesos, choutesos-light): the copy for the screens of
 # this computer (choutes-splash) becomes the boot screen; the boot images are made by
 # 90-choutes-boot-setup.hook at the end of the update (or by the installer).
 _splash() {

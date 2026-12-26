@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# ChoutesOS boot screen (Plymouth theme "ChoutesOS" v12.1, dark and light).
+# ChoutesOS boot screen (Plymouth theme "ChoutesOS" v13, dark and light).
 #   boot-splash                 follow Light or Dark of the login screen, then make the
 #                               boot images again when the boot screen changed (choutes-boot-splash.service)
 #   boot-splash --no-initramfs  the same, without making the boot images (the caller makes them)
