@@ -32,6 +32,19 @@ function choutesHiding() {
     return "dodgewindows";
 }
 
+// The glass of the taskbar follows the rust-glass switch of Settings (kdeglobals [ChoutesOS]
+// TransparencyEffects, on when not set): glass when it is on, a solid bar when it is off.
+function choutesOpacity() {
+    try {
+        var settings = ConfigFile("kdeglobals", "ChoutesOS");
+        if (String(settings.readEntry("TransparencyEffects", "true")).toLowerCase() === "false")
+            return "opaque";
+    } catch (error) {
+        print("ChoutesOS: glass " + error);
+    }
+    return "adaptive";
+}
+
 // One round floating bar at the given place ("left", "center" or "right"), as long as its widgets.
 function choutesBar(alignment, location, screen, height, hiding) {
     var bar = new Panel;
@@ -43,6 +56,7 @@ function choutesBar(alignment, location, screen, height, hiding) {
     bar.alignment = alignment;
     bar.height = height > 0 ? height : choutesBarHeight(bar);
     bar.hiding = choutesHiding();
+    bar.opacity = choutesOpacity();
     return bar;
 }
 
@@ -437,6 +451,7 @@ function choutesRightBar(panel) {
             panel.addWidget("org.kde.plasma.notifications");
     }
     panel.hiding = choutesHiding();
+    panel.opacity = choutesOpacity();
     print("ChoutesOS: bar " + panel.id + " updated (hiding " + panel.hiding + ")");
     return true;
 }

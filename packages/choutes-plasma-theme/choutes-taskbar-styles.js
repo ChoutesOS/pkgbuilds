@@ -132,6 +132,7 @@ function choutesStyleLongBar(location, screen, height, floating) {
     bar.alignment = "center";
     bar.height = height > 0 ? height : choutesBarHeight(bar);
     bar.hiding = choutesHiding();
+    bar.opacity = choutesOpacity();
     return bar;
 }
 
@@ -162,6 +163,7 @@ function choutesStyleBuild(style, saved, screen) {
         var dock = choutesBar("center", "bottom", screen, 56);
         choutesStyleApps(dock, saved, false);
         dock.hiding = choutesHiding();
+        dock.opacity = choutesOpacity();
     } else if (style === "side") {
         var side = choutesStyleLongBar("left", screen, 56, false);
         choutesStyleMenu(side, saved, false);

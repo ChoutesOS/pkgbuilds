@@ -2,16 +2,22 @@
 # ChoutesOS: hide the taskbar automatically (on) or always show it (off), for Settings.
 #   taskbar-autohide on|off   sets it (kdeglobals [ChoutesOS] TaskbarAutoHide) and applies it now
 #   taskbar-autohide status   prints on or off
+#   taskbar-autohide apply    applies the auto-hide and the rust-glass switch (kdeglobals [ChoutesOS]
+#                             TransparencyEffects) to the running taskbar; Settings runs it after
+#                             the rust-glass switch changes
 # The taskbar keeps the choice when its style or the look changes (choutesHiding).
 case "$1" in
   on) value=true ;;
   off) value=false ;;
+  apply) value= ;;
   status)
     [ "$(kreadconfig6 --file kdeglobals --group ChoutesOS --key TaskbarAutoHide --default true)" = false ] \
       && echo off || echo on
     exit 0 ;;
-  *) echo "usage: taskbar-autohide on|off|status" >&2; exit 2 ;;
+  *) echo "usage: taskbar-autohide on|off|status|apply" >&2; exit 2 ;;
 esac
-kwriteconfig6 --file kdeglobals --group ChoutesOS --key TaskbarAutoHide --type bool "$value" || exit 1
+if [ -n "$value" ]; then
+  kwriteconfig6 --file kdeglobals --group ChoutesOS --key TaskbarAutoHide --type bool "$value" || exit 1
+fi
 exec dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell \
   org.kde.PlasmaShell.evaluateScript "string:$(cat /usr/share/choutes/taskbar-autohide.js)"
