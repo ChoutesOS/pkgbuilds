@@ -1,0 +1,13 @@
+diff --git a/src/dolphintabwidget.cpp b/src/dolphintabwidget.cpp
+index 54a5d8c..dfda4b4 100644
+--- a/src/dolphintabwidget.cpp
++++ b/src/dolphintabwidget.cpp
+@@ -336,7 +336,7 @@ void DolphinTabWidget::closeTab(const int index)
+ 
+     if (count() < 2) {
+         // Close Dolphin when closing the last tab.
+-        parentWidget()->close();
++        window()->close(); // the tab widget sits inside the ChoutesOS shell, not the window
+         return;
+     }
+ 

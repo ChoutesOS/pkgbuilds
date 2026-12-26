@@ -51,10 +51,12 @@ source=("${_src}.tar.xz::https://raw.githubusercontent.com/ChoutesOS/pkgbuilds/$
         '0011-sidebar-sections.patch'
         '0012-two-panes-button.patch'
         '0013-choutesos-window-buttons.patch'
+        '0014-close-last-tab-closes-window.patch'
         'choutes-files-drive.svg'
         'choutes-files-usb.svg')
 sha256sums=('2e430511f937fad6dc12c6b7787ac724b76155bc94d92b495f97166542a7dd0d'
             '9183717f72c2a937fead2a5819b5d6f400c38b1345e73fa389a456d20d586a16'
+            'SKIP'
             'SKIP'
             'SKIP'
             'SKIP'
