@@ -30,7 +30,7 @@ makedepends=('cmake' 'extra-cmake-modules' 'kdoctools' 'ninja' 'plasma-wayland-p
              'python' 'qt6-tools' 'qt6-wayland')
 optdepends=('dolphin-plugins: Git, Subversion and other version control in Files'
             'ffmpegthumbs: video previews' 'kdegraphics-thumbnailers: PDF and picture previews'
-            'konsole: terminal panel')
+            'choutes-terminal: terminal panel')
 provides=("dolphin=${_dolphin}")
 conflicts=('dolphin')
 replaces=('dolphin')

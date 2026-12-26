@@ -1,0 +1,26 @@
+# Test of Terminal (choutes-terminal) and the fastfetch logo: builds Terminal from its source,
+# replaces an installed konsole with it, checks the parts that open it, and takes screenshots.
+name: Terminal test
+
+on:
+  push:
+    branches: [terminal-and-fastfetch]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, replace konsole, check, screenshots
+        run: docker run --rm --hostname choutesos -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/terminal-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: terminal-test
+          path: out/
+          retention-days: 14

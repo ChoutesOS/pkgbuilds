@@ -18,7 +18,7 @@ CORE=(base filesystem glibc bash coreutils systemd systemd-libs systemd-sysvcomp
       util-linux shadow pam sudo polkit pacman archlinux-keyring linux-firmware mkinitcpio grub efibootmgr
       btrfs-progs snapper snap-pac networkmanager plasma-workspace plasma-desktop plasma-nm
       plasma-pa powerdevil kwin sddm sddm-kcm kscreen systemsettings xdg-desktop-portal
-      xdg-desktop-portal-kde pipewire pipewire-pulse wireplumber mesa flatpak konsole dolphin
+      xdg-desktop-portal-kde pipewire pipewire-pulse wireplumber mesa flatpak choutes-terminal dolphin
       python python-pyqt6 qt6-base qt6-declarative kirigami fastfetch plymouth)
 
 allowed() {

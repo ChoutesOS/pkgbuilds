@@ -1,13 +1,13 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-plasma-theme
 pkgver=0.21.1
-pkgrel=3
+pkgrel=4
 _assets=0.7.0
 _extras=0.11.0
 _glass=1.0.0
 # The Application Launcher of this Plasma version is the base of the ChoutesOS menu.
 _plasma=6.8.2
-pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Konsole profile'
+pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Terminal profile'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later' 'custom:Choutes-Artwork')
@@ -15,7 +15,7 @@ license=('GPL-3.0-or-later' 'custom:Choutes-Artwork')
 conflicts=('choutesos-plasma-theme')
 replaces=('choutesos-plasma-theme')
 install=choutes-plasma-theme.install
-depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'konsole'
+depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'choutes-terminal'
          'choutes-motion>=1.1.0' 'choutes-decoration>=1.1.0' 'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono'
          'choutes-music-widgets' 'choutes-polkit-agent' 'systemd' 'qt6-multimedia-ffmpeg')
 makedepends=('git' 'gtk-update-icon-cache' 'qt6-declarative')
@@ -172,7 +172,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
             '6fd3d8db61877944082bc312dd0fa814b64dd74d761bded3f202629a339bcb29'
             '2f9f697bb669f16fd9c3d34d33f0ccdd32479297e893bc64a1a43b702ab0beba'
-            '47549c20c9ca5953b9f7505ba2502bd8c33d959843870ccda9b00c2de2d89207'
+            'c07e3782b0ee6f18e797875c5034f8a45d67693e275d56a36f1af15bdfbbf86a'
             '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
             '869f255eaf9fcd7ca1de315493c294f207fdabc650ab4915831576069d9d5390'
@@ -227,7 +227,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '66df6985c6b495e28b3afe1d513f390a6cb09cfeda56aff2ca58d196058b729e'
             'bbe5925c3f1d5a7f2ae6727f20fad441757a24a8ed2ef7b0ab7bf58a2e004eb8'
             '27ed0c00ec1ac0ee69beb00dd226ca96102eaf64277699174d36e323397609a5'
-            '1cef176e9d2e504fec7024df0f0891a926a11e816ca51e41d41798b8838eef6a'
+            '2fdec6990344c1c24b6f99a2f900c1bf149170b3aaacf45e1781279b52bede02'
             '374686407ba95cbb6b583dabcba8309c1580365f2b5fe0678990036269ab3689'
             '1a03dce67b2fc947a8ed13178ec03c083fa072b65eb024befef57707684ea693'
             'e4bd96b5632395431a3c99d445299330cf859b9d0324f15ef7a6475981b0922f')
@@ -651,6 +651,10 @@ EOT
   printf '\n[KFileDialog Settings]\nView Style=Detail\nBreadcrumb Navigation=true\nShow Speedbar=true\nPlaces Icons Auto-resize=false\nPlaces Icons Static Size=16\nSpeedbar Width=200\nShow hidden files=false\nSort directories first=true\n' \
     >> "${pkgdir}/etc/xdg/kdeglobals"
   grep -qx 'Breadcrumb Navigation=true' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the file picker is not set" >&2; return 1; }
+  # 2026.12.26: the terminal of ChoutesOS is Terminal (choutes-terminal), for Ctrl+Alt+T,
+  # "Open Terminal" in Files and every app that opens a terminal.
+  printf '\n[General]\nTerminalApplication=choutes-terminal\nTerminalService=choutes-terminal.desktop\n' \
+    >> "${pkgdir}/etc/xdg/kdeglobals"
   # 0.21.1: no yearly request to donate from the desktop's own background service: ChoutesOS
   # is its own desktop (the service reads kded5rc, later versions kded6rc).
   for _kded in kded5rc kded6rc; do
@@ -695,7 +699,7 @@ EOT
     [[ -f "${target}" ]] && grep -qi '#9660f8' "${target}" || { echo "${name} is not ChoutesOS purple" >&2; return 1; }
   done
 
-  # Names shown in System Settings, Konsole, and the sound settings: ChoutesOS. The file
+  # Names shown in System Settings, Terminal, and the sound settings: ChoutesOS. The file
   # names and the IDs stay the same, so the settings of existing users keep working.
   sed -i -e 's/"Name": "Choutes Project Dark"/"Name": "ChoutesOS Dark"/' \
          -e 's/"Description": "Dark global theme for Choutes Project"/"Description": "Dark global theme of ChoutesOS"/' \
@@ -716,6 +720,12 @@ EOT
   sed -i 's/^Name=Choutes Light$/Name=ChoutesOS Light/' "${pkgdir}/usr/share/color-schemes/ChoutesLight.colors"
   sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Description=Choutes$/Description=ChoutesOS/' \
     "${pkgdir}/usr/share/konsole/Choutes.colorscheme" "${pkgdir}/usr/share/konsole/Choutes.profile"
+  # 2026.12.26: Terminal in rust-glass: a see-through, blurred background (solid when the
+  # transparency switch in Settings is off).
+  sed -i -e '/^\[General\]/,/^\[/ s/^Opacity=.*/Opacity=0.86/' -e '/^\[General\]/,/^\[/ s/^Blur=.*/Blur=true/' \
+    "${pkgdir}/usr/share/konsole/Choutes.colorscheme"
+  grep -qx 'Opacity=0.86' "${pkgdir}/usr/share/konsole/Choutes.colorscheme" && grep -qx 'Blur=true' "${pkgdir}/usr/share/konsole/Choutes.colorscheme" \
+    || { echo "the Terminal colours are not rust-glass" >&2; return 1; }
   sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Comment=Choutes icon theme.*/Comment=ChoutesOS icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \
     "${icons}/Choutes/index.theme"
   sed -i -e 's/^Name=Choutes Light$/Name=ChoutesOS Light/' -e 's/^Comment=Choutes light icon theme.*/Comment=ChoutesOS light icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \

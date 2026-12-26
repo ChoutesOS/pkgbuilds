@@ -1,0 +1,7 @@
+post_install() {
+  /usr/lib/choutes/terminal-migrate || true
+}
+
+post_upgrade() {
+  post_install
+}
