@@ -22,6 +22,9 @@ Item {
     // the popup is open, in which mode
     property bool expanded: false
     property string mode: "start"
+    // what is typed in Search: the box on the bar shows it, so there is one field
+    property string typed: ""
+    readonly property bool typing: expanded && mode === "search"
 
     readonly property bool windows10: settings.windows10 === true
     // the taskbar stands on a side of the screen: the buttons are stacked
@@ -178,12 +181,31 @@ Item {
                     tilted: searchBox.hovered
                 }
                 Text {
+                    id: boxText
                     anchors { left: boxGlass.right; leftMargin: 10; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                    text: row.windows10 ? i18nd("choutes_shell_start", "Type here to search") : i18nd("choutes_shell_start", "Search apps and files")
-                    elide: Text.ElideRight
-                    color: Qt.alpha(ShellTokens.taskbarText, 0.72)
+                    text: row.typing && row.typed !== "" ? row.typed
+                        : row.windows10 ? i18nd("choutes_shell_start", "Type here to search") : i18nd("choutes_shell_start", "Search apps and files")
+                    elide: row.typing ? Text.ElideLeft : Text.ElideRight
+                    color: Qt.alpha(ShellTokens.taskbarText, row.typing && row.typed !== "" ? 1 : 0.72)
                     font.family: "Inter"
                     font.pixelSize: 14
+                }
+                // the caret while Search is open: typing goes here
+                Rectangle {
+                    x: boxText.x + (row.typed !== "" ? Math.min(boxText.contentWidth, boxText.width) + 1 : 0)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1.5
+                    height: 16
+                    color: row.windows10 ? ShellTokens.taskbarText : ShellTokens.accent
+                    visible: row.typing
+                    SequentialAnimation on opacity {
+                        running: row.typing
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 1; duration: 0 }
+                        PauseAnimation { duration: 530 }
+                        NumberAnimation { to: 0; duration: 0 }
+                        PauseAnimation { duration: 530 }
+                    }
                 }
             }
         }

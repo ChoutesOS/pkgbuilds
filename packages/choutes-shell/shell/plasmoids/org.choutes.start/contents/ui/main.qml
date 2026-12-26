@@ -333,6 +333,7 @@ PlasmoidItem {
 
         expanded: popup.visible
         mode: frame.mode
+        typed: frame.typed
 
         onStartClicked: root.toggle("start")
         onSearchClicked: root.toggle("search")
@@ -395,6 +396,8 @@ PlasmoidItem {
                 y: root.popupMargin
                 focus: true
                 backend: backendLoader.item
+                // the search box on the bar is the one field; vertical bars have only a button
+                fieldOnBar: !root.vertical && Logic.searchStyle(ShellSettings.searchMode) === "box"
                 onRequestClose: root.closePopup()
                 onClosed: popup.visible = false
             }
