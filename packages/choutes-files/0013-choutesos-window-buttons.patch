@@ -1,0 +1,111 @@
+diff --git a/src/choutes/titlebar/titlebar.cpp b/src/choutes/titlebar/titlebar.cpp
+index c75f273..78132ab 100644
+--- a/src/choutes/titlebar/titlebar.cpp
++++ b/src/choutes/titlebar/titlebar.cpp
+@@ -174,67 +174,70 @@ private:
+         }
+     }
+ 
+-    // The glyphs of the Choutes decoration: 10 px monoline, 1 px strokes on the
+-    // pixel grid; "+" is 12 px.
++    // The "+" is 12 px. The caption glyphs are ChoutesOS's own window button
++    // shapes, the same as the ChoutesOS decoration draws: an 18 px grid,
++    // 1.25 px strokes with round caps and joins.
+     void drawGlyph(QPainter *p, const QColor &ink) const
+     {
+         const qreal dpr = devicePixelRatioF();
+-        const qreal stroke = qMax<qreal>(1.0, qRound(dpr)) / qMax<qreal>(dpr, 0.1);
+-        const qreal half = stroke / 2;
+-        const qreal g = m_kind == NewTab ? 12 : Metrics::captionGlyph;
+         auto snap = [dpr](qreal v) {
+             return std::round(v * dpr) / dpr;
+         };
+-        const QRectF glyph(snap(width() / 2.0 - g / 2), snap(height() / 2.0 - g / 2), g, g);
+ 
+-        QPen pen(ink, stroke);
+-        pen.setCapStyle(Qt::FlatCap);
+-        pen.setJoinStyle(Qt::MiterJoin);
+-        p->setPen(pen);
+-        p->setBrush(Qt::NoBrush);
+-
+-        switch (m_kind) {
+-        case NewTab: {
++        if (m_kind == NewTab) {
++            const qreal stroke = qMax<qreal>(1.0, qRound(dpr)) / qMax<qreal>(dpr, 0.1);
++            const qreal half = stroke / 2;
++            const qreal g = 12;
++            const QRectF glyph(snap(width() / 2.0 - g / 2), snap(height() / 2.0 - g / 2), g, g);
++            QPen pen(ink, stroke);
+             pen.setCapStyle(Qt::RoundCap);
+             p->setPen(pen);
++            p->setBrush(Qt::NoBrush);
+             const qreal cx = glyph.center().x() + half;
+             const qreal cy = glyph.center().y() + half;
+             p->drawLine(QPointF(glyph.left(), cy), QPointF(glyph.right(), cy));
+             p->drawLine(QPointF(cx, glyph.top()), QPointF(cx, glyph.bottom()));
+-            break;
++            return;
+         }
+-        case Minimize: {
+-            const qreal y = snap(glyph.center().y()) + half;
+-            p->drawLine(QPointF(glyph.left(), y), QPointF(glyph.right(), y));
++
++        QPen pen(ink, 1.25);
++        pen.setCapStyle(Qt::RoundCap);
++        pen.setJoinStyle(Qt::RoundJoin);
++        p->setPen(pen);
++        p->setBrush(Qt::NoBrush);
++        p->save();
++        p->translate(snap(width() / 2.0 - 9), snap(height() / 2.0 - 9));
++
++        switch (m_kind) {
++        case Minimize:
++            p->drawLine(QPointF(5.25, 9), QPointF(12.75, 9));
+             break;
+-        }
+-        case Maximize: {
+-            const qreal radius = 1.5;
++        case Maximize:
+             if (m_maximized) {
+                 // restore: a square with a second one behind it, up and right
+-                const QRectF front(glyph.left() + half, glyph.top() + 2 + half, 8 - stroke, 8 - stroke);
+-                p->drawRoundedRect(front, radius, radius);
++                p->drawRoundedRect(QRectF(4.75, 7.25, 6, 6), 1.75, 1.75);
+                 QPainterPath back;
+-                back.moveTo(glyph.left() + 2 + half, glyph.top() + 2);
+-                back.lineTo(glyph.left() + 2 + half, glyph.top() + half + radius);
+-                back.arcTo(QRectF(glyph.left() + 2 + half, glyph.top() + half, 2 * radius, 2 * radius), 180, -90);
+-                back.lineTo(glyph.right() - half - radius, glyph.top() + half);
+-                back.arcTo(QRectF(glyph.right() - half - 2 * radius, glyph.top() + half, 2 * radius, 2 * radius), 90, -90);
+-                back.lineTo(glyph.right() - half, glyph.bottom() - 2 - half);
+-                back.lineTo(glyph.right() - 2, glyph.bottom() - 2 - half);
++                back.moveTo(7.25, 7.24);
++                back.lineTo(7.25, 6.5);
++                back.arcTo(QRectF(7.25, 4.75, 3.5, 3.5), 180, -90);
++                back.lineTo(11.5, 4.75);
++                back.arcTo(QRectF(9.75, 4.75, 3.5, 3.5), 90, -90);
++                back.lineTo(13.25, 9);
++                back.arcTo(QRectF(9.75, 7.25, 3.5, 3.5), 0, -90);
++                back.lineTo(10.76, 10.75);
+                 p->drawPath(back);
+             } else {
+-                p->drawRoundedRect(glyph.adjusted(half, half, -half, -half), radius, radius);
++                p->drawRoundedRect(QRectF(5.25, 5.25, 7.5, 7.5), 2.25, 2.25);
+             }
+             break;
+-        }
+         case Close:
+-            pen.setCapStyle(Qt::RoundCap);
+-            p->setPen(pen);
+-            p->drawLine(glyph.topLeft() + QPointF(half, half), glyph.bottomRight() - QPointF(half, half));
+-            p->drawLine(glyph.topRight() + QPointF(-half, half), glyph.bottomLeft() + QPointF(half, -half));
++            p->drawLine(QPointF(5.75, 5.75), QPointF(12.25, 12.25));
++            p->drawLine(QPointF(12.25, 5.75), QPointF(5.75, 12.25));
++            break;
++        case NewTab:
+             break;
+         }
++        p->restore();
+     }
+ 
+     Kind m_kind;

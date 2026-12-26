@@ -193,6 +193,9 @@ for scheme in ChoutesDark ChoutesLight; do
   [[ ${scheme} == ChoutesDark ]] && icons=Choutes || icons=Choutes-Light
   shot "${scheme}-home" "${scheme}" "${icons}" "" || status=1
   # The pane: section headings, coloured pins, disk use under each drive.
+  # ChoutesOS window buttons: the close button under the pointer, then maximised (restore glyph)
+  shot "${scheme}-buttons" "${scheme}" "${icons}" "" "mousemove 1037 78" || status=1
+  shot "${scheme}-maximized" "${scheme}" "${icons}" "" "mousemove 991 78 click 1 ; sleep 2 ; mousemove 700 600" || status=1
   shot "${scheme}-sidebar" "${scheme}" "${icons}" "" "mousemove 134 487 click 1 ; sleep 1 ; mousemove 700 600" || status=1
   # Right-click a pin, open Folder colour.
   shot "${scheme}-pincolour" "${scheme}" "${icons}" "" "mousemove 134 307 click 3 ; sleep 1 ; key Down Down Down Down ; key Right" || status=1
