@@ -54,6 +54,15 @@ def places(text):
 
 
 def widgets(unit, place):
+    helper = "/usr/lib/choutes/weather-settings"
+    if os.access(helper, os.X_OK):
+        # the desktop's own helper writes kdeglobals [ChoutesOS] and applies it
+        subprocess.run([helper, "unit", {"celsius": "c", "fahrenheit": "f"}.get(unit, "auto")], timeout=15,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if place:
+            subprocess.run([helper, "place", place[2], place[0], place[1]], timeout=15,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
     values = {"city": place[2] if place else "", "latitude": place[0] if place else "",
               "longitude": place[1] if place else ""}
     script = ("desktops().concat(panels()).forEach(function (c) { c.widgets(\"org.choutes.weather\")"

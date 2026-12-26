@@ -12,7 +12,7 @@ import "updatetext.js" as U
 PageScaffold {
     id: page
 
-    crumbs: [{ text: i18nc("@title settings page", "ChoutesOS Update") }]
+    crumbs: [{ text: i18nc("@title settings page", "Updates") }]
 
     readonly property var status: typeof updates !== "undefined" ? updates : null
     property real now: Date.now()
@@ -117,7 +117,7 @@ PageScaffold {
         case "no-space": return i18nc("@info", "There isn't enough free space to update. Free up some space and try again.")
         case "broken": return i18nc("@info", "Some updates can't be installed together. We'll try again later.")
         case "install-failed": return i18nc("@info", "Updates couldn't be installed. Your PC was not changed.")
-        case "interrupted": return i18nc("@info", "An earlier update was interrupted. ChoutesOS Update is repairing it.")
+        case "interrupted": return i18nc("@info", "An earlier update was interrupted. ChoutesOS is repairing it.")
         case "repair-failed": return page.status.errorDetail && page.status.errorDetail.indexOf(" ") < 0
                               ? i18nc("@info %1 is a package name", "An earlier update was interrupted and %1 couldn't be repaired yet. We'll try again.", page.status.errorDetail)
                               : i18nc("@info", "An earlier update was interrupted and couldn't be repaired yet. We'll try again.")
@@ -126,7 +126,7 @@ PageScaffold {
                                : i18nc("@info", "Updates couldn't be installed. We'll try again later.")
         case "firmware-failed": return i18nc("@info", "A firmware update couldn't be installed.")
         case "elevation_denied": return i18nc("@info", "Updates need root access. Type the password of a sudo user to install them.")
-        case "elevation_unavailable": return i18nc("@info", "ChoutesOS Update can't ask for root access here. Sign in as a sudo user and try again.")
+        case "elevation_unavailable": return i18nc("@info", "ChoutesOS can't ask for root access here. Sign in as a sudo user and try again.")
         case "lock_busy": return i18nc("@info", "Another package operation is still running. Try again in a moment.")
         case "rollback_unavailable": return i18nc("@info", "No pre-update restore point is available to roll back to.")
         case "rollback_failed": return i18nc("@info", "Couldn't prepare the system rollback. Your current system was not changed.")
@@ -365,9 +365,10 @@ PageScaffold {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: Theme.s2
                 Button {
-                    // always there: a restart also installs what waits (Plymouth screen)
+                    // only when a system update waits for the restart (Plymouth screen)
                     objectName: "restartNowButton"
-                    accent: page.state_ === "restart" || page.state_ === "armed"
+                    visible: page.state_ === "restart" || page.state_ === "armed"
+                    accent: true
                     enabled: !page.status || !page.status.restarting
                     text: i18nc("@action:button", "Restart now")
                     onClicked: restartDialog.open()
@@ -653,9 +654,9 @@ PageScaffold {
         searchId: "update-optional"
         iconName: "org.choutes.settings-drivers"
         iconFallback: "preferences-system-hardware"
-        title: i18nc("@title settings page", "Optional updates")
-        description: i18nc("@info", "Drivers for your hardware, ChoutesOS kernel")
-        target: "update/drivers"
+        title: i18nc("@title settings page", "Drivers")
+        description: i18nc("@info", "Graphics and hardware drivers")
+        target: "system/drivers"
     }
 
     NavCard {

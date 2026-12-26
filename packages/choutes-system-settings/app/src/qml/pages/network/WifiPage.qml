@@ -52,7 +52,7 @@ PageScaffold {
         visible: !wifi.available
         iconName: "org.choutes.settings-wifi"
         title: i18nc("@info", "No Wi-Fi adapter")
-        message: i18nc("@info", "This PC has no Wi-Fi adapter, or its driver is missing. Check Settings › ChoutesOS Update › Drivers.")
+        message: i18nc("@info", "This PC has no Wi-Fi adapter, or its driver is missing. Check Settings › Updates › Drivers.")
     }
 
     ToggleCard {

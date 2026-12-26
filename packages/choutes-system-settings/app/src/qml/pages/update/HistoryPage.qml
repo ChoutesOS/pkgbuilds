@@ -10,7 +10,7 @@ import "updatetext.js" as U
 PageScaffold {
     id: page
 
-    crumbs: [{ text: i18nc("@title settings page", "ChoutesOS Update"), target: "update" },
+    crumbs: [{ text: i18nc("@title settings page", "Updates"), target: "update" },
              { text: i18nc("@title settings page", "Update history") }]
 
     readonly property var status: typeof updates !== "undefined" ? updates : null
@@ -36,7 +36,7 @@ PageScaffold {
         Layout.fillWidth: true
         visible: page.groups.length === 0
         title: i18nc("@info", "No updates installed yet")
-        message: i18nc("@info", "Updates ChoutesOS Update installs show up here.")
+        message: i18nc("@info", "Updates ChoutesOS installs show up here.")
     }
 
     Repeater {

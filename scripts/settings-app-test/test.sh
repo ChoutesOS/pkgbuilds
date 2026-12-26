@@ -136,3 +136,11 @@ done
 /usr/libexec/choutes-settings/update-channel stable
 cmp -s /tmp/mirrorlist.before "${list}" && echo "Stable: the mirror list is as it was"
 ! /usr/libexec/choutes-settings/update-channel dev 2>/dev/null || { echo "dev accepted"; exit 1; }
+
+# the pictures also go into the log, small, for readers that can't download artifacts
+pacman -S --noconfirm --needed imagemagick >/dev/null 2>&1
+mkdir -p /tmp/small
+for f in "${OUT}"/pages/*.png; do
+  [[ -f "${f}" ]] && magick "${f}" -resize '900x>' -quality 60 "/tmp/small/$(basename "${f%.png}").jpg"
+done
+tar -C /tmp/small -cf - . | base64 -w 120 | sed 's/^/SHOTS64 /'

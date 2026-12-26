@@ -103,7 +103,8 @@ QVariantList AppearanceSettings::scanThemes(const QStringList &folders, const QS
             if (plugin.isEmpty())
                 continue;
             const QString id = plugin.value(QStringLiteral("Id")).toString(entry);
-            if (id.isEmpty() || seen.contains(id))
+            // only ChoutesOS's own looks: the stock ones come with the desktop and can't be removed
+            if (id.isEmpty() || seen.contains(id) || rank(id) > 2)
                 continue;
             seen << id;
             const QString preview = dir.filePath(entry + QLatin1String("/contents/previews/preview.png"));

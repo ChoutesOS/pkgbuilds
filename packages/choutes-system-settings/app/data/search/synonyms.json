@@ -854,7 +854,7 @@
             ]
         },
         {
-            "id": "update/drivers",
+            "id": "system/drivers",
             "terms": [
                 "nvidia",
                 "amd driver",

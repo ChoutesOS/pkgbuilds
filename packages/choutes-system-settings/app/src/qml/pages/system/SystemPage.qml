@@ -44,7 +44,7 @@ PageScaffold {
                 iconName: page.updateState === "restart" || page.updateState === "armed" ? "org.choutes.settings-status-restart"
                         : page.updateState === "error" || updateNotice.text !== "" ? "org.choutes.settings-status-warning"
                         : page.busy ? "org.choutes.settings-status-updating" : "org.choutes.settings-status-ok"
-                title: i18nc("@title", "ChoutesOS Update")
+                title: i18nc("@title", "Updates")
                 text: page.updateText()
                 onClicked: Router.navigate("update")
             }

@@ -277,6 +277,9 @@ QList<PointerSettings::Theme> PointerSettings::findThemes()
             // "-" would be read as an option by the tool that applies it
             if (seen.contains(id) || id == QLatin1String("default") || id.startsWith(QLatin1Char('-')))
                 continue;
+            // only ChoutesOS's own pointers (Choutes-Cursors, Choutes-Cursors-Light)
+            if (!id.startsWith(QLatin1String("Choutes"), Qt::CaseInsensitive))
+                continue;
             const QString path = dir + QLatin1Char('/') + id;
             if (!QFileInfo(path + QStringLiteral("/cursors")).isDir())
                 continue;
@@ -298,10 +301,6 @@ QList<PointerSettings::Theme> PointerSettings::findThemes()
     QCollator collator;
     collator.setCaseSensitivity(Qt::CaseInsensitive);
     std::sort(list.begin(), list.end(), [&collator](const Theme &a, const Theme &b) {
-        const bool choutesA = a.id.startsWith(QLatin1String("ChoutesOS"));
-        const bool choutesB = b.id.startsWith(QLatin1String("ChoutesOS"));
-        if (choutesA != choutesB)
-            return choutesA;
         return collator.compare(a.name, b.name) < 0;
     });
     return list;
@@ -317,7 +316,7 @@ QVariantList PointerSettings::themes() const
 
 QString PointerSettings::theme() const
 {
-    return m_input->group(QStringLiteral("Mouse")).readEntry("cursorTheme", QStringLiteral("breeze_cursors"));
+    return m_input->group(QStringLiteral("Mouse")).readEntry("cursorTheme", QStringLiteral("Choutes-Cursors"));
 }
 
 void PointerSettings::setTheme(const QString &id)

@@ -34,7 +34,7 @@ HeroCard {
          : count > 0 ? i18ncp("@title", "One update ready", "%1 updates ready", count)
          : state_ === "uptodate" ? i18nc("@title", "You're up to date")
          : state_ === "incomplete" ? i18nc("@title", "We couldn't check everything")
-         : i18nc("@title", "ChoutesOS Update")
+         : i18nc("@title", "Updates")
     // when part of it could not be read, that matters more than when it looked
     message: notice.text !== "" ? notice.text
            : state_ === "install" && U.installWait(status) === "battery" ? i18nc("@info", "Plug in your PC to install these updates.")

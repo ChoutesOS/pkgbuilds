@@ -258,6 +258,14 @@ PageScaffold {
     }
     NavCard {
         Layout.fillWidth: true
+        iconName: "com.choutes.ChoutesPlay"
+        iconFallback: "applications-games"
+        title: i18nc("@title settings page", "Choutes Play")
+        description: i18nc("@info", "Proton, game tools, covers and backups")
+        target: "gaming/choutes-play"
+    }
+    NavCard {
+        Layout.fillWidth: true
         iconName: "org.choutes.settings-display"
         iconFallback: "video-display"
         title: i18nc("@title settings page", "Display")

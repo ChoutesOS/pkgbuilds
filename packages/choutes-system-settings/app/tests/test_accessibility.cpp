@@ -242,13 +242,13 @@ private Q_SLOTS:
         QStringList ids;
         for (const auto &t : themes)
             ids << t.id;
-        QCOMPARE(ids, (QStringList{QStringLiteral("ChoutesOS"), QStringLiteral("ChoutesOS-Dark"), QStringLiteral("breeze_cursors")}));
+        // the stock pointer is left out
+        QCOMPARE(ids, (QStringList{QStringLiteral("ChoutesOS"), QStringLiteral("ChoutesOS-Dark")}));
         QVERIFY(themes.first().preview.endsWith(QLatin1String("default/default.svg")));
-        QCOMPARE(themes.last().name, QStringLiteral("Breeze"));
         QVERIFY(themes.at(1).preview.isEmpty());
 
         PointerSettings p;
-        QCOMPARE(p.theme(), QStringLiteral("breeze_cursors"));
+        QCOMPARE(p.theme(), QStringLiteral("Choutes-Cursors"));
         QCOMPARE(p.size(), 24);
         p.setTheme(QStringLiteral("ChoutesOS"));
         QCOMPARE(entry(user(QStringLiteral("kcminputrc")), QStringLiteral("Mouse"), QStringLiteral("cursorTheme")), QStringLiteral("ChoutesOS"));

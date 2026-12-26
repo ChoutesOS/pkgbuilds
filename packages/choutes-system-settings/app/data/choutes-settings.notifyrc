@@ -1,0 +1,9 @@
+[Global]
+IconName=org.choutes.settings
+Comment=Settings
+Name=Settings
+
+[Event/updatesAvailable]
+Name=Updates are ready
+Comment=System updates were found in the background
+Action=Popup

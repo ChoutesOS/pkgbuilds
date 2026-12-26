@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ChoutesOS Update › Advanced options: the hours the PC never restarts on its
+// Updates › Advanced options: how often to look for updates, the hours the PC never restarts on its
 // own, and whether it may restart outside them to finish updating.
 // Pausing is on the main page, as in Windows.
 import QtQuick
@@ -10,7 +10,7 @@ import "updatetext.js" as U
 PageScaffold {
     id: page
 
-    crumbs: [{ text: i18nc("@title settings page", "ChoutesOS Update"), target: "update" },
+    crumbs: [{ text: i18nc("@title settings page", "Updates"), target: "update" },
              { text: i18nc("@title settings page", "Advanced options") }]
 
     readonly property var status: typeof updates !== "undefined" ? updates : null
@@ -31,7 +31,28 @@ PageScaffold {
             page.status.setActiveHours(start, end)
     }
 
-    SectionHeader { text: i18nc("@title:group", "Restarts"); first: true }
+    SectionHeader { text: i18nc("@title:group", "Checking for updates"); first: true }
+
+    ComboCard {
+        id: interval
+        searchId: "check-interval"
+        iconName: "org.choutes.settings-update"
+        iconFallback: "view-refresh"
+        title: i18nc("@title", "Check for updates every")
+        description: i18nc("@info", "ChoutesOS looks for system and app updates in the background and tells you when some are found")
+        enabled: page.status !== null
+        textRole: "text"
+        valueRole: "value"
+        model: [{ text: i18ncp("@item:inlistbox", "%1 hour", "%1 hours", 1), value: 1 },
+                { text: i18ncp("@item:inlistbox", "%1 hour", "%1 hours", 3), value: 3 },
+                { text: i18ncp("@item:inlistbox", "%1 hour", "%1 hours", 6), value: 6 },
+                { text: i18ncp("@item:inlistbox", "%1 hour", "%1 hours", 12), value: 12 },
+                { text: i18ncp("@item:inlistbox", "%1 hour", "%1 hours", 24), value: 24 }]
+        currentIndex: Math.max(0, indexOfValue(page.status ? page.status.checkIntervalHours : 6))
+        onActivated: (index) => page.status.checkIntervalHours = model[index].value
+    }
+
+    SectionHeader { text: i18nc("@title:group", "Restarts") }
 
     Expander {
         searchId: "active-hours"

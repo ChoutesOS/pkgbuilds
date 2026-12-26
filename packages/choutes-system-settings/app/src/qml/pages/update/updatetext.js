@@ -119,7 +119,7 @@ function sourceNotice(u) {
     return u.checkedEverything === false ? "unknown" : ""
 }
 
-// Why "Install now" has to wait: "battery" when ChoutesOS Update holds the
+// Why "Install now" has to wait: "battery" when ChoutesOS holds the
 // install back because the PC runs on a low battery, else "".
 function installWait(u) {
     return u && u.reason === "battery" ? "battery" : ""
@@ -259,7 +259,7 @@ function validActiveHours(start, end) {
 
 // What the firmware page offers for one device update: "armed" (it
 // installs at the next restart), "restart" (downloaded, waiting),
-// "working" (ChoutesOS Update is checking or downloading), else "download".
+// "working" (ChoutesOS is checking or downloading), else "download".
 function firmwareAction(u, deviceId, now) {
     const state = pageState(u, now)
     const fetched = !!u && (u.firmware || []).some(f => f.deviceId === deviceId)

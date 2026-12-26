@@ -192,5 +192,53 @@
             "secours",
             "clé de récupération"
         ]
+    },
+    {
+        "id": "system/restore-points#create-restore-point",
+        "label": "Create a restore point",
+        "label_fr": "Créer un point de restauration",
+        "label_es": "Crear un punto de restauración",
+        "label_de": "Wiederherstellungspunkt erstellen",
+        "label_pt": "Criar um ponto de restauração",
+        "label_it": "Crea un punto di ripristino",
+        "label_uk": "Створити точку відновлення",
+        "keywords": [
+            "restore point",
+            "snapshot",
+            "backup system",
+            "titik pemulihan"
+        ]
+    },
+    {
+        "id": "system/restore-points#restore-points-list",
+        "label": "Go back to a restore point",
+        "label_fr": "Revenir à un point de restauration",
+        "label_es": "Volver a un punto de restauración",
+        "label_de": "Zu einem Wiederherstellungspunkt zurückkehren",
+        "label_pt": "Voltar a um ponto de restauração",
+        "label_it": "Torna a un punto di ripristino",
+        "label_uk": "Повернутися до точки відновлення",
+        "keywords": [
+            "restore",
+            "delete restore point",
+            "undo update",
+            "rollback"
+        ]
+    },
+    {
+        "id": "system/kernel#kernel-running",
+        "label": "Kernel version",
+        "label_fr": "Version du noyau",
+        "label_es": "Versión del kernel",
+        "label_de": "Kernel-Version",
+        "label_pt": "Versão do kernel",
+        "label_it": "Versione del kernel",
+        "label_uk": "Версія ядра",
+        "keywords": [
+            "kernel",
+            "linux-choutes",
+            "uname",
+            "kernel manager"
+        ]
     }
 ]

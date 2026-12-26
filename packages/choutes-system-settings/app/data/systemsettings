@@ -47,6 +47,7 @@ fi
 
 payload=
 module=
+background=
 next=
 own=
 for arg in "$@"; do
@@ -59,6 +60,7 @@ for arg in "$@"; do
     --args) next=payload ;;
     -platform|--platform|-display|--display|-style|--style|-qwindowtitle|--qwindowtitle|-qwindowicon|--qwindowicon|-qwindowgeometry|--qwindowgeometry|-session|--session|-name|--name)
         next=skip ;;
+    --background) background=1 ;;
     --list|--list=*|--help|--help-all|-h|--version|-v|--author|--license) own=1 ;;
     -*) ;;
     *) [ -z "$module" ] && module=$arg ;;
@@ -70,6 +72,9 @@ if [ -n "$own" ]; then
     [ -x "$real" ] && exec "$real" "$@"
     exit 1
 fi
+
+# started at sign-in: no window, only the update checks in the background
+[ -n "$background" ] && [ -z "$module" ] && exec choutes-settings --background
 
 # no module at all: the window the user asked for is ours
 [ -z "$module" ] && exec choutes-settings

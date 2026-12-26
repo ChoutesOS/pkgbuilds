@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The launch screen: who is signed in with the ChoutesOS account and ChoutesOS
-// Update cards beside it, the "Find a setting" pill, the twelve tiles,
+// The launch screen: who is signed in, with the This PC and Updates cards
+// beside it, the "Find a setting" pill, the twelve tiles,
 // and the "For you" cards. Typing anywhere on it lands in the search.
 // The content is at most 1200 px wide, centred.
 import QtQuick
@@ -26,7 +26,7 @@ FocusScope {
     function focusSearch(text) { search.startTyping(text) }
 
     function scrollToAnchor(anchor) {
-        const target = anchor === "choutes-account" ? accountCard
+        const target = anchor === "this-pc" ? thisPcCard
                      : anchor === "update" ? updateCard
                      : anchor === "your-device" || anchor === "make-it-yours" || anchor === "bluetooth-devices"
                        ? findCard(forYou, anchor) : null
@@ -138,8 +138,8 @@ FocusScope {
                     columns: home.width >= 680 ? 2 : 1
                     columnSpacing: Theme.s4
                     rowSpacing: Theme.s4
-                    ChoutesAccountCard {
-                        id: accountCard
+                    ThisPcCard {
+                        id: thisPcCard
                         Layout.fillHeight: true
                         Layout.fillWidth: !hero.wide
                         Layout.preferredWidth: hero.wide ? 300 : -1

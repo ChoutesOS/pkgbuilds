@@ -74,7 +74,7 @@ PageScaffold {
         Layout.bottomMargin: Theme.s3
         open: page.showResult && !storage.cleaning && page.problem !== "cancelled"
         severity: page.problem === "" ? "success" : "warning"
-        title: page.problem === "busy" ? i18nc("@info", "ChoutesOS Update is busy")
+        title: page.problem === "busy" ? i18nc("@info", "ChoutesOS is busy")
              : page.problem === "denied" ? i18nc("@info", "This needs root access")
              : page.problem !== "" ? i18nc("@info", "Some files couldn't be deleted")
              : i18nc("@info %1 is a size", "%1 freed", storage.formatSize(Math.max(0, page.freed)))

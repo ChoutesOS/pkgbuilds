@@ -5,6 +5,7 @@
 #include <KConfigGroup>
 #include <KConfigWatcher>
 #include <KPluginMetaData>
+#include <KSharedConfig>
 #include <QCollator>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -239,22 +240,34 @@ void TaskbarSettings::setAlignment(const QString &mode)
     queue([mode](const State &s) { return alignmentOps(s, mode); });
 }
 
+// The ChoutesOS taskbar hides when a window covers it unless kdeglobals
+// [ChoutesOS] TaskbarAutoHide is false; choutes-plasma-theme's helper writes
+// the key and applies it to every bar.
 bool TaskbarSettings::autoHide() const
 {
-    if (m_hyprland)
-        return shellBool("AutoHide", false);
-    const Panel *p = mainPanel(m_state);
-    return p && TaskbarLogic::autoHide(*p);
+    KSharedConfig::Ptr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+    globals->reparseConfiguration();
+    return globals->group(QStringLiteral("ChoutesOS")).readEntry("TaskbarAutoHide", true);
 }
 
 void TaskbarSettings::setAutoHide(bool on)
 {
-    if (m_hyprland) {
-        if (on != autoHide())
-            writeShell("AutoHide", on);
+    if (on == autoHide())
+        return;
+    const QString helper = QStringLiteral("/usr/lib/choutes/taskbar-autohide");
+    if (QFileInfo(helper).isExecutable()) {
+        auto *p = new QProcess(this);
+        connect(p, &QProcess::finished, this, [this, p] {
+            p->deleteLater();
+            Q_EMIT changed();
+        });
+        p->start(helper, {on ? QStringLiteral("on") : QStringLiteral("off")});
         return;
     }
-    queue([on](const State &s) { return autoHideOps(s, on); });
+    KConfigGroup g = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("ChoutesOS"));
+    g.writeEntry("TaskbarAutoHide", on, KConfig::Notify);
+    g.sync();
+    Q_EMIT changed();
 }
 
 // The edge is the panel's on Plasma (moved by hand, it still says where it

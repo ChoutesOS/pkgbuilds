@@ -53,7 +53,7 @@ PageScaffold {
         iconFallback: "system-software-update"
         title: i18nc("@label", "Security updates")
         description: page.updatesOk || page.updating
-                     ? i18nc("@info", "ChoutesOS Update installs security fixes as soon as they come out")
+                     ? i18nc("@info", "ChoutesOS installs security fixes as soon as they come out")
                      : i18nc("@info", "Some updates are waiting. Install them to stay protected.")
         target: "update"
         SecurityStatus {

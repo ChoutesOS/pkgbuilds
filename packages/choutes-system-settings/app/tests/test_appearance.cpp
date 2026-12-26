@@ -346,12 +346,12 @@ private Q_SLOTS:
         QStringList ids;
         for (const QVariant &v : list)
             ids << v.toMap().value(QStringLiteral("id")).toString();
-        QCOMPARE(ids, (QStringList{QStringLiteral("org.choutes.night.desktop"), QStringLiteral("org.choutes.day.desktop"), QStringLiteral("org.kde.breeze.desktop")}));
+        // the stock look is left out
+        QCOMPARE(ids, (QStringList{QStringLiteral("org.choutes.night.desktop"), QStringLiteral("org.choutes.day.desktop")}));
         QVERIFY(list.at(1).toMap().value(QStringLiteral("current")).toBool());
         QVERIFY(list.at(1).toMap().value(QStringLiteral("preview")).toUrl().isLocalFile());
         QVERIFY(!list.at(0).toMap().value(QStringLiteral("preview")).toUrl().isValid());
         QVERIFY(list.at(0).toMap().value(QStringLiteral("choutes")).toBool());
-        QVERIFY(!list.at(2).toMap().value(QStringLiteral("choutes")).toBool());
     }
 
     void modes()

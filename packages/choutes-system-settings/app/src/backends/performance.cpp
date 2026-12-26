@@ -7,6 +7,8 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QFile>
+#include <QFileInfo>
+#include <QProcess>
 #include <QRegularExpression>
 
 namespace {
@@ -153,6 +155,10 @@ void PerformanceSettings::writeTransparency(bool on)
     // ChoutesOS's surfaces follow the key; without the compositor's blur and
     // contrast Plasma's panels and menus are drawn opaque too
     writePlugins(KSharedConfig::openConfig(QStringLiteral("kwinrc")), kwinEffects(QStringLiteral("transparency")), on);
+    // the running taskbar turns glass or solid at once
+    const QString taskbar = QStringLiteral("/usr/lib/choutes/taskbar-autohide");
+    if (QFileInfo(taskbar).isExecutable())
+        QProcess::startDetached(taskbar, {QStringLiteral("apply")});
 }
 
 bool PerformanceSettings::isPlasmaSession(const QString &currentDesktop)

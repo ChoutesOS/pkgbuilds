@@ -439,7 +439,11 @@ DeviceInfo::Facts DeviceInfo::read(const QString &root)
     f.penAndTouch = parseInputDevices(readText(root, QStringLiteral("proc/bus/input/devices"), 1 << 20));
     f.deviceId = deviceIdOf(readLine(root, QStringLiteral("etc/machine-id")));
 
-    QString osRelease = readText(root, QStringLiteral("etc/os-release"));
+    // ChoutesOS's own copy first: an Arch "filesystem" update can put Arch's
+    // os-release back in /etc until the ChoutesOS hook runs again
+    QString osRelease = readText(root, QStringLiteral("usr/share/choutes/os-release"));
+    if (osRelease.isEmpty())
+        osRelease = readText(root, QStringLiteral("etc/os-release"));
     if (osRelease.isEmpty())
         osRelease = readText(root, QStringLiteral("usr/lib/os-release"));
     const auto os = parseOsRelease(osRelease);

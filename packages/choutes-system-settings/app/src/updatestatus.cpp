@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "updatestatus.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
@@ -543,6 +545,26 @@ QVariantList UpdateStatus::parseAptHistory(const QByteArray &log, int limit)
     if (entries.size() > limit)
         entries.erase(entries.begin() + limit, entries.end());
     return entries;
+}
+
+int UpdateStatus::checkIntervalHours()
+{
+    // another program (Software, or this page in the window) may have just changed it
+    auto config = KSharedConfig::openConfig(QStringLiteral("choutesrc"));
+    config->reparseConfiguration();
+    const int hours = config->group(QStringLiteral("Updates")).readEntry("CheckIntervalHours", 6);
+    return std::clamp(hours, 1, 24);
+}
+
+void UpdateStatus::setCheckIntervalHours(int hours)
+{
+    hours = std::clamp(hours, 1, 24);
+    if (hours == checkIntervalHours())
+        return;
+    auto group = KSharedConfig::openConfig(QStringLiteral("choutesrc"))->group(QStringLiteral("Updates"));
+    group.writeEntry("CheckIntervalHours", hours, KConfig::Notify);
+    group.sync();
+    Q_EMIT intervalChanged();
 }
 
 void UpdateStatus::checkNow()

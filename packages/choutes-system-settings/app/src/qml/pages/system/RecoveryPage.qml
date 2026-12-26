@@ -9,11 +9,8 @@ import org.choutes.settings
 PageScaffold {
     id: page
 
-    // the handbook page on making a ChoutesOS USB stick, in the user's language
-    readonly property bool french: Qt.locale().name.startsWith("fr")
-    readonly property string usbStickUrl: french
-        ? "https://github.com/ChoutesOS/handbook/blob/main/fr/01-installer.md"
-        : "https://github.com/ChoutesOS/handbook/blob/main/en/01-installing.md"
+    // the Help Center page on making a ChoutesOS USB stick
+    readonly property string usbStickUrl: "https://help.choutes.com/usb.html"
     // what went wrong last, for the bar at the top
     property string problem: ""
     // nothing restarts or goes back while apt is putting files back

@@ -58,12 +58,12 @@ const CheckWords checkWords[] = {
     {"display-screens", kli18n("Screens"), kli18n("Checking your screens…"),
      kli18n("Every screen that is plugged in is on."), kli18n("A screen is plugged in but shows nothing."),
      kli18n("The screen layout was reset.")},
-    {"update-service", kli18n("Update schedule"), kli18n("Checking that ChoutesOS Update runs on its own…"),
-     kli18n("ChoutesOS Update checks for updates on its own."),
-     kli18n("ChoutesOS Update does not check for updates on its own."),
-     kli18n("ChoutesOS Update checks for updates on its own again.")},
+    {"update-service", kli18n("Update schedule"), kli18n("Checking that ChoutesOS runs on its own…"),
+     kli18n("ChoutesOS checks for updates on its own."),
+     kli18n("ChoutesOS does not check for updates on its own."),
+     kli18n("ChoutesOS checks for updates on its own again.")},
     {"update-state", kli18n("Last update"), kli18n("Checking the last update…"), kli18n("The last update went well."),
-     kli18n("The last update did not finish."), kli18n("ChoutesOS Update is looking for updates again.")},
+     kli18n("The last update did not finish."), kli18n("ChoutesOS is looking for updates again.")},
     {"update-packages", kli18n("Installed software"), kli18n("Checking for an install that stopped half way…"),
      kli18n("No install was left half done."), kli18n("An install stopped half way."),
      kli18n("The install that stopped was finished.")},
@@ -90,13 +90,13 @@ const RemedyWords remedyWords[] = {
     {"restart-bluetooth", kli18n("Restart the Bluetooth service")},
     {"restart-printing", kli18n("Restart the printing service")},
     {"resume-printers", kli18n("Start the paused printers again")},
-    {"repair-updates", kli18n("Repair ChoutesOS Update")},
+    {"repair-updates", kli18n("Repair updates")},
 };
 
 // Problems ChoutesOS cannot fix itself: what to do instead.
 const RemedyWords adviceWords[] = {
     {"plug-in-audio", kli18n("No speakers or headphones were found. Plug them in or turn them on, then try again.")},
-    {"audio-driver", kli18n("Your PC has a sound chip, but its driver or firmware did not start it. Install the updates in System > ChoutesOS Update and restart. If it stays silent, ask for help in ChoutesOS Community or on Discord.")},
+    {"audio-driver", kli18n("Your PC has a sound chip, but its driver or firmware did not start it. Install the updates in System > ChoutesOS and restart. If it stays silent, ask for help in ChoutesOS Community or on Discord.")},
     {"sign-in", kli18n("This network asks you to sign in. Open your browser to see its sign-in page.")},
     {"no-adapter", kli18n("No Bluetooth adapter was found. If your PC has one, it may be turned off in its firmware settings.")},
     {"hardware-switch", kli18n("Bluetooth is turned off by a switch or a key on your PC. Turn it on there, or turn off airplane mode.")},
@@ -181,7 +181,7 @@ QString Troubleshooter::title() const
     if (m_name == QLatin1String("printer"))
         return i18nc("@title troubleshooter", "Printer");
     if (m_name == QLatin1String("update"))
-        return i18nc("@title troubleshooter", "ChoutesOS Update");
+        return i18nc("@title troubleshooter", "Updates");
     if (m_name == QLatin1String("bluetooth"))
         return i18nc("@title troubleshooter", "Bluetooth");
     if (m_name == QLatin1String("display"))

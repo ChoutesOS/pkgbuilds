@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Personalization > Themes: what the theme in use is made of (background,
 // colour, sounds, mouse pointer, each leading to its page), then the
-// themes to choose from: ChoutesOS's own first, then any other installed
-// theme. Applying a theme keeps the taskbar and the desktop as they are.
+// ChoutesOS themes to choose from. Applying a theme keeps the taskbar and the desktop as they are.
 import QtQuick
 import QtQuick.Layouts
 import org.choutes.settings
@@ -32,7 +31,6 @@ PageScaffold {
                                      .split(/[._-]+/).filter((w) => w !== "")
         return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
     }
-    readonly property bool hasOthers: looks.themes.some((t) => !t.choutes)
 
     RowLayout {
         Layout.fillWidth: true
@@ -113,17 +111,6 @@ PageScaffold {
         appearance: looks
         wallpaper: page.choutesWallpaper
         property string searchId: "change-theme"
-    }
-
-    SectionHeader {
-        visible: page.hasOthers
-        text: i18nc("@title:group", "More themes")
-    }
-    ThemesChoice {
-        Layout.fillWidth: true
-        visible: page.hasOthers
-        appearance: looks
-        choutes: false
     }
 
     SectionHeader { text: i18nc("@title:group", "Related settings") }

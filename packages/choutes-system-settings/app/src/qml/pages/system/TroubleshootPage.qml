@@ -53,7 +53,7 @@ PageScaffold {
     ButtonCard {
         iconName: "org.choutes.settings-choutes-update"
         iconFallback: "system-software-update"
-        title: i18nc("@title troubleshooter", "ChoutesOS Update")
+        title: i18nc("@title troubleshooter", "Updates")
         description: i18n("Find and fix problems that keep updates from installing")
         searchId: "update"
         buttonText: i18nc("@action:button run a troubleshooter", "Run")

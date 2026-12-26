@@ -1,35 +1,34 @@
 [
     {
-        "id": "home#choutes-account",
-        "label": "ChoutesOS account",
-        "label_fr": "Compte ChoutesOS",
-        "label_es": "Cuenta de ChoutesOS",
-        "label_de": "ChoutesOS-Konto",
-        "label_pt": "Conta ChoutesOS",
-        "label_it": "Account ChoutesOS",
-        "label_uk": "Обліковий запис ChoutesOS",
+        "id": "home#this-pc",
+        "label": "This PC",
+        "label_fr": "Ce PC",
+        "label_es": "Este equipo",
+        "label_de": "Dieser PC",
+        "label_pt": "Este PC",
+        "label_it": "Questo PC",
+        "label_uk": "Цей ПК",
         "keywords": [
-            "account",
-            "sign in",
-            "online accounts",
-            "cloud"
+            "choutesos version",
+            "edition",
+            "device model",
+            "about this pc"
         ],
         "keywords_fr": [
-            "compte",
-            "se connecter",
-            "comptes en ligne",
-            "cloud"
+            "version de choutesos",
+            "édition",
+            "modèle de l'appareil"
         ]
     },
     {
         "id": "home#update",
-        "label": "ChoutesOS Update status",
-        "label_fr": "État de ChoutesOS Update",
-        "label_es": "Estado de ChoutesOS Update",
-        "label_de": "ChoutesOS Update-Status",
-        "label_pt": "Status do ChoutesOS Update",
-        "label_it": "Stato di ChoutesOS Update",
-        "label_uk": "Стан ChoutesOS Update",
+        "label": "Update status",
+        "label_fr": "État des mises à jour",
+        "label_es": "Estado de las actualizaciones",
+        "label_de": "Update-Status",
+        "label_pt": "Status das atualizações",
+        "label_it": "Stato degli aggiornamenti",
+        "label_uk": "Стан оновлень",
         "keywords": [
             "up to date",
             "last checked",

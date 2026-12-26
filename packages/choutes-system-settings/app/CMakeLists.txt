@@ -239,6 +239,9 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/data/icons)
     install(DIRECTORY data/icons/ DESTINATION ${KDE_INSTALL_ICONDIR})
 endif()
 
+# The notification of the background update check.
+install(FILES data/choutes-settings.notifyrc DESTINATION ${KDE_INSTALL_KNOTIFYRCDIR})
+
 # Account pictures to choose from.
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/data/icons-avatars)
     install(DIRECTORY data/icons-avatars/ DESTINATION ${KDE_INSTALL_DATADIR}/choutes-settings/avatars)

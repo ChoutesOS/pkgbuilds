@@ -568,6 +568,16 @@ void Recovery::createRestorePoint(const QString &name)
     });
 }
 
+void Recovery::deleteRestorePoint(int number)
+{
+    if (number <= 0 || m_busy || m_createState == QLatin1String("working"))
+        return;
+    runAsAdmin(QStringLiteral("snapshot-restore"), {QStringLiteral("delete"), QString::number(number)}, [this](int, const QByteArray &) {
+        m_snapshotsState = QStringLiteral("idle");
+        loadSnapshots();
+    });
+}
+
 void Recovery::resetCreate()
 {
     if (m_createState == QLatin1String("working"))

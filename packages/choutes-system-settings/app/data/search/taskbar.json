@@ -133,14 +133,12 @@
                 "center",
                 "centre",
                 "left",
-                "start button on the left",
-                "windows 10 style"
+                "start button on the left"
             ],
             "keywords_fr": [
                 "centre",
                 "gauche",
-                "bouton démarrer à gauche",
-                "style windows 10"
+                "bouton démarrer à gauche"
             ]
         },
         {
@@ -376,6 +374,24 @@
             "keywords_fr": [
                 "historique de recherche",
                 "recherches récentes"
+            ]
+        },
+        {
+            "id": "personalization/taskbar#taskbar-style",
+            "label": "Taskbar style",
+            "label_fr": "Style de la barre des tâches",
+            "label_es": "Estilo de la barra de tareas",
+            "label_de": "Taskleistenstil",
+            "label_pt": "Estilo da barra de tarefas",
+            "label_it": "Stile della barra delle applicazioni",
+            "label_uk": "Стиль панелі завдань",
+            "keywords": [
+                "dock",
+                "side bar",
+                "full bar",
+                "islands",
+                "gaya taskbar",
+                "gaya bar tugas"
             ]
         }
     ]

@@ -69,7 +69,7 @@
             ]
         },
         {
-            "id": "update/drivers#driver-updates",
+            "id": "system/drivers#driver-updates",
             "label": "Driver updates",
             "label_fr": "Mises à jour des pilotes",
             "label_es": "Actualizaciones de controladores",
@@ -97,7 +97,7 @@
             ]
         },
         {
-            "id": "update/drivers#other-updates",
+            "id": "system/drivers#other-updates",
             "label": "ChoutesOS kernel (optional update)",
             "label_fr": "Noyau ChoutesOS (mise à jour facultative)",
             "label_es": "Kernel de ChoutesOS (actualización opcional)",
@@ -112,6 +112,28 @@
             "keywords_fr": [
                 "noyau",
                 "écran d'erreur"
+            ]
+        },
+        {
+            "id": "update/advanced#check-interval",
+            "label": "Check for updates every",
+            "label_fr": "Rechercher des mises à jour toutes les",
+            "label_es": "Buscar actualizaciones cada",
+            "label_de": "Nach Updates suchen alle",
+            "label_pt": "Procurar atualizações a cada",
+            "label_it": "Cerca aggiornamenti ogni",
+            "label_uk": "Перевіряти оновлення кожні",
+            "keywords": [
+                "update check",
+                "how often",
+                "automatic updates",
+                "6 hours",
+                "semak kemas kini"
+            ],
+            "keywords_fr": [
+                "vérification des mises à jour",
+                "fréquence",
+                "mises à jour automatiques"
             ]
         }
     ]

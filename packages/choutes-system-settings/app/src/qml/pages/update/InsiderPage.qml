@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ChoutesOS Update › Update channel: Stable (the default, the updates ChoutesOS
+// Updates › Update channel: Stable (the default, the updates ChoutesOS
 // tested) or Beta (newer ChoutesOS updates before they are tested). The tool
 // update-channel switches the ChoutesOS mirror list. Going back to Stable
-// downgrades nothing.
+// downgrades nothing. Beta is chosen only after its risks are accepted in
+// a dialog, which also thanks the tester.
 import QtQuick
 import QtQuick.Layouts
 import org.choutes.settings
@@ -10,7 +11,7 @@ import org.choutes.settings
 PageScaffold {
     id: page
 
-    crumbs: [{ text: i18nc("@title settings page", "ChoutesOS Update"), target: "update" },
+    crumbs: [{ text: i18nc("@title settings page", "Updates"), target: "update" },
              { text: i18nc("@title settings page", "Update channel") }]
 
     readonly property var status: typeof updates !== "undefined" ? updates : null
@@ -21,6 +22,14 @@ PageScaffold {
     function choose(name) {
         if (!page.status || name === page.channel)
             return
+        if (name === "beta") {
+            betaDialog.open()
+            return
+        }
+        switchTo(name)
+    }
+
+    function switchTo(name) {
         page.failure = ""
         page.leaving = name === "stable"
         page.status.setChannel(name)
@@ -42,7 +51,7 @@ PageScaffold {
         closable: false
         severity: "warning"
         title: i18nc("@info", "You're on Beta")
-        message: i18nc("@info", "This PC gets ChoutesOS updates before they are tested. Something may not work right.")
+        message: i18nc("@info", "This PC gets ChoutesOS updates before they are tested. Something may not work right. Thank you for testing, and for telling us about the problems you find.")
     }
 
     InfoBar {
@@ -52,7 +61,7 @@ PageScaffold {
         severity: "error"
         title: i18nc("@info", "The channel wasn't changed")
         message: page.failure === "cancelled" ? i18nc("@info", "The password wasn't entered. Try again.")
-                                              : i18nc("@info", "ChoutesOS Update couldn't change the channel. Try again later.")
+                                              : i18nc("@info", "ChoutesOS couldn't change the channel. Try again later.")
         onClosed: page.failure = ""
     }
 
@@ -85,6 +94,50 @@ PageScaffold {
         enabled: page.status !== null && !page.status.channelBusy
         checked: page.channel === "beta"
         onClicked: { page.choose("beta"); checked = Qt.binding(() => page.channel === "beta") }
+    }
+
+    ContentDialog {
+        id: betaDialog
+        title: i18nc("@title:window", "Join the Beta channel?")
+        primaryText: i18nc("@action:button", "Accept and join Beta")
+        closeText: i18nc("@action:button", "Stay on Stable")
+        primaryEnabled: accept.checked
+        onOpened: accept.checked = false
+        onAccepted: page.switchTo("beta")
+
+        Text {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 480
+            wrapMode: Text.WordWrap
+            font: Theme.body
+            color: Theme.text
+            text: i18nc("@info", "Beta gets new ChoutesOS updates before they are tested. Know the risks first:")
+        }
+        Text {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.s3
+            wrapMode: Text.WordWrap
+            font: Theme.body
+            color: Theme.textSecondary
+            text: i18nc("@info a list, one risk per line",
+                        "• An app or a setting may stop working for a while.\n"
+                        + "• An update may need another update soon after to fix it.\n"
+                        + "• In rare cases ChoutesOS may not start; a restore point can take it back.\n"
+                        + "• Back up the files you can't lose.")
+        }
+        Text {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.s3
+            wrapMode: Text.WordWrap
+            font: Theme.body
+            color: Theme.text
+            text: i18nc("@info", "Thank you for helping to test ChoutesOS. When something goes wrong, please report it so it is fixed before it reaches everyone.")
+        }
+        NetworkCheckBox {
+            id: accept
+            Layout.topMargin: Theme.s4
+            text: i18nc("@option:check", "I understand the risks and want Beta updates")
+        }
     }
 
     Connections {

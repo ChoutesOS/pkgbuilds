@@ -105,6 +105,8 @@ public:
     Q_INVOKABLE void resetGoBack();
     Q_INVOKABLE void createRestorePoint(const QString &name);
     Q_INVOKABLE void resetCreate();
+    // the list is read again after it
+    Q_INVOKABLE void deleteRestorePoint(int number);
     Q_INVOKABLE void resetSettings(bool keepWallpaper);
     Q_INVOKABLE void undoReset();
     Q_INVOKABLE void cancelReset();

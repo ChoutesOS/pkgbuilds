@@ -36,7 +36,7 @@ QString descriptionOf(const QString &id)
     if (id == QLatin1String("windows"))
         return i18n("Run programs made for Windows");
     if (id == QLatin1String("kernel"))
-        return i18n("A kernel tuned for games and a quick desktop. Turn it on in ChoutesOS Update.");
+        return i18n("A kernel tuned for games and a quick desktop. Turn it on in Updates.");
     if (id.startsWith(QLatin1String("lang-")))
         return i18n("Menus, spelling and the dictionary in this language");
     return {};

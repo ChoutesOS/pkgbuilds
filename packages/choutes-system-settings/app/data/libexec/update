@@ -71,7 +71,7 @@ def pending_rows(updates, shared):
     rows = []
     for u in updates:
         rows.append({"name": u["name"], "from": u.get("old", ""), "to": u.get("new", ""),
-                     "origin": "ChoutesOS" if u.get("repo") == "choutes" else "Arch Linux",
+                     "origin": "ChoutesOS" if u.get("repo") == "choutes" else "System",
                      "kind": kind(u["name"], shared), "size": int(u.get("bytes") or 0),
                      "replaces": u.get("replaces", ""),
                      # ChoutesOS applications alone install at once; everything else at the next start

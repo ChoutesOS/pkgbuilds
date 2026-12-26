@@ -93,6 +93,8 @@ class UpdateStatus : public QObject
     Q_PROPERTY(QVariantMap lastSnapshot READ lastSnapshot NOTIFY changed)
     // True when `choutes-update-rs` is available for NDJSON IPC streaming
     Q_PROPERTY(bool rustIpcAvailable READ rustIpcAvailable NOTIFY changed)
+    // hours between the checks made in the background (choutesrc [Updates] CheckIntervalHours)
+    Q_PROPERTY(int checkIntervalHours READ checkIntervalHours WRITE setCheckIntervalHours NOTIFY intervalChanged)
 
 public:
     // the restart itself: call done(false) when it could not be asked for
@@ -142,6 +144,9 @@ public:
     QString liveProgressMessage() const { return m_liveProgressMessage; }
     QVariantMap lastSnapshot() const { return m_lastSnapshot; }
     bool rustIpcAvailable() const;
+    // 1 to 24 hours, 6 when it was never set; Software reads the same key
+    static int checkIntervalHours();
+    void setCheckIntervalHours(int hours);
     // stable or beta, from the text of the ChoutesOS mirror list
     static QString channelOfSource(const QByteArray &text);
     // read from apt's log the first time someone asks (the history page)
@@ -197,6 +202,7 @@ Q_SIGNALS:
     void changed();
     void restartingChanged();
     void historyChanged();
+    void intervalChanged();
     // "cancelled": the password was not given, "failed": the updates could
     // not be set up to install, "restart": the restart itself was refused
     void restartFailed(const QString &reason);

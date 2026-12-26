@@ -3,32 +3,30 @@
     "entries": [
         {
             "id": "personalization#desktop-style",
-            "label": "Desktop style",
-            "label_fr": "Style du bureau",
-            "label_es": "Estilo del escritorio",
-            "label_de": "Desktopstil",
-            "label_pt": "Estilo da área de trabalho",
-            "label_it": "Stile del desktop",
-            "label_uk": "Стиль робочого столу",
+            "label": "Taskbar style",
+            "label_fr": "Style de la barre des tâches",
+            "label_es": "Estilo de la barra de tareas",
+            "label_de": "Taskleistenstil",
+            "label_pt": "Estilo da barra de tarefas",
+            "label_it": "Stile della barra delle applicazioni",
+            "label_uk": "Стиль панелі завдань",
             "keywords": [
-                "windows 10 style",
-                "windows 11 style",
-                "windows 10 look",
-                "classic start menu",
-                "start menu with tiles",
-                "live tiles",
-                "square corners",
-                "taskbar on the left"
+                "desktop style",
+                "taskbar look",
+                "islands",
+                "classic taskbar",
+                "dock",
+                "side bar",
+                "gaya taskbar",
+                "gaya desktop"
             ],
             "keywords_fr": [
-                "style windows 10",
-                "style windows 11",
-                "apparence windows 10",
-                "menu démarrer classique",
-                "menu démarrer avec vignettes",
-                "vignettes dynamiques",
-                "coins carrés",
-                "barre des tâches à gauche"
+                "style du bureau",
+                "apparence de la barre des tâches",
+                "îlots",
+                "barre classique",
+                "dock",
+                "barre latérale"
             ]
         },
         {
@@ -770,6 +768,40 @@
             "keywords_fr": [
                 "tester le son",
                 "jouer un son"
+            ]
+        },
+        {
+            "id": "personalization#music-widgets",
+            "label": "Music widgets on the desktop",
+            "label_fr": "Widgets de musique sur le bureau",
+            "label_es": "Widgets de música en el escritorio",
+            "label_de": "Musik-Widgets auf dem Desktop",
+            "label_pt": "Widgets de música na área de trabalho",
+            "label_it": "Widget musicali sul desktop",
+            "label_uk": "Музичні віджети на робочому столі",
+            "keywords": [
+                "spotify",
+                "lyrics",
+                "lirik",
+                "visualizer",
+                "music card",
+                "widget muzik",
+                "muzik"
+            ]
+        },
+        {
+            "id": "personalization/weather#weather-widget",
+            "label": "Weather widget on the desktop",
+            "label_fr": "Widget météo sur le bureau",
+            "label_es": "Widget del tiempo en el escritorio",
+            "label_de": "Wetter-Widget auf dem Desktop",
+            "label_pt": "Widget do tempo na área de trabalho",
+            "label_it": "Widget meteo sul desktop",
+            "label_uk": "Віджет погоди на робочому столі",
+            "keywords": [
+                "widget cuaca",
+                "cuaca desktop",
+                "weather widget"
             ]
         }
     ]

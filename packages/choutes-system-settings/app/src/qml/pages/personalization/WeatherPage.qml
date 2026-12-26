@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Personalization > Weather: the place and unit of the weather on the
-// sign-in and lock screens and on every ChoutesOS weather widget.
+// sign-in and lock screens and on every ChoutesOS weather widget, and
+// whether the desktop shows the weather widget.
 // Saving the screens' weather asks for the password once for a few minutes.
 import QtQuick
 import QtQuick.Layouts
@@ -13,6 +14,7 @@ PageScaffold {
              { text: i18nc("@title settings page", "Weather") }]
 
     WeatherSettings { id: weather }
+    DesktopWidgets { id: widgets }
 
     readonly property var w: weather.weather
     readonly property bool on: w.on !== false
@@ -43,6 +45,17 @@ PageScaffold {
         enabled: !weather.saving
         checked: page.on
         onToggled: page.keepPlace(checked, page.unit)
+    }
+
+    ToggleCard {
+        searchId: "weather-widget"
+        Layout.fillWidth: true
+        visible: widgets.weatherAvailable
+        iconName: "weather-few-clouds"
+        iconFallback: "weather-clear"
+        title: i18nc("@title", "Weather widget on the desktop")
+        checked: widgets.weather
+        onToggled: widgets.weather = checked
     }
 
     ComboCard {

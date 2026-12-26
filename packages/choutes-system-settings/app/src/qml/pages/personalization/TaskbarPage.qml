@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Personalization > Taskbar: the buttons on the taskbar, the tray icons
-// and how the taskbar behaves, in the order Windows shows them. Every
+// and how the taskbar behaves, after its style. Every
 // change is made at once on the running taskbars.
 //
 // Switches and boxes follow `checked` rather than `toggled`: a screen
@@ -48,6 +48,26 @@ PageScaffold {
         title: i18n("Taskbar")
         message: i18n("ChoutesOS can't reach the taskbar right now. Your changes will apply once it's back.")
         closable: false
+    }
+
+    ShellLook { id: shellLook }
+    ComboCard {
+        Layout.fillWidth: true
+        visible: shellLook.styles.length > 0
+        enabled: !shellLook.busy
+        iconName: "org.choutes.settings-taskbar"
+        iconFallback: "preferences-desktop"
+        title: i18nc("@label:listbox", "Taskbar style")
+        description: shellLook.busy ? i18nc("@info", "Changing the taskbar…") : ""
+        searchId: "taskbar-style"
+        textRole: "text"
+        valueRole: "value"
+        model: shellLook.styles
+        currentIndex: Math.max(0, indexOfValue(shellLook.look))
+        onActivated: (index) => {
+            shellLook.look = model[index].value
+            currentIndex = Qt.binding(() => Math.max(0, indexOfValue(shellLook.look)))
+        }
     }
 
     Expander {
@@ -174,7 +194,7 @@ PageScaffold {
         ExpanderRow {
             searchId: "taskbar-alignment"
             title: i18n("Taskbar alignment")
-            description: i18nc("@info", "Icons on the left or in the center, in either desktop style")
+            description: i18nc("@info", "Icons on the left or in the center")
             enabled: taskbar.layoutAvailable
             ComboBox {
                 objectName: "alignmentChoice"
@@ -241,7 +261,7 @@ PageScaffold {
         ExpanderRow {
             searchId: "auto-hide"
             title: i18nc("@option:check", "Automatically hide the taskbar")
-            enabled: taskbar.layoutAvailable
+            description: i18nc("@info", "Hide it when a window covers it. Turn this off to always show the taskbar.")
             NotificationsCheckBox {
                 text: i18nc("@option:check", "Automatically hide the taskbar")
                 contentItem: Item {}

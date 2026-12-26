@@ -7,6 +7,7 @@
 #include "categorymodel.h"
 #include "modulehost.h"
 #include "network.h"
+#include "performance.h"
 #include "router.h"
 #include "systeminfo.h"
 #include "updatestatus.h"
@@ -19,7 +20,11 @@
 #include <KDBusService>
 #include <KLocalizedContext>
 #include <KLocalizedString>
+#include <KNotification>
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <QApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QQuickWindow>
 #include <QTimer>
@@ -248,6 +253,8 @@ int main(int argc, char *argv[])
     about.setupCommandLine(&parser);
     parser.addOption({QStringLiteral("page"), i18n("Settings page to open"), i18n("page")});
     parser.addOption({QStringLiteral("import-vpn"), i18n("Add the VPN from this configuration file"), i18n("file")});
+    parser.addOption({QStringLiteral("background"),
+                      i18n("Start without a window and look for system updates now and then")});
     parser.addPositionalArgument(QStringLiteral("page"),
                                  i18n("Settings page to open, as a page name or a settings: address"));
     // for the people building pages: one page alone in a window, as it
@@ -306,11 +313,89 @@ int main(int argc, char *argv[])
     if (!preview.isEmpty())
         return showPreview(engine, router, preview);
 
-    const QString start = wantedPage(parser);
+    // --background (started at sign-in): no window until someone asks for
+    // one; it only looks for system updates and says so in a notification
+    const bool background = parser.isSet(QStringLiteral("background"));
+    const QString start = background ? QString() : wantedPage(parser);
     engine.rootContext()->setContextProperty(QStringLiteral("startModule"), router.handOff(start));
-    engine.loadFromModule("org.choutes.settings", "Main");
-    if (engine.rootObjects().isEmpty())
+    const auto ensureWindow = [&engine]() {
+        if (engine.rootObjects().isEmpty())
+            engine.loadFromModule("org.choutes.settings", "Main");
+        return !engine.rootObjects().isEmpty();
+    };
+    if (background) {
+        // closing the window leaves the checks running
+        app.setQuitOnLastWindowClosed(false);
+    } else if (!ensureWindow()) {
         return 1;
+    }
+
+    // The background checks: the first one a little after sign-in, then
+    // every CheckIntervalHours (6 unless changed in Updates > Advanced
+    // options). A new set of updates is said once in a notification.
+    QTimer checkTimer;
+    checkTimer.setSingleShot(true);
+    bool ownCheck = false;
+    QStringList announced;
+    const auto nextCheck = [&checkTimer] { checkTimer.start(UpdateStatus::checkIntervalHours() * 3600 * 1000); };
+    QObject::connect(&checkTimer, &QTimer::timeout, &app, [&] {
+        const bool paused = updates.pausedUntil() > QDateTime::currentSecsSinceEpoch();
+        const QString phase = updates.phase();
+        const bool busy = updates.checkRequested() || phase == QLatin1String("downloading")
+            || phase == QLatin1String("installing") || phase == QLatin1String("checking");
+        if (!paused && !busy) {
+            ownCheck = true;
+            updates.checkNow();
+        }
+        nextCheck();
+    });
+    // shortcut: a change made in Software's own settings is seen at the next check, not at once
+    QObject::connect(&updates, &UpdateStatus::intervalChanged, &app, [&] {
+        if (background)
+            nextCheck();
+    });
+    QObject::connect(&updates, &UpdateStatus::changed, &app, [&] {
+        if (!ownCheck || updates.checkRequested())
+            return;
+        ownCheck = false;
+        if (updates.count() <= 0 || updates.packages() == announced)
+            return;
+        announced = updates.packages();
+        auto *note = new KNotification(QStringLiteral("updatesAvailable"));
+        note->setComponentName(QStringLiteral("choutes-settings"));
+        note->setTitle(i18nc("@title notification", "Updates are ready"));
+        note->setText(i18ncp("@info notification", "1 system update is ready to install.",
+                             "%1 system updates are ready to install.", updates.count()));
+        note->setIconName(QStringLiteral("org.choutes.settings-update"));
+        KNotificationAction *show = note->addDefaultAction(i18nc("@action:button", "Open Updates"));
+        QObject::connect(show, &KNotificationAction::activated, &app, [&] {
+            if (ensureWindow()) {
+                open(engine, router.handOff(QStringLiteral("update")));
+                raise(engine);
+            }
+        });
+        note->sendEvent();
+    });
+    if (background)
+        checkTimer.start(2 * 60 * 1000);
+
+    // The first sign-in on a slow PC (little memory, no graphics driver,
+    // a software compositor): "Let ChoutesOS choose" turns the costly effects
+    // off. Once only, while nobody has picked a choice in Performance options,
+    // so a switch turned back on by hand stays on.
+    std::unique_ptr<PerformanceSettings> performance;
+    if (background) {
+        auto globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+        if (globals->group(QStringLiteral("ChoutesOS")).readEntry("VisualEffectsMode", QString()).isEmpty()) {
+            performance = std::make_unique<PerformanceSettings>();
+            // the window manager's answer about the compositor comes within 3 seconds
+            QTimer::singleShot(5000, &app, [&performance] {
+                if (performance->lowEnd())
+                    performance->setMode(QStringLiteral("auto"));
+                performance.reset();
+            });
+        }
+    }
 
     // Tests: CHOUTES_SETTINGS_SHOT=FILE.png saves the window a few seconds after it opens, then quits
     if (const QString shot = qEnvironmentVariable("CHOUTES_SETTINGS_SHOT"); !shot.isEmpty()) {
@@ -331,8 +416,14 @@ int main(int argc, char *argv[])
                                           i18n("page")});
                          again.addOption({QStringLiteral("import-vpn"), i18n("Add the VPN from this configuration file"),
                                           i18n("file")});
+                         again.addOption({QStringLiteral("background"), QString()});
                          again.addPositionalArgument(QStringLiteral("page"), i18n("Settings page to open"));
                          again.parse(arguments);
+                         // a second start at sign-in: this one already runs in the background
+                         if (again.isSet(QStringLiteral("background")))
+                             return;
+                         if (!ensureWindow())
+                             return;
                          const QString page = wantedPage(again);
                          if (!page.isEmpty())
                              open(engine, router.handOff(page));

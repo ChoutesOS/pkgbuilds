@@ -9,8 +9,8 @@ import org.choutes.settings
 PageScaffold {
     id: page
 
-    crumbs: [{ text: i18nc("@title settings page", "ChoutesOS Update"), target: "update" },
-             { text: i18nc("@title settings page", "Optional updates") }]
+    crumbs: [{ text: i18nc("@title settings category", "System"), target: "system" },
+             { text: i18nc("@title settings page", "Drivers") }]
 
     property string result: ""          // "installed", "removed", "failed"
     property string resultPackage: ""

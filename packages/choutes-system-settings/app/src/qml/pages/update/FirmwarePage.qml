@@ -13,7 +13,7 @@ import "updatetext.js" as U
 PageScaffold {
     id: page
 
-    crumbs: [{ text: i18nc("@title settings page", "ChoutesOS Update"), target: "update" },
+    crumbs: [{ text: i18nc("@title settings page", "Updates"), target: "update" },
              { text: i18nc("@title settings page", "Firmware updates") }]
 
     readonly property var status: typeof updates !== "undefined" ? updates : null
@@ -61,7 +61,7 @@ PageScaffold {
         open: page.status !== null && page.status.errorCode === "firmware-failed"
         severity: "error"
         title: i18nc("@info", "A firmware update couldn't be installed")
-        message: i18nc("@info", "Your PC still runs the version it had. ChoutesOS Update tries again later.")
+        message: i18nc("@info", "Your PC still runs the version it had. ChoutesOS tries again later.")
     }
 
     InfoBar {

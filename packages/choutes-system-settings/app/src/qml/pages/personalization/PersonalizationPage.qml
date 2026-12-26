@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Personalization: the desktop as it is now, drawn small, next to
-// "Select a theme to apply" (ChoutesOS Night, ChoutesOS Day); the desktop style
-// (Windows 11 or Windows 10 layout); then a card per page.
+// "Select a theme to apply" (ChoutesOS Night, ChoutesOS Day); the taskbar style
+// (the ChoutesOS styles of choutes-plasma-theme); then a card per page.
 import QtQuick
 import QtQuick.Layouts
 import org.choutes.settings
@@ -49,15 +49,17 @@ PageScaffold {
 
     ComboCard {
         Layout.fillWidth: true
+        visible: shellLook.styles.length > 0
+        enabled: !shellLook.busy
         iconName: "org.choutes.settings-taskbar"
         iconFallback: "preferences-desktop"
-        title: i18nc("@label:listbox", "Desktop style")
-        description: i18nc("@info", "The taskbar, Start and window corners, laid out like Windows 11 or Windows 10")
+        title: i18nc("@label:listbox", "Taskbar style")
+        description: shellLook.busy ? i18nc("@info", "Changing the taskbar…")
+                   : i18nc("@info", "The taskbar, window buttons and accent color change together")
         searchId: "desktop-style"
         textRole: "text"
         valueRole: "value"
-        model: [{ text: i18nc("@item:inlistbox desktop style", "Windows 11 style"), value: "windows11" },
-                { text: i18nc("@item:inlistbox desktop style", "Windows 10 style"), value: "windows10" }]
+        model: shellLook.styles
         currentIndex: Math.max(0, indexOfValue(shellLook.look))
         onActivated: (index) => {
             shellLook.look = model[index].value
@@ -86,7 +88,7 @@ PageScaffold {
         iconName: "org.choutes.settings-themes"
         iconFallback: "preferences-desktop-theme-global"
         title: i18nc("@title settings page", "Themes")
-        description: i18nc("@info", "ChoutesOS Night, ChoutesOS Day and other themes")
+        description: i18nc("@info", "ChoutesOS Night and ChoutesOS Day")
         target: "personalization/themes"
     }
     NavCard {
@@ -136,5 +138,26 @@ PageScaffold {
         title: i18nc("@title settings page", "Sounds")
         description: i18nc("@info", "Sounds the system plays")
         target: "personalization/sounds"
+    }
+    NavCard {
+        Layout.fillWidth: true
+        iconName: "weather-few-clouds"
+        iconFallback: "weather-clear"
+        title: i18nc("@title settings page", "Weather")
+        description: i18nc("@info", "Weather widget, place, temperature unit")
+        target: "personalization/weather"
+    }
+
+    DesktopWidgets { id: widgets }
+    ToggleCard {
+        searchId: "music-widgets"
+        Layout.fillWidth: true
+        visible: widgets.musicAvailable
+        iconName: "audio-x-generic"
+        iconFallback: "media-playback-start"
+        title: i18nc("@title", "Music widgets on the desktop")
+        description: i18nc("@info", "Music card, lyrics and the music visualizer while a song plays")
+        checked: widgets.music
+        onToggled: widgets.music = checked
     }
 }
