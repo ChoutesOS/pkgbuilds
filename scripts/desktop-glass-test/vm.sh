@@ -450,6 +450,9 @@ functions_test() {
     shot "${tag}-4x-style-${style}"
     q keys meta_l; sleep 4
     shot "${tag}-4x-style-${style}-start"
+    # typing in Start goes to the one search (Start has no search box of its own)
+    q type set; sleep 3
+    shot "${tag}-4x-style-${style}-typed"
     q keys esc; sleep 2
   done
   # An account that had the old Classic style: the Full Bar and the ChoutesOS decoration at login.
